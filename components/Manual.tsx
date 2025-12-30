@@ -210,7 +210,7 @@ const Manual: React.FC = () => {
                   <div className="flex-1 space-y-3">
                       <p className="text-sm">
                           관리자가 <strong>[클라우드 연결]</strong> 설정을 완료하면 초대용 QR 코드가 생성됩니다.
-                          팀원들은 앱에서 [클라우드 연결] > <strong>[QR 스캔 로그인]</strong>을 통해 즉시 접속할 수 있습니다.
+                          팀원들은 앱에서 [클라우드 연결] &gt; <strong>[QR 스캔 로그인]</strong>을 통해 즉시 접속할 수 있습니다.
                       </p>
                       <ul className="space-y-1.5 text-xs md:text-sm text-slate-600">
                           <li className="flex items-center gap-2"><CheckCircle size={14} className="text-brand-500"/> 별도의 계정 공유 불필요</li>
