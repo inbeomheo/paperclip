@@ -1,0 +1,699 @@
+
+import React, { useState, useMemo, useRef } from 'react';
+import { Transaction, Material, Supplier, TransactionType } from '../types';
+import { 
+  FileText, Search, Calendar, Filter, CheckSquare, Square, 
+  Upload, ExternalLink, Download, Clock, Package, Users, 
+  CheckCircle2, AlertCircle, Loader2, X, Trash2, ArrowRight, ListFilter, Sparkles, Tag, Building2, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
+} from 'lucide-react';
+import { analyzeTestReport } from '../services/geminiService';
+
+interface DocumentManagementProps {
+  transactions: Transaction[];
+  materials: Material[];
+  suppliers: Supplier[];
+  onUpdateTransaction: (id: string, updates: Partial<Transaction>) => void;
+  onFileUpload?: (file: File) => Promise<string>;
+}
+
+type ViewMode = 'library' | 'quick-reg' | 'unregistered';
+type DisplayType = 'grid' | 'table';
+
+// Helper Component for Highlighting
+const HighlightText = ({ text, term }: { text: string, term: string }) => {
+    if (!term.trim()) return <>{text}</>;
+    const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    const parts = text.split(regex);
+    return (
+        <>
+            {parts.map((part, i) => 
+                regex.test(part) ? <span key={i} className="bg-yellow-300 text-black px-0.5 rounded-[1px]">{part}</span> : part
+            )}
+        </>
+    );
+};
+
+// Expandable Heat Number List Component
+const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm: string }) => {
+    const [expanded, setExpanded] = useState(false);
+    
+    if (!numbers || numbers.length === 0) {
+        return <span className="text-slate-300 text-[11px]">미등록</span>;
+    }
+
+    const isSearching = !!searchTerm;
+    const LIMIT = 10;
+    
+    // Always show all if searching, otherwise respect expansion state
+    const shouldTruncate = !isSearching && !expanded && numbers.length > LIMIT;
+    const displayNumbers = shouldTruncate ? numbers.slice(0, LIMIT) : numbers;
+    const remaining = numbers.length - LIMIT;
+
+    return (
+        <div className="flex flex-col items-start gap-1.5 w-full">
+            <div className="flex flex-wrap gap-1 max-h-[120px] overflow-y-auto custom-scrollbar w-full">
+                {displayNumbers.map((hn, idx) => (
+                    <span key={idx} className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold break-all border border-blue-100">
+                        <HighlightText text={hn} term={searchTerm} />
+                    </span>
+                ))}
+            </div>
+            {!isSearching && numbers.length > LIMIT && (
+                <button 
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); setExpanded(!expanded); }}
+                    className="text-[10px] font-bold text-slate-500 hover:text-blue-600 flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-full border border-slate-200 hover:border-blue-200 transition-colors"
+                >
+                    {expanded ? (
+                        <>접기 <ChevronUp size={10} /></>
+                    ) : (
+                        <>+{remaining}개 더보기 <ChevronDown size={10} /></>
+                    )}
+                </button>
+            )}
+        </div>
+    );
+};
+
+const DocumentManagement: React.FC<DocumentManagementProps> = ({ 
+  transactions, 
+  materials, 
+  suppliers, 
+  onUpdateTransaction,
+  onFileUpload 
+}) => {
+  const [viewMode, setViewMode] = useState<ViewMode>('library');
+  const [displayType, setDisplayType] = useState<DisplayType>('table');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [heatSearchTerm, setHeatSearchTerm] = useState('');
+  const [targetDate, setTargetDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedTxIds, setSelectedTxIds] = useState<Set<string>>(new Set());
+  const [isUploading, setIsUploading] = useState(false);
+  const [analyzingId, setAnalyzingId] = useState<string | null>(null);
+  
+  // Item Expansion State
+  const [expandedTxIds, setExpandedTxIds] = useState<Set<string>>(new Set());
+  
+  // 파일 교체(수정)을 위한 상태
+  const [replacingId, setReplacingId] = useState<string | null>(null);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const getMaterialName = (id: string) => materials.find(m => m.id === id)?.name || 'Unknown';
+  const getSupplierName = (id?: string) => suppliers.find(s => s.id === id)?.name || '-';
+
+  const toggleItemExpand = (id: string) => {
+      setExpandedTxIds(prev => {
+          const next = new Set(prev);
+          if (next.has(id)) next.delete(id);
+          else next.add(id);
+          return next;
+      });
+  };
+
+  const reportTransactions = useMemo(() => {
+    return transactions
+      .filter(t => !!t.documentUrl && !t.deletedAt)
+      .filter(t => {
+        const term = searchTerm.toLowerCase();
+        const heatTerm = heatSearchTerm.toLowerCase();
+        
+        const matMatch = t.items.some(i => {
+            const m = materials.find(mat => mat.id === i.materialId);
+            if (!m) return false;
+            return m.name.toLowerCase().includes(term) || m.spec.toLowerCase().includes(term);
+        });
+        const supMatch = getSupplierName(t.supplierId).toLowerCase().includes(term);
+        
+        const heatMatch = !heatTerm || (t.metadata?.heatNumbers?.some(hn => hn.toLowerCase().includes(heatTerm)));
+        
+        return (matMatch || supMatch) && heatMatch;
+      })
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [transactions, searchTerm, heatSearchTerm, materials]);
+
+  const unregisteredTransactions = useMemo(() => {
+    return transactions
+      .filter(t => t.type === TransactionType.INBOUND && !t.documentUrl && !t.deletedAt)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [transactions]);
+
+  const inboundForDate = useMemo(() => {
+    return transactions
+      .filter(t => t.type === TransactionType.INBOUND && !t.deletedAt)
+      .filter(t => {
+          const txDate = new Date(t.date).toISOString().split('T')[0];
+          return txDate === targetDate;
+      })
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [transactions, targetDate]);
+
+  const currentDisplayList = viewMode === 'unregistered' ? unregisteredTransactions : inboundForDate;
+
+  const toggleSelection = (id: string) => {
+    setSelectedTxIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedTxIds.size === currentDisplayList.length) setSelectedTxIds(new Set());
+    else setSelectedTxIds(new Set(currentDisplayList.map(t => t.id)));
+  };
+
+  // URL을 Base64로 변환하는 헬퍼 함수
+  const urlToBase64 = async (url: string): Promise<string> => {
+      try {
+          const response = await fetch(url, { mode: 'cors', cache: 'no-store' }); 
+          if (!response.ok) {
+              if (response.status === 403 || response.status === 401) throw new Error("ACCESS_DENIED");
+              throw new Error(`HTTP_${response.status}`);
+          }
+          const blob = await response.blob();
+          if (blob.size > 80 * 1024 * 1024) throw new Error("FILE_TOO_LARGE");
+
+          return new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                  const result = reader.result as string;
+                  if (result) resolve(result);
+                  else reject(new Error("EMPTY_RESULT"));
+              };
+              reader.onerror = () => reject(new Error("READER_ERROR"));
+              reader.readAsDataURL(blob);
+          });
+      } catch (e: any) {
+          console.error("File download/convert error:", e);
+          if (e.message === "ACCESS_DENIED") throw e;
+          if (e.message === "FILE_TOO_LARGE") throw e;
+          if (e.name === 'TypeError' && (e.message === 'Failed to fetch' || e.message.includes('NetworkError'))) throw new Error("CORS_ERROR");
+          throw new Error(`DOWNLOAD_FAILED: ${e.message}`);
+      }
+  };
+
+  const handleRunAiAnalysis = async (tx: Transaction) => {
+      if (!tx.documentUrl) return;
+      setAnalyzingId(tx.id);
+      try {
+          let fileData = tx.documentUrl;
+          if (tx.documentUrl.startsWith('http')) {
+              fileData = await urlToBase64(tx.documentUrl);
+          }
+
+          const result = await analyzeTestReport(fileData, 'application/pdf');
+          onUpdateTransaction(tx.id, { 
+              metadata: { 
+                  ...(tx.metadata || {}),
+                  heatNumbers: result.heatNumbers,
+                  isAiAnalyzed: true 
+              } 
+          });
+      } catch (e: any) {
+          console.error("AI Analysis Failed:", e);
+          let msg = "알 수 없는 오류가 발생했습니다.";
+          if (e.message === "API_KEY_MISSING") msg = "AI 분석을 위해서는 API 키 설정이 필요합니다.";
+          else if (e.message === "CORS_ERROR") msg = "파일 접근 권한(CORS) 오류입니다.";
+          else if (e.message === "ACCESS_DENIED") msg = "파일 접근이 거부되었습니다 (403).";
+          else if (e.message === "FILE_TOO_LARGE") msg = "파일이 너무 큽니다 (80MB 초과).";
+          else if (e.message && e.message.startsWith("DOWNLOAD_FAILED")) msg = `파일 불러오기 실패: ${e.message.split(': ')[1]}`;
+          else if (e.message) msg = `오류: ${e.message}`;
+          alert(msg);
+      } finally {
+          setAnalyzingId(null);
+      }
+  };
+
+  const handleReplaceClick = (id: string) => {
+      setReplacingId(id);
+      fileInputRef.current?.click();
+  };
+
+  const handleDeleteDocument = (id: string) => {
+      if (window.confirm("성적서를 삭제하시겠습니까?\n(파일만 제거되며 입고 내역은 유지됩니다)")) {
+          onUpdateTransaction(id, { 
+              documentUrl: null, 
+              metadata: undefined 
+          });
+      }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || (!replacingId && selectedTxIds.size === 0)) {
+        setReplacingId(null);
+        return;
+    }
+
+    if (file.type !== 'application/pdf') {
+        alert('성적서는 PDF 파일만 업로드 가능합니다.');
+        setReplacingId(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        return;
+    }
+
+    setIsUploading(true);
+    try {
+        let url: string;
+        if (onFileUpload) {
+            url = await onFileUpload(file);
+        } else {
+            url = await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result as string);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (replacingId) {
+            onUpdateTransaction(replacingId, { 
+                documentUrl: url,
+                metadata: undefined, 
+            });
+            alert("성적서가 교체되었습니다. 필요시 다시 AI 분석을 실행해주세요.");
+        } else {
+            for (const id of selectedTxIds) {
+                onUpdateTransaction(id, { documentUrl: url });
+            }
+            alert(`${selectedTxIds.size}건의 품목에 성적서가 일괄 등록되었습니다.`);
+            setSelectedTxIds(new Set());
+            setViewMode('library');
+        }
+    } catch (error) {
+        console.error("Upload failed", error);
+        alert("업로드 중 오류가 발생했습니다.");
+    } finally {
+        setIsUploading(false);
+        setReplacingId(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const openDocument = (url: string) => {
+      window.open(url, '_blank');
+  };
+
+  return (
+    <div className="p-4 md:p-8 space-y-6 pb-24 animate-fade-in max-w-[1600px] mx-auto min-h-screen">
+      
+      {/* Header */}
+      <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 sticky top-0 z-20">
+        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+          <div>
+            <h2 className="text-2xl font-black text-slate-800 flex items-center gap-3">
+              <FileText className="text-red-500" size={32} />
+              성적서 관리 시스템
+              <span className="bg-red-100 text-red-600 text-[10px] font-bold px-2 py-0.5 rounded-full ml-1">Advanced AI</span>
+            </h2>
+            <p className="text-slate-500 mt-1">품질 보증서 및 자재 성적서 통합 보관함</p>
+          </div>
+          
+          <div className="flex flex-wrap gap-3 w-full xl:w-auto">
+             {viewMode === 'library' && (
+                 <div className="flex bg-slate-100 p-1 rounded-xl">
+                     <button 
+                        onClick={() => setDisplayType('table')} 
+                        className={`p-2 rounded-lg transition-all ${displayType === 'table' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                        title="리스트 뷰"
+                     >
+                         <List size={20} />
+                     </button>
+                     <button 
+                        onClick={() => setDisplayType('grid')} 
+                        className={`p-2 rounded-lg transition-all ${displayType === 'grid' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                        title="그리드 뷰"
+                     >
+                         <LayoutGrid size={20} />
+                     </button>
+                 </div>
+             )}
+
+             <div className="flex bg-slate-100 p-1 rounded-xl overflow-x-auto no-scrollbar flex-1 xl:flex-none">
+                <button 
+                    onClick={() => { setViewMode('library'); setSelectedTxIds(new Set()); }}
+                    className={`flex-1 xl:flex-none px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${viewMode === 'library' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                >
+                    보관함 ({reportTransactions.length})
+                </button>
+                <button 
+                    onClick={() => { setViewMode('unregistered'); setSelectedTxIds(new Set()); }}
+                    className={`flex-1 xl:flex-none px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap flex items-center justify-center gap-2 ${viewMode === 'unregistered' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                >
+                    미등록 전체
+                    {unregisteredTransactions.length > 0 && (
+                        <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full min-w-[1.2rem]">{unregisteredTransactions.length}</span>
+                    )}
+                </button>
+                <button 
+                    onClick={() => { setViewMode('quick-reg'); setSelectedTxIds(new Set()); }}
+                    className={`flex-1 xl:flex-none px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap flex items-center justify-center gap-2 ${viewMode === 'quick-reg' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                >
+                    <Calendar size={16} />
+                    날짜별 등록
+                </button>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      {viewMode === 'library' ? (
+        <div className="space-y-4">
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="relative flex-[2]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                <input 
+                    type="text" 
+                    placeholder="자재명, 규격, 거래처 검색..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white shadow-sm focus:ring-2 focus:ring-red-500 outline-none"
+                />
+            </div>
+            <div className="relative flex-1">
+                <SearchCode className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                <input 
+                    type="text" 
+                    placeholder="Heat/Lot No. 검색..."
+                    value={heatSearchTerm}
+                    onChange={(e) => setHeatSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-white shadow-sm focus:ring-2 focus:ring-red-500 outline-none"
+                />
+            </div>
+          </div>
+
+          {displayType === 'grid' ? (
+              // GRID VIEW
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                 {reportTransactions.map(tx => {
+                   const isExpanded = expandedTxIds.has(tx.id);
+                   const ITEM_LIMIT = 3;
+                   const visibleItems = isExpanded ? tx.items : tx.items.slice(0, ITEM_LIMIT);
+                   const remainingItems = tx.items.length - ITEM_LIMIT;
+
+                   return (
+                   <div key={tx.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all group overflow-hidden flex flex-col">
+                      <div className="p-4 bg-red-50/50 border-b border-red-50 flex justify-between items-start">
+                         <div className="flex items-center gap-2">
+                            <div className="p-2 bg-white rounded-lg shadow-sm text-red-500">
+                               <FileText size={20} />
+                            </div>
+                            <div className="flex flex-col">
+                                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    {new Date(tx.date).toLocaleDateString()}
+                                </div>
+                                {tx.metadata?.isAiAnalyzed && (
+                                    <span className="text-[9px] text-blue-600 font-black flex items-center gap-0.5"><Sparkles size={8}/> AI ANALYZED</span>
+                                )}
+                            </div>
+                         </div>
+                         <button 
+                            onClick={() => openDocument(tx.documentUrl!)}
+                            className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                         >
+                            <ExternalLink size={16} />
+                         </button>
+                      </div>
+                      
+                      <div className="p-4 flex-1 space-y-3">
+                         <div className="font-bold text-slate-800 leading-tight text-sm">
+                            <ul className="list-disc pl-4 space-y-1">
+                                {visibleItems.map((i, idx) => {
+                                    const mat = materials.find(m => m.id === i.materialId);
+                                    return <li key={idx} className="truncate"><HighlightText text={mat ? `${mat.name} (${mat.spec})` : 'Unknown'} term={searchTerm} /></li>;
+                                })}
+                            </ul>
+                            {tx.items.length > ITEM_LIMIT && (
+                                <button 
+                                    onClick={() => toggleItemExpand(tx.id)}
+                                    className="text-xs text-slate-400 hover:text-blue-600 mt-1 flex items-center gap-1 font-medium pl-4"
+                                >
+                                    {isExpanded ? (
+                                        <>접기 <ChevronUp size={10} /></>
+                                    ) : (
+                                        <>외 {remainingItems}건 더보기 <ChevronDown size={10} /></>
+                                    )}
+                                </button>
+                            )}
+                         </div>
+                         
+                         <div className="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <div className="flex flex-col gap-1">
+                                <span className="text-slate-400 flex items-center gap-1 text-[11px]"><Tag size={10}/> Heat / Lot Numbers</span>
+                                <HeatNumberList numbers={tx.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
+                            </div>
+                         </div>
+
+                         <div className="flex items-center gap-2 text-xs text-slate-500 pt-1">
+                            <Users size={12} className="shrink-0" />
+                            <span className="truncate"><HighlightText text={getSupplierName(tx.supplierId)} term={searchTerm} /></span>
+                         </div>
+                      </div>
+
+                      <div className="p-3 border-t border-slate-50 bg-slate-50/30 flex gap-2">
+                         <button 
+                            disabled={analyzingId === tx.id}
+                            onClick={() => handleRunAiAnalysis(tx)}
+                            className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${tx.metadata?.isAiAnalyzed ? 'bg-slate-100 text-slate-400 hover:bg-slate-200' : 'bg-blue-50 text-blue-600 border border-blue-100 hover:bg-blue-100'}`}
+                         >
+                            {analyzingId === tx.id ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                            {analyzingId === tx.id ? '분할 분석 중...' : (tx.metadata?.isAiAnalyzed ? '재분석' : 'AI 분석')}
+                         </button>
+                         
+                         <div className="flex gap-1">
+                            <button 
+                                onClick={() => handleReplaceClick(tx.id)}
+                                disabled={isUploading}
+                                className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all flex items-center justify-center"
+                                title="파일 교체"
+                            >
+                                <RefreshCw size={14} />
+                            </button>
+                            <button 
+                                onClick={() => handleDeleteDocument(tx.id)}
+                                className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all flex items-center justify-center"
+                                title="삭제"
+                            >
+                                <Trash2 size={14} />
+                            </button>
+                         </div>
+                      </div>
+                   </div>
+                 );
+                 })}
+              </div>
+          ) : (
+              // TABLE VIEW
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                          <thead>
+                              <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                  <th className="p-4 w-24">Date</th>
+                                  <th className="p-4 w-32">Status</th>
+                                  <th className="p-4 min-w-[250px]">Items</th>
+                                  <th className="p-4 w-64">Heat / Lot Numbers</th>
+                                  <th className="p-4 w-40">Supplier</th>
+                                  <th className="p-4 w-48 text-right">Actions</th>
+                              </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 text-sm">
+                              {reportTransactions.map(tx => {
+                                  const isExpanded = expandedTxIds.has(tx.id);
+                                  const ITEM_LIMIT = 5;
+                                  const visibleItems = isExpanded ? tx.items : tx.items.slice(0, ITEM_LIMIT);
+                                  const remainingItems = tx.items.length - ITEM_LIMIT;
+
+                                  return (
+                                  <tr key={tx.id} className="hover:bg-slate-50 transition-colors group">
+                                      <td className="p-4 font-bold text-slate-700 whitespace-nowrap align-top">
+                                          {new Date(tx.date).toLocaleDateString()}
+                                      </td>
+                                      <td className="p-4 align-top">
+                                          {tx.metadata?.isAiAnalyzed ? (
+                                              <span className="inline-flex items-center gap-1 bg-blue-100 text-blue-700 px-2 py-1 rounded text-[10px] font-bold border border-blue-200">
+                                                  <Sparkles size={10} /> AI Analyzed
+                                              </span>
+                                          ) : (
+                                              <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-500 px-2 py-1 rounded text-[10px] font-bold border border-slate-200">
+                                                  Not Analyzed
+                                              </span>
+                                          )}
+                                      </td>
+                                      <td className="p-4 align-top">
+                                          <div className="flex flex-col gap-1">
+                                              {visibleItems.map((i, idx) => {
+                                                  const mat = materials.find(m => m.id === i.materialId);
+                                                  const name = mat ? mat.name : 'Unknown';
+                                                  const spec = mat ? mat.spec : '';
+                                                  // Only visually highlight match in table
+                                                  const isMatch = searchTerm && (name.toLowerCase().includes(searchTerm.toLowerCase()) || spec.toLowerCase().includes(searchTerm.toLowerCase()));
+                                                  
+                                                  return (
+                                                      <div key={idx} className={`flex items-baseline gap-2 ${isMatch ? 'text-blue-700 font-bold' : 'text-slate-700'}`}>
+                                                          <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0 self-center"></span>
+                                                          <span className="font-medium"><HighlightText text={name} term={searchTerm} /></span>
+                                                          <span className="text-xs text-slate-500 font-mono"><HighlightText text={spec} term={searchTerm} /></span>
+                                                          <span className="text-xs text-slate-400">({i.quantity}{mat?.unit})</span>
+                                                      </div>
+                                                  );
+                                              })}
+                                              {tx.items.length > ITEM_LIMIT && (
+                                                  <button 
+                                                      onClick={() => toggleItemExpand(tx.id)}
+                                                      className="text-xs text-slate-400 hover:text-blue-600 mt-1 flex items-center gap-1 font-medium w-fit"
+                                                  >
+                                                      {isExpanded ? (
+                                                          <>접기 <ChevronUp size={10} /></>
+                                                      ) : (
+                                                          <>+{remainingItems}개 더보기 <ChevronDown size={10} /></>
+                                                      )}
+                                                  </button>
+                                              )}
+                                          </div>
+                                      </td>
+                                      <td className="p-4 align-top">
+                                          <HeatNumberList numbers={tx.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
+                                      </td>
+                                      <td className="p-4 align-top text-slate-600">
+                                          <HighlightText text={getSupplierName(tx.supplierId)} term={searchTerm} />
+                                      </td>
+                                      <td className="p-4 align-top text-right">
+                                          <div className="flex items-center justify-end gap-2">
+                                               <button 
+                                                  disabled={analyzingId === tx.id}
+                                                  onClick={() => handleRunAiAnalysis(tx)}
+                                                  className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAiAnalyzed ? 'bg-white border-slate-200 text-slate-400 hover:text-blue-600 hover:border-blue-200' : 'bg-blue-50 border-blue-200 text-blue-600 hover:bg-blue-100'}`}
+                                                  title={tx.metadata?.isAiAnalyzed ? 'AI 재분석' : 'AI 분석 실행'}
+                                               >
+                                                  {analyzingId === tx.id ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+                                               </button>
+                                               <button 
+                                                  onClick={() => openDocument(tx.documentUrl!)}
+                                                  className="p-2 bg-white border border-slate-200 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-colors"
+                                                  title="PDF 보기"
+                                               >
+                                                  <ExternalLink size={16} />
+                                               </button>
+                                               <button 
+                                                  onClick={() => handleReplaceClick(tx.id)}
+                                                  disabled={isUploading}
+                                                  className="p-2 bg-white border border-slate-200 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+                                                  title="파일 교체"
+                                               >
+                                                  <RefreshCw size={16} />
+                                               </button>
+                                               <button 
+                                                  onClick={() => handleDeleteDocument(tx.id)}
+                                                  className="p-2 bg-white border border-slate-200 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors"
+                                                  title="삭제"
+                                               >
+                                                  <Trash2 size={16} />
+                                               </button>
+                                          </div>
+                                      </td>
+                                  </tr>
+                                  );
+                              })}
+                          </tbody>
+                      </table>
+                  </div>
+              </div>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-6 animate-slide-up">
+            <div className={`p-6 rounded-[2rem] border flex flex-col md:flex-row items-center justify-between gap-6 transition-colors ${viewMode === 'unregistered' ? 'bg-red-50 border-red-100' : 'bg-blue-50 border-blue-100'}`}>
+                <div className="flex items-center gap-4">
+                    <div className={`p-3 bg-white rounded-2xl shadow-sm ${viewMode === 'unregistered' ? 'text-red-600' : 'text-blue-600'}`}>
+                        {viewMode === 'unregistered' ? <ListFilter size={24} /> : <Calendar size={24} />}
+                    </div>
+                    <div>
+                        <h3 className={`font-bold text-lg ${viewMode === 'unregistered' ? 'text-red-900' : 'text-blue-900'}`}>
+                            {viewMode === 'unregistered' ? '성적서 미등록 내역 전체' : '날짜별 일괄 등록'}
+                        </h3>
+                        <p className={`text-sm ${viewMode === 'unregistered' ? 'text-red-700/70' : 'text-blue-700/70'}`}>
+                            {viewMode === 'unregistered' ? '성적서가 등록되지 않은 모든 입고 내역입니다.' : '입고일을 선택하고 동일한 성적서를 공유하는 자재들을 선택하세요.'}
+                        </p>
+                    </div>
+                </div>
+                {viewMode === 'quick-reg' && (
+                    <input 
+                        type="date" 
+                        value={targetDate}
+                        onChange={(e) => setTargetDate(e.target.value)}
+                        className="w-full md:w-48 px-4 py-3 rounded-xl border border-blue-200 bg-white font-bold text-blue-900 focus:ring-2 focus:ring-blue-500 outline-none shadow-sm"
+                    />
+                )}
+            </div>
+
+            <div className="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                <div className="p-5 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+                    <div className="flex items-center gap-4">
+                        <button onClick={toggleSelectAll} className="flex items-center gap-2 text-slate-500 hover:text-blue-600 transition-colors">
+                            {selectedTxIds.size > 0 && selectedTxIds.size === currentDisplayList.length ? <CheckSquare size={20} className="text-blue-600" /> : <Square size={20} />}
+                            <span className="text-sm font-bold">전체 선택</span>
+                        </button>
+                    </div>
+
+                    {selectedTxIds.size > 0 && (
+                        <button 
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={isUploading}
+                            className={`px-6 py-2.5 rounded-xl font-bold shadow-lg transition-all flex items-center gap-2 animate-scale-in text-white ${viewMode === 'unregistered' ? 'bg-red-600 shadow-red-500/30 hover:bg-red-700' : 'bg-blue-600 shadow-blue-500/30 hover:bg-blue-700'}`}
+                        >
+                            {isUploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+                            {selectedTxIds.size}개 품목 성적서 등록
+                        </button>
+                    )}
+                </div>
+
+                <div className="divide-y divide-slate-50">
+                    {currentDisplayList.length === 0 ? (
+                        <div className="py-20 text-center text-slate-400">
+                            <Clock size={40} className="mx-auto mb-3 opacity-20" />
+                            <p>표시할 입고 내역이 없습니다.</p>
+                        </div>
+                    ) : (
+                        currentDisplayList.map(tx => (
+                            <div 
+                                key={tx.id} 
+                                onClick={() => toggleSelection(tx.id)}
+                                className={`p-4 md:px-6 md:py-5 flex items-center gap-4 cursor-pointer transition-colors group ${selectedTxIds.has(tx.id) ? 'bg-blue-50/30' : 'hover:bg-slate-50'}`}
+                            >
+                                <div className={`transition-colors ${selectedTxIds.has(tx.id) ? 'text-blue-600' : 'text-slate-300 group-hover:text-slate-400'}`}>
+                                    {selectedTxIds.has(tx.id) ? <CheckSquare size={24} /> : <Square size={24} />}
+                                </div>
+                                
+                                <div className="flex-1 min-w-0">
+                                    <h4 className="font-bold text-slate-800 truncate mb-1">
+                                        {tx.items.map(i => {
+                                            const mat = materials.find(m => m.id === i.materialId);
+                                            return mat ? `${mat.name} (${mat.spec})` : 'Unknown';
+                                        }).join(', ')}
+                                    </h4>
+                                    <div className="flex items-center gap-4 text-xs text-slate-500">
+                                        <span className="flex items-center gap-1 font-bold text-slate-400"><Calendar size={12}/> {new Date(tx.date).toLocaleDateString()}</span>
+                                        <span className="flex items-center gap-1"><Users size={12}/> {getSupplierName(tx.supplierId)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+            </div>
+        </div>
+      )}
+
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        onChange={handleFileUpload} 
+        accept="application/pdf" 
+        className="hidden" 
+      />
+    </div>
+  );
+};
+
+export default DocumentManagement;
