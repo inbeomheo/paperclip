@@ -244,12 +244,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
 
   const getTypeColor = (type: TransactionType) => {
       switch (type) {
-          case TransactionType.INBOUND: return 'text-green-600 bg-green-50 border-green-200';
-          case TransactionType.OUTBOUND: return 'text-orange-600 bg-orange-50 border-orange-200';
-          case TransactionType.ORDER: return 'text-blue-600 bg-blue-50 border-blue-200';
-          case TransactionType.TRANSFER: return 'text-purple-600 bg-purple-50 border-purple-200';
-          case TransactionType.RETURN: return 'text-cyan-600 bg-cyan-50 border-cyan-200';
-          default: return 'text-slate-600 bg-slate-50 border-slate-200';
+          case TransactionType.INBOUND: return 'text-green-600 bg-green-50 border-green-200 dark:text-green-400 dark:bg-green-900/20 dark:border-green-700';
+          case TransactionType.OUTBOUND: return 'text-orange-600 bg-orange-50 border-orange-200 dark:text-orange-400 dark:bg-orange-900/20 dark:border-orange-700';
+          case TransactionType.ORDER: return 'text-blue-600 bg-blue-50 border-blue-200 dark:text-blue-400 dark:bg-blue-900/20 dark:border-blue-700';
+          case TransactionType.TRANSFER: return 'text-purple-600 bg-purple-50 border-purple-200 dark:text-purple-400 dark:bg-purple-900/20 dark:border-purple-700';
+          case TransactionType.RETURN: return 'text-cyan-600 bg-cyan-50 border-cyan-200 dark:text-cyan-400 dark:bg-cyan-900/20 dark:border-cyan-700';
+          default: return 'text-slate-600 bg-slate-50 border-slate-200 dark:text-slate-400 dark:bg-slate-700/50 dark:border-slate-600';
       }
   };
 
@@ -517,18 +517,18 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
       return (
           <div className="flex flex-wrap gap-2 items-center mb-3 px-1">
               {filters.map((f, i) => (
-                  <span key={i} className="text-xs bg-brand-50 text-brand-700 px-2 py-1 rounded-full font-bold border border-brand-100 flex items-center gap-1">
+                  <span key={i} className="text-xs bg-brand-50 text-brand-700 px-2 py-1 rounded-full font-bold border border-brand-100 flex items-center gap-1 dark:bg-brand-900/20 dark:text-brand-300 dark:border-brand-700">
                       {f}
                   </span>
               ))}
-              <button 
+              <button
                 onClick={() => {
                     setDateRange({ start: '', end: '' });
                     setFilterType('ALL');
                     setSupplierFilter('ALL');
                     setSelectedDate(null);
                 }}
-                className="text-xs text-slate-400 hover:text-red-500 underline ml-1"
+                className="text-xs text-slate-400 hover:text-red-500 underline ml-1 dark:text-slate-500 dark:hover:text-red-400"
               >
                   초기화
               </button>
@@ -542,16 +542,16 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
     <div className="flex flex-col space-y-4 pb-20 md:pb-0 h-full relative" ref={listTopRef}>
       
       {/* ... (Top Controls & Calendar same as before) ... */}
-      <div className="flex flex-col gap-3 bg-white p-4 rounded-xl shadow-card border border-slate-300 sticky top-0 md:static z-20">
+      <div className="flex flex-col gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 sticky top-0 md:static z-20">
         <div className="flex justify-between items-center">
-            <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                <History className="text-slate-500" size={20} />
+            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <History className="text-slate-500 dark:text-slate-400" size={20} />
                 입출고 이력
             </h2>
             <div className="flex gap-2">
                 <button
                     onClick={() => setShowCalendar(!showCalendar)}
-                    className={`p-2 rounded-lg transition-colors border ${showCalendar ? 'bg-brand-50 text-brand-600 border-brand-200' : 'bg-white text-slate-500 border-slate-300 hover:bg-slate-50'}`}
+                    className={`p-2 rounded-lg transition-colors border ${showCalendar ? 'bg-brand-50 text-brand-600 border-brand-200 dark:bg-brand-900/20 dark:text-brand-400 dark:border-brand-700' : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
                     title={showCalendar ? "달력 접기" : "달력 보기"}
                 >
                     <CalendarDays size={20} />
@@ -560,11 +560,11 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
         </div>
 
         {showCalendar && (
-            <div className="border-t border-slate-200 pt-4">
-                <CalendarView 
-                    transactions={transactions} 
-                    selectedDate={selectedDate} 
-                    onSelectDate={(date) => { setSelectedDate(date); if(date) setShowCalendar(false); }} 
+            <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
+                <CalendarView
+                    transactions={transactions}
+                    selectedDate={selectedDate}
+                    onSelectDate={(date) => { setSelectedDate(date); if(date) setShowCalendar(false); }}
                     onClose={() => setShowCalendar(false)}
                     onAddTransaction={onAddTransaction}
                 />
@@ -573,11 +573,11 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
 
         <div className="flex gap-2">
             <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={18} />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                 <input
                     type="text"
                     placeholder="품목명, 현장명, 메모 검색..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all shadow-sm"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 dark:text-slate-100 dark:placeholder-slate-400 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all shadow-sm"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -585,7 +585,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
             {selectedTxIds.size > 0 && onDeleteTransactions && (
                 <button
                     onClick={handleBulkDeleteClick}
-                    className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-lg font-bold hover:bg-red-100 transition-colors whitespace-nowrap shadow-sm"
+                    className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg font-bold hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors whitespace-nowrap shadow-sm"
                 >
                     <Trash2 size={18} /> <span className="hidden sm:inline">삭제 ({selectedTxIds.size})</span>
                 </button>
@@ -595,129 +595,129 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
       </div>
 
       {/* --- Desktop Table View --- */}
-      <div className="hidden md:block bg-white rounded-xl shadow-card border border-slate-300 overflow-visible min-h-[400px] flex flex-col">
+      <div className="hidden md:block bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 overflow-visible min-h-[400px] flex flex-col">
         {/* ... (Table Header & Body Logic same as before) ... */}
         {/* Update only the image button rendering */}
         <div className="overflow-visible flex-1">
             <table className="w-full text-left border-collapse table-fixed">
-                <thead className="bg-slate-50/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300">
+                <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
                     <tr>
-                        <th className="p-4 w-12 text-center text-xs font-bold text-slate-500 uppercase tracking-wider border-r border-slate-200">
-                            <button onClick={toggleSelectAll} className="text-slate-400 hover:text-brand-600">
-                                {selectedTxIds.size > 0 && selectedTxIds.size === filteredTransactions.length ? <CheckSquare size={18} className="text-brand-600"/> : <Square size={18} />}
+                        <th className="p-4 w-12 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-600">
+                            <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
+                                {selectedTxIds.size > 0 && selectedTxIds.size === filteredTransactions.length ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400"/> : <Square size={18} />}
                             </button>
                         </th>
-                        <th className="p-4 w-40 relative group border-r border-slate-200">
-                            <button onClick={() => handleHeaderClick('date')} className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider hover:text-brand-600 ${activeHeaderMenu === 'date' || dateRange.start ? 'text-brand-600' : 'text-slate-500'}`}>
+                        <th className="p-4 w-40 relative group border-r border-slate-200 dark:border-slate-600">
+                            <button onClick={() => handleHeaderClick('date')} className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider hover:text-brand-600 dark:hover:text-brand-400 ${activeHeaderMenu === 'date' || dateRange.start ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`}>
                                 날짜 <ChevronDown size={14} className={`transition-transform ${activeHeaderMenu === 'date' ? 'rotate-180' : ''}`} />
                             </button>
                             {/* ... Date Menu ... */}
                         </th>
-                        <th className="p-4 w-32 relative border-r border-slate-200">구분</th>
-                        <th className="p-4 w-auto relative border-r border-slate-200">품목 내역</th>
-                        <th className="p-4 w-48 relative border-r border-slate-200">상세 정보</th>
-                        <th className="p-4 w-28 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">관리</th>
+                        <th className="p-4 w-32 relative border-r border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">구분</th>
+                        <th className="p-4 w-auto relative border-r border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">품목 내역</th>
+                        <th className="p-4 w-48 relative border-r border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">상세 정보</th>
+                        <th className="p-4 w-28 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">관리</th>
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                     {paginatedTransactions.map((tx) => {
                         const isSelected = selectedTxIds.has(tx.id);
                         const isExpanded = expandedItems.has(tx.id);
                         const visibleItems = isExpanded ? tx.items : tx.items.slice(0, 3);
                         const remainingCount = tx.items.length - 3;
                         const isEditingNote = editingNoteId === tx.id;
-                        
+
                         // Check for images
                         const hasImages = !!tx.imageUrl || (tx.metadata?.additionalImages && tx.metadata.additionalImages.length > 0);
                         const imageCount = (tx.imageUrl ? 1 : 0) + (tx.metadata?.additionalImages?.length || 0);
 
                         return (
-                            <tr key={tx.id} className={`group hover:bg-slate-50 transition-colors bg-white ${isSelected ? 'bg-brand-50/30' : ''}`} onClick={() => !isEditingNote && toggleSelection(tx.id)}>
+                            <tr key={tx.id} className={`group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 ${isSelected ? 'bg-brand-50/30 dark:bg-brand-900/20' : ''}`} onClick={() => !isEditingNote && toggleSelection(tx.id)}>
                                 {/* ... Checkbox & Date & Type & Items columns ... */}
-                                <td className="p-4 text-center align-middle border-r border-slate-100" onClick={(e) => { e.stopPropagation(); !isEditingNote && toggleSelection(tx.id); }}>
-                                    <button className="text-slate-400 hover:text-brand-600">
-                                        {isSelected ? <CheckSquare size={18} className="text-brand-600"/> : <Square size={18} />}
+                                <td className="p-4 text-center align-middle border-r border-slate-100 dark:border-slate-700" onClick={(e) => { e.stopPropagation(); !isEditingNote && toggleSelection(tx.id); }}>
+                                    <button className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
+                                        {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400"/> : <Square size={18} />}
                                     </button>
                                 </td>
-                                <td className="p-4 align-middle whitespace-nowrap border-r border-slate-100">
-                                    <div className="font-bold text-slate-800 text-sm mb-0.5">{formatDate(tx.date)}</div>
-                                    <div className="text-xs text-slate-400">{formatTime(tx.date)}</div>
+                                <td className="p-4 align-middle whitespace-nowrap border-r border-slate-100 dark:border-slate-700">
+                                    <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-0.5">{formatDate(tx.date)}</div>
+                                    <div className="text-xs text-slate-400 dark:text-slate-500">{formatTime(tx.date)}</div>
                                 </td>
-                                <td className="p-4 align-middle border-r border-slate-100">
+                                <td className="p-4 align-middle border-r border-slate-100 dark:border-slate-700">
                                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shadow-sm ${getTypeColor(tx.type)}`}>
                                         {getTypeIcon(tx.type)} {tx.type}
                                     </span>
                                 </td>
-                                <td className="p-4 align-top py-4 border-r border-slate-100">
+                                <td className="p-4 align-top py-4 border-r border-slate-100 dark:border-slate-700">
                                     {/* ... Items Rendering ... */}
                                     <div className="space-y-1">
                                         {visibleItems.map((item, i) => (
-                                            <div key={i} className="flex justify-between items-center text-sm text-slate-700 py-0.5">
+                                            <div key={i} className="flex justify-between items-center text-sm text-slate-700 dark:text-slate-300 py-0.5">
                                                 <div className="flex items-center gap-2 overflow-hidden">
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0"></span>
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0"></span>
                                                     <div className="truncate flex items-baseline gap-1.5">
-                                                        <span className={`font-medium ${i===0?'text-slate-800':'text-slate-700'}`}>{getMaterialName(item.materialId)}</span>
-                                                        <span className="text-xs text-slate-400 font-mono hidden sm:inline">{getMaterialSpec(item.materialId)}</span>
+                                                        <span className={`font-medium ${i===0?'text-slate-800 dark:text-slate-100':'text-slate-700 dark:text-slate-300'}`}>{getMaterialName(item.materialId)}</span>
+                                                        <span className="text-xs text-slate-400 dark:text-slate-500 font-mono hidden sm:inline">{getMaterialSpec(item.materialId)}</span>
                                                     </div>
                                                 </div>
-                                                <div className="flex items-center gap-1 shrink-0 ml-4 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100">
-                                                    <span className="font-bold text-slate-900">{item.quantity.toLocaleString()}</span> 
-                                                    <span className="text-xs text-slate-400">{materials.find(m=>m.id===item.materialId)?.unit}</span>
+                                                <div className="flex items-center gap-1 shrink-0 ml-4 bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-100 dark:border-slate-600">
+                                                    <span className="font-bold text-slate-900 dark:text-slate-100">{item.quantity.toLocaleString()}</span>
+                                                    <span className="text-xs text-slate-400 dark:text-slate-500">{materials.find(m=>m.id===item.materialId)?.unit}</span>
                                                 </div>
                                             </div>
                                         ))}
-                                        {remainingCount > 0 && <button onClick={(e) => { e.stopPropagation(); toggleExpand(tx.id); }} className="text-xs text-slate-400 pl-3.5 hover:text-blue-600 hover:underline flex items-center gap-1 transition-colors mt-1">{isExpanded ? '접기' : `+${remainingCount}개 품목 더보기`}</button>}
+                                        {remainingCount > 0 && <button onClick={(e) => { e.stopPropagation(); toggleExpand(tx.id); }} className="text-xs text-slate-400 dark:text-slate-500 pl-3.5 hover:text-blue-600 dark:hover:text-blue-400 hover:underline flex items-center gap-1 transition-colors mt-1">{isExpanded ? '접기' : `+${remainingCount}개 품목 더보기`}</button>}
                                     </div>
-                                    <div className="mt-2 text-xs text-slate-500 p-2 rounded border border-transparent hover:border-slate-100 hover:bg-slate-50 transition-colors group/note" onClick={(e) => e.stopPropagation()}>
+                                    <div className="mt-2 text-xs text-slate-500 dark:text-slate-400 p-2 rounded border border-transparent hover:border-slate-100 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group/note" onClick={(e) => e.stopPropagation()}>
                                         {isEditingNote ? (
                                             <div className="flex items-center gap-2 animate-fade-in">
-                                                <input type="text" value={editNoteContent} onChange={(e) => setEditNoteContent(e.target.value)} className="w-full border border-blue-300 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-blue-500 bg-white" autoFocus onKeyDown={(e) => { if (e.key === 'Enter') saveEditNote(e, tx.id); if (e.key === 'Escape') cancelEditNote(); }} />
-                                                <button onClick={() => saveEditNote(tx.id)} className="p-1 bg-blue-100 text-blue-600 rounded hover:bg-blue-200"><CheckCircle2 size={14} /></button>
-                                                <button onClick={cancelEditNote} className="p-1 bg-slate-100 text-slate-600 rounded hover:bg-slate-200"><X size={14} /></button>
+                                                <input type="text" value={editNoteContent} onChange={(e) => setEditNoteContent(e.target.value)} className="w-full border border-blue-300 dark:border-blue-600 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-slate-100" autoFocus onKeyDown={(e) => { if (e.key === 'Enter') saveEditNote(e, tx.id); if (e.key === 'Escape') cancelEditNote(); }} />
+                                                <button onClick={() => saveEditNote(tx.id)} className="p-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded hover:bg-blue-200 dark:hover:bg-blue-900/50"><CheckCircle2 size={14} /></button>
+                                                <button onClick={cancelEditNote} className="p-1 bg-slate-100 dark:bg-slate-600 text-slate-600 dark:text-slate-300 rounded hover:bg-slate-200 dark:hover:bg-slate-500"><X size={14} /></button>
                                             </div>
                                         ) : (
                                             <div className="flex items-start gap-1 cursor-pointer" onClick={() => onUpdateTransaction && startEditNote(tx)}>
                                                 <span className="not-italic shrink-0">📝</span>
                                                 <span className={`break-all flex-1 ${!tx.note && 'opacity-50 italic'}`}>{tx.note || '메모 없음 (클릭하여 추가)'}</span>
-                                                {onUpdateTransaction && <Edit2 size={12} className="opacity-0 group-hover/note:opacity-100 text-slate-400 transition-opacity shrink-0 ml-1" />}
+                                                {onUpdateTransaction && <Edit2 size={12} className="opacity-0 group-hover/note:opacity-100 text-slate-400 dark:text-slate-500 transition-opacity shrink-0 ml-1" />}
                                             </div>
                                         )}
                                     </div>
                                 </td>
-                                <td className="p-4 align-middle border-r border-slate-100">
+                                <td className="p-4 align-middle border-r border-slate-100 dark:border-slate-700">
                                     {/* ... Info Badges ... */}
                                     <div className="flex flex-col gap-1.5">
                                         {(tx.projectName || tx.targetLocation || tx.supplierId) ? (
                                             <>
-                                                {tx.projectName && <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-white border border-slate-200 px-2 py-1 rounded w-fit"><HardHat size={12} className="text-orange-500 shrink-0"/><span className="truncate max-w-[120px]">{tx.projectName}</span></div>}
-                                                {tx.targetLocation && <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-white border border-slate-200 px-2 py-1 rounded w-fit"><MapPin size={12} className="text-purple-500 shrink-0"/><span className="truncate max-w-[120px]">{tx.targetLocation}</span></div>}
-                                                {tx.supplierId && <div className="flex items-center gap-1.5 text-xs text-slate-600 bg-white border border-slate-200 px-2 py-1 rounded w-fit"><Users size={12} className="text-blue-500 shrink-0"/><span className="truncate max-w-[120px]">{getSupplierName(tx.supplierId)}</span></div>}
+                                                {tx.projectName && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><HardHat size={12} className="text-orange-500 dark:text-orange-400 shrink-0"/><span className="truncate max-w-[120px]">{tx.projectName}</span></div>}
+                                                {tx.targetLocation && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><MapPin size={12} className="text-purple-500 dark:text-purple-400 shrink-0"/><span className="truncate max-w-[120px]">{tx.targetLocation}</span></div>}
+                                                {tx.supplierId && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><Users size={12} className="text-blue-500 dark:text-blue-400 shrink-0"/><span className="truncate max-w-[120px]">{getSupplierName(tx.supplierId)}</span></div>}
                                             </>
-                                        ) : <span className="text-xs text-slate-300">-</span>}
+                                        ) : <span className="text-xs text-slate-300 dark:text-slate-600">-</span>}
                                     </div>
                                 </td>
                                 <td className="p-4 align-middle text-center w-28" onClick={(e) => e.stopPropagation()}>
                                     <div className="flex items-center justify-center gap-1">
                                         {hasImages ? (
-                                            <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors border border-transparent hover:border-blue-100 relative group/btn" title="사진 보기">
+                                            <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors border border-transparent hover:border-blue-100 dark:hover:border-blue-700 relative group/btn" title="사진 보기">
                                                 <ImageIcon size={16} />
                                                 {imageCount > 1 && <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-sm">{imageCount}</span>}
                                             </button>
                                         ) : (
                                             onUpdateTransaction && (
-                                                <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-slate-300 hover:text-slate-500 hover:bg-slate-50 rounded-lg transition-colors border border-transparent hover:border-slate-200" title="사진 추가">
+                                                <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="사진 추가">
                                                     <Camera size={16} />
                                                 </button>
                                             )
                                         )}
                                         {tx.documentUrl ? (
-                                            <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100" title="성적서 보기"><FileText size={16} /></button>
+                                            <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors border border-transparent hover:border-red-100 dark:hover:border-red-700" title="성적서 보기"><FileText size={16} /></button>
                                         ) : (
                                             onUpdateTransaction && (
-                                                <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-slate-300 hover:text-slate-500 hover:bg-slate-50 rounded-lg transition-colors border border-transparent hover:border-slate-200" title="성적서 추가"><FileText size={16} /></button>
+                                                <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="성적서 추가"><FileText size={16} /></button>
                                             )
                                         )}
-                                        <button onClick={(e) => toggleActionMenu(e, tx.id)} className="p-1.5 rounded-lg transition-colors border border-transparent text-slate-400 hover:text-slate-700 hover:bg-slate-50 hover:border-slate-200"><MoreHorizontal size={16} /></button>
+                                        <button onClick={(e) => toggleActionMenu(e, tx.id)} className="p-1.5 rounded-lg transition-colors border border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-200 dark:hover:border-slate-600"><MoreHorizontal size={16} /></button>
                                     </div>
                                 </td>
                             </tr>
@@ -733,29 +733,29 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
           {paginatedTransactions.map((tx) => {
               const hasImages = !!tx.imageUrl || (tx.metadata?.additionalImages && tx.metadata.additionalImages.length > 0);
               const imageCount = (tx.imageUrl ? 1 : 0) + (tx.metadata?.additionalImages?.length || 0);
-              
+
               return (
-                  <div key={tx.id} className="bg-white p-4 rounded-xl shadow-sm border border-slate-300 flex flex-col gap-3 relative overflow-hidden" onClick={() => toggleExpand(tx.id)}>
+                  <div key={tx.id} className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-300 dark:border-slate-700 flex flex-col gap-3 relative overflow-hidden" onClick={() => toggleExpand(tx.id)}>
                       {/* ... (Mobile card rendering - update image button) ... */}
                       <div className="flex justify-between items-start pl-2">
                           <div className="flex flex-col gap-1">
                               {/* ... date and type ... */}
-                              <span className="text-xs font-bold text-slate-400 flex items-center gap-1">{formatDate(tx.date)} {new Date(tx.date).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
+                              <span className="text-xs font-bold text-slate-400 dark:text-slate-500 flex items-center gap-1">{formatDate(tx.date)} {new Date(tx.date).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
                               <div className="flex items-center gap-2"><span className={`text-xs font-bold px-2 py-0.5 rounded border ${getTypeColor(tx.type)}`}>{tx.type}</span></div>
                           </div>
-                          
+
                           <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                              {tx.documentUrl ? <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-2 bg-red-50 text-red-500 rounded-lg"><FileText size={16}/></button> : onUpdateTransaction && <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-2 bg-slate-50 text-slate-400 rounded-lg"><FileText size={16}/></button>}
-                              
+                              {tx.documentUrl ? <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-2 bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 rounded-lg"><FileText size={16}/></button> : onUpdateTransaction && <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-2 bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-500 rounded-lg"><FileText size={16}/></button>}
+
                               {hasImages ? (
-                                  <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-2 bg-slate-50 text-blue-500 rounded-lg relative">
+                                  <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-2 bg-slate-50 dark:bg-slate-700 text-blue-500 dark:text-blue-400 rounded-lg relative">
                                       <ImageIcon size={16}/>
                                       {imageCount > 1 && <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-sm">{imageCount}</span>}
                                   </button>
                               ) : (
-                                  onUpdateTransaction && <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-2 bg-slate-50 text-slate-400 rounded-lg"><Camera size={16}/></button>
+                                  onUpdateTransaction && <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-2 bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-500 rounded-lg"><Camera size={16}/></button>
                               )}
-                              <button onClick={(e) => toggleActionMenu(e, tx.id)} className="p-2 bg-slate-100 text-slate-500 rounded-lg"><MoreHorizontal size={16}/></button>
+                              <button onClick={(e) => toggleActionMenu(e, tx.id)} className="p-2 bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-400 rounded-lg"><MoreHorizontal size={16}/></button>
                           </div>
                       </div>
                       {/* ... items ... */}
@@ -775,12 +775,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                     (() => {
                         const currentUrl = activeAttachment.images[activeAttachment.currentIdx];
                         const isPdf = currentUrl.toLowerCase().includes('.pdf') || currentUrl.startsWith('data:application/pdf');
-                        
+
                         return isPdf ? (
-                            <div className="w-full h-full bg-slate-100 rounded-lg overflow-hidden flex flex-col relative">
+                            <div className="w-full h-full bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex flex-col relative">
                                 <iframe src={currentUrl} className="w-full h-full min-h-[60vh] border-0 relative z-10" title="PDF Viewer" />
                                 <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20">
-                                     <button onClick={() => openDocument(currentUrl)} className="bg-white/90 backdrop-blur text-slate-800 px-4 py-2 rounded-full shadow-lg border border-slate-200 text-xs font-bold flex items-center gap-2 hover:bg-white transition-colors"><ExternalLink size={14} /> PDF 원본 열기</button>
+                                     <button onClick={() => openDocument(currentUrl)} className="bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-800 dark:text-slate-100 px-4 py-2 rounded-full shadow-lg border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-2 hover:bg-white dark:hover:bg-slate-700 transition-colors"><ExternalLink size={14} /> PDF 원본 열기</button>
                                 </div>
                             </div>
                         ) : (
@@ -835,10 +835,10 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                         <button
                             key={idx}
                             onClick={() => setActiveAttachment(prev => prev ? ({ ...prev, currentIdx: idx }) : null)}
-                            className={`w-12 h-12 rounded-lg border-2 overflow-hidden flex-shrink-0 transition-all ${idx === activeAttachment.currentIdx ? 'border-blue-500 scale-110' : 'border-transparent opacity-50 hover:opacity-100'}`}
+                            className={`w-12 h-12 rounded-lg border-2 overflow-hidden flex-shrink-0 transition-all ${idx === activeAttachment.currentIdx ? 'border-blue-500 dark:border-blue-400 scale-110' : 'border-transparent opacity-50 hover:opacity-100'}`}
                         >
                             {(img.toLowerCase().includes('.pdf') || img.startsWith('data:application/pdf')) ? (
-                                <div className="w-full h-full bg-slate-800 flex items-center justify-center text-red-400"><FileText size={20} /></div>
+                                <div className="w-full h-full bg-slate-800 dark:bg-slate-900 flex items-center justify-center text-red-400"><FileText size={20} /></div>
                             ) : (
                                 <img src={img} alt={`thumb-${idx}`} className="w-full h-full object-cover" />
                             )}
@@ -903,20 +903,20 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
       {activeActionMenuId && activeTx && menuPosition && createPortal(
         <>
             <div className="fixed inset-0 z-[60]" onClick={() => setActiveActionMenuId(null)}></div>
-            <div ref={actionMenuRef} className="fixed bg-white rounded-xl shadow-xl border border-slate-200 z-[70] w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5" style={{ top: menuPosition.top, right: menuPosition.right }} onClick={(e) => e.stopPropagation()}>
-                <div className="bg-slate-50/50 px-4 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">작업</div>
-                <button onClick={() => { setSelectedReceiptTransaction(activeTx); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors">
-                    <Printer size={14} className="text-slate-500" /> 인쇄 (명세서/발주서)
+            <div ref={actionMenuRef} className="fixed bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-[70] w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5 dark:ring-white/5" style={{ top: menuPosition.top, right: menuPosition.right }} onClick={(e) => e.stopPropagation()}>
+                <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">작업</div>
+                <button onClick={() => { setSelectedReceiptTransaction(activeTx); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-3 transition-colors">
+                    <Printer size={14} className="text-slate-500 dark:text-slate-400" /> 인쇄 (명세서/발주서)
                 </button>
                 {onEditTransaction && (
-                    <button onClick={() => { onEditTransaction(activeTx); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-3 transition-colors">
-                        <PenTool size={14} className="text-blue-500" /> 수정 (재입력)
+                    <button onClick={() => { onEditTransaction(activeTx); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-3 transition-colors">
+                        <PenTool size={14} className="text-blue-500 dark:text-blue-400" /> 수정 (재입력)
                     </button>
                 )}
                 {onDeleteTransaction && (
-                    <div className="border-t border-slate-100 mt-1">
-                        <button onClick={() => handleRowDeleteClick(activeTx.id)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 flex items-center gap-3 transition-colors">
-                            <Trash2 size={14} className="text-red-500" /> 삭제
+                    <div className="border-t border-slate-100 dark:border-slate-700 mt-1">
+                        <button onClick={() => handleRowDeleteClick(activeTx.id)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-3 transition-colors">
+                            <Trash2 size={14} className="text-red-500 dark:text-red-400" /> 삭제
                         </button>
                     </div>
                 )}

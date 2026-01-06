@@ -359,9 +359,9 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       const diff = Date.now() - new Date(dateStr).getTime();
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       
-      if (days === 0) return <span className="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-bold border border-blue-100 whitespace-nowrap">Today</span>;
-      if (days > 7) return <span className="text-[10px] bg-red-50 text-red-600 px-1.5 py-0.5 rounded font-bold border border-red-100 flex items-center gap-0.5 whitespace-nowrap"><AlertCircle size={10}/> D+{days}</span>;
-      return <span className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-bold border border-slate-200 whitespace-nowrap">D+{days}</span>;
+      if (days === 0) return <span className="text-[10px] bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded font-bold border border-blue-100 dark:border-blue-800 whitespace-nowrap">Today</span>;
+      if (days > 7) return <span className="text-[10px] bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 px-1.5 py-0.5 rounded font-bold border border-red-100 dark:border-red-800 flex items-center gap-0.5 whitespace-nowrap"><AlertCircle size={10}/> D+{days}</span>;
+      return <span className="text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded font-bold border border-slate-200 dark:border-slate-600 whitespace-nowrap">D+{days}</span>;
   };
 
   // ... (Attachment & Zoom Logic omitted as not relevant to change, but kept structure) ...
@@ -388,22 +388,22 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                      }
 
                      return (
-                        <button 
+                        <button
                             key={type}
                             onClick={() => setActiveTab(type as OrderTab)}
                             className={`p-4 rounded-xl shadow-sm border relative overflow-hidden group text-left transition-all min-w-0 ${
-                                activeTab === type 
-                                ? type === 'all' ? 'bg-slate-800 text-white ring-1 ring-slate-700' : `bg-${color}-50 border-${color}-200 ring-1 ring-${color}-200`
-                                : type === 'all' ? 'bg-white border-slate-200' : `bg-white border-${color}-100 hover:border-${color}-200`
+                                activeTab === type
+                                ? type === 'all' ? 'bg-slate-800 dark:bg-slate-700 text-white ring-1 ring-slate-700 dark:ring-slate-600' : `bg-${color}-50 dark:bg-${color}-900/20 border-${color}-200 dark:border-${color}-700 ring-1 ring-${color}-200 dark:ring-${color}-700`
+                                : type === 'all' ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' : `bg-white dark:bg-slate-800 border-${color}-100 dark:border-${color}-800 hover:border-${color}-200 dark:hover:border-${color}-700`
                             }`}
                         >
                             <div className="absolute right-0 top-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">{icon}</div>
                             <div className="relative z-10 flex flex-col h-full justify-between">
                                 <div>
-                                    <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${activeTab === type && type === 'all' ? 'text-slate-300' : `text-${type === 'all' || type === 'cancelled' ? 'slate' : color}-600`}`}>{title}</p>
-                                    <h3 className={`text-2xl font-black ${activeTab === type && type === 'all' ? 'text-white' : 'text-slate-800'}`}>{count} <span className="text-sm font-normal text-slate-400">건</span></h3>
+                                    <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${activeTab === type && type === 'all' ? 'text-slate-300' : `text-${type === 'all' || type === 'cancelled' ? 'slate' : color}-600 dark:text-${type === 'all' || type === 'cancelled' ? 'slate' : color}-400`}`}>{title}</p>
+                                    <h3 className={`text-2xl font-black ${activeTab === type && type === 'all' ? 'text-white' : 'text-slate-800 dark:text-slate-100'}`}>{count} <span className="text-sm font-normal text-slate-400 dark:text-slate-500">건</span></h3>
                                 </div>
-                                <div className={`mt-2 text-xs font-medium ${activeTab === type && type === 'all' ? 'text-slate-400' : 'text-slate-500'}`}>{subtitle}</div>
+                                <div className={`mt-2 text-xs font-medium ${activeTab === type && type === 'all' ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>{subtitle}</div>
                             </div>
                         </button>
                      );
@@ -411,8 +411,8 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
              </div>
           </div>
 
-          <div className="hidden lg:flex bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex-col justify-center min-h-[160px] min-w-0">
-              <h3 className="text-xs font-bold text-slate-500 mb-2 flex items-center gap-1 uppercase tracking-wider">
+          <div className="hidden lg:flex bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex-col justify-center min-h-[160px] min-w-0">
+              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1 uppercase tracking-wider">
                   <PieChartIcon size={14} /> 상태 분포
               </h3>
               <div ref={chartContainerRef} className="h-32 w-full relative min-w-0" style={{ minHeight: '128px' }}>
@@ -437,7 +437,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                           </PieChart>
                       </ResponsiveContainer>
                   ) : (
-                      <div className="absolute inset-0 flex items-center justify-center text-slate-300 text-xs">
+                      <div className="absolute inset-0 flex items-center justify-center text-slate-300 dark:text-slate-600 text-xs">
                          {orderStats.total === 0 ? '데이터 없음' : <Loader2 className="animate-spin" size={20} />}
                       </div>
                   )}
@@ -446,39 +446,39 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       </div>
 
       {/* 2. Toolbar & Tabs */}
-      <div className="sticky top-[60px] md:static z-20 bg-slate-50 py-2 md:py-0 space-y-3">
-          <div className="hidden md:flex p-1 bg-slate-200/50 rounded-xl overflow-x-auto no-scrollbar">
-              <button onClick={() => setActiveTab('active')} className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'active' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Clock size={16} /> 진행 중 ({orderStats.active})</button>
-              <button onClick={() => setActiveTab('completed')} className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'completed' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><CheckCircle size={16} /> 완료됨 ({orderStats.completed})</button>
-              <button onClick={() => setActiveTab('cancelled')} className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'cancelled' ? 'bg-white text-slate-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Ban size={16} /> 취소됨 ({orderStats.cancelled})</button>
-              <button onClick={() => setActiveTab('all')} className={`flex-1 min-w-[80px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Layers size={16} /> 전체</button>
+      <div className="sticky top-[60px] md:static z-20 bg-slate-50 dark:bg-slate-900 py-2 md:py-0 space-y-3">
+          <div className="hidden md:flex p-1 bg-slate-200/50 dark:bg-slate-700/50 rounded-xl overflow-x-auto no-scrollbar">
+              <button onClick={() => setActiveTab('active')} className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'active' ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'}`}><Clock size={16} /> 진행 중 ({orderStats.active})</button>
+              <button onClick={() => setActiveTab('completed')} className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'completed' ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'}`}><CheckCircle size={16} /> 완료됨 ({orderStats.completed})</button>
+              <button onClick={() => setActiveTab('cancelled')} className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'cancelled' ? 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'}`}><Ban size={16} /> 취소됨 ({orderStats.cancelled})</button>
+              <button onClick={() => setActiveTab('all')} className={`flex-1 min-w-[80px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'all' ? 'bg-slate-800 dark:bg-slate-600 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'}`}><Layers size={16} /> 전체</button>
           </div>
 
           <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
               <div className="flex items-center gap-2 w-full md:w-auto">
                 <div className="relative flex-1 md:w-96">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={16} />
-                    <input 
-                        type="text" 
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500" size={16} />
+                    <input
+                        type="text"
                         placeholder="거래처, 품목명, 메모 검색..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none shadow-sm bg-white"
+                        className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500 outline-none shadow-sm bg-white dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500"
                     />
                 </div>
               </div>
 
               <div className="hidden md:flex items-center gap-2 w-full md:w-auto justify-end">
-                  <div className="bg-white border border-slate-300 rounded-lg p-1 flex items-center shadow-sm">
-                      <button onClick={() => setItemViewFilter('all')} className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1 ${itemViewFilter === 'all' ? 'bg-slate-100 text-slate-800' : 'text-slate-400 hover:text-slate-600'}`}>
-                          <CheckSquare size={14} className={itemViewFilter === 'all' ? 'text-slate-800' : ''} /> 전체
+                  <div className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg p-1 flex items-center shadow-sm">
+                      <button onClick={() => setItemViewFilter('all')} className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1 ${itemViewFilter === 'all' ? 'bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                          <CheckSquare size={14} className={itemViewFilter === 'all' ? 'text-slate-800 dark:text-slate-100' : ''} /> 전체
                       </button>
-                      <button onClick={() => setItemViewFilter('pending')} className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1 ${itemViewFilter === 'pending' ? 'bg-red-50 text-red-600' : 'text-slate-400 hover:text-slate-600'}`}>
-                          <Square size={14} className={itemViewFilter === 'pending' ? 'text-red-600' : ''} /> 미입고
+                      <button onClick={() => setItemViewFilter('pending')} className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center gap-1 ${itemViewFilter === 'pending' ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}>
+                          <Square size={14} className={itemViewFilter === 'pending' ? 'text-red-600 dark:text-red-400' : ''} /> 미입고
                       </button>
-                      <div className="w-px h-3 bg-slate-200 mx-1"></div>
-                      <button onClick={() => setViewMode('table')} className={`p-1.5 rounded-md transition-all ${viewMode === 'table' ? 'bg-slate-100 text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}><List size={18} /></button>
-                      <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-slate-100 text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}><LayoutGrid size={18} /></button>
+                      <div className="w-px h-3 bg-slate-200 dark:bg-slate-600 mx-1"></div>
+                      <button onClick={() => setViewMode('table')} className={`p-1.5 rounded-md transition-all ${viewMode === 'table' ? 'bg-slate-100 dark:bg-slate-700 text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}><List size={18} /></button>
+                      <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-slate-100 dark:bg-slate-700 text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}><LayoutGrid size={18} /></button>
                   </div>
               </div>
           </div>
@@ -488,12 +488,12 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       {/* ... (Orders List Rendering - No major changes, just ensure props are passed) ... */}
       {/* ... (Copy from previous file but ensure handlers use correct context) ... */}
       {filteredOrders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 bg-white rounded-2xl border border-dashed border-slate-200">
-          <div className="bg-slate-50 p-4 rounded-full mb-4">
-            <PackageCheck size={40} className="text-slate-300" />
+        <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
+          <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-full mb-4">
+            <PackageCheck size={40} className="text-slate-300 dark:text-slate-600" />
           </div>
-          <h3 className="text-lg font-medium text-slate-600">발주 내역이 없습니다</h3>
-          <p className="text-slate-400 text-sm mt-1">{searchTerm ? '검색 조건을 변경해보세요.' : '새로운 발주를 등록해보세요.'}</p>
+          <h3 className="text-lg font-medium text-slate-600 dark:text-slate-300">발주 내역이 없습니다</h3>
+          <p className="text-slate-400 dark:text-slate-500 text-sm mt-1">{searchTerm ? '검색 조건을 변경해보세요.' : '새로운 발주를 등록해보세요.'}</p>
         </div>
       ) : (
         <>
@@ -527,72 +527,72 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                 const visibleItems = isExpanded ? displayItems : displayItems.slice(0, 3);
                 const remainingCount = displayItems.length - 3;
 
-                let statusBadgeClass = 'bg-slate-100 text-slate-500 border-slate-300';
+                let statusBadgeClass = 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600';
                 let statusText = '취소됨';
-                let statusColorClass = 'border-slate-300';
+                let statusColorClass = 'border-slate-300 dark:border-slate-600';
 
                 if (order.status === 'PENDING' || !order.status) {
-                    statusColorClass = 'border-blue-400';
+                    statusColorClass = 'border-blue-400 dark:border-blue-500';
                     statusText = '입고 대기';
-                    statusBadgeClass = 'bg-blue-50 text-blue-700 border-blue-200';
+                    statusBadgeClass = 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800';
                 } else if (order.status === 'PARTIAL') {
-                    statusColorClass = 'border-orange-400';
+                    statusColorClass = 'border-orange-400 dark:border-orange-500';
                     statusText = '입고 진행';
-                    statusBadgeClass = 'bg-orange-50 text-orange-700 border-orange-200';
+                    statusBadgeClass = 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800';
                 } else if (order.status === 'COMPLETED') {
-                    statusColorClass = 'border-emerald-400';
+                    statusColorClass = 'border-emerald-400 dark:border-emerald-500';
                     statusText = '완료됨';
-                    statusBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    statusBadgeClass = 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800';
                 }
 
                 return (
-                <div key={order.id} onClick={(e) => toggleOrderExpand(order.id)} className={`bg-white rounded-xl shadow-card hover:shadow-float transition-all flex flex-col group relative overflow-hidden cursor-pointer md:cursor-default border-t-4 ${statusColorClass}`}>
-                    <div className="p-4 md:p-5 border-b border-slate-200 relative z-10">
+                <div key={order.id} onClick={(e) => toggleOrderExpand(order.id)} className={`bg-white dark:bg-slate-800 rounded-xl shadow-card hover:shadow-float transition-all flex flex-col group relative overflow-hidden cursor-pointer md:cursor-default border-t-4 ${statusColorClass}`}>
+                    <div className="p-4 md:p-5 border-b border-slate-200 dark:border-slate-700 relative z-10">
                         <div className="flex items-center justify-between mb-2">
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${statusBadgeClass}`}>{statusText}</span>
                             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                                 {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
-                                    <button onClick={(e) => { e.stopPropagation(); setHistoryOrder(order); }} className="p-1 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded transition-colors" title="입고 이력 및 수정"><RotateCcw size={14} /></button>
+                                    <button onClick={(e) => { e.stopPropagation(); setHistoryOrder(order); }} className="p-1 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded transition-colors" title="입고 이력 및 수정"><RotateCcw size={14} /></button>
                                 )}
-                                <button onClick={(e) => { e.stopPropagation(); setSelectedReceiptTransaction(order); }} className="p-1 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded transition-colors"><Printer size={14} /></button>
-                                {onDelete && <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded transition-colors"><Trash2 size={14} /></button>}
+                                <button onClick={(e) => { e.stopPropagation(); setSelectedReceiptTransaction(order); }} className="p-1 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded transition-colors"><Printer size={14} /></button>
+                                {onDelete && <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1 text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"><Trash2 size={14} /></button>}
                                 {getDayDiffBadge(order.date)}
                             </div>
                         </div>
-                        <h4 className="font-bold text-slate-800 text-lg leading-tight mb-2 truncate">{supplierName || '거래처 미지정'}</h4>
-                        <div className="flex items-center gap-2 text-xs text-slate-500"><Calendar size={12} />{new Date(order.date).toLocaleDateString()}</div>
+                        <h4 className="font-bold text-slate-800 dark:text-slate-100 text-lg leading-tight mb-2 truncate">{supplierName || '거래처 미지정'}</h4>
+                        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Calendar size={12} />{new Date(order.date).toLocaleDateString()}</div>
                     </div>
                     
                     <div className={`p-4 flex-1 flex flex-col ${!isExpanded ? 'hidden md:flex' : 'flex'}`}>
                         {/* ... Items rendering ... */}
-                        <div className="space-y-1 bg-slate-50/50 rounded-lg p-2 flex-1 border border-slate-200">
+                        <div className="space-y-1 bg-slate-50/50 dark:bg-slate-700/50 rounded-lg p-2 flex-1 border border-slate-200 dark:border-slate-600">
                             {displayItems.length === 0 && (
-                                <div className="text-center text-xs text-slate-400 py-4">표시할 품목이 없습니다.</div>
+                                <div className="text-center text-xs text-slate-400 dark:text-slate-500 py-4">표시할 품목이 없습니다.</div>
                             )}
                             {visibleItems.map((item, idx) => {
                                 const received = item.receivedQuantity || 0;
                                 const isCompleted = received >= item.quantity;
                                 return (
-                                <div key={idx} className={`flex justify-between items-center text-xs py-1.5 px-2 rounded transition-colors ${isCompleted ? 'bg-slate-100 text-slate-400' : 'text-slate-700'}`}>
+                                <div key={idx} className={`flex justify-between items-center text-xs py-1.5 px-2 rounded transition-colors ${isCompleted ? 'bg-slate-100 dark:bg-slate-600/50 text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300'}`}>
                                     <div className="flex items-center gap-2 flex-1 mr-2 min-w-0">
-                                        {isCompleted && <Check size={12} className="text-slate-400 shrink-0"/>}
-                                        <span className={`truncate font-medium ${isCompleted ? 'line-through decoration-slate-300' : ''}`}>{getMaterialName(item.materialId)}</span>
-                                        <span className={`text-[10px] text-slate-400 font-mono ${isCompleted ? 'line-through' : ''}`}>({getMaterialSpec(item.materialId)})</span>
+                                        {isCompleted && <Check size={12} className="text-slate-400 dark:text-slate-500 shrink-0"/>}
+                                        <span className={`truncate font-medium ${isCompleted ? 'line-through decoration-slate-300 dark:decoration-slate-600' : ''}`}>{getMaterialName(item.materialId)}</span>
+                                        <span className={`text-[10px] text-slate-400 dark:text-slate-500 font-mono ${isCompleted ? 'line-through' : ''}`}>({getMaterialSpec(item.materialId)})</span>
                                     </div>
                                     <span className="font-mono whitespace-nowrap">
-                                        <span className={`${isCompleted ? 'text-slate-400' : received > 0 ? 'text-blue-600 font-bold' : 'text-slate-500'}`}>{received}</span>
-                                        <span className="text-slate-300 mx-0.5">/</span>
+                                        <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
+                                        <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
                                         {item.quantity}
                                     </span>
                                 </div>
                                 );
                             })}
-                            {remainingCount > 0 && !isExpanded && <div className="text-xs text-center text-blue-600 pt-1 font-medium">+{remainingCount}개 더보기</div>}
+                            {remainingCount > 0 && !isExpanded && <div className="text-xs text-center text-blue-600 dark:text-blue-400 pt-1 font-medium">+{remainingCount}개 더보기</div>}
                         </div>
                         {(activeTab === 'active' || activeTab === 'all') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
                             <div className="mt-4 flex gap-2">
                                 <button onClick={(e) => handleProcessClick(e, order)} disabled={!!cancellingId} className="flex-1 bg-blue-600 text-white hover:bg-blue-700 font-bold rounded-lg text-sm shadow-sm py-2.5 flex items-center justify-center gap-1.5"><span>입고 처리</span><ArrowRight size={16} /></button>
-                                <button onClick={(e) => handleCancelClick(e, order.id)} disabled={cancellingId === order.id} className="px-4 bg-white border border-red-200 text-red-500 hover:bg-red-50 hover:text-red-700 font-bold rounded-lg text-sm transition-colors">{cancellingId === order.id ? <Loader2 size={16} className="animate-spin text-red-600" /> : '취소'}</button>
+                                <button onClick={(e) => handleCancelClick(e, order.id)} disabled={cancellingId === order.id} className="px-4 bg-white dark:bg-slate-700 border border-red-200 dark:border-red-800 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-700 dark:hover:text-red-300 font-bold rounded-lg text-sm transition-colors">{cancellingId === order.id ? <Loader2 size={16} className="animate-spin text-red-600 dark:text-red-400" /> : '취소'}</button>
                             </div>
                         )}
                     </div>
@@ -602,20 +602,20 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
             </div>
         ) : (
             // Table View
-            <div className="bg-white rounded-xl shadow-card border border-slate-300 overflow-hidden">
+            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         {/* ... Table Header ... */}
-                        <thead className="bg-slate-50/80 backdrop-blur sticky top-0 z-10 border-b-2 border-slate-300">
+                        <thead className="bg-slate-50/80 dark:bg-slate-700 backdrop-blur sticky top-0 z-10 border-b-2 border-slate-300 dark:border-slate-600">
                             <tr>
-                                <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-32 border-r border-slate-200">날짜 / 상태</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-40 border-r border-slate-200">거래처</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider min-w-[200px] border-r border-slate-200">발주 내역</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider border-r border-slate-200">메모</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right w-40">관리</th>
+                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200 dark:border-slate-600">날짜 / 상태</th>
+                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-40 border-r border-slate-200 dark:border-slate-600">거래처</th>
+                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[200px] border-r border-slate-200 dark:border-slate-600">발주 내역</th>
+                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-600">메모</th>
+                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right w-40">관리</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200">
+                        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                             {filteredOrders.map((order) => {
                                 const supplierName = getSupplierName(order.supplierId);
                                 const isExpanded = expandedOrderIds.has(order.id);
@@ -647,76 +647,76 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                 const remainingItems = displayItems.length - ITEM_LIMIT;
 
                                 return (
-                                    <tr key={order.id} className="hover:bg-slate-50 transition-colors group align-top">
-                                        <td className="p-4 border-r border-slate-100">
-                                            <div className="font-bold text-slate-800 text-sm mb-1">{new Date(order.date).toLocaleDateString()}</div>
+                                    <tr key={order.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group align-top">
+                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
+                                            <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-1">{new Date(order.date).toLocaleDateString()}</div>
                                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
-                                                order.status === 'COMPLETED' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                                                order.status === 'PARTIAL' ? 'bg-orange-50 text-orange-700 border-orange-200' :
-                                                order.status === 'CANCELLED' ? 'bg-slate-100 text-slate-500 border-slate-300' :
-                                                'bg-blue-50 text-blue-700 border-blue-200'
+                                                order.status === 'COMPLETED' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' :
+                                                order.status === 'PARTIAL' ? 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800' :
+                                                order.status === 'CANCELLED' ? 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600' :
+                                                'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800'
                                             }`}>
                                                 {order.status === 'COMPLETED' ? '완료' : order.status === 'PARTIAL' ? '진행' : order.status === 'CANCELLED' ? '취소' : '대기'}
                                             </span>
-                                            {order.expectedDate && <div className="text-[10px] text-blue-500 mt-1 flex items-center gap-0.5"><CalendarClock size={10}/> {new Date(order.expectedDate).toLocaleDateString()}</div>}
+                                            {order.expectedDate && <div className="text-[10px] text-blue-500 dark:text-blue-400 mt-1 flex items-center gap-0.5"><CalendarClock size={10}/> {new Date(order.expectedDate).toLocaleDateString()}</div>}
                                         </td>
-                                        <td className="p-4 border-r border-slate-100">
-                                            <div className="font-bold text-slate-800">{supplierName || '미지정'}</div>
+                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
+                                            <div className="font-bold text-slate-800 dark:text-slate-100">{supplierName || '미지정'}</div>
                                         </td>
-                                        <td className="p-4 border-r border-slate-100">
+                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
                                             <div className="space-y-1">
                                                 {displayItems.length === 0 && (
-                                                    <div className="text-xs text-slate-400">표시할 품목이 없습니다.</div>
+                                                    <div className="text-xs text-slate-400 dark:text-slate-500">표시할 품목이 없습니다.</div>
                                                 )}
                                                 {visibleItems.map((item, i) => {
                                                     const received = item.receivedQuantity || 0;
                                                     const isCompleted = received >= item.quantity;
                                                     
                                                     return (
-                                                    <div key={i} className={`flex items-center justify-between text-sm p-1 rounded ${isCompleted ? 'bg-slate-50' : ''}`}>
+                                                    <div key={i} className={`flex items-center justify-between text-sm p-1 rounded ${isCompleted ? 'bg-slate-50 dark:bg-slate-700/50' : ''}`}>
                                                         <div className="flex items-center gap-2">
                                                             {isCompleted ? (
-                                                                <CheckCircle2 size={14} className="text-slate-300" />
+                                                                <CheckCircle2 size={14} className="text-slate-300 dark:text-slate-600" />
                                                             ) : (
-                                                                <span className={`w-1.5 h-1.5 rounded-full bg-blue-500`}></span>
+                                                                <span className={`w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-400`}></span>
                                                             )}
-                                                            <span className={isCompleted ? 'text-slate-400 line-through' : 'text-slate-700'}>{getMaterialName(item.materialId)}</span>
-                                                            <span className={`text-xs font-mono ${isCompleted ? 'text-slate-300' : 'text-slate-400'}`}>{getMaterialSpec(item.materialId)}</span>
+                                                            <span className={isCompleted ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-300'}>{getMaterialName(item.materialId)}</span>
+                                                            <span className={`text-xs font-mono ${isCompleted ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}`}>{getMaterialSpec(item.materialId)}</span>
                                                         </div>
                                                         <span className="font-mono text-xs font-bold">
-                                                            <span className={`${isCompleted ? 'text-slate-400' : received > 0 ? 'text-blue-600' : 'text-slate-500'}`}>{received}</span>
-                                                            <span className="text-slate-300 mx-0.5">/</span>
-                                                            <span className={isCompleted ? 'text-slate-400' : 'text-slate-600'}>{item.quantity}</span>
+                                                            <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
+                                                            <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
+                                                            <span className={isCompleted ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}>{item.quantity}</span>
                                                         </span>
                                                     </div>
                                                     );
                                                 })}
                                                 {remainingItems > 0 && (
-                                                    <button onClick={() => toggleOrderExpand(order.id)} className="text-xs text-blue-600 hover:underline flex items-center gap-1 mt-1">
+                                                    <button onClick={() => toggleOrderExpand(order.id)} className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 mt-1">
                                                         {isExpanded ? <>접기 <ChevronUp size={10}/></> : <>+{remainingItems}개 더보기 <ChevronDown size={10}/></>}
                                                     </button>
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="p-4 border-r border-slate-100">
-                                            <div className="text-xs text-slate-500 italic p-2 bg-slate-50 rounded border border-transparent hover:border-slate-200 transition-colors cursor-pointer group/note" onClick={(e) => startEditNote(e, order)}>
+                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
+                                            <div className="text-xs text-slate-500 dark:text-slate-400 italic p-2 bg-slate-50 dark:bg-slate-700/50 rounded border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors cursor-pointer group/note" onClick={(e) => startEditNote(e, order)}>
                                                 {/* ... Note editing UI ... */}
                                                 {editingNoteId === order.id ? (
                                                     <div className="flex items-center gap-1">
-                                                        <input 
+                                                        <input
                                                             autoFocus
-                                                            className="w-full bg-white border border-blue-300 rounded px-1 py-0.5 outline-none"
+                                                            className="w-full bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-600 rounded px-1 py-0.5 outline-none dark:text-slate-100"
                                                             value={editNoteContent}
                                                             onChange={e => setEditNoteContent(e.target.value)}
                                                             onKeyDown={e => { if(e.key === 'Enter') saveEditNote(e, order.id); }}
                                                             onClick={e => e.stopPropagation()}
                                                         />
-                                                        <button onClick={(e) => saveEditNote(e, order.id)} className="text-blue-600"><CheckCircle2 size={14}/></button>
+                                                        <button onClick={(e) => saveEditNote(e, order.id)} className="text-blue-600 dark:text-blue-400"><CheckCircle2 size={14}/></button>
                                                     </div>
                                                 ) : (
                                                     <div className="flex gap-1">
                                                         <span>{order.note || '메모 없음'}</span>
-                                                        <Edit2 size={10} className="opacity-0 group-hover/note:opacity-100 text-slate-400" />
+                                                        <Edit2 size={10} className="opacity-0 group-hover/note:opacity-100 text-slate-400 dark:text-slate-500" />
                                                     </div>
                                                 )}
                                             </div>
@@ -724,20 +724,20 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                         <td className="p-4 text-right">
                                             <div className="flex justify-end gap-1">
                                                 {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
-                                                    <button onClick={(e) => { e.stopPropagation(); setHistoryOrder(order); }} className="p-1.5 text-slate-400 hover:text-orange-600 bg-slate-100 hover:bg-orange-50 rounded-lg transition-colors" title="입고 이력 및 수정">
+                                                    <button onClick={(e) => { e.stopPropagation(); setHistoryOrder(order); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors" title="입고 이력 및 수정">
                                                         <RotateCcw size={16} />
                                                     </button>
                                                 )}
                                                 {(activeTab === 'active' || activeTab === 'all') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
-                                                    <button onClick={(e) => handleProcessClick(e, order)} className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 shadow-sm flex items-center gap-1">
+                                                    <button onClick={(e) => handleProcessClick(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
                                                         입고 <ArrowRight size={12}/>
                                                     </button>
                                                 )}
-                                                <button onClick={(e) => { e.stopPropagation(); setSelectedReceiptTransaction(order); }} className="p-1.5 text-slate-400 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors" title="발주서 출력">
+                                                <button onClick={(e) => { e.stopPropagation(); setSelectedReceiptTransaction(order); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="발주서 출력">
                                                     <Printer size={16} />
                                                 </button>
                                                 {onDelete && (
-                                                    <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1.5 text-slate-400 hover:text-red-600 bg-slate-100 hover:bg-red-50 rounded-lg transition-colors" title="삭제">
+                                                    <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="삭제">
                                                         <Trash2 size={16} />
                                                     </button>
                                                 )}
@@ -757,66 +757,66 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       {/* History & Correction Modal */}
       {historyOrder && (
           <div className="fixed inset-0 bg-black/50 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-              <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-scale-in">
-                  <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0">
+              <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-scale-in">
+                  <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
                       <div>
-                          <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                              <RotateCcw size={20} className="text-orange-500" />
+                          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                              <RotateCcw size={20} className="text-orange-500 dark:text-orange-400" />
                               입고 이력 관리
                           </h2>
-                          <p className="text-xs text-slate-500 mt-1">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                               입고 내역을 취소하거나 수정할 수 있습니다.
                           </p>
                       </div>
-                      <button onClick={() => setHistoryOrder(null)} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-500">
+                      <button onClick={() => setHistoryOrder(null)} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors text-slate-500 dark:text-slate-400">
                           <X size={20} />
                       </button>
                   </div>
                   
-                  <div className="p-4 overflow-y-auto flex-1 bg-slate-50/50">
+                  <div className="p-4 overflow-y-auto flex-1 bg-slate-50/50 dark:bg-slate-800/50">
                       {(() => {
                           const linkedInbounds = transactions.filter(t => t.relatedTransactionId === historyOrder.id && t.type === TransactionType.INBOUND && !t.deletedAt).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-                          
+
                           if (linkedInbounds.length === 0) {
-                              return <div className="text-center text-slate-400 py-10">처리된 입고 내역이 없습니다.</div>;
+                              return <div className="text-center text-slate-400 dark:text-slate-500 py-10">처리된 입고 내역이 없습니다.</div>;
                           }
 
                           return (
                               <div className="space-y-3">
                                   {linkedInbounds.map(inbound => (
-                                      <div key={inbound.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-3">
+                                      <div key={inbound.id} className="bg-white dark:bg-slate-700 p-4 rounded-xl border border-slate-200 dark:border-slate-600 shadow-sm flex flex-col gap-3">
                                           <div className="flex justify-between items-start">
                                               <div className="flex flex-col">
                                                   <div className="flex items-center gap-2 mb-1">
-                                                      <span className="text-xs font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded border border-green-200">입고 완료</span>
-                                                      <span className="text-xs text-slate-500">{new Date(inbound.date).toLocaleString()}</span>
+                                                      <span className="text-xs font-bold bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 px-2 py-0.5 rounded border border-green-200 dark:border-green-800">입고 완료</span>
+                                                      <span className="text-xs text-slate-500 dark:text-slate-400">{new Date(inbound.date).toLocaleString()}</span>
                                                   </div>
-                                                  <div className="text-sm font-medium text-slate-700">
+                                                  <div className="text-sm font-medium text-slate-700 dark:text-slate-300">
                                                       총 {inbound.items.reduce((acc, i) => acc + i.quantity, 0)}개 품목 입고됨
                                                   </div>
                                               </div>
                                               <div className="flex gap-2">
                                                   {/* Edit Button */}
-                                                  <button 
+                                                  <button
                                                       onClick={(e) => {
                                                           e.stopPropagation();
                                                           handleEditInbound(inbound);
                                                       }}
                                                       disabled={!!revertingId || !!editingInboundId}
-                                                      className="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg font-bold border border-slate-200 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 active:scale-95 transition-all flex items-center gap-1"
+                                                      className="text-xs bg-slate-100 dark:bg-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg font-bold border border-slate-200 dark:border-slate-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 active:scale-95 transition-all flex items-center gap-1"
                                                   >
                                                       {editingInboundId === inbound.id ? <Loader2 size={12} className="animate-spin"/> : <PenTool size={12}/>}
                                                       수정
                                                   </button>
-                                                  
+
                                                   {/* Revert Button */}
-                                                  <button 
+                                                  <button
                                                       onClick={(e) => {
                                                           e.stopPropagation();
                                                           handleRevertInbound(inbound.id);
                                                       }}
                                                       disabled={!!revertingId || !!editingInboundId}
-                                                      className="text-xs bg-red-50 text-red-600 px-3 py-1.5 rounded-lg font-bold border border-red-100 hover:bg-red-100 active:scale-95 transition-all flex items-center gap-1"
+                                                      className="text-xs bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 px-3 py-1.5 rounded-lg font-bold border border-red-100 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/40 active:scale-95 transition-all flex items-center gap-1"
                                                   >
                                                       {revertingId === inbound.id ? <Loader2 size={12} className="animate-spin"/> : <RotateCcw size={12}/>}
                                                       취소
@@ -824,7 +824,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                               </div>
                                           </div>
                                           
-                                          <div className="bg-slate-50 rounded-lg p-2 text-xs text-slate-600 border border-slate-100">
+                                          <div className="bg-slate-50 dark:bg-slate-600/50 rounded-lg p-2 text-xs text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-500">
                                               <ul className="space-y-1">
                                                   {inbound.items.map((item, idx) => (
                                                       <li key={idx} className="flex justify-between">
@@ -841,7 +841,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                       })()}
                   </div>
                   
-                  <div className="p-4 bg-orange-50 border-t border-orange-100 text-[11px] text-orange-700 flex items-start gap-2">
+                  <div className="p-4 bg-orange-50 dark:bg-orange-900/20 border-t border-orange-100 dark:border-orange-800 text-[11px] text-orange-700 dark:text-orange-400 flex items-start gap-2">
                       <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                       <div>
                           <strong>주의:</strong> 입고 내역을 취소하거나 수정하면 해당 수량만큼 재고가 즉시 차감되며, 발주서의 '잔여 수량'이 다시 늘어납니다.

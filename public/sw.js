@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jaejae-v2';
+const CACHE_NAME = 'jaejae-v3';
 const urlsToCache = [
   '/',
   '/index.html',

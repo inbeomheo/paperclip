@@ -29,17 +29,17 @@ type StockStatusFilter = 'ALL' | 'CRITICAL' | 'ORDER_NEEDED' | 'WAITING';
 
 const getCategoryStyle = (category: MaterialCategory) => {
     switch (category) {
-        case MaterialCategory.PIPE: return 'bg-blue-100 text-blue-700 border-blue-200';
-        case MaterialCategory.FITTING: return 'bg-amber-100 text-amber-800 border-amber-200';
-        case MaterialCategory.VALVE: return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-        case MaterialCategory.FLANGE: return 'bg-rose-100 text-rose-700 border-rose-200';
-        case MaterialCategory.GASKET: return 'bg-purple-100 text-purple-700 border-purple-200';
-        case MaterialCategory.STRUCTURAL: return 'bg-zinc-100 text-zinc-700 border-zinc-200'; // 형강류 (Zinc/Gray)
-        case MaterialCategory.HILTI: return 'bg-red-100 text-red-700 border-red-200'; // 힐티 (Red)
-        case MaterialCategory.BOLT: return 'bg-slate-200 text-slate-700 border-slate-300'; // 볼트 (Slate)
-        case MaterialCategory.DUAL_WORK: return 'bg-teal-100 text-teal-700 border-teal-200';
-        case MaterialCategory.SUPPLIED: return 'bg-pink-100 text-pink-700 border-pink-200';
-        default: return 'bg-slate-100 text-slate-600 border-slate-200';
+        case MaterialCategory.PIPE: return 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/50 dark:text-blue-300 dark:border-blue-700';
+        case MaterialCategory.FITTING: return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/50 dark:text-amber-300 dark:border-amber-700';
+        case MaterialCategory.VALVE: return 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/50 dark:text-emerald-300 dark:border-emerald-700';
+        case MaterialCategory.FLANGE: return 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/50 dark:text-rose-300 dark:border-rose-700';
+        case MaterialCategory.GASKET: return 'bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/50 dark:text-purple-300 dark:border-purple-700';
+        case MaterialCategory.STRUCTURAL: return 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800/50 dark:text-zinc-300 dark:border-zinc-600'; // 형강류 (Zinc/Gray)
+        case MaterialCategory.HILTI: return 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/50 dark:text-red-300 dark:border-red-700'; // 힐티 (Red)
+        case MaterialCategory.BOLT: return 'bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-700/50 dark:text-slate-300 dark:border-slate-600'; // 볼트 (Slate)
+        case MaterialCategory.DUAL_WORK: return 'bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-900/50 dark:text-teal-300 dark:border-teal-700';
+        case MaterialCategory.SUPPLIED: return 'bg-pink-100 text-pink-700 border-pink-200 dark:bg-pink-900/50 dark:text-pink-300 dark:border-pink-700';
+        default: return 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-700/50 dark:text-slate-300 dark:border-slate-600';
     }
 };
 
@@ -489,7 +489,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
       
       return (
           <div className="w-full flex flex-col gap-0.5 mt-1">
-              <div className="relative w-full h-5 bg-slate-100 rounded-md overflow-hidden flex shadow-inner border border-slate-300">
+              <div className="relative w-full h-5 bg-slate-100 dark:bg-slate-700 rounded-md overflow-hidden flex shadow-inner border border-slate-300 dark:border-slate-600">
                   {usage > 0 && (
                       <div style={{ width: `${usedPct}%` }} className="bg-orange-400 flex items-center justify-center border-r border-white/20 h-full transition-all duration-500 shrink-0" title={`사용(Used): ${usage.toLocaleString()}`}>
                           <span className="text-[10px] text-white font-bold truncate px-0.5 drop-shadow-sm">{usage}</span>
@@ -500,18 +500,18 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                           <span className="text-[10px] text-white font-bold truncate px-0.5 drop-shadow-sm">{current}</span>
                       </div>
                   ) : current < 0 ? (
-                      <div className="flex-1 bg-red-100 flex items-center justify-center text-[10px] text-red-600 font-bold" title={`재고 오류: ${current}`}>!</div>
+                      <div className="flex-1 bg-red-100 dark:bg-red-900/50 flex items-center justify-center text-[10px] text-red-600 dark:text-red-400 font-bold" title={`재고 오류: ${current}`}>!</div>
                   ) : null}
                   {pending > 0 && (
                       <div style={{ width: `${pendingPct}%` }} className="bg-blue-500 flex items-center justify-center h-full transition-all duration-500 shrink-0" title={`입고대기(Pending): ${pending.toLocaleString()}`}>
                           <span className="text-[10px] text-white font-bold truncate px-0.5 drop-shadow-sm">{pending}</span>
                       </div>
                   )}
-                  {totalVolume === 0 && current >= 0 && (<div className="w-full flex items-center justify-center text-[10px] text-slate-400 h-full font-medium">0</div>)}
+                  {totalVolume === 0 && current >= 0 && (<div className="w-full flex items-center justify-center text-[10px] text-slate-400 dark:text-slate-500 h-full font-medium">0</div>)}
               </div>
-              <div className="flex justify-end items-center text-[10px] text-slate-400 px-0.5 gap-1">
-                  {current < 0 && <span className="text-red-500 font-bold">수량 오류 ({current})</span>}
-                  {max > 0 && (<span className={`${(totalVolume / max) > 1 ? 'text-red-500 font-bold' : ''}`}>Max: {max.toLocaleString()}{unit}</span>)}
+              <div className="flex justify-end items-center text-[10px] text-slate-400 dark:text-slate-500 px-0.5 gap-1">
+                  {current < 0 && <span className="text-red-500 dark:text-red-400 font-bold">수량 오류 ({current})</span>}
+                  {max > 0 && (<span className={`${(totalVolume / max) > 1 ? 'text-red-500 dark:text-red-400 font-bold' : ''}`}>Max: {max.toLocaleString()}{unit}</span>)}
               </div>
           </div>
       );
@@ -523,22 +523,22 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
   const DISPLAY_LIMIT = 100;
 
   return (
-    <div className="p-2 md:p-4 flex flex-col space-y-3 md:space-y-4 relative pb-32 lg:pb-24">
+    <div className="p-2 md:p-4 flex flex-col space-y-3 md:space-y-4 relative pb-32 lg:pb-24 bg-slate-50 dark:bg-slate-900 min-h-screen">
       
       {/* 1. Header Toolbar (Redesigned) */}
       <div className="relative sticky top-0 z-30" ref={listTopRef}>
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
           
           {/* Row 1: Search & Controls */}
-          <div className="p-3 md:p-4 border-b border-slate-100 flex flex-col md:flex-row gap-3 items-center justify-between rounded-t-2xl">
+          <div className="p-3 md:p-4 border-b border-slate-100 dark:border-slate-700 flex flex-col md:flex-row gap-3 items-center justify-between rounded-t-2xl">
             {/* Search Input */}
             <div className="relative flex-1 w-full md:max-w-xl flex items-center gap-2" ref={searchContainerRef}>
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={18} />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                 <input
                     type="text"
                     placeholder="자재명, 규격, 비고 검색..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all shadow-sm"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 dark:text-slate-100 dark:placeholder-slate-400 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all shadow-sm"
                     value={searchTerm}
                     onChange={(e) => { setSearchTerm(e.target.value); setShowSuggestions(true); }}
                     onFocus={() => setShowSuggestions(true)}
@@ -546,7 +546,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                 
                 {/* Search Suggestions Dropdown */}
                 {showSuggestions && searchSuggestions.length > 0 && (
-                    <div className="absolute top-full left-0 w-full bg-white border border-slate-300 rounded-lg shadow-xl mt-1 z-[60] overflow-hidden max-h-60 overflow-y-auto animate-scale-in">
+                    <div className="absolute top-full left-0 w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg shadow-xl mt-1 z-[60] overflow-hidden max-h-60 overflow-y-auto animate-scale-in">
                         {searchSuggestions.slice(0, DISPLAY_LIMIT).map((suggestion, idx) => (
                             <button
                                 key={idx}
@@ -554,14 +554,14 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                     setSearchTerm(suggestion);
                                     setShowSuggestions(false);
                                 }}
-                                className="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 border-b border-slate-100 last:border-0 text-slate-700 flex items-center gap-2 transition-colors"
+                                className="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-700 last:border-0 text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors"
                             >
-                                <Search size={14} className="text-slate-400 shrink-0" />
+                                <Search size={14} className="text-slate-400 dark:text-slate-500 shrink-0" />
                                 <span className="truncate">{highlightMatch(suggestion, searchTerm)}</span>
                             </button>
                         ))}
                         {searchSuggestions.length > DISPLAY_LIMIT && (
-                             <div className="px-4 py-2 text-xs text-center text-slate-400 bg-slate-50 italic">
+                             <div className="px-4 py-2 text-xs text-center text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-700/50 italic">
                                  ... 외 {searchSuggestions.length - DISPLAY_LIMIT}개 결과
                              </div>
                         )}
@@ -570,12 +570,12 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
               </div>
               
               {/* Mobile Filter */}
-              <button 
+              <button
                 onClick={() => setIsMobileFilterOpen(true)}
                 className={`md:hidden p-2.5 rounded-xl border transition-colors ${
                     !categoryFilters.includes('ALL') || stockStatusFilter !== 'ALL' || supplierFilter !== 'ALL'
-                    ? 'bg-brand-50 text-brand-600 border-brand-200' 
-                    : 'bg-white text-slate-500 border-slate-200'
+                    ? 'bg-brand-50 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 border-brand-200 dark:border-brand-700'
+                    : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600'
                 }`}
               >
                 <Filter size={20} />
@@ -584,39 +584,39 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
             {/* View & Settings Buttons */}
             <div className="flex items-center gap-2 justify-end w-full md:w-auto">
-                <div className="hidden md:flex items-center bg-slate-100 rounded-lg p-1 border border-slate-200 shrink-0">
-                    <button onClick={() => setViewMode('table')} className={`p-2 rounded-md transition-all ${viewMode === 'table' ? 'bg-white text-brand-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`} title="리스트 뷰"><LayoutList size={18} /></button>
-                    <button onClick={() => setViewMode('grid')} className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white text-brand-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`} title="그리드 뷰"><LayoutGrid size={18} /></button>
+                <div className="hidden md:flex items-center bg-slate-100 dark:bg-slate-700 rounded-lg p-1 border border-slate-200 dark:border-slate-600 shrink-0">
+                    <button onClick={() => setViewMode('table')} className={`p-2 rounded-md transition-all ${viewMode === 'table' ? 'bg-white dark:bg-slate-600 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'}`} title="리스트 뷰"><LayoutList size={18} /></button>
+                    <button onClick={() => setViewMode('grid')} className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white dark:bg-slate-600 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'}`} title="그리드 뷰"><LayoutGrid size={18} /></button>
                 </div>
 
                 <div className="relative" ref={settingsMenuRef}>
-                    <button 
-                        onClick={() => setIsSettingsOpen(!isSettingsOpen)} 
-                        className={`p-2.5 rounded-xl border transition-all ${isSettingsOpen ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}`}
+                    <button
+                        onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+                        className={`p-2.5 rounded-xl border transition-all ${isSettingsOpen ? 'bg-slate-800 dark:bg-slate-600 text-white border-slate-800 dark:border-slate-600' : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
                         title="관리 도구"
                     >
                         {isRecalculating ? <Loader2 size={20} className="animate-spin" /> : <Settings size={20} />}
                     </button>
-                    
+
                     {isSettingsOpen && (
-                        <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-100 z-50 animate-scale-in overflow-hidden p-1">
-                            <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50 border-b border-slate-100 mb-1">
+                        <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in overflow-hidden p-1">
+                            <div className="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700 mb-1">
                                 고급 관리
                             </div>
                             {onRecalculateStock && (
-                                <button 
+                                <button
                                     onClick={handleRecalculateClick}
                                     disabled={isRecalculating}
-                                    className="w-full text-left px-3 py-2.5 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700 rounded flex items-center gap-2 transition-colors disabled:opacity-50"
+                                    className="w-full text-left px-3 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-700 dark:hover:text-blue-400 rounded flex items-center gap-2 transition-colors disabled:opacity-50"
                                 >
                                     {isRecalculating ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
                                     재고 재계산 (이력 기반 복구)
                                 </button>
                             )}
                             {onOpenAddMaterial && (
-                                <button 
+                                <button
                                     onClick={() => { setIsSettingsOpen(false); onOpenAddMaterial(); }}
-                                    className="w-full text-left px-3 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded flex items-center gap-2 transition-colors md:hidden"
+                                    className="w-full text-left px-3 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded flex items-center gap-2 transition-colors md:hidden"
                                 >
                                     <Plus size={14} />
                                     새 자재 등록
@@ -629,24 +629,24 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
           </div>
 
           {/* Row 2: Status Bar & Legend */}
-          <div className="px-4 py-2 bg-slate-50 border-b border-slate-100 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-slate-500">
-              
+          <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+
               {/* Summary Stats */}
               <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto no-scrollbar">
                   <div className="flex items-center gap-1.5">
-                      <Calculator size={14} className="text-slate-400"/>
-                      <span>재고: <strong className="text-brand-600 text-sm">{totalFilteredQuantity.toLocaleString()}</strong></span>
+                      <Calculator size={14} className="text-slate-400 dark:text-slate-500"/>
+                      <span>재고: <strong className="text-brand-600 dark:text-brand-400 text-sm">{totalFilteredQuantity.toLocaleString()}</strong></span>
                   </div>
-                  <div className="w-px h-3 bg-slate-300"></div>
+                  <div className="w-px h-3 bg-slate-300 dark:bg-slate-600"></div>
                   <div className="flex items-center gap-1.5">
-                      <Clock size={14} className="text-blue-400"/>
-                      <span>대기: <strong className="text-blue-600 text-sm">{totalPendingOrder.toLocaleString()}</strong></span>
+                      <Clock size={14} className="text-blue-400 dark:text-blue-500"/>
+                      <span>대기: <strong className="text-blue-600 dark:text-blue-400 text-sm">{totalPendingOrder.toLocaleString()}</strong></span>
                   </div>
-                  
+
                   {selectedIds.size > 0 && (
                     <>
-                        <div className="w-px h-3 bg-slate-300"></div>
-                        <div className="flex items-center gap-1.5 bg-blue-100/50 px-2 py-0.5 rounded text-blue-700 animate-fade-in">
+                        <div className="w-px h-3 bg-slate-300 dark:bg-slate-600"></div>
+                        <div className="flex items-center gap-1.5 bg-blue-100/50 dark:bg-blue-900/30 px-2 py-0.5 rounded text-blue-700 dark:text-blue-300 animate-fade-in">
                             <MousePointerClick size={12}/>
                             <span>선택 <strong className="text-sm">{selectedIds.size}</strong>건</span>
                         </div>
@@ -656,7 +656,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
               {/* Color Legend */}
               <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-[10px] font-bold text-slate-400 hidden sm:inline">범례:</span>
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 hidden sm:inline">범례:</span>
                   <div className="flex items-center gap-1.5">
                       <div className="w-2 h-2 bg-orange-400 rounded-sm"></div>
                       <span className="text-[10px]">사용</span>
@@ -673,21 +673,21 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
           </div>
 
           {/* Row 3: Categories */}
-          <div className="hidden md:flex items-center gap-1 overflow-x-auto no-scrollbar px-2 py-1.5 bg-white rounded-b-2xl">
+          <div className="hidden md:flex items-center gap-1 overflow-x-auto no-scrollbar px-2 py-1.5 bg-white dark:bg-slate-800 rounded-b-2xl">
              <button
                 onClick={() => setCategoryFilters(['ALL'])}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${categoryFilters.includes('ALL') ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'}`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${categoryFilters.includes('ALL') ? 'bg-slate-800 dark:bg-slate-600 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200'}`}
              >
                  <Package size={14} /> 전체
              </button>
-             <div className="w-px h-4 bg-slate-200 mx-1 shrink-0"></div>
+             <div className="w-px h-4 bg-slate-200 dark:bg-slate-600 mx-1 shrink-0"></div>
              {Object.values(MaterialCategory).map(cat => {
                  const isSelected = categoryFilters.includes(cat);
                  return (
                      <button
                         key={cat}
                         onClick={() => toggleCategoryFilter(cat)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1 border ${isSelected ? getCategoryStyle(cat) : 'border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-800'}`}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1 border ${isSelected ? getCategoryStyle(cat) : 'border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200'}`}
                      >
                          {cat}
                          {isSelected && <CheckCircle size={10} className="fill-current opacity-50" />}
@@ -715,49 +715,49 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
       </div>
 
       {/* 3. Main Content List */}
-      <div className={`flex-1 min-h-[400px] ${viewMode === 'table' ? 'bg-transparent md:bg-white md:rounded-xl md:shadow-card md:border md:border-slate-300' : ''}`}>
+      <div className={`flex-1 min-h-[400px] ${viewMode === 'table' ? 'bg-transparent md:bg-white md:dark:bg-slate-800 md:rounded-xl md:shadow-card md:border md:border-slate-300 md:dark:border-slate-700' : ''}`}>
         
         {/* Desktop Table View */}
         <div className={`overflow-x-auto custom-scrollbar pb-4 ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}>
             <table className="w-full text-left border-collapse flex-1 table-fixed min-w-[1000px]">
-            <thead className="bg-slate-50/80 backdrop-blur sticky top-0 z-20 border-b-2 border-slate-300 rounded-t-xl">
+            <thead className="bg-slate-50/80 dark:bg-slate-700 backdrop-blur sticky top-0 z-20 border-b-2 border-slate-300 dark:border-slate-600 rounded-t-xl">
                 <tr>
-                    <th className="p-4 w-12 text-center whitespace-nowrap rounded-tl-xl border-r border-slate-200">
-                        <button onClick={toggleSelectAll} className="text-slate-400 hover:text-brand-600 transition-colors">
-                            {selectedIds.size > 0 && selectedIds.size === filteredMaterials.length ? <CheckSquare size={18} className="text-brand-600" /> : <Square size={18} />}
+                    <th className="p-4 w-12 text-center whitespace-nowrap rounded-tl-xl border-r border-slate-200 dark:border-slate-600">
+                        <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                            {selectedIds.size > 0 && selectedIds.size === filteredMaterials.length ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                         </button>
                     </th>
-                    
+
                     {/* Header: Item Name (Sortable) */}
-                    <th className="p-4 w-auto text-xs font-bold text-slate-500 uppercase tracking-wider relative group border-r border-slate-200">
-                        <button onClick={() => handleSort('name')} className={`flex items-center gap-2 hover:text-brand-600 ${sortConfig.key === 'name' ? 'text-brand-600' : ''}`}>
+                    <th className="p-4 w-auto text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600">
+                        <button onClick={() => handleSort('name')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${sortConfig.key === 'name' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                             품목 정보 (비고)
                             {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? <ArrowDownAZ size={14}/> : <ArrowUpAZ size={14}/>)}
                         </button>
                     </th>
 
                     {/* Header: Category (Filterable Multi-Select & Sortable) */}
-                    <th className="p-4 w-32 text-xs font-bold text-slate-500 uppercase tracking-wider relative border-r border-slate-200">
+                    <th className="p-4 w-32 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative border-r border-slate-200 dark:border-slate-600">
                         <div className="flex items-center gap-2">
-                            <button onClick={() => handleSort('category')} className={`flex items-center gap-1 hover:text-brand-600 ${sortConfig.key === 'category' ? 'text-brand-600' : ''}`}>
+                            <button onClick={() => handleSort('category')} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${sortConfig.key === 'category' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                                 카테고리
                                 {sortConfig.key === 'category' && (sortConfig.direction === 'asc' ? <ArrowDownAZ size={14}/> : <ArrowUpAZ size={14}/>)}
                             </button>
-                            <button onClick={() => setActiveHeaderMenu(prev => prev === 'category' ? null : 'category')} className={`hover:text-brand-600 ${!categoryFilters.includes('ALL') ? 'text-brand-600' : 'text-slate-400'}`}>
+                            <button onClick={() => setActiveHeaderMenu(prev => prev === 'category' ? null : 'category')} className={`hover:text-brand-600 dark:hover:text-brand-400 ${!categoryFilters.includes('ALL') ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
                                 <Filter size={12} className={!categoryFilters.includes('ALL') ? 'fill-current' : ''} />
                             </button>
                         </div>
                         {activeHeaderMenu === 'category' && (
-                            <div ref={headerMenuRef} className="absolute left-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 z-50 animate-scale-in p-1">
-                                <button onClick={() => { setCategoryFilters(['ALL']); }} className={`w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 flex items-center gap-2 ${categoryFilters.includes('ALL') ? 'text-brand-600 bg-brand-50' : 'text-slate-600'}`}>
+                            <div ref={headerMenuRef} className="absolute left-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in p-1">
+                                <button onClick={() => { setCategoryFilters(['ALL']); }} className={`w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${categoryFilters.includes('ALL') ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
                                     {categoryFilters.includes('ALL') ? <CheckSquare size={14} /> : <Square size={14} />}
                                     전체
                                 </button>
-                                <div className="h-px bg-slate-100 my-1"></div>
+                                <div className="h-px bg-slate-100 dark:bg-slate-700 my-1"></div>
                                 {Object.values(MaterialCategory).map(cat => {
                                     const isChecked = categoryFilters.includes(cat);
                                     return (
-                                        <button key={cat} onClick={() => toggleCategoryFilter(cat)} className={`w-full text-left px-3 py-2 text-xs font-medium rounded hover:bg-slate-50 flex items-center gap-2 ${isChecked ? 'text-brand-600 bg-brand-50' : 'text-slate-600'}`}>
+                                        <button key={cat} onClick={() => toggleCategoryFilter(cat)} className={`w-full text-left px-3 py-2 text-xs font-medium rounded hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${isChecked ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
                                             {isChecked ? <CheckSquare size={14} /> : <Square size={14} />}
                                             {cat}
                                         </button>
@@ -768,29 +768,29 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     </th>
 
                     {/* Header: Stock Status (Filterable & Sortable) */}
-                    <th className="p-4 w-80 text-right pr-8 text-xs font-bold text-slate-500 uppercase tracking-wider relative border-r border-slate-200">
+                    <th className="p-4 w-80 text-right pr-8 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative border-r border-slate-200 dark:border-slate-600">
                         <div className="flex items-center justify-end gap-3">
-                            <button onClick={() => setActiveHeaderMenu(prev => prev === 'status' ? null : 'status')} className={`flex items-center gap-1 hover:text-brand-600 ${stockStatusFilter !== 'ALL' ? 'text-brand-600' : 'text-slate-400'}`}>
+                            <button onClick={() => setActiveHeaderMenu(prev => prev === 'status' ? null : 'status')} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${stockStatusFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
                                 <Filter size={12} className={stockStatusFilter !== 'ALL' ? 'fill-current' : ''} />
                             </button>
-                            <button onClick={() => handleSort('stock')} className={`flex items-center gap-2 hover:text-brand-600 ${sortConfig.key === 'stock' ? 'text-brand-600' : ''}`}>
+                            <button onClick={() => handleSort('stock')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${sortConfig.key === 'stock' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                                 진행 현황 (사용/재고/입고대기)
                                 {sortConfig.key === 'stock' && (sortConfig.direction === 'asc' ? <ArrowUpNarrowWide size={14}/> : <ArrowDownWideNarrow size={14}/>)}
                             </button>
                         </div>
                         {activeHeaderMenu === 'status' && (
-                            <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 z-50 animate-scale-in overflow-hidden">
-                                <div className="px-4 py-2 bg-slate-50 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">재고 상태 필터</div>
-                                <button onClick={() => { setStockStatusFilter('ALL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 ${stockStatusFilter === 'ALL' ? 'text-brand-600 bg-brand-50' : 'text-slate-600'}`}>
+                            <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in overflow-hidden">
+                                <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-700">재고 상태 필터</div>
+                                <button onClick={() => { setStockStatusFilter('ALL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 ${stockStatusFilter === 'ALL' ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
                                     전체 보기
                                 </button>
-                                <button onClick={() => { setStockStatusFilter('CRITICAL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 flex items-center gap-2 ${stockStatusFilter === 'CRITICAL' ? 'text-rose-600 bg-rose-50' : 'text-slate-600'}`}>
+                                <button onClick={() => { setStockStatusFilter('CRITICAL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'CRITICAL' ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
                                     <div className="w-2 h-2 rounded-full bg-rose-500"></div> 재고 부족 (위험)
                                 </button>
-                                <button onClick={() => { setStockStatusFilter('ORDER_NEEDED'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 flex items-center gap-2 ${stockStatusFilter === 'ORDER_NEEDED' ? 'text-amber-600 bg-amber-50' : 'text-slate-600'}`}>
+                                <button onClick={() => { setStockStatusFilter('ORDER_NEEDED'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'ORDER_NEEDED' ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
                                     <div className="w-2 h-2 rounded-full bg-amber-500"></div> 발주 필요 (부족)
                                 </button>
-                                <button onClick={() => { setStockStatusFilter('WAITING'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 flex items-center gap-2 ${stockStatusFilter === 'WAITING' ? 'text-blue-600 bg-blue-50' : 'text-slate-600'}`}>
+                                <button onClick={() => { setStockStatusFilter('WAITING'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'WAITING' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
                                     <div className="w-2 h-2 rounded-full bg-blue-500"></div> 입고 대기 중
                                 </button>
                             </div>
@@ -798,20 +798,20 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     </th>
 
                     {/* Header: Location */}
-                    <th className="p-4 w-40 text-xs font-bold text-slate-500 uppercase tracking-wider border-r border-slate-200">보관 위치</th>
+                    <th className="p-4 w-40 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-600">보관 위치</th>
 
                     {/* Header: Supplier (Filterable) */}
-                    <th className="p-4 w-40 text-xs font-bold text-slate-500 uppercase tracking-wider relative border-r border-slate-200">
-                        <button onClick={() => setActiveHeaderMenu(prev => prev === 'supplier' ? null : 'supplier')} className={`flex items-center gap-2 hover:text-brand-600 ${supplierFilter !== 'ALL' ? 'text-brand-600' : ''}`}>
+                    <th className="p-4 w-40 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative border-r border-slate-200 dark:border-slate-600">
+                        <button onClick={() => setActiveHeaderMenu(prev => prev === 'supplier' ? null : 'supplier')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${supplierFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                             거래처
                             <Filter size={12} className={supplierFilter !== 'ALL' ? 'fill-current' : ''} />
                         </button>
                         {activeHeaderMenu === 'supplier' && (
-                            <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-100 z-50 animate-scale-in p-2">
+                            <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in p-2">
                                 <div className="max-h-48 overflow-y-auto custom-scrollbar">
-                                    <button onClick={() => { setSupplierFilter('ALL'); setActiveHeaderMenu(null); }} className="w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 text-slate-600">전체 보기</button>
+                                    <button onClick={() => { setSupplierFilter('ALL'); setActiveHeaderMenu(null); }} className="w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">전체 보기</button>
                                     {suppliers.map(s => (
-                                        <button key={s.id} onClick={() => { setSupplierFilter(s.id); setActiveHeaderMenu(null); }} className={`w-full text-left px-3 py-2 text-xs font-medium rounded hover:bg-slate-50 truncate ${supplierFilter === s.id ? 'text-brand-600 bg-brand-50' : 'text-slate-600'}`}>
+                                        <button key={s.id} onClick={() => { setSupplierFilter(s.id); setActiveHeaderMenu(null); }} className={`w-full text-left px-3 py-2 text-xs font-medium rounded hover:bg-slate-50 dark:hover:bg-slate-700 truncate ${supplierFilter === s.id ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
                                             {s.name}
                                         </button>
                                     ))}
@@ -820,12 +820,12 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         )}
                     </th>
 
-                    <th className="p-4 w-24 text-center text-xs font-bold text-slate-500 uppercase tracking-wider rounded-tr-xl">관리</th>
+                    <th className="p-4 w-24 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider rounded-tr-xl">관리</th>
                 </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                 {paginatedMaterials.length === 0 ? (
-                <tr><td colSpan={7} className="p-16 text-center text-slate-400">검색 결과가 없습니다.</td></tr>
+                <tr><td colSpan={7} className="p-16 text-center text-slate-400 dark:text-slate-500">검색 결과가 없습니다.</td></tr>
                 ) : (
                 paginatedMaterials.map((item) => {
                     const isEditing = editingId === item.id;
@@ -837,24 +837,24 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     const isCritical = item.quantity > 0 && item.quantity <= minStock;
 
                     return (
-                    <tr key={item.id} className={`transition-colors group hover:bg-slate-50 ${isSelected ? 'bg-brand-50/50' : ''} ${isCritical ? 'bg-red-50/30' : ''}`} onClick={() => !isEditing && toggleSelection(item.id)}>
-                        <td className="p-4 text-center whitespace-nowrap border-r border-slate-100" onClick={(e) => e.stopPropagation()}>
-                            <button onClick={() => toggleSelection(item.id)} className="text-slate-400 hover:text-brand-600 transition-colors">
-                                {isSelected ? <CheckSquare size={18} className="text-brand-600" /> : <Square size={18} />}
+                    <tr key={item.id} className={`transition-colors group hover:bg-slate-50 dark:hover:bg-slate-700 ${isSelected ? 'bg-brand-50/50 dark:bg-brand-900/20' : ''} ${isCritical ? 'bg-red-50/30 dark:bg-red-900/20' : ''}`} onClick={() => !isEditing && toggleSelection(item.id)}>
+                        <td className="p-4 text-center whitespace-nowrap border-r border-slate-100 dark:border-slate-700" onClick={(e) => e.stopPropagation()}>
+                            <button onClick={() => toggleSelection(item.id)} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                                {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                             </button>
                         </td>
-                        <td className="p-4 border-r border-slate-100">
+                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
                             {isEditing ? (
                                 <div className="flex flex-col gap-2">
                                     <div className="opacity-50">
-                                        <div className="font-bold text-sm">{item.name}</div>
-                                        <div className="text-xs font-mono">{item.spec}</div>
+                                        <div className="font-bold text-sm dark:text-slate-200">{item.name}</div>
+                                        <div className="text-xs font-mono dark:text-slate-400">{item.spec}</div>
                                     </div>
-                                    <input 
-                                        type="text" 
-                                        value={editForm.note || ''} 
+                                    <input
+                                        type="text"
+                                        value={editForm.note || ''}
                                         onChange={(e) => handleEditChange('note', e.target.value)}
-                                        className="w-full border border-slate-300 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-brand-500 outline-none"
+                                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100"
                                         placeholder="비고 입력 (특이사항)"
                                         autoFocus
                                     />
@@ -863,29 +863,29 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 <div className="flex flex-col gap-1">
                                     <div className="flex items-center gap-2">
                                         <div>
-                                            <div className={`font-bold text-sm ${isCritical ? 'text-red-700' : 'text-slate-800'}`}>
+                                            <div className={`font-bold text-sm ${isCritical ? 'text-red-700 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}>
                                                 {highlightMatch(item.name, searchTerm)}
                                             </div>
-                                            <div className="text-xs text-slate-500 font-mono mt-0.5">
+                                            <div className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
                                                 {highlightMatch(item.spec, searchTerm)}
                                             </div>
                                         </div>
-                                        {isCritical && <AlertCircle size={14} className="text-red-500 shrink-0" />}
+                                        {isCritical && <AlertCircle size={14} className="text-red-500 dark:text-red-400 shrink-0" />}
                                     </div>
                                     {item.note && (
-                                        <div className="text-[10px] text-slate-400 italic bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100 w-fit max-w-[200px] truncate flex items-center gap-1">
+                                        <div className="text-[10px] text-slate-400 dark:text-slate-500 italic bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-100 dark:border-slate-600 w-fit max-w-[200px] truncate flex items-center gap-1">
                                             <StickyNote size={8} /> {highlightMatch(item.note, searchTerm)}
                                         </div>
                                     )}
                                 </div>
                             )}
                         </td>
-                        <td className="p-4 border-r border-slate-100">
+                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
                             {isEditing ? (
-                                <select 
-                                    value={editForm.category} 
+                                <select
+                                    value={editForm.category}
                                     onChange={(e) => handleEditChange('category', e.target.value)}
-                                    className="w-full border border-slate-300 rounded px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-brand-500 bg-white"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 dark:text-slate-100"
                                 >
                                     {Object.values(MaterialCategory).map(cat => (
                                         <option key={cat} value={cat}>{cat}</option>
@@ -898,44 +898,44 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             )}
                         </td>
                         
-                        <td className="p-4 pr-8 text-right align-top border-r border-slate-100" onClick={(e) => isEditing && e.stopPropagation()}>
+                        <td className="p-4 pr-8 text-right align-top border-r border-slate-100 dark:border-slate-700" onClick={(e) => isEditing && e.stopPropagation()}>
                             {isEditing ? (
                                 <div className="flex gap-2 justify-end">
-                                    <input type="number" value={editForm.quantity} onChange={(e) => handleEditChange('quantity', parseInt(e.target.value) || 0)} className="w-16 border border-slate-300 rounded px-1 py-1 text-right text-sm font-bold" />
+                                    <input type="number" value={editForm.quantity} onChange={(e) => handleEditChange('quantity', parseInt(e.target.value) || 0)} className="w-16 border border-slate-300 dark:border-slate-600 rounded px-1 py-1 text-right text-sm font-bold bg-white dark:bg-slate-700 dark:text-slate-100" />
                                 </div>
                             ) : (
                                 <SmartStatusBar current={item.quantity} max={maxStock} min={minStock} stats={stats} unit={item.unit} />
                             )}
                         </td>
 
-                        <td className="p-4 text-sm text-slate-600 border-r border-slate-100">
+                        <td className="p-4 text-sm text-slate-600 dark:text-slate-300 border-r border-slate-100 dark:border-slate-700">
                             {isEditing ? (
-                                <input type="text" value={editForm.location || ''} onChange={(e) => handleEditChange('location', e.target.value)} className="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+                                <input type="text" value={editForm.location || ''} onChange={(e) => handleEditChange('location', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100" />
                             ) : (
-                                item.location ? <span className="flex items-center gap-1"><MapPin size={12} className="text-slate-400"/> {item.location}</span> : <span className="text-slate-300">-</span>
+                                item.location ? <span className="flex items-center gap-1"><MapPin size={12} className="text-slate-400 dark:text-slate-500"/> {item.location}</span> : <span className="text-slate-300 dark:text-slate-600">-</span>
                             )}
                         </td>
 
-                        <td className="p-4 text-sm text-slate-600 border-r border-slate-100">
+                        <td className="p-4 text-sm text-slate-600 dark:text-slate-300 border-r border-slate-100 dark:border-slate-700">
                             {isEditing ? (
-                                <select value={editForm.defaultSupplierId || ''} onChange={(e) => handleEditChange('defaultSupplierId', e.target.value)} className="w-full border border-slate-300 rounded px-2 py-1 text-xs">
+                                <select value={editForm.defaultSupplierId || ''} onChange={(e) => handleEditChange('defaultSupplierId', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100">
                                     <option value="">미지정</option>
                                     {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                                 </select>
                             ) : (
-                                getSupplierName(item.defaultSupplierId) || <span className="text-slate-300">-</span>
+                                getSupplierName(item.defaultSupplierId) || <span className="text-slate-300 dark:text-slate-600">-</span>
                             )}
                         </td>
                         
                         <td className="p-4 text-center overflow-visible whitespace-nowrap relative" onClick={(e) => e.stopPropagation()}>
                             {isEditing ? (
                                 <div className="flex justify-center gap-1">
-                                    <button onClick={() => saveEditing(item.id)} className="p-1.5 bg-brand-50 text-brand-600 rounded hover:bg-brand-100 border border-brand-200"><Save size={14}/></button>
-                                    <button onClick={cancelEditing} className="p-1.5 bg-slate-50 text-slate-500 rounded hover:bg-slate-100 border border-slate-200"><X size={14}/></button>
+                                    <button onClick={() => saveEditing(item.id)} className="p-1.5 bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 rounded hover:bg-brand-100 dark:hover:bg-brand-900/50 border border-brand-200 dark:border-brand-700"><Save size={14}/></button>
+                                    <button onClick={cancelEditing} className="p-1.5 bg-slate-50 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600"><X size={14}/></button>
                                 </div>
                             ) : (
                                 <div className="relative inline-block">
-                                    <button onClick={(e) => toggleActionMenu(e, item.id)} className={`p-1.5 rounded-lg transition-colors ${activeActionMenuId === item.id ? 'bg-slate-100 text-slate-900' : 'text-slate-400 hover:text-slate-900 hover:bg-slate-50'}`}>
+                                    <button onClick={(e) => toggleActionMenu(e, item.id)} className={`p-1.5 rounded-lg transition-colors ${activeActionMenuId === item.id ? 'bg-slate-100 dark:bg-slate-600 text-slate-900 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700'}`}>
                                         <MoreHorizontal size={18} />
                                     </button>
                                 </div>
@@ -959,14 +959,14 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                 const stats = materialStats[item.id] || { totalOrdered: 0, totalIn: 0, totalOut: 0, totalReturn: 0, pendingOrder: 0 };
 
                 return (
-                    <div 
-                        key={item.id} 
-                        className={`bg-white p-4 rounded-2xl shadow-sm border relative overflow-hidden group active:scale-[0.99] transition-all duration-200 ${isCritical ? 'border-red-200' : 'border-slate-100'}`}
+                    <div
+                        key={item.id}
+                        className={`bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border relative overflow-hidden group active:scale-[0.99] transition-all duration-200 ${isCritical ? 'border-red-200 dark:border-red-700' : 'border-slate-100 dark:border-slate-700'}`}
                         onClick={() => toggleSelection(item.id)}
                     >
                         {/* Selection Overlay Indicator */}
                         <div className={`absolute left-0 top-0 bottom-0 w-1.5 transition-colors ${isSelected ? 'bg-brand-500' : isCritical ? 'bg-red-500' : 'bg-transparent'}`}></div>
-                        
+
                         {/* Content Container with slight padding for the selection bar */}
                         <div className="pl-2">
                             {/* Header: Category + Name + Menu */}
@@ -976,32 +976,32 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${getCategoryStyle(item.category)}`}>
                                             {item.category}
                                         </span>
-                                        {isCritical && <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-100 flex items-center gap-0.5"><AlertCircle size={10}/> 부족</span>}
+                                        {isCritical && <span className="text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 px-1.5 py-0.5 rounded border border-red-100 dark:border-red-700 flex items-center gap-0.5"><AlertCircle size={10}/> 부족</span>}
                                     </div>
-                                    <h3 className="font-bold text-slate-900 text-lg leading-tight break-words">
+                                    <h3 className="font-bold text-slate-900 dark:text-slate-100 text-lg leading-tight break-words">
                                         {highlightMatch(item.name, searchTerm)}
                                     </h3>
                                 </div>
-                                <button 
-                                    onClick={(e) => toggleActionMenu(e, item.id)} 
-                                    className="p-2 -mr-2 -mt-2 text-slate-300 hover:text-slate-600"
+                                <button
+                                    onClick={(e) => toggleActionMenu(e, item.id)}
+                                    className="p-2 -mr-2 -mt-2 text-slate-300 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
                                 >
                                     <MoreVertical size={20} />
                                 </button>
                             </div>
-                            
+
                             {/* Info Row: Spec & Location */}
-                            <div className="flex items-center gap-3 text-xs text-slate-500 mb-4 flex-wrap">
-                                <span className="bg-slate-100 px-2 py-1 rounded font-mono text-slate-700 font-medium">
+                            <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mb-4 flex-wrap">
+                                <span className="bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded font-mono text-slate-700 dark:text-slate-300 font-medium">
                                     {highlightMatch(item.spec, searchTerm)}
                                 </span>
                                 {item.location && (
-                                    <span className="flex items-center gap-1 text-slate-400">
+                                    <span className="flex items-center gap-1 text-slate-400 dark:text-slate-500">
                                         <MapPin size={12}/> {item.location}
                                     </span>
                                 )}
                                 {item.note && (
-                                    <span className="flex items-center gap-1 text-slate-400 italic max-w-[150px] truncate">
+                                    <span className="flex items-center gap-1 text-slate-400 dark:text-slate-500 italic max-w-[150px] truncate">
                                         <StickyNote size={12}/> {item.note}
                                     </span>
                                 )}
@@ -1013,8 +1013,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                     <SmartStatusBar current={item.quantity} max={maxStock} min={minStock} stats={stats} unit={item.unit} />
                                 </div>
                                 <div className="text-right shrink-0">
-                                    <div className={`text-2xl font-black leading-none ${isCritical ? 'text-red-600' : 'text-slate-800'}`}>
-                                        {item.quantity.toLocaleString()} <span className="text-sm font-normal text-slate-400 ml-0.5">{item.unit}</span>
+                                    <div className={`text-2xl font-black leading-none ${isCritical ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}>
+                                        {item.quantity.toLocaleString()} <span className="text-sm font-normal text-slate-400 dark:text-slate-500 ml-0.5">{item.unit}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1022,9 +1022,9 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     </div>
                 );
             })}
-            
+
             {paginatedMaterials.length === 0 && (
-                <div className="p-8 text-center text-slate-400 bg-white rounded-xl border border-dashed border-slate-200">
+                <div className="p-8 text-center text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
                     <Package size={32} className="mx-auto mb-2 opacity-20" />
                     <p className="text-sm">표시할 자재가 없습니다.</p>
                 </div>
@@ -1034,47 +1034,47 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         {/* Universal Grid View (Desktop & Mobile) */}
         <div className={`${viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4' : 'hidden'}`}>
           {paginatedMaterials.map(item => {
-              const maxStock = item.maxStockLevel || 0; 
+              const maxStock = item.maxStockLevel || 0;
               const minStock = item.minStockLevel || 0;
               const stats = materialStats[item.id] || { totalOrdered: 0, totalIn: 0, totalOut: 0, totalReturn: 0, pendingOrder: 0 };
               const isCritical = item.quantity > 0 && item.quantity <= minStock;
               const isSelected = selectedIds.has(item.id);
-              
+
               return (
-                <div 
-                    key={item.id} 
-                    className={`bg-white rounded-xl shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-md ${isCritical ? 'border-rose-300' : 'border-slate-300'} ${isSelected ? 'ring-2 ring-brand-500' : ''}`} 
+                <div
+                    key={item.id}
+                    className={`bg-white dark:bg-slate-800 rounded-xl shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-md ${isCritical ? 'border-rose-300 dark:border-rose-700' : 'border-slate-300 dark:border-slate-700'} ${isSelected ? 'ring-2 ring-brand-500' : ''}`}
                     onClick={() => toggleSelection(item.id)}
                 >
-                    <div className={`p-4 border-b flex justify-between items-start ${isCritical ? 'bg-rose-50/30 border-rose-200' : 'bg-slate-50/50 border-slate-200'}`}>
+                    <div className={`p-4 border-b flex justify-between items-start ${isCritical ? 'bg-rose-50/30 dark:bg-rose-900/20 border-rose-200 dark:border-rose-700' : 'bg-slate-50/50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-700'}`}>
                         <div className="flex-1 min-w-0 pr-2">
                             <div className="flex items-center gap-2 mb-1">
                                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${getCategoryStyle(item.category)}`}>{item.category}</span>
-                                {item.location && <span className="text-[10px] text-slate-500 flex items-center gap-0.5"><MapPin size={10} /> {item.location}</span>}
+                                {item.location && <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-0.5"><MapPin size={10} /> {item.location}</span>}
                             </div>
-                            <h3 className={`font-bold leading-tight ${isCritical ? 'text-rose-700' : 'text-slate-800'}`}>
+                            <h3 className={`font-bold leading-tight ${isCritical ? 'text-rose-700 dark:text-rose-400' : 'text-slate-800 dark:text-slate-100'}`}>
                                 {highlightMatch(item.name, searchTerm)}
                             </h3>
-                            <p className="text-xs text-slate-500 font-mono mt-0.5">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
                                 {highlightMatch(item.spec, searchTerm)}
                             </p>
                             {item.note && (
-                                <p className="text-[10px] text-slate-400 mt-1 italic flex items-center gap-1 truncate">
+                                <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 italic flex items-center gap-1 truncate">
                                     <StickyNote size={10} /> {highlightMatch(item.note, searchTerm)}
                                 </p>
                             )}
                         </div>
                         <div className="relative flex gap-1">
-                             <button onClick={(e) => { e.stopPropagation(); toggleSelection(item.id); }} className={`p-1.5 rounded-lg ${isSelected ? 'text-brand-600' : 'text-slate-300 hover:text-slate-500'}`}>
+                             <button onClick={(e) => { e.stopPropagation(); toggleSelection(item.id); }} className={`p-1.5 rounded-lg ${isSelected ? 'text-brand-600 dark:text-brand-400' : 'text-slate-300 dark:text-slate-500 hover:text-slate-500 dark:hover:text-slate-300'}`}>
                                 {isSelected ? <CheckSquare size={18} /> : <Square size={18} />}
                             </button>
-                            <button onClick={(e) => toggleActionMenu(e, item.id)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><MoreVertical size={18} /></button>
+                            <button onClick={(e) => toggleActionMenu(e, item.id)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-400 dark:text-slate-500"><MoreVertical size={18} /></button>
                         </div>
                     </div>
                     <div className="p-4">
                         <SmartStatusBar current={item.quantity} max={maxStock} min={minStock} stats={stats} unit={item.unit} />
-                        <div className="flex justify-between mt-2 text-xs items-center pt-2 border-t border-slate-100">
-                            <span className="text-slate-400 flex items-center gap-1"><Truck size={12}/> {getSupplierName(item.defaultSupplierId) || '거래처 미지정'}</span>
+                        <div className="flex justify-between mt-2 text-xs items-center pt-2 border-t border-slate-100 dark:border-slate-700">
+                            <span className="text-slate-400 dark:text-slate-500 flex items-center gap-1"><Truck size={12}/> {getSupplierName(item.defaultSupplierId) || '거래처 미지정'}</span>
                         </div>
                     </div>
                 </div>
@@ -1084,21 +1084,21 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
         {/* Pagination Footer */}
         {filteredMaterials.length > 0 && (
-            <div className="p-4 border-t border-slate-200 flex items-center justify-between bg-white lg:bg-slate-50/50 rounded-b-xl shrink-0 sticky bottom-0 lg:static z-10 shadow-t-sm lg:shadow-none">
-                <div className="text-xs text-slate-500 hidden lg:flex items-center gap-4">
-                    <span>총 <span className="font-bold text-slate-700">{filteredMaterials.length}</span>개 중 <span className="font-bold text-slate-700">{(currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, filteredMaterials.length)}</span> 표시</span>
-                    <select value={itemsPerPage} onChange={(e) => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }} className="ml-2 bg-white border border-slate-300 text-slate-700 text-xs rounded px-2 py-1 outline-none">
+            <div className="p-4 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between bg-white dark:bg-slate-800 lg:bg-slate-50/50 lg:dark:bg-slate-800/50 rounded-b-xl shrink-0 sticky bottom-0 lg:static z-10 shadow-t-sm lg:shadow-none">
+                <div className="text-xs text-slate-500 dark:text-slate-400 hidden lg:flex items-center gap-4">
+                    <span>총 <span className="font-bold text-slate-700 dark:text-slate-200">{filteredMaterials.length}</span>개 중 <span className="font-bold text-slate-700 dark:text-slate-200">{(currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, filteredMaterials.length)}</span> 표시</span>
+                    <select value={itemsPerPage} onChange={(e) => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1); }} className="ml-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs rounded px-2 py-1 outline-none">
                         <option value={10}>10개씩</option>
                         <option value={20}>20개씩</option>
                         <option value={50}>50개씩</option>
                         <option value={100}>100개씩</option>
                     </select>
                 </div>
-                
+
                 <div className="flex items-center justify-center gap-2 w-full lg:w-auto">
-                    <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} className="p-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50"><ChevronLeft size={16}/></button>
-                    <span className="text-sm font-bold text-slate-800 px-3">{currentPage} / {totalPages}</span>
-                    <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} className="p-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50"><ChevronRight size={16}/></button>
+                    <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50"><ChevronLeft size={16}/></button>
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-100 px-3">{currentPage} / {totalPages}</span>
+                    <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages} className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50"><ChevronRight size={16}/></button>
                 </div>
             </div>
         )}
@@ -1108,35 +1108,35 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
       {activeActionMenuId && activeItem && menuPosition && createPortal(
         <>
             <div className="fixed inset-0 z-[60]" onClick={() => setActiveActionMenuId(null)}></div>
-            <div 
-                ref={actionMenuRef} 
-                className="fixed bg-white rounded-xl shadow-xl border border-slate-200 z-[70] w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5"
+            <div
+                ref={actionMenuRef}
+                className="fixed bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-[70] w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5 dark:ring-white/5"
                 style={{ top: menuPosition.top + 8, right: menuPosition.right }}
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="bg-slate-50/50 px-4 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">재고 작업</div>
-                <button onClick={() => handleAction(TransactionType.OUTBOUND, activeItem)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-orange-50 hover:text-orange-700 flex items-center gap-3 transition-colors">
+                <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">재고 작업</div>
+                <button onClick={() => handleAction(TransactionType.OUTBOUND, activeItem)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-orange-900/30 hover:text-orange-700 dark:hover:text-orange-400 flex items-center gap-3 transition-colors">
                     <LogOut size={14} className="text-orange-500" /> 출고/사용 등록
                 </button>
-                <button onClick={() => handleAction(TransactionType.ORDER, activeItem)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-3 transition-colors">
+                <button onClick={() => handleAction(TransactionType.ORDER, activeItem)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-brand-900/30 hover:text-brand-700 dark:hover:text-brand-400 flex items-center gap-3 transition-colors">
                     <ShoppingCart size={14} className="text-brand-500" /> 추가 발주
                 </button>
-                <div className="bg-slate-50/50 px-4 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-t border-slate-100 mt-1">관리</div>
-                <button onClick={() => { setQrMaterial(activeItem); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors">
-                    <QrCode size={14} className="text-slate-500" /> QR 코드
+                <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-t border-slate-100 dark:border-slate-700 mt-1">관리</div>
+                <button onClick={() => { setQrMaterial(activeItem); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-3 transition-colors">
+                    <QrCode size={14} className="text-slate-500 dark:text-slate-400" /> QR 코드
                 </button>
-                <button onClick={() => { if(onViewHistory && activeItem) onViewHistory(activeItem); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors">
-                    <History size={14} className="text-slate-500" /> 이력 보기
+                <button onClick={() => { if(onViewHistory && activeItem) onViewHistory(activeItem); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-3 transition-colors">
+                    <History size={14} className="text-slate-500 dark:text-slate-400" /> 이력 보기
                 </button>
                 {onUpdateMaterial && (
-                    <button onClick={() => startEditing(activeItem)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors">
-                        <Edit2 size={14} className="text-slate-500" /> 수정
+                    <button onClick={() => startEditing(activeItem)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-3 transition-colors">
+                        <Edit2 size={14} className="text-slate-500 dark:text-slate-400" /> 수정
                     </button>
                 )}
                 {onDeleteMaterial && (
-                    <div className="border-t border-slate-100 mt-1">
-                        <button onClick={() => handleSingleDelete(activeItem.id)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 flex items-center gap-3 transition-colors">
-                            <Trash2 size={14} className="text-red-500" /> 삭제
+                    <div className="border-t border-slate-100 dark:border-slate-700 mt-1">
+                        <button onClick={() => handleSingleDelete(activeItem.id)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-3 transition-colors">
+                            <Trash2 size={14} className="text-red-500 dark:text-red-400" /> 삭제
                         </button>
                     </div>
                 )}
@@ -1149,21 +1149,21 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
       {isMobileFilterOpen && createPortal(
           <div className="fixed inset-0 z-[100] flex justify-end">
               <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileFilterOpen(false)}></div>
-              <div className="bg-white w-3/4 max-w-sm h-full shadow-2xl relative z-10 flex flex-col animate-slide-left">
-                  <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
-                      <h3 className="font-bold text-lg text-slate-800">필터 설정</h3>
-                      <button onClick={() => setIsMobileFilterOpen(false)}><X size={20} className="text-slate-500" /></button>
+              <div className="bg-white dark:bg-slate-800 w-3/4 max-w-sm h-full shadow-2xl relative z-10 flex flex-col animate-slide-left">
+                  <div className="p-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700">
+                      <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">필터 설정</h3>
+                      <button onClick={() => setIsMobileFilterOpen(false)}><X size={20} className="text-slate-500 dark:text-slate-400" /></button>
                   </div>
                   <div className="p-4 space-y-6 overflow-y-auto flex-1">
                       {/* Category Filter - Multi Select */}
                       <div>
-                          <label className="block text-sm font-bold text-slate-700 mb-2">카테고리</label>
+                          <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">카테고리</label>
                           <div className="grid grid-cols-2 gap-2">
-                              <button onClick={() => setCategoryFilters(['ALL'])} className={`py-2 text-xs rounded border ${categoryFilters.includes('ALL') ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300'}`}>전체</button>
+                              <button onClick={() => setCategoryFilters(['ALL'])} className={`py-2 text-xs rounded border ${categoryFilters.includes('ALL') ? 'bg-slate-800 dark:bg-slate-600 text-white border-slate-800 dark:border-slate-600' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600'}`}>전체</button>
                               {Object.values(MaterialCategory).map(cat => {
                                   const isChecked = categoryFilters.includes(cat);
                                   return (
-                                      <button key={cat} onClick={() => toggleCategoryFilter(cat)} className={`py-2 text-xs rounded border flex items-center justify-center gap-1 ${isChecked ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-slate-600 border-slate-300'}`}>
+                                      <button key={cat} onClick={() => toggleCategoryFilter(cat)} className={`py-2 text-xs rounded border flex items-center justify-center gap-1 ${isChecked ? 'bg-brand-500 text-white border-brand-500' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600'}`}>
                                           {isChecked && <CheckCircle size={10} fill="currentColor" />}
                                           {cat}
                                       </button>
@@ -1171,29 +1171,29 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                               })}
                           </div>
                       </div>
-                      
+
                       {/* Stock Status Filter */}
                       <div>
-                          <label className="block text-sm font-bold text-slate-700 mb-2">재고 상태</label>
+                          <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">재고 상태</label>
                           <div className="space-y-2">
-                              <button onClick={() => setStockStatusFilter('ALL')} className={`w-full py-2 text-xs rounded border text-left px-3 ${stockStatusFilter === 'ALL' ? 'bg-brand-50 text-brand-700 border-brand-200' : 'bg-white text-slate-600 border-slate-300'}`}>전체 보기</button>
-                              <button onClick={() => setStockStatusFilter('CRITICAL')} className={`w-full py-2 text-xs rounded border text-left px-3 flex items-center gap-2 ${stockStatusFilter === 'CRITICAL' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-white text-slate-600 border-slate-300'}`}><div className="w-2 h-2 rounded-full bg-rose-500"></div> 재고 부족 (위험)</button>
-                              <button onClick={() => setStockStatusFilter('ORDER_NEEDED')} className={`w-full py-2 text-xs rounded border text-left px-3 flex items-center gap-2 ${stockStatusFilter === 'ORDER_NEEDED' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-white text-slate-600 border-slate-300'}`}><div className="w-2 h-2 rounded-full bg-amber-500"></div> 발주 필요</button>
-                              <button onClick={() => setStockStatusFilter('WAITING')} className={`w-full py-2 text-xs rounded border text-left px-3 flex items-center gap-2 ${stockStatusFilter === 'WAITING' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-white text-slate-600 border-slate-300'}`}><div className="w-2 h-2 rounded-full bg-blue-500"></div> 입고 대기 중</button>
+                              <button onClick={() => setStockStatusFilter('ALL')} className={`w-full py-2 text-xs rounded border text-left px-3 ${stockStatusFilter === 'ALL' ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 border-brand-200 dark:border-brand-700' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600'}`}>전체 보기</button>
+                              <button onClick={() => setStockStatusFilter('CRITICAL')} className={`w-full py-2 text-xs rounded border text-left px-3 flex items-center gap-2 ${stockStatusFilter === 'CRITICAL' ? 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-700' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600'}`}><div className="w-2 h-2 rounded-full bg-rose-500"></div> 재고 부족 (위험)</button>
+                              <button onClick={() => setStockStatusFilter('ORDER_NEEDED')} className={`w-full py-2 text-xs rounded border text-left px-3 flex items-center gap-2 ${stockStatusFilter === 'ORDER_NEEDED' ? 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-700' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600'}`}><div className="w-2 h-2 rounded-full bg-amber-500"></div> 발주 필요</button>
+                              <button onClick={() => setStockStatusFilter('WAITING')} className={`w-full py-2 text-xs rounded border text-left px-3 flex items-center gap-2 ${stockStatusFilter === 'WAITING' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-700' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600'}`}><div className="w-2 h-2 rounded-full bg-blue-500"></div> 입고 대기 중</button>
                           </div>
                       </div>
 
                       {/* Supplier Filter */}
                       <div>
-                          <label className="block text-sm font-bold text-slate-700 mb-2">거래처</label>
-                          <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                          <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">거래처</label>
+                          <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200">
                               <option value="ALL">전체 보기</option>
                               {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                           </select>
                       </div>
                   </div>
-                  <div className="p-4 border-t border-slate-200 bg-slate-50">
-                      <button onClick={() => setIsMobileFilterOpen(false)} className="w-full bg-brand-600 text-white py-3 rounded-xl font-bold shadow-md">필터 적용</button>
+                  <div className="p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700">
+                      <button onClick={() => setIsMobileFilterOpen(false)} className="w-full bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl font-bold shadow-md">필터 적용</button>
                   </div>
               </div>
           </div>,
