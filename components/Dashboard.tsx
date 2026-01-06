@@ -1,549 +1,549 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../types';
-import { 
-  Truck, Download, ChevronRight, CalendarRange, ArrowUpRight, ArrowDownLeft,
-  AlertCircle, Clock, PackageX, CheckCircle2
+import {
+    Truck, Download, ChevronRight, CalendarRange, ArrowUpRight, ArrowDownLeft,
+    AlertCircle, Clock, PackageX, CheckCircle2
 } from 'lucide-react';
 import Skeleton from './Skeleton';
 
 interface DashboardProps {
-  materials: Material[];
-  transactions: Transaction[];
-  suppliers: Supplier[];
-  onNavigate: (tab: 'inventory' | 'orders' | 'history' | 'suppliers') => void;
+    materials: Material[];
+    transactions: Transaction[];
+    suppliers: Supplier[];
+    onNavigate: (tab: 'inventory' | 'orders' | 'history' | 'suppliers') => void;
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, suppliers, onNavigate }) => {
-  const [isReady, setIsReady] = useState(false);
+    const [isReady, setIsReady] = useState(false);
 
-  // --- 1. Project Progress & Category Logic (Existing) ---
-  const analysis = useMemo(() => {
-    let totalContractQty = 0;
-    let totalUsedQty = 0;
-    const catStats: Record<string, { contract: number; used: number; name: string }> = {};
-    const usageMap = new Map<string, number>();
+    // --- 1. Project Progress & Category Logic (Existing) ---
+    const analysis = useMemo(() => {
+        let totalContractQty = 0;
+        let totalUsedQty = 0;
+        const catStats: Record<string, { contract: number; used: number; name: string }> = {};
+        const usageMap = new Map<string, number>();
 
-    transactions.forEach(t => {
-        if (t.type === TransactionType.OUTBOUND) {
-            t.items.forEach(item => {
-                const current = usageMap.get(item.materialId) || 0;
-                usageMap.set(item.materialId, current + item.quantity);
+        transactions.forEach(t => {
+            if (t.type === TransactionType.OUTBOUND) {
+                t.items.forEach(item => {
+                    const current = usageMap.get(item.materialId) || 0;
+                    usageMap.set(item.materialId, current + item.quantity);
+                });
+            }
+        });
+
+        materials.forEach(m => {
+            const contract = m.maxStockLevel || 0;
+            const used = usageMap.get(m.id) || 0;
+
+            if (contract > 0) {
+                totalContractQty += contract;
+                totalUsedQty += used;
+                if (!catStats[m.category]) catStats[m.category] = { contract: 0, used: 0, name: m.category };
+                catStats[m.category].contract += contract;
+                catStats[m.category].used += used;
+            }
+        });
+
+        const progressRate = totalContractQty > 0 ? ((totalUsedQty / totalContractQty) * 100) : 0;
+        const categoryList = Object.values(catStats)
+            .map(c => ({
+                name: c.name,
+                rate: c.contract > 0 ? (c.used / c.contract) * 100 : 0,
+                used: c.used,
+                contract: c.contract,
+                remaining: c.contract - c.used
+            }))
+            .sort((a, b) => b.rate - a.rate);
+
+        return { progressRate, totalContractQty, totalUsedQty, remainingTotal: totalContractQty - totalUsedQty, categoryList };
+    }, [materials, transactions]);
+
+    // --- 2. Supplier Stats Logic (Existing) ---
+    const supplierStats = useMemo(() => {
+        const stats: Record<string, { id: string, name: string, received: number, pending: number }> = {};
+        transactions.forEach(tx => {
+            if (!tx.supplierId) return;
+            const sId = tx.supplierId;
+            const sName = suppliers.find(s => s.id === sId)?.name || 'Unknown';
+            if (!stats[sId]) stats[sId] = { id: sId, name: sName, received: 0, pending: 0 };
+
+            if (tx.type === TransactionType.INBOUND) {
+                const qty = tx.items.reduce((acc, i) => acc + i.quantity, 0);
+                stats[sId].received += qty;
+            } else if (tx.type === TransactionType.ORDER && tx.status !== 'CANCELLED' && tx.status !== 'COMPLETED') {
+                const pending = tx.items.reduce((acc, i) => acc + Math.max(0, i.quantity - (i.receivedQuantity || 0)), 0);
+                stats[sId].pending += pending;
+            }
+        });
+        return Object.values(stats)
+            .map(s => ({ ...s, total: s.received + s.pending }))
+            .filter(s => s.total > 0)
+            .sort((a, b) => b.total - a.total);
+    }, [transactions, suppliers]);
+
+    // --- 3. NEW: Transaction Volume (Weekly/Monthly/Total) ---
+    const volumeStats = useMemo(() => {
+        const now = new Date();
+        const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        const stats = {
+            weekly: { in: 0, out: 0 },
+            monthly: { in: 0, out: 0 },
+            total: { in: 0, out: 0 }
+        };
+
+        transactions.forEach(tx => {
+            if (tx.deletedAt) return;
+            const txDate = new Date(tx.date);
+            const isWeek = txDate >= oneWeekAgo;
+            const isMonth = txDate >= startOfMonth;
+
+            if (tx.type === TransactionType.INBOUND) {
+                stats.total.in++;
+                if (isWeek) stats.weekly.in++;
+                if (isMonth) stats.monthly.in++;
+            } else if (tx.type === TransactionType.OUTBOUND) {
+                stats.total.out++;
+                if (isWeek) stats.weekly.out++;
+                if (isMonth) stats.monthly.out++;
+            }
+        });
+        return stats;
+    }, [transactions]);
+
+    // --- 4. NEW: Delayed Suppliers (Pending orders by age) ---
+    const delayedSuppliers = useMemo(() => {
+        const now = new Date().getTime();
+        const delays: Record<string, { name: string, maxDays: number, orderCount: number }> = {};
+
+        transactions.forEach(tx => {
+            if (tx.type === TransactionType.ORDER && (tx.status === 'PENDING' || tx.status === 'PARTIAL' || !tx.status) && !tx.deletedAt) {
+                const txTime = new Date(tx.date).getTime();
+                const diffDays = Math.floor((now - txTime) / (1000 * 60 * 60 * 24));
+                const sId = tx.supplierId || 'unknown';
+                const sName = suppliers.find(s => s.id === sId)?.name || '미지정 거래처';
+
+                if (!delays[sId]) delays[sId] = { name: sName, maxDays: 0, orderCount: 0 };
+
+                if (diffDays > delays[sId].maxDays) delays[sId].maxDays = diffDays;
+                delays[sId].orderCount++;
+            }
+        });
+
+        return Object.values(delays)
+            .filter(d => d.maxDays > 0) // Only show if at least 1 day passed
+            .sort((a, b) => b.maxDays - a.maxDays)
+            .slice(0, 5); // Top 5 delayed
+    }, [transactions, suppliers]);
+
+    // --- 5. NEW: Inactive Items (Never Ordered/Received) ---
+    const inactiveItemsCount = useMemo(() => {
+        const activeIds = new Set<string>();
+        transactions.forEach(tx => {
+            if ((tx.type === TransactionType.INBOUND || tx.type === TransactionType.ORDER) && !tx.deletedAt) {
+                tx.items.forEach(i => activeIds.add(i.materialId));
+            }
+        });
+
+        return materials.filter(m => !activeIds.has(m.id)).length;
+    }, [materials, transactions]);
+
+    // --- 6. NEW: Volume Analysis (전체/발주/입고/초과 물량) ---
+    const volumeAnalysis = useMemo(() => {
+        const materialStats: Record<string, { ordered: number; received: number }> = {};
+
+        // 품목별 발주/입고 집계
+        materials.forEach(m => {
+            materialStats[m.id] = { ordered: 0, received: 0 };
+        });
+
+        transactions.forEach(tx => {
+            if (tx.deletedAt || tx.status === 'CANCELLED') return;
+            tx.items.forEach(item => {
+                if (!materialStats[item.materialId]) return;
+                if (tx.type === TransactionType.ORDER) {
+                    materialStats[item.materialId].ordered += item.quantity;
+                } else if (tx.type === TransactionType.INBOUND) {
+                    materialStats[item.materialId].received += item.quantity;
+                }
             });
+        });
+
+        // 총계 계산 (초과분 분리)
+        let totalBOM = 0;
+        let totalOrdered = 0;
+        let totalReceived = 0;
+        let excessReceived = 0;
+
+        materials.forEach(m => {
+            const bom = m.maxStockLevel || 0;
+            const stats = materialStats[m.id] || { ordered: 0, received: 0 };
+
+            totalBOM += bom;
+            totalOrdered += Math.min(stats.ordered, bom); // 초과분 제외
+            totalReceived += Math.min(stats.received, bom); // 초과분 제외
+            excessReceived += Math.max(0, stats.received - bom); // 입고 초과분
+        });
+
+        return {
+            totalBOM,
+            totalOrdered,
+            totalReceived,
+            excessReceived,
+            orderRate: totalBOM > 0 ? (totalOrdered / totalBOM) * 100 : 0,
+            receiveRate: totalBOM > 0 ? (totalReceived / totalBOM) * 100 : 0,
+            excessRate: totalBOM > 0 ? (excessReceived / totalBOM) * 100 : 0
+        };
+    }, [materials, transactions]);
+
+    useEffect(() => {
+        const rafId = requestAnimationFrame(() => setTimeout(() => setIsReady(true), 200));
+        return () => cancelAnimationFrame(rafId);
+    }, []);
+
+    const getEnglishCategoryName = (koreanName: string) => {
+        switch (koreanName) {
+            case '파이프': return 'Piping';
+            case '이음관 (피팅)': return 'Fitting';
+            case '밸브': return 'Valve';
+            default: return 'Material';
         }
-    });
+    };
 
-    materials.forEach(m => {
-        const contract = m.maxStockLevel || 0;
-        const used = usageMap.get(m.id) || 0;
+    const handleDownloadSupplierStats = () => {
+        const header = ["거래처명", "총 발주 수량 (Total)", "기입고 수량 (Received)", "입고 예정/잔여 (Pending)"];
+        const rows = supplierStats.map(s => [s.name, String(s.total), String(s.received), String(s.pending)]);
+        const csvContent = "\uFEFF" + [header, ...rows].map(e => e.join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `거래처별_입고현황.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
-        if (contract > 0) {
-            totalContractQty += contract;
-            totalUsedQty += used;
-            if (!catStats[m.category]) catStats[m.category] = { contract: 0, used: 0, name: m.category };
-            catStats[m.category].contract += contract;
-            catStats[m.category].used += used;
-        }
-    });
+    if (!isReady) return <div className="p-6"><Skeleton className="h-64 w-full mb-6" /><div className="grid grid-cols-4 gap-4"><Skeleton className="h-32" /><Skeleton className="h-32" /><Skeleton className="h-32" /><Skeleton className="h-32" /></div></div>;
 
-    const progressRate = totalContractQty > 0 ? ((totalUsedQty / totalContractQty) * 100) : 0;
-    const categoryList = Object.values(catStats)
-        .map(c => ({
-            name: c.name,
-            rate: c.contract > 0 ? (c.used / c.contract) * 100 : 0,
-            used: c.used,
-            contract: c.contract,
-            remaining: c.contract - c.used
-        }))
-        .sort((a, b) => b.rate - a.rate);
+    return (
+        <div className="p-4 md:p-8 space-y-6 pb-24 max-w-[1600px] mx-auto animate-fade-in font-sans bg-slate-50 dark:bg-slate-900 min-h-screen transition-colors duration-300">
 
-    return { progressRate, totalContractQty, totalUsedQty, remainingTotal: totalContractQty - totalUsedQty, categoryList };
-  }, [materials, transactions]);
-
-  // --- 2. Supplier Stats Logic (Existing) ---
-  const supplierStats = useMemo(() => {
-      const stats: Record<string, { id: string, name: string, received: number, pending: number }> = {};
-      transactions.forEach(tx => {
-          if (!tx.supplierId) return;
-          const sId = tx.supplierId;
-          const sName = suppliers.find(s => s.id === sId)?.name || 'Unknown';
-          if (!stats[sId]) stats[sId] = { id: sId, name: sName, received: 0, pending: 0 };
-
-          if (tx.type === TransactionType.INBOUND) {
-              const qty = tx.items.reduce((acc, i) => acc + i.quantity, 0);
-              stats[sId].received += qty;
-          } else if (tx.type === TransactionType.ORDER && tx.status !== 'CANCELLED' && tx.status !== 'COMPLETED') {
-               const pending = tx.items.reduce((acc, i) => acc + Math.max(0, i.quantity - (i.receivedQuantity || 0)), 0);
-               stats[sId].pending += pending;
-          }
-      });
-      return Object.values(stats)
-          .map(s => ({ ...s, total: s.received + s.pending }))
-          .filter(s => s.total > 0)
-          .sort((a, b) => b.total - a.total);
-  }, [transactions, suppliers]);
-
-  // --- 3. NEW: Transaction Volume (Weekly/Monthly/Total) ---
-  const volumeStats = useMemo(() => {
-      const now = new Date();
-      const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-      const stats = {
-          weekly: { in: 0, out: 0 },
-          monthly: { in: 0, out: 0 },
-          total: { in: 0, out: 0 }
-      };
-
-      transactions.forEach(tx => {
-          if (tx.deletedAt) return;
-          const txDate = new Date(tx.date);
-          const isWeek = txDate >= oneWeekAgo;
-          const isMonth = txDate >= startOfMonth;
-
-          if (tx.type === TransactionType.INBOUND) {
-              stats.total.in++;
-              if (isWeek) stats.weekly.in++;
-              if (isMonth) stats.monthly.in++;
-          } else if (tx.type === TransactionType.OUTBOUND) {
-              stats.total.out++;
-              if (isWeek) stats.weekly.out++;
-              if (isMonth) stats.monthly.out++;
-          }
-      });
-      return stats;
-  }, [transactions]);
-
-  // --- 4. NEW: Delayed Suppliers (Pending orders by age) ---
-  const delayedSuppliers = useMemo(() => {
-      const now = new Date().getTime();
-      const delays: Record<string, { name: string, maxDays: number, orderCount: number }> = {};
-
-      transactions.forEach(tx => {
-          if (tx.type === TransactionType.ORDER && (tx.status === 'PENDING' || tx.status === 'PARTIAL' || !tx.status) && !tx.deletedAt) {
-              const txTime = new Date(tx.date).getTime();
-              const diffDays = Math.floor((now - txTime) / (1000 * 60 * 60 * 24));
-              const sId = tx.supplierId || 'unknown';
-              const sName = suppliers.find(s => s.id === sId)?.name || '미지정 거래처';
-
-              if (!delays[sId]) delays[sId] = { name: sName, maxDays: 0, orderCount: 0 };
-              
-              if (diffDays > delays[sId].maxDays) delays[sId].maxDays = diffDays;
-              delays[sId].orderCount++;
-          }
-      });
-
-      return Object.values(delays)
-          .filter(d => d.maxDays > 0) // Only show if at least 1 day passed
-          .sort((a, b) => b.maxDays - a.maxDays)
-          .slice(0, 5); // Top 5 delayed
-  }, [transactions, suppliers]);
-
-  // --- 5. NEW: Inactive Items (Never Ordered/Received) ---
-  const inactiveItemsCount = useMemo(() => {
-      const activeIds = new Set<string>();
-      transactions.forEach(tx => {
-          if ((tx.type === TransactionType.INBOUND || tx.type === TransactionType.ORDER) && !tx.deletedAt) {
-              tx.items.forEach(i => activeIds.add(i.materialId));
-          }
-      });
-
-      return materials.filter(m => !activeIds.has(m.id)).length;
-  }, [materials, transactions]);
-
-  // --- 6. NEW: Volume Analysis (전체/발주/입고/초과 물량) ---
-  const volumeAnalysis = useMemo(() => {
-      const materialStats: Record<string, { ordered: number; received: number }> = {};
-
-      // 품목별 발주/입고 집계
-      materials.forEach(m => {
-          materialStats[m.id] = { ordered: 0, received: 0 };
-      });
-
-      transactions.forEach(tx => {
-          if (tx.deletedAt || tx.status === 'CANCELLED') return;
-          tx.items.forEach(item => {
-              if (!materialStats[item.materialId]) return;
-              if (tx.type === TransactionType.ORDER) {
-                  materialStats[item.materialId].ordered += item.quantity;
-              } else if (tx.type === TransactionType.INBOUND) {
-                  materialStats[item.materialId].received += item.quantity;
-              }
-          });
-      });
-
-      // 총계 계산 (초과분 분리)
-      let totalBOM = 0;
-      let totalOrdered = 0;
-      let totalReceived = 0;
-      let excessReceived = 0;
-
-      materials.forEach(m => {
-          const bom = m.maxStockLevel || 0;
-          const stats = materialStats[m.id] || { ordered: 0, received: 0 };
-
-          totalBOM += bom;
-          totalOrdered += Math.min(stats.ordered, bom); // 초과분 제외
-          totalReceived += Math.min(stats.received, bom); // 초과분 제외
-          excessReceived += Math.max(0, stats.received - bom); // 입고 초과분
-      });
-
-      return {
-          totalBOM,
-          totalOrdered,
-          totalReceived,
-          excessReceived,
-          orderRate: totalBOM > 0 ? (totalOrdered / totalBOM) * 100 : 0,
-          receiveRate: totalBOM > 0 ? (totalReceived / totalBOM) * 100 : 0,
-          excessRate: totalBOM > 0 ? (excessReceived / totalBOM) * 100 : 0
-      };
-  }, [materials, transactions]);
-
-  useEffect(() => {
-    const rafId = requestAnimationFrame(() => setTimeout(() => setIsReady(true), 200));
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
-  const getEnglishCategoryName = (koreanName: string) => {
-      switch (koreanName) {
-          case '파이프': return 'Piping';
-          case '이음관 (피팅)': return 'Fitting';
-          case '밸브': return 'Valve';
-          default: return 'Material';
-      }
-  };
-
-  const handleDownloadSupplierStats = () => {
-      const header = ["거래처명", "총 발주 수량 (Total)", "기입고 수량 (Received)", "입고 예정/잔여 (Pending)"];
-      const rows = supplierStats.map(s => [s.name, String(s.total), String(s.received), String(s.pending)]);
-      const csvContent = "\uFEFF" + [header, ...rows].map(e => e.join(",")).join("\n");
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", `거래처별_입고현황.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-  };
-
-  if (!isReady) return <div className="p-6"><Skeleton className="h-64 w-full mb-6"/><div className="grid grid-cols-4 gap-4"><Skeleton className="h-32"/><Skeleton className="h-32"/><Skeleton className="h-32"/><Skeleton className="h-32"/></div></div>;
-
-  return (
-    <div className="p-4 md:p-8 space-y-6 pb-24 max-w-[1600px] mx-auto animate-fade-in font-sans bg-slate-50 min-h-screen">
-      
-      {/* 1. Top Banner: Project Status */}
-      <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100 relative overflow-hidden">
-         <div className="inline-block bg-slate-800 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-4 tracking-wider">PROJECT STATUS ●</div>
-         <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
-            <div>
-                <h1 className="text-4xl font-black text-slate-800 mb-2 tracking-tight">
-                    자재 투입 공정률 <span className="text-orange-500">{Math.round(analysis.progressRate)}%</span>
-                </h1>
-                <p className="text-slate-500 font-medium leading-relaxed">
-                    전체 계약 물량 <strong className="text-slate-700">{analysis.totalContractQty.toLocaleString()}</strong>개 중 
-                    현재까지 <strong className="text-slate-700">{analysis.totalUsedQty.toLocaleString()}</strong>개가 현장에 투입되었습니다.
-                </p>
-            </div>
-            <div className="text-right">
-                <div className="text-xs text-slate-400 font-bold uppercase mb-1">남은 물량</div>
-                <div className="text-3xl font-black text-slate-800 flex items-center justify-end gap-2">
-                    {analysis.remainingTotal.toLocaleString()} 
-                    <span className="text-emerald-500 text-xl font-bold">{Math.round(analysis.progressRate)}%</span>
-                </div>
-                <div className="text-xs text-slate-400 font-medium mt-1">소진율</div>
-            </div>
-         </div>
-         <div className="relative pt-4 pb-2">
-            <div className="h-4 w-full bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full bg-orange-500 rounded-full transition-all duration-1000 ease-out" style={{ width: `${Math.min(analysis.progressRate, 100)}%` }}></div>
-            </div>
-            <div className="flex justify-between text-xs font-bold text-slate-400 mt-3">
-                <span>0% (착공)</span>
-                <span>50%</span>
-                <span>100% (준공)</span>
-            </div>
-         </div>
-      </div>
-
-      {/* 1.5 Volume Status Section (물량 현황) */}
-      <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-6">
-              <div>
-                  <div className="inline-block bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-2 tracking-wider">VOLUME STATUS</div>
-                  <h2 className="text-xl font-black text-slate-800">물량 현황</h2>
-                  <p className="text-sm text-slate-500 mt-1">계약(BOM) 대비 발주/입고 현황 (초과분 별도 표시)</p>
-              </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {/* 전체물량 (BOM) */}
-              <div className="bg-slate-50 rounded-2xl p-5 border border-slate-100">
-                  <div className="flex items-center justify-between mb-3">
-                      <span className="text-sm font-bold text-slate-600">전체물량 (BOM)</span>
-                      <span className="text-xs font-bold text-slate-400 bg-slate-200 px-2 py-0.5 rounded-full">100%</span>
-                  </div>
-                  <div className="text-3xl font-black text-slate-800 mb-3">
-                      {volumeAnalysis.totalBOM.toLocaleString()}
-                      <span className="text-sm font-medium text-slate-400 ml-1">EA</span>
-                  </div>
-                  <div className="h-3 w-full bg-slate-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-slate-500 rounded-full" style={{ width: '100%' }}></div>
-                  </div>
-                  <p className="text-xs text-slate-400 mt-2">계약 물량 기준</p>
-              </div>
-
-              {/* 발주물량 (초과 제외) */}
-              <div className="bg-blue-50 rounded-2xl p-5 border border-blue-100">
-                  <div className="flex items-center justify-between mb-3">
-                      <span className="text-sm font-bold text-blue-700">발주물량</span>
-                      <span className="text-xs font-bold text-blue-600 bg-blue-200 px-2 py-0.5 rounded-full">
-                          {Math.round(volumeAnalysis.orderRate)}%
-                      </span>
-                  </div>
-                  <div className="text-3xl font-black text-blue-800 mb-3">
-                      {volumeAnalysis.totalOrdered.toLocaleString()}
-                      <span className="text-sm font-medium text-blue-400 ml-1">EA</span>
-                  </div>
-                  <div className="h-3 w-full bg-blue-200 rounded-full overflow-hidden">
-                      <div
-                          className="h-full bg-blue-500 rounded-full transition-all duration-700"
-                          style={{ width: `${Math.min(volumeAnalysis.orderRate, 100)}%` }}
-                      ></div>
-                  </div>
-                  <p className="text-xs text-blue-400 mt-2">
-                      {volumeAnalysis.totalBOM.toLocaleString()} 중 발주 (초과 제외)
-                  </p>
-              </div>
-
-              {/* 입고물량 (초과 제외) */}
-              <div className="bg-emerald-50 rounded-2xl p-5 border border-emerald-100">
-                  <div className="flex items-center justify-between mb-3">
-                      <span className="text-sm font-bold text-emerald-700">입고물량</span>
-                      <span className="text-xs font-bold text-emerald-600 bg-emerald-200 px-2 py-0.5 rounded-full">
-                          {Math.round(volumeAnalysis.receiveRate)}%
-                      </span>
-                  </div>
-                  <div className="text-3xl font-black text-emerald-800 mb-3">
-                      {volumeAnalysis.totalReceived.toLocaleString()}
-                      <span className="text-sm font-medium text-emerald-400 ml-1">EA</span>
-                  </div>
-                  <div className="h-3 w-full bg-emerald-200 rounded-full overflow-hidden">
-                      <div
-                          className="h-full bg-emerald-500 rounded-full transition-all duration-700"
-                          style={{ width: `${Math.min(volumeAnalysis.receiveRate, 100)}%` }}
-                      ></div>
-                  </div>
-                  <p className="text-xs text-emerald-400 mt-2">
-                      {volumeAnalysis.totalBOM.toLocaleString()} 중 입고 (초과 제외)
-                  </p>
-              </div>
-
-              {/* 초과물량 */}
-              <div className="bg-amber-50 rounded-2xl p-5 border border-amber-100">
-                  <div className="flex items-center justify-between mb-3">
-                      <span className="text-sm font-bold text-amber-700">초과물량</span>
-                      <span className="text-xs font-bold text-amber-600 bg-amber-200 px-2 py-0.5 rounded-full">
-                          +{Math.round(volumeAnalysis.excessRate)}%
-                      </span>
-                  </div>
-                  <div className="text-3xl font-black text-amber-800 mb-3">
-                      {volumeAnalysis.excessReceived.toLocaleString()}
-                      <span className="text-sm font-medium text-amber-400 ml-1">EA</span>
-                  </div>
-                  <div className="h-3 w-full bg-amber-200 rounded-full overflow-hidden">
-                      <div
-                          className="h-full bg-amber-500 rounded-full transition-all duration-700"
-                          style={{ width: `${Math.min(volumeAnalysis.excessRate * 2, 100)}%` }}
-                      ></div>
-                  </div>
-                  <p className="text-xs text-amber-500 mt-2">BOM 초과 입고분</p>
-              </div>
-          </div>
-      </div>
-
-      {/* 2. New KPI Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          
-          {/* Card 1: Transaction Volume Table (Spans 2 columns on large screens) */}
-          <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 md:col-span-2 flex flex-col">
-              <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-slate-100 rounded-xl text-slate-600">
-                      <CalendarRange size={20} />
-                  </div>
-                  <h3 className="font-bold text-lg text-slate-800">입/출고 작업 현황</h3>
-              </div>
-              <div className="flex-1 overflow-hidden">
-                  <table className="w-full text-sm">
-                      <thead>
-                          <tr className="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
-                              <th className="text-left py-2 font-medium">구분</th>
-                              <th className="text-center py-2 text-slate-500">주간 (7일)</th>
-                              <th className="text-center py-2 text-slate-600">월간</th>
-                              <th className="text-right py-2 text-slate-800">전체 (Total)</th>
-                          </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-50">
-                          <tr className="group">
-                              <td className="py-3 font-bold text-emerald-600 flex items-center gap-2"><ArrowUpRight size={16}/> 입고</td>
-                              <td className="py-3 text-center font-medium bg-emerald-50/30 rounded-lg">{volumeStats.weekly.in}건</td>
-                              <td className="py-3 text-center font-medium">{volumeStats.monthly.in}건</td>
-                              <td className="py-3 text-right font-black text-slate-800 text-lg">{volumeStats.total.in}</td>
-                          </tr>
-                          <tr className="group">
-                              <td className="py-3 font-bold text-orange-600 flex items-center gap-2"><ArrowDownLeft size={16}/> 출고</td>
-                              <td className="py-3 text-center font-medium bg-orange-50/30 rounded-lg">{volumeStats.weekly.out}건</td>
-                              <td className="py-3 text-center font-medium">{volumeStats.monthly.out}건</td>
-                              <td className="py-3 text-right font-black text-slate-800 text-lg">{volumeStats.total.out}</td>
-                          </tr>
-                      </tbody>
-                  </table>
-              </div>
-          </div>
-
-          {/* Card 2: Delayed Suppliers */}
-          <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col">
-              <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                      <div className="p-2 bg-red-50 rounded-xl text-red-500">
-                          <Clock size={20} />
-                      </div>
-                      <h3 className="font-bold text-lg text-slate-800">입고 지연</h3>
-                  </div>
-                  {delayedSuppliers.length > 0 && <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{delayedSuppliers.length}곳</span>}
-              </div>
-              
-              <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 max-h-[140px]">
-                  {delayedSuppliers.length === 0 ? (
-                      <div className="h-full flex flex-col items-center justify-center text-emerald-500/50">
-                          <CheckCircle2 size={40} className="mb-2" />
-                          <p className="text-xs font-bold text-slate-400">지연된 발주가 없습니다.</p>
-                      </div>
-                  ) : (
-                      <ul className="space-y-2">
-                          {delayedSuppliers.map((s, idx) => (
-                              <li key={idx} className="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                                  <span className="font-bold text-slate-700 text-sm truncate max-w-[120px]" title={s.name}>{s.name}</span>
-                                  <div className="flex items-center gap-2">
-                                      <span className="text-[10px] text-slate-400">({s.orderCount}건)</span>
-                                      <span className="bg-red-100 text-red-600 text-xs font-black px-2 py-1 rounded-lg border border-red-200">D+{s.maxDays}</span>
-                                  </div>
-                              </li>
-                          ))}
-                      </ul>
-                  )}
-              </div>
-          </div>
-
-          {/* Card 3: Inactive Items */}
-          <div 
-            onClick={() => onNavigate('inventory')}
-            className="bg-slate-800 p-6 rounded-[2rem] shadow-lg shadow-slate-200 border border-slate-700 flex flex-col justify-between group cursor-pointer hover:bg-slate-700 transition-all text-white"
-          >
-              <div className="flex items-start justify-between">
-                  <div>
-                      <div className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">미입고/미발주 품목</div>
-                      <h3 className="text-lg font-medium text-slate-200">아직 거래 없는 자재</h3>
-                  </div>
-                  <div className="p-2 bg-slate-700 rounded-xl text-slate-300 group-hover:text-white transition-colors">
-                      <PackageX size={20} />
-                  </div>
-              </div>
-              <div className="mt-4 flex items-end justify-between">
-                  <div className="text-4xl font-black">{inactiveItemsCount} <span className="text-base font-medium text-slate-500">Items</span></div>
-                  <div className="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center group-hover:bg-brand-500 transition-colors">
-                      <ChevronRight size={16} />
-                  </div>
-              </div>
-          </div>
-      </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-        {/* 3. Category List (Existing) */}
-        <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100 min-h-[500px]">
-            <div className="flex justify-between items-center mb-10">
-                <div>
-                    <h2 className="text-xl font-black text-slate-800">공종별 물량 한도 현황</h2>
-                    <p className="text-sm text-slate-500 mt-1">계약 물량(BOM) 대비 현재 실 투입량</p>
-                </div>
-                <button className="text-sm text-blue-600 font-bold hover:underline" onClick={() => onNavigate('inventory')}>상세보기</button>
-            </div>
-            <div className="space-y-8">
-                {analysis.categoryList.map((cat, idx) => (
-                    <div key={idx} className="group">
-                        <div className="flex justify-between items-end mb-2">
-                            <div className="flex items-center gap-3">
-                                <div className="w-1.5 h-6 bg-emerald-500 rounded-full"></div>
-                                <h3 className="font-bold text-lg text-slate-700">
-                                    {cat.name} <span className="text-sm font-normal text-slate-400 ml-1">({getEnglishCategoryName(cat.name)})</span>
-                                </h3>
-                            </div>
-                            <div className="text-right">
-                                <div className="text-xs text-slate-400 font-bold mb-0.5">잔여 물량</div>
-                                <div className="font-black text-slate-800 text-lg">
-                                    {cat.remaining.toLocaleString()} <span className="text-xs font-normal text-slate-400">EA</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="relative h-6 bg-slate-100 rounded-md overflow-hidden">
-                            <div className={`h-full ${cat.rate > 100 ? 'bg-red-500' : 'bg-emerald-500'} opacity-80 rounded-r-md transition-all duration-1000`} style={{ width: `${Math.min(cat.rate, 100)}%` }}></div>
-                        </div>
-                        <div className="flex justify-between items-center mt-2 text-xs font-bold text-slate-500 px-1">
-                            <span>{cat.used.toLocaleString()} <span className="font-normal text-slate-400">/ {cat.contract.toLocaleString()}</span></span>
-                            <span className={`${cat.rate > 100 ? 'text-red-500' : 'text-emerald-600'}`}>{Math.round(cat.rate)}%</span>
-                        </div>
+            {/* 1. Top Banner: Project Status */}
+            <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
+                <div className="inline-block bg-slate-800 dark:bg-slate-700 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-4 tracking-wider">PROJECT STATUS ●</div>
+                <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
+                    <div>
+                        <h1 className="text-4xl font-black text-slate-800 dark:text-slate-100 mb-2 tracking-tight">
+                            자재 투입 공정률 <span className="text-orange-500">{Math.round(analysis.progressRate)}%</span>
+                        </h1>
+                        <p className="text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+                            전체 계약 물량 <strong className="text-slate-700 dark:text-slate-200">{analysis.totalContractQty.toLocaleString()}</strong>개 중
+                            현재까지 <strong className="text-slate-700 dark:text-slate-200">{analysis.totalUsedQty.toLocaleString()}</strong>개가 현장에 투입되었습니다.
+                        </p>
                     </div>
-                ))}
-            </div>
-        </div>
-
-        {/* 4. Supplier Delivery Status (Existing) */}
-        <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100 min-h-[500px] flex flex-col">
-            <div className="flex justify-between items-center mb-6">
-                <div>
-                    <h2 className="text-xl font-black text-slate-800 flex items-center gap-2">
-                        <Truck className="text-blue-500" size={24} />
-                        거래처별 입고 현황
-                    </h2>
-                    <p className="text-sm text-slate-500 mt-1">업체별 총 발주 대비 입고/잔여 현황</p>
-                </div>
-                <button onClick={handleDownloadSupplierStats} className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition-colors flex items-center gap-2 text-xs font-bold" title="엑셀 다운로드"><Download size={16} /> 추출</button>
-            </div>
-            <div className="flex-1 overflow-hidden flex flex-col">
-                <div className="overflow-y-auto custom-scrollbar flex-1 pr-2">
-                    {supplierStats.length === 0 ? (
-                        <div className="h-full flex flex-col items-center justify-center text-slate-400">
-                            <Truck size={48} className="mb-3 opacity-20" />
-                            <p className="text-sm">입고/발주 내역이 있는 거래처가 없습니다.</p>
+                    <div className="text-right">
+                        <div className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase mb-1">남은 물량</div>
+                        <div className="text-3xl font-black text-slate-800 dark:text-slate-100 flex items-center justify-end gap-2">
+                            {analysis.remainingTotal.toLocaleString()}
+                            <span className="text-emerald-500 text-xl font-bold">{Math.round(analysis.progressRate)}%</span>
                         </div>
-                    ) : (
-                        <table className="w-full text-left border-collapse">
-                            <thead className="bg-slate-50 sticky top-0 z-10 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                                <tr>
-                                    <th className="p-3 rounded-l-lg">거래처명</th>
-                                    <th className="p-3 text-center">총 발주 (Total)</th>
-                                    <th className="p-3 text-center">입고 완료</th>
-                                    <th className="p-3 rounded-r-lg text-center">잔여/예정</th>
+                        <div className="text-xs text-slate-400 dark:text-slate-500 font-medium mt-1">소진율</div>
+                    </div>
+                </div>
+                <div className="relative pt-4 pb-2">
+                    <div className="h-4 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div className="h-full bg-orange-500 rounded-full transition-all duration-1000 ease-out" style={{ width: `${Math.min(analysis.progressRate, 100)}%` }}></div>
+                    </div>
+                    <div className="flex justify-between text-xs font-bold text-slate-400 dark:text-slate-500 mt-3">
+                        <span>0% (착공)</span>
+                        <span>50%</span>
+                        <span>100% (준공)</span>
+                    </div>
+                </div>
+            </div>
+
+            {/* 1.5 Volume Status Section (물량 현황) */}
+            <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 shadow-sm border border-slate-100 dark:border-slate-700">
+                <div className="flex items-center justify-between mb-6">
+                    <div>
+                        <div className="inline-block bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-2 tracking-wider">VOLUME STATUS</div>
+                        <h2 className="text-xl font-black text-slate-800 dark:text-slate-100">물량 현황</h2>
+                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">계약(BOM) 대비 발주/입고 현황 (초과분 별도 표시)</p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {/* 전체물량 (BOM) */}
+                    <div className="bg-slate-50 dark:bg-slate-700/50 rounded-2xl p-5 border border-slate-100 dark:border-slate-600">
+                        <div className="flex items-center justify-between mb-3">
+                            <span className="text-sm font-bold text-slate-600 dark:text-slate-300">전체물량 (BOM)</span>
+                            <span className="text-xs font-bold text-slate-400 bg-slate-200 dark:bg-slate-600 px-2 py-0.5 rounded-full">100%</span>
+                        </div>
+                        <div className="text-3xl font-black text-slate-800 dark:text-slate-100 mb-3">
+                            {volumeAnalysis.totalBOM.toLocaleString()}
+                            <span className="text-sm font-medium text-slate-400 dark:text-slate-500 ml-1">EA</span>
+                        </div>
+                        <div className="h-3 w-full bg-slate-200 dark:bg-slate-600 rounded-full overflow-hidden">
+                            <div className="h-full bg-slate-500 dark:bg-slate-400 rounded-full" style={{ width: '100%' }}></div>
+                        </div>
+                        <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">계약 물량 기준</p>
+                    </div>
+
+                    {/* 발주물량 (초과 제외) */}
+                    <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-5 border border-blue-100 dark:border-blue-800/50">
+                        <div className="flex items-center justify-between mb-3">
+                            <span className="text-sm font-bold text-blue-700 dark:text-blue-300">발주물량</span>
+                            <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-200 dark:bg-blue-800/50 px-2 py-0.5 rounded-full">
+                                {Math.round(volumeAnalysis.orderRate)}%
+                            </span>
+                        </div>
+                        <div className="text-3xl font-black text-blue-800 dark:text-blue-200 mb-3">
+                            {volumeAnalysis.totalOrdered.toLocaleString()}
+                            <span className="text-sm font-medium text-blue-400 dark:text-blue-500 ml-1">EA</span>
+                        </div>
+                        <div className="h-3 w-full bg-blue-200 dark:bg-blue-800/50 rounded-full overflow-hidden">
+                            <div
+                                className="h-full bg-blue-500 rounded-full transition-all duration-700"
+                                style={{ width: `${Math.min(volumeAnalysis.orderRate, 100)}%` }}
+                            ></div>
+                        </div>
+                        <p className="text-xs text-blue-400 dark:text-blue-500 mt-2">
+                            {volumeAnalysis.totalBOM.toLocaleString()} 중 발주 (초과 제외)
+                        </p>
+                    </div>
+
+                    {/* 입고물량 (초과 제외) */}
+                    <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl p-5 border border-emerald-100 dark:border-emerald-800/50">
+                        <div className="flex items-center justify-between mb-3">
+                            <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">입고물량</span>
+                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-200 dark:bg-emerald-800/50 px-2 py-0.5 rounded-full">
+                                {Math.round(volumeAnalysis.receiveRate)}%
+                            </span>
+                        </div>
+                        <div className="text-3xl font-black text-emerald-800 dark:text-emerald-200 mb-3">
+                            {volumeAnalysis.totalReceived.toLocaleString()}
+                            <span className="text-sm font-medium text-emerald-400 dark:text-emerald-500 ml-1">EA</span>
+                        </div>
+                        <div className="h-3 w-full bg-emerald-200 dark:bg-emerald-800/50 rounded-full overflow-hidden">
+                            <div
+                                className="h-full bg-emerald-500 rounded-full transition-all duration-700"
+                                style={{ width: `${Math.min(volumeAnalysis.receiveRate, 100)}%` }}
+                            ></div>
+                        </div>
+                        <p className="text-xs text-emerald-400 dark:text-emerald-500 mt-2">
+                            {volumeAnalysis.totalBOM.toLocaleString()} 중 입고 (초과 제외)
+                        </p>
+                    </div>
+
+                    {/* 초과물량 */}
+                    <div className="bg-amber-50 dark:bg-amber-900/20 rounded-2xl p-5 border border-amber-100 dark:border-amber-800/50">
+                        <div className="flex items-center justify-between mb-3">
+                            <span className="text-sm font-bold text-amber-700 dark:text-amber-300">초과물량</span>
+                            <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-200 dark:bg-amber-800/50 px-2 py-0.5 rounded-full">
+                                +{Math.round(volumeAnalysis.excessRate)}%
+                            </span>
+                        </div>
+                        <div className="text-3xl font-black text-amber-800 dark:text-amber-200 mb-3">
+                            {volumeAnalysis.excessReceived.toLocaleString()}
+                            <span className="text-sm font-medium text-amber-400 dark:text-amber-500 ml-1">EA</span>
+                        </div>
+                        <div className="h-3 w-full bg-amber-200 dark:bg-amber-800/50 rounded-full overflow-hidden">
+                            <div
+                                className="h-full bg-amber-500 rounded-full transition-all duration-700"
+                                style={{ width: `${Math.min(volumeAnalysis.excessRate * 2, 100)}%` }}
+                            ></div>
+                        </div>
+                        <p className="text-xs text-amber-500 dark:text-amber-400 mt-2">BOM 초과 입고분</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* 2. New KPI Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+
+                {/* Card 1: Transaction Volume Table (Spans 2 columns on large screens) */}
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 md:col-span-2 flex flex-col">
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-xl text-slate-600 dark:text-slate-400">
+                            <CalendarRange size={20} />
+                        </div>
+                        <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">입/출고 작업 현황</h3>
+                    </div>
+                    <div className="flex-1 overflow-hidden">
+                        <table className="w-full text-sm">
+                            <thead>
+                                <tr className="border-b border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">
+                                    <th className="text-left py-2 font-medium">구분</th>
+                                    <th className="text-center py-2 text-slate-500">주간 (7일)</th>
+                                    <th className="text-center py-2 text-slate-600">월간</th>
+                                    <th className="text-right py-2 text-slate-800">전체 (Total)</th>
                                 </tr>
                             </thead>
-                            <tbody className="text-sm divide-y divide-slate-100">
-                                {supplierStats.map((supplier) => (
-                                    <tr key={supplier.id} className="group hover:bg-slate-50 transition-colors">
-                                        <td className="p-3 font-bold text-slate-700">{supplier.name}</td>
-                                        <td className="p-3 text-center"><span className="font-black text-slate-900 text-base">{supplier.total.toLocaleString()}</span></td>
-                                        <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-md border text-xs font-bold ${supplier.received > 0 ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-300 border-slate-100'}`}>{supplier.received.toLocaleString()}</span></td>
-                                        <td className="p-3 text-center">{supplier.pending > 0 ? (<span className="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 flex items-center justify-center gap-1 mx-auto w-fit">{supplier.pending.toLocaleString()} <ChevronRight size={10} /></span>) : (<span className="text-slate-300 text-xs">-</span>)}</td>
-                                    </tr>
-                                ))}
+                            <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
+                                <tr className="group">
+                                    <td className="py-3 font-bold text-emerald-600 flex items-center gap-2"><ArrowUpRight size={16} /> 입고</td>
+                                    <td className="py-3 text-center font-medium bg-emerald-50/30 dark:bg-emerald-900/20 rounded-lg">{volumeStats.weekly.in}건</td>
+                                    <td className="py-3 text-center font-medium dark:text-slate-300">{volumeStats.monthly.in}건</td>
+                                    <td className="py-3 text-right font-black text-slate-800 dark:text-slate-100 text-lg">{volumeStats.total.in}</td>
+                                </tr>
+                                <tr className="group">
+                                    <td className="py-3 font-bold text-orange-600 flex items-center gap-2"><ArrowDownLeft size={16} /> 출고</td>
+                                    <td className="py-3 text-center font-medium bg-orange-50/30 dark:bg-orange-900/20 rounded-lg">{volumeStats.weekly.out}건</td>
+                                    <td className="py-3 text-center font-medium dark:text-slate-300">{volumeStats.monthly.out}건</td>
+                                    <td className="py-3 text-right font-black text-slate-800 dark:text-slate-100 text-lg">{volumeStats.total.out}</td>
+                                </tr>
                             </tbody>
                         </table>
-                    )}
+                    </div>
+                </div>
+
+                {/* Card 2: Delayed Suppliers */}
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col">
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-red-50 rounded-xl text-red-500">
+                                <Clock size={20} />
+                            </div>
+                            <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">입고 지연</h3>
+                        </div>
+                        {delayedSuppliers.length > 0 && <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{delayedSuppliers.length}곳</span>}
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 max-h-[140px]">
+                        {delayedSuppliers.length === 0 ? (
+                            <div className="h-full flex flex-col items-center justify-center text-emerald-500/50">
+                                <CheckCircle2 size={40} className="mb-2" />
+                                <p className="text-xs font-bold text-slate-400 dark:text-slate-500">지연된 발주가 없습니다.</p>
+                            </div>
+                        ) : (
+                            <ul className="space-y-2">
+                                {delayedSuppliers.map((s, idx) => (
+                                    <li key={idx} className="flex justify-between items-center bg-slate-50 dark:bg-slate-700 p-2.5 rounded-xl border border-slate-100 dark:border-slate-600">
+                                        <span className="font-bold text-slate-700 dark:text-slate-200 text-sm truncate max-w-[120px]" title={s.name}>{s.name}</span>
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[10px] text-slate-400 dark:text-slate-500">({s.orderCount}건)</span>
+                                            <span className="bg-red-100 text-red-600 text-xs font-black px-2 py-1 rounded-lg border border-red-200">D+{s.maxDays}</span>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                </div>
+
+                {/* Card 3: Inactive Items */}
+                <div
+                    onClick={() => onNavigate('inventory')}
+                    className="bg-slate-800 p-6 rounded-[2rem] shadow-lg shadow-slate-200 border border-slate-700 flex flex-col justify-between group cursor-pointer hover:bg-slate-700 transition-all text-white"
+                >
+                    <div className="flex items-start justify-between">
+                        <div>
+                            <div className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">미입고/미발주 품목</div>
+                            <h3 className="text-lg font-medium text-slate-200">아직 거래 없는 자재</h3>
+                        </div>
+                        <div className="p-2 bg-slate-700 rounded-xl text-slate-300 group-hover:text-white transition-colors">
+                            <PackageX size={20} />
+                        </div>
+                    </div>
+                    <div className="mt-4 flex items-end justify-between">
+                        <div className="text-4xl font-black">{inactiveItemsCount} <span className="text-base font-medium text-slate-500">Items</span></div>
+                        <div className="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center group-hover:bg-brand-500 transition-colors">
+                            <ChevronRight size={16} />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                {/* 3. Category List (Existing) */}
+                <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 shadow-sm border border-slate-100 dark:border-slate-700 min-h-[500px]">
+                    <div className="flex justify-between items-center mb-10">
+                        <div>
+                            <h2 className="text-xl font-black text-slate-800 dark:text-slate-100">공종별 물량 한도 현황</h2>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">계약 물량(BOM) 대비 현재 실 투입량</p>
+                        </div>
+                        <button className="text-sm text-blue-600 dark:text-blue-400 font-bold hover:underline" onClick={() => onNavigate('inventory')}>상세보기</button>
+                    </div>
+                    <div className="space-y-8">
+                        {analysis.categoryList.map((cat, idx) => (
+                            <div key={idx} className="group">
+                                <div className="flex justify-between items-end mb-2">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-1.5 h-6 bg-emerald-500 rounded-full"></div>
+                                        <h3 className="font-bold text-lg text-slate-700 dark:text-slate-200">
+                                            {cat.name} <span className="text-sm font-normal text-slate-400 dark:text-slate-500 ml-1">({getEnglishCategoryName(cat.name)})</span>
+                                        </h3>
+                                    </div>
+                                    <div className="text-right">
+                                        <div className="text-xs text-slate-400 dark:text-slate-500 font-bold mb-0.5">잔여 물량</div>
+                                        <div className="font-black text-slate-800 dark:text-slate-100 text-lg">
+                                            {cat.remaining.toLocaleString()} <span className="text-xs font-normal text-slate-400 dark:text-slate-500">EA</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="relative h-6 bg-slate-100 dark:bg-slate-700 rounded-md overflow-hidden">
+                                    <div className={`h-full ${cat.rate > 100 ? 'bg-red-500' : 'bg-emerald-500'} opacity-80 rounded-r-md transition-all duration-1000`} style={{ width: `${Math.min(cat.rate, 100)}%` }}></div>
+                                </div>
+                                <div className="flex justify-between items-center mt-2 text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
+                                    <span>{cat.used.toLocaleString()} <span className="font-normal text-slate-400 dark:text-slate-500">/ {cat.contract.toLocaleString()}</span></span>
+                                    <span className={`${cat.rate > 100 ? 'text-red-500' : 'text-emerald-600'}`}>{Math.round(cat.rate)}%</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* 4. Supplier Delivery Status (Existing) */}
+                <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 shadow-sm border border-slate-100 dark:border-slate-700 min-h-[500px] flex flex-col">
+                    <div className="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 className="text-xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                <Truck className="text-blue-500" size={24} />
+                                거래처별 입고 현황
+                            </h2>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">업체별 총 발주 대비 입고/잔여 현황</p>
+                        </div>
+                        <button onClick={handleDownloadSupplierStats} className="p-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 rounded-lg transition-colors flex items-center gap-2 text-xs font-bold" title="엑셀 다운로드"><Download size={16} /> 추출</button>
+                    </div>
+                    <div className="flex-1 overflow-hidden flex flex-col">
+                        <div className="overflow-y-auto custom-scrollbar flex-1 pr-2">
+                            {supplierStats.length === 0 ? (
+                                <div className="h-full flex flex-col items-center justify-center text-slate-400">
+                                    <Truck size={48} className="mb-3 opacity-20" />
+                                    <p className="text-sm">입고/발주 내역이 있는 거래처가 없습니다.</p>
+                                </div>
+                            ) : (
+                                <table className="w-full text-left border-collapse">
+                                    <thead className="bg-slate-50 dark:bg-slate-700 sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        <tr>
+                                            <th className="p-3 rounded-l-lg">거래처명</th>
+                                            <th className="p-3 text-center">총 발주 (Total)</th>
+                                            <th className="p-3 text-center">입고 완료</th>
+                                            <th className="p-3 rounded-r-lg text-center">잔여/예정</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="text-sm divide-y divide-slate-100 dark:divide-slate-700">
+                                        {supplierStats.map((supplier) => (
+                                            <tr key={supplier.id} className="group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                                                <td className="p-3 font-bold text-slate-700 dark:text-slate-200">{supplier.name}</td>
+                                                <td className="p-3 text-center"><span className="font-black text-slate-900 dark:text-slate-100 text-base">{supplier.total.toLocaleString()}</span></td>
+                                                <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-md border text-xs font-bold ${supplier.received > 0 ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-300 border-slate-100'}`}>{supplier.received.toLocaleString()}</span></td>
+                                                <td className="p-3 text-center">{supplier.pending > 0 ? (<span className="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 flex items-center justify-center gap-1 mx-auto w-fit">{supplier.pending.toLocaleString()} <ChevronRight size={10} /></span>) : (<span className="text-slate-300 text-xs">-</span>)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-      </div>
-    </div>
-  );
+    );
 };
 
 export default Dashboard;
