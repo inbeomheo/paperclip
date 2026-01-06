@@ -1,6 +1,8 @@
 
 import React, { useState, useMemo } from 'react';
-import { Download, Upload, BookOpen, Save } from 'lucide-react';
+import { Download, Upload, BookOpen, Save, Sun, Moon, Monitor } from 'lucide-react';
+import { useTheme } from './hooks/useTheme';
+import * as XLSX from 'xlsx';
 
 import Dashboard from './components/Dashboard';
 import InventoryList from './components/InventoryList';
@@ -26,6 +28,9 @@ import { useInventoryData } from './hooks/useInventoryData';
 import { Material, Transaction, TransactionType } from './types';
 
 export default function App() {
+  // --- Theme Hook ---
+  const { theme, setTheme, isDark } = useTheme();
+
   // --- Data Hook ---
   const {
     materials, transactions, suppliers, isCloudConnected,
@@ -156,7 +161,7 @@ export default function App() {
 
   // --- Export Handler ---
   const handleExport = (options: ExportOptions) => {
-    const { type, startDate, endDate, filename, selectedColumns, expandItems } = options;
+    const { type, startDate, endDate, filename, selectedColumns, expandItems, format = 'csv' } = options;
     
     const escapeCsv = (str: any) => {
       if (str === null || str === undefined) return '';
@@ -343,20 +348,51 @@ export default function App() {
       }
     }
 
-    csvContent += headerLabels.join(',') + '\n';
-    rows.forEach(row => {
-      csvContent += row.join(',') + '\n';
-    });
+    // Excel 내보내기
+    if (format === 'xlsx') {
+      // rows에서 escapeCsv 처리된 값들을 원본으로 되돌리기 위해 rawRows 사용
+      const rawRows = rows.map(row => row.map(cell => {
+        // 따옴표로 감싸진 값의 경우 원본으로
+        if (typeof cell === 'string' && cell.startsWith('"') && cell.endsWith('"')) {
+          return cell.slice(1, -1).replace(/""/g, '"');
+        }
+        return cell;
+      }));
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute("download", `${filename || 'export'}.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      const wsData = [headerLabels, ...rawRows];
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+      // 열 너비 자동 조정
+      const colWidths = headerLabels.map((_, colIndex) => {
+        const maxLength = Math.max(
+          headerLabels[colIndex]?.length || 0,
+          ...rawRows.map(row => String(row[colIndex] || '').length)
+        );
+        return { wch: Math.min(maxLength + 2, 50) };
+      });
+      ws['!cols'] = colWidths;
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+      XLSX.writeFile(wb, `${filename || 'export'}.xlsx`);
+    } else {
+      // CSV 내보내기
+      let csvContent = "\uFEFF";
+      csvContent += headerLabels.join(',') + '\n';
+      rows.forEach(row => {
+        csvContent += row.join(',') + '\n';
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `${filename || 'export'}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
   };
 
   return (
@@ -381,11 +417,36 @@ export default function App() {
                     <span className="font-bold text-slate-800 capitalize">{activeTab}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button onClick={() => setIsBackupModalOpen(true)} className="p-2 text-slate-500 hover:bg-white hover:shadow-sm rounded-lg transition-all" title="백업/복구"><Save size={18} /></button>
-                    <div className="h-4 w-px bg-slate-300 mx-1"></div>
-                    <button onClick={() => setIsImportModalOpen(true)} className="p-2 text-slate-500 hover:bg-white hover:shadow-sm rounded-lg transition-all" title="가져오기"><Download size={18} /></button>
-                    <button onClick={() => setIsExportModalOpen(true)} className="p-2 text-slate-500 hover:bg-white hover:shadow-sm rounded-lg transition-all" title="내보내기"><Upload size={18} /></button>
-                    <div className="h-4 w-px bg-slate-300 mx-1"></div>
+                    <button onClick={() => setIsBackupModalOpen(true)} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="백업/복구"><Save size={18} /></button>
+                    <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
+                    <button onClick={() => setIsImportModalOpen(true)} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="가져오기"><Download size={18} /></button>
+                    <button onClick={() => setIsExportModalOpen(true)} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="내보내기"><Upload size={18} /></button>
+                    <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
+                    {/* Theme Toggle */}
+                    <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg" data-testid="theme-toggle">
+                      <button
+                        onClick={() => setTheme('light')}
+                        className={`p-1.5 rounded-md transition-all ${theme === 'light' ? 'bg-white dark:bg-slate-600 shadow-sm text-brand-500' : 'text-slate-400 hover:text-slate-600'}`}
+                        title="라이트 모드"
+                      >
+                        <Sun size={16} />
+                      </button>
+                      <button
+                        onClick={() => setTheme('system')}
+                        className={`p-1.5 rounded-md transition-all ${theme === 'system' ? 'bg-white dark:bg-slate-600 shadow-sm text-brand-500' : 'text-slate-400 hover:text-slate-600'}`}
+                        title="시스템 설정"
+                      >
+                        <Monitor size={16} />
+                      </button>
+                      <button
+                        onClick={() => setTheme('dark')}
+                        className={`p-1.5 rounded-md transition-all ${theme === 'dark' ? 'bg-white dark:bg-slate-600 shadow-sm text-brand-500' : 'text-slate-400 hover:text-slate-600'}`}
+                        title="다크 모드"
+                      >
+                        <Moon size={16} />
+                      </button>
+                    </div>
+                    <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
                     <button onClick={() => setIsGuideModalOpen(true)} className="p-2 text-slate-500 hover:text-blue-600 transition-colors" title="도움말"><BookOpen size={20} /></button>
                 </div>
             </div>

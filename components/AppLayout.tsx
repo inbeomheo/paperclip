@@ -77,45 +77,45 @@ const ApiKeyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
 
     return (
         <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-            <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl animate-scale-in overflow-hidden">
-                <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                    <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <Sparkles size={20} className="text-blue-600" />
+            <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-md shadow-2xl animate-scale-in overflow-hidden">
+                <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900">
+                    <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <Sparkles size={20} className="text-blue-600 dark:text-blue-400" />
                         AI 분석 설정
                     </h2>
-                    <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-500">
+                    <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors text-slate-500">
                         <X size={20} />
                     </button>
                 </div>
                 <div className="p-6 space-y-4">
-                    <div className="bg-blue-50 p-4 rounded-xl text-xs text-blue-800 leading-relaxed border border-blue-100">
+                    <div className="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-xl text-xs text-blue-800 dark:text-blue-200 leading-relaxed border border-blue-100 dark:border-blue-800">
                         성적서 자동 분석 기능을 사용하려면 <strong>Google Gemini API Key</strong>가 필요합니다.<br/>
                         <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="underline font-bold hover:text-blue-600">Google AI Studio</a>에서 키를 발급받아 입력해주세요.
                         <br/>(키는 브라우저에만 저장됩니다)
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Gemini API Key</label>
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Gemini API Key</label>
                         <div className="relative">
                             <Key className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={16} />
-                            <input 
+                            <input
                                 type={showPassword ? "text" : "password"}
                                 value={apiKey}
                                 onChange={(e) => setApiKey(e.target.value)}
-                                className="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm font-mono"
+                                className="w-full pl-10 pr-10 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm font-mono bg-white dark:bg-slate-700 dark:text-white"
                                 placeholder="AIzaSy..."
                             />
-                            <button 
+                            <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1"
                             >
                                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                             </button>
                         </div>
                     </div>
-                    <button 
+                    <button
                         onClick={handleSave}
-                        className="w-full bg-slate-800 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-900 transition-colors shadow-md"
+                        className="w-full bg-slate-800 dark:bg-brand-600 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-slate-900 dark:hover:bg-brand-700 transition-colors shadow-md"
                     >
                         <Save size={18} /> 저장하기
                     </button>
@@ -169,7 +169,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   };
 
   return (
-    <div className="flex h-screen bg-slate-100 text-slate-900 font-sans overflow-hidden">
+    <div className="flex h-screen bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-200">
       {/* Sidebar (Desktop) */}
       <aside className={`hidden md:flex bg-slate-900 text-slate-300 flex-shrink-0 transition-all duration-300 flex-col ${isSidebarOpen ? 'w-64' : 'w-20'} z-50`}>
         <div className="p-5 flex items-center justify-between">
@@ -217,7 +217,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 bg-slate-100 overflow-hidden relative">
+      <div className="flex-1 flex flex-col min-w-0 bg-slate-100 dark:bg-slate-900 overflow-hidden relative">
         {/* Mobile Header */}
         <header className="md:hidden h-16 bg-slate-900 text-white flex items-center justify-between px-4 z-20 shrink-0 shadow-md">
           <div className="flex items-center gap-2">
@@ -254,7 +254,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         </main>
 
         {/* Mobile Bottom Navigation */}
-        <nav className="md:hidden bg-white border-t border-slate-200 pb-safe fixed bottom-0 left-0 right-0 z-30 flex justify-around items-center h-16 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+        <nav className="md:hidden bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 pb-safe fixed bottom-0 left-0 right-0 z-30 flex justify-around items-center h-16 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
             <button onClick={() => setActiveTab('dashboard')} className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${activeTab === 'dashboard' ? 'text-brand-600' : 'text-slate-400'}`}>
                 <LayoutDashboard size={20} strokeWidth={activeTab === 'dashboard' ? 2.5 : 2} />
                 <span className="text-[10px] font-medium">홈</span>
@@ -264,9 +264,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                 <span className="text-[10px] font-medium">자재</span>
             </button>
             <div className="relative -top-5">
-                <button 
+                <button
                     onClick={onOpenNewTransaction}
-                    className="w-14 h-14 bg-brand-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-brand-600/40 hover:scale-105 active:scale-95 transition-transform border-4 border-slate-100"
+                    className="w-14 h-14 bg-brand-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-brand-600/40 hover:scale-105 active:scale-95 transition-transform border-4 border-slate-100 dark:border-slate-800"
                 >
                     <Plus size={28} />
                 </button>

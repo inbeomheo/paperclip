@@ -147,8 +147,56 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
               tx.items.forEach(i => activeIds.add(i.materialId));
           }
       });
-      
+
       return materials.filter(m => !activeIds.has(m.id)).length;
+  }, [materials, transactions]);
+
+  // --- 6. NEW: Volume Analysis (전체/발주/입고/초과 물량) ---
+  const volumeAnalysis = useMemo(() => {
+      const materialStats: Record<string, { ordered: number; received: number }> = {};
+
+      // 품목별 발주/입고 집계
+      materials.forEach(m => {
+          materialStats[m.id] = { ordered: 0, received: 0 };
+      });
+
+      transactions.forEach(tx => {
+          if (tx.deletedAt || tx.status === 'CANCELLED') return;
+          tx.items.forEach(item => {
+              if (!materialStats[item.materialId]) return;
+              if (tx.type === TransactionType.ORDER) {
+                  materialStats[item.materialId].ordered += item.quantity;
+              } else if (tx.type === TransactionType.INBOUND) {
+                  materialStats[item.materialId].received += item.quantity;
+              }
+          });
+      });
+
+      // 총계 계산 (초과분 분리)
+      let totalBOM = 0;
+      let totalOrdered = 0;
+      let totalReceived = 0;
+      let excessReceived = 0;
+
+      materials.forEach(m => {
+          const bom = m.maxStockLevel || 0;
+          const stats = materialStats[m.id] || { ordered: 0, received: 0 };
+
+          totalBOM += bom;
+          totalOrdered += Math.min(stats.ordered, bom); // 초과분 제외
+          totalReceived += Math.min(stats.received, bom); // 초과분 제외
+          excessReceived += Math.max(0, stats.received - bom); // 입고 초과분
+      });
+
+      return {
+          totalBOM,
+          totalOrdered,
+          totalReceived,
+          excessReceived,
+          orderRate: totalBOM > 0 ? (totalOrdered / totalBOM) * 100 : 0,
+          receiveRate: totalBOM > 0 ? (totalReceived / totalBOM) * 100 : 0,
+          excessRate: totalBOM > 0 ? (excessReceived / totalBOM) * 100 : 0
+      };
   }, [materials, transactions]);
 
   useEffect(() => {
@@ -216,6 +264,102 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                 <span>100% (준공)</span>
             </div>
          </div>
+      </div>
+
+      {/* 1.5 Volume Status Section (물량 현황) */}
+      <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-slate-100">
+          <div className="flex items-center justify-between mb-6">
+              <div>
+                  <div className="inline-block bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-2 tracking-wider">VOLUME STATUS</div>
+                  <h2 className="text-xl font-black text-slate-800">물량 현황</h2>
+                  <p className="text-sm text-slate-500 mt-1">계약(BOM) 대비 발주/입고 현황 (초과분 별도 표시)</p>
+              </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* 전체물량 (BOM) */}
+              <div className="bg-slate-50 rounded-2xl p-5 border border-slate-100">
+                  <div className="flex items-center justify-between mb-3">
+                      <span className="text-sm font-bold text-slate-600">전체물량 (BOM)</span>
+                      <span className="text-xs font-bold text-slate-400 bg-slate-200 px-2 py-0.5 rounded-full">100%</span>
+                  </div>
+                  <div className="text-3xl font-black text-slate-800 mb-3">
+                      {volumeAnalysis.totalBOM.toLocaleString()}
+                      <span className="text-sm font-medium text-slate-400 ml-1">EA</span>
+                  </div>
+                  <div className="h-3 w-full bg-slate-200 rounded-full overflow-hidden">
+                      <div className="h-full bg-slate-500 rounded-full" style={{ width: '100%' }}></div>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-2">계약 물량 기준</p>
+              </div>
+
+              {/* 발주물량 (초과 제외) */}
+              <div className="bg-blue-50 rounded-2xl p-5 border border-blue-100">
+                  <div className="flex items-center justify-between mb-3">
+                      <span className="text-sm font-bold text-blue-700">발주물량</span>
+                      <span className="text-xs font-bold text-blue-600 bg-blue-200 px-2 py-0.5 rounded-full">
+                          {Math.round(volumeAnalysis.orderRate)}%
+                      </span>
+                  </div>
+                  <div className="text-3xl font-black text-blue-800 mb-3">
+                      {volumeAnalysis.totalOrdered.toLocaleString()}
+                      <span className="text-sm font-medium text-blue-400 ml-1">EA</span>
+                  </div>
+                  <div className="h-3 w-full bg-blue-200 rounded-full overflow-hidden">
+                      <div
+                          className="h-full bg-blue-500 rounded-full transition-all duration-700"
+                          style={{ width: `${Math.min(volumeAnalysis.orderRate, 100)}%` }}
+                      ></div>
+                  </div>
+                  <p className="text-xs text-blue-400 mt-2">
+                      {volumeAnalysis.totalBOM.toLocaleString()} 중 발주 (초과 제외)
+                  </p>
+              </div>
+
+              {/* 입고물량 (초과 제외) */}
+              <div className="bg-emerald-50 rounded-2xl p-5 border border-emerald-100">
+                  <div className="flex items-center justify-between mb-3">
+                      <span className="text-sm font-bold text-emerald-700">입고물량</span>
+                      <span className="text-xs font-bold text-emerald-600 bg-emerald-200 px-2 py-0.5 rounded-full">
+                          {Math.round(volumeAnalysis.receiveRate)}%
+                      </span>
+                  </div>
+                  <div className="text-3xl font-black text-emerald-800 mb-3">
+                      {volumeAnalysis.totalReceived.toLocaleString()}
+                      <span className="text-sm font-medium text-emerald-400 ml-1">EA</span>
+                  </div>
+                  <div className="h-3 w-full bg-emerald-200 rounded-full overflow-hidden">
+                      <div
+                          className="h-full bg-emerald-500 rounded-full transition-all duration-700"
+                          style={{ width: `${Math.min(volumeAnalysis.receiveRate, 100)}%` }}
+                      ></div>
+                  </div>
+                  <p className="text-xs text-emerald-400 mt-2">
+                      {volumeAnalysis.totalBOM.toLocaleString()} 중 입고 (초과 제외)
+                  </p>
+              </div>
+
+              {/* 초과물량 */}
+              <div className="bg-amber-50 rounded-2xl p-5 border border-amber-100">
+                  <div className="flex items-center justify-between mb-3">
+                      <span className="text-sm font-bold text-amber-700">초과물량</span>
+                      <span className="text-xs font-bold text-amber-600 bg-amber-200 px-2 py-0.5 rounded-full">
+                          +{Math.round(volumeAnalysis.excessRate)}%
+                      </span>
+                  </div>
+                  <div className="text-3xl font-black text-amber-800 mb-3">
+                      {volumeAnalysis.excessReceived.toLocaleString()}
+                      <span className="text-sm font-medium text-amber-400 ml-1">EA</span>
+                  </div>
+                  <div className="h-3 w-full bg-amber-200 rounded-full overflow-hidden">
+                      <div
+                          className="h-full bg-amber-500 rounded-full transition-all duration-700"
+                          style={{ width: `${Math.min(volumeAnalysis.excessRate * 2, 100)}%` }}
+                      ></div>
+                  </div>
+                  <p className="text-xs text-amber-500 mt-2">BOM 초과 입고분</p>
+              </div>
+          </div>
       </div>
 
       {/* 2. New KPI Grid */}

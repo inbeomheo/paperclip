@@ -1,8 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
-import { X, Download, Calendar, Package, History, CheckSquare, FileSpreadsheet, ListTree, HardHat, TrendingUp } from 'lucide-react';
+import { X, Download, Calendar, Package, History, CheckSquare, FileSpreadsheet, ListTree, HardHat, TrendingUp, FileText } from 'lucide-react';
 
 export type ExportType = 'inventory' | 'history' | 'project';
+export type ExportFormat = 'csv' | 'xlsx';
 
 export interface ExportOptions {
   type: ExportType;
@@ -11,6 +12,7 @@ export interface ExportOptions {
   filename: string;
   selectedColumns?: string[];
   expandItems?: boolean;
+  format?: ExportFormat;
 }
 
 interface ExportModalProps {
@@ -65,6 +67,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
   const [filename, setFilename] = useState('');
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [expandItems, setExpandItems] = useState(true); // Default true for history/project
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('xlsx');
 
   useEffect(() => {
     if (isOpen) {
@@ -123,7 +126,8 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
       endDate,
       filename,
       selectedColumns,
-      expandItems
+      expandItems,
+      format: exportFormat
     });
     onClose();
   };
@@ -266,17 +270,46 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                 </div>
           </div>
 
-          {/* File Options */}
-          <div className="pt-2">
-            <label className="block text-sm font-bold text-slate-700 mb-1">파일 이름</label>
-            <div className="flex items-center gap-2">
-                <input 
-                  type="text" 
-                  value={filename}
-                  onChange={(e) => setFilename(e.target.value)}
-                  className="flex-1 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none font-medium"
-                />
-                <span className="text-sm text-slate-500 font-bold bg-slate-100 px-2 py-2 rounded-lg">.csv</span>
+          {/* File Format & Name */}
+          <div className="pt-2 space-y-4">
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-2">파일 형식</label>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setExportFormat('xlsx')}
+                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 transition-all ${
+                    exportFormat === 'xlsx'
+                      ? 'border-green-500 bg-green-50 text-green-700'
+                      : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                  }`}
+                >
+                  <FileSpreadsheet size={18} />
+                  <span className="font-bold">Excel (.xlsx)</span>
+                </button>
+                <button
+                  onClick={() => setExportFormat('csv')}
+                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 transition-all ${
+                    exportFormat === 'csv'
+                      ? 'border-green-500 bg-green-50 text-green-700'
+                      : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                  }`}
+                >
+                  <FileText size={18} />
+                  <span className="font-bold">CSV</span>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-1">파일 이름</label>
+              <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={filename}
+                    onChange={(e) => setFilename(e.target.value)}
+                    className="flex-1 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none font-medium"
+                  />
+                  <span className="text-sm text-slate-500 font-bold bg-slate-100 px-2 py-2 rounded-lg">.{exportFormat}</span>
+              </div>
             </div>
           </div>
         </div>

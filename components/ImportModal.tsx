@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { X, Upload, Download, FileSpreadsheet, AlertCircle, CheckCircle2, HelpCircle, Loader2, Trash2, AlertTriangle, Plus, ArrowRight, Settings, Users, Truck, RefreshCw } from 'lucide-react';
 import { Material, TransactionType, MaterialCategory, Supplier } from '../types';
+import * as XLSX from 'xlsx';
 
 interface ImportModalProps {
   isOpen: boolean;
@@ -144,9 +145,14 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
 
   useEffect(() => {
     if (file) {
-      parseCSV(file, useEucKr ? 'EUC-KR' : 'UTF-8');
+      parseFile(file, useEucKr ? 'EUC-KR' : 'UTF-8');
     }
   }, [useEucKr, importMode]); // Re-parse when mode changes
+
+  const isExcelFile = (filename: string) => {
+    const ext = filename.toLowerCase().split('.').pop();
+    return ext === 'xlsx' || ext === 'xls';
+  };
 
   useEffect(() => {
     if (!isOpen) {
@@ -189,10 +195,35 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
     return result;
   };
 
-  const parseCSV = (file: File, encoding: string) => {
+  const parseFile = (file: File, encoding: string) => {
     setIsProcessing(true);
+
+    // Excel 파일 처리
+    if (isExcelFile(file.name)) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target?.result as ArrayBuffer);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as string[][];
+
+          // JSON 데이터를 lines 형식으로 변환
+          const lines = jsonData.filter(row => row.some(cell => cell !== '')).map(row => row.join(','));
+          processLines(lines);
+        } catch (err) {
+          console.error('Excel 파싱 오류:', err);
+          alert('Excel 파일 파싱 중 오류가 발생했습니다.');
+          setIsProcessing(false);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      return;
+    }
+
+    // CSV 파일 처리
     const reader = new FileReader();
-    
     reader.onload = (e) => {
       const text = e.target?.result as string;
       if (!text) {
@@ -201,6 +232,12 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
       }
 
       const lines = text.split('\n').filter(line => line.trim());
+      processLines(lines);
+    };
+    reader.readAsText(file, encoding);
+  };
+
+  const processLines = (lines: string[]) => {
       const rows: ImportRow[] = [];
 
       if (lines.length === 0) {
@@ -378,9 +415,6 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
 
       setPreviewData(rows);
       setIsProcessing(false);
-    };
-
-    reader.readAsText(file, encoding);
   };
 
   const handleRowChange = (index: number, field: keyof ImportRow, value: any) => {
@@ -524,10 +558,11 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         e.preventDefault(); 
                         setIsDragging(false);
                         const dropped = e.dataTransfer.files[0];
-                        if(dropped?.name.toLowerCase().endsWith('.csv')) {
+                        const ext = dropped?.name.toLowerCase().split('.').pop();
+                        if(ext === 'csv' || ext === 'xlsx' || ext === 'xls') {
                             setFile(dropped);
-                            parseCSV(dropped, useEucKr ? 'EUC-KR' : 'UTF-8');
-                        } else alert('CSV 파일만 가능합니다.');
+                            parseFile(dropped, useEucKr ? 'EUC-KR' : 'UTF-8');
+                        } else alert('CSV 또는 Excel(.xlsx) 파일만 가능합니다.');
                     }}
                     onClick={() => fileInputRef.current?.click()}
                     className={`flex-1 flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-10 transition-all cursor-pointer ${
@@ -537,7 +572,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                     <div className={`p-4 rounded-full mb-4 ${isDragging ? 'bg-blue-200' : 'bg-white'}`}>
                         <FileSpreadsheet size={48} className={isDragging ? 'text-blue-600' : 'text-slate-400'} />
                     </div>
-                    <h3 className="text-lg font-medium text-slate-700 mb-2">CSV 파일을 드래그하거나 클릭하여 선택</h3>
+                    <h3 className="text-lg font-medium text-slate-700 mb-2">CSV 또는 Excel 파일을 드래그하거나 클릭하여 선택</h3>
                     <p className="text-sm text-slate-500 mb-6">
                         {importMode === 'supplier' 
                             ? '거래처명, 사업자번호, 담당자, 연락처 필수' 
@@ -569,9 +604,9 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                          </label>
                      </div>
                 </div>
-                <input type="file" ref={fileInputRef} className="hidden" accept=".csv" onChange={(e) => {
+                <input type="file" ref={fileInputRef} className="hidden" accept=".csv,.xlsx,.xls" onChange={(e) => {
                     const f = e.target.files?.[0];
-                    if(f) { setFile(f); parseCSV(f, useEucKr ? 'EUC-KR' : 'UTF-8'); }
+                    if(f) { setFile(f); parseFile(f, useEucKr ? 'EUC-KR' : 'UTF-8'); }
                 }} />
             </div>
           ) : (
