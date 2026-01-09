@@ -171,13 +171,13 @@ export const useInventoryData = () => {
   };
 
   const addTransaction = useCallback(async (
-    type: TransactionType, 
-    items: TransactionItem[], 
-    note: string, 
-    imageUrl?: string | null, 
-    projectName?: string, 
-    targetLocation?: string, 
-    supplierId?: string, 
+    type: TransactionType,
+    items: TransactionItem[],
+    note: string,
+    imageUrl?: string | null,
+    projectName?: string,
+    targetLocation?: string,
+    supplierId?: string,
     expectedDate?: string,
     customDate?: string,
     documentUrl?: string | null,
@@ -190,9 +190,21 @@ export const useInventoryData = () => {
     }
     const { imageUrl: mainImage, metadata } = splitImagesForSave(imagesToProcess, {});
 
+    // 날짜만 전달된 경우(YYYY-MM-DD) 현재 시간을 결합하여 정확한 타임스탬프 생성
+    let txDate: string;
+    if (customDate && customDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+        // YYYY-MM-DD 형식인 경우 현재 시간을 결합
+        const [y, m, d] = customDate.split('-').map(Number);
+        const now = new Date();
+        const combined = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds());
+        txDate = combined.toISOString();
+    } else {
+        txDate = customDate || new Date().toISOString();
+    }
+
     const newTx: Transaction = {
       id: `tx-${Date.now()}`,
-      date: customDate || new Date().toISOString(),
+      date: txDate,
       type,
       items,
       note,
