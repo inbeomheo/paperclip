@@ -1,11 +1,12 @@
 
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Material, MaterialCategory, Supplier, TransactionType, Transaction } from '../types';
 import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, ArrowRightLeft, History, CheckSquare, Square, Trash2, ChevronDown, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, Activity, ArrowDownLeft, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw } from 'lucide-react';
 import QRCodeModal from './QRCodeModal';
 import BulkEditModal from './BulkEditModal';
 import ConfirmationModal from './ConfirmationModal';
+import SmartStatusBar from './SmartStatusBar';
 
 interface InventoryListProps {
   materials: Material[];
@@ -474,48 +475,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
       }
   };
 
-  // --- 3-Segment Stacked Smart Status Bar Component (Numbers Only) ---
-  const SmartStatusBar = ({ current, max, min, stats, unit }: { current: number, max: number, min: number, stats: any, unit: string }) => {
-      const pending = stats.pendingOrder || 0;
-      const usage = stats.totalOut || 0; // "Used"
-      
-      const safeCurrent = Math.max(0, current); // Visual clamping to prevent negative width
-      const totalVolume = usage + safeCurrent + pending;
-      const denominator = max > 0 ? Math.max(max, totalVolume) : (totalVolume || 1);
-
-      const usedPct = (usage / denominator) * 100;
-      const currentPct = (safeCurrent / denominator) * 100;
-      const pendingPct = (pending / denominator) * 100;
-      
-      return (
-          <div className="w-full flex flex-col gap-0.5 mt-1">
-              <div className="relative w-full h-5 bg-slate-100 dark:bg-slate-700 rounded-md overflow-hidden flex shadow-inner border border-slate-300 dark:border-slate-600">
-                  {usage > 0 && (
-                      <div style={{ width: `${usedPct}%` }} className="bg-orange-400 flex items-center justify-center border-r border-white/20 h-full transition-all duration-500 shrink-0" title={`사용(Used): ${usage.toLocaleString()}`}>
-                          <span className="text-[10px] text-white font-bold truncate px-0.5 drop-shadow-sm">{usage}</span>
-                      </div>
-                  )}
-                  {current > 0 ? (
-                      <div style={{ width: `${currentPct}%` }} className="bg-emerald-500 flex items-center justify-center border-r border-white/20 h-full transition-all duration-500 shrink-0" title={`재고(Current): ${current.toLocaleString()}`}>
-                          <span className="text-[10px] text-white font-bold truncate px-0.5 drop-shadow-sm">{current}</span>
-                      </div>
-                  ) : current < 0 ? (
-                      <div className="flex-1 bg-red-100 dark:bg-red-900/50 flex items-center justify-center text-[10px] text-red-600 dark:text-red-400 font-bold" title={`재고 오류: ${current}`}>!</div>
-                  ) : null}
-                  {pending > 0 && (
-                      <div style={{ width: `${pendingPct}%` }} className="bg-blue-500 flex items-center justify-center h-full transition-all duration-500 shrink-0" title={`입고대기(Pending): ${pending.toLocaleString()}`}>
-                          <span className="text-[10px] text-white font-bold truncate px-0.5 drop-shadow-sm">{pending}</span>
-                      </div>
-                  )}
-                  {totalVolume === 0 && current >= 0 && (<div className="w-full flex items-center justify-center text-[10px] text-slate-400 dark:text-slate-500 h-full font-medium">0</div>)}
-              </div>
-              <div className="flex justify-end items-center text-[10px] text-slate-400 dark:text-slate-500 px-0.5 gap-1">
-                  {current < 0 && <span className="text-red-500 dark:text-red-400 font-bold">수량 오류 ({current})</span>}
-                  {max > 0 && (<span className={`${(totalVolume / max) > 1 ? 'text-red-500 dark:text-red-400 font-bold' : ''}`}>Max: {max.toLocaleString()}{unit}</span>)}
-              </div>
-          </div>
-      );
-  };
+  // SmartStatusBar는 별도 파일(./SmartStatusBar.tsx)로 분리되어 React.memo로 최적화됨
 
   const activeItem = useMemo(() => materials.find(m => m.id === activeActionMenuId), [materials, activeActionMenuId]);
   const isFloatingBarVisible = selectedIds.size > 0;
@@ -717,8 +677,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
       {/* 3. Main Content List */}
       <div className={`flex-1 min-h-[400px] ${viewMode === 'table' ? 'bg-transparent md:bg-white md:dark:bg-slate-800 md:rounded-xl md:shadow-card md:border md:border-slate-300 md:dark:border-slate-700' : ''}`}>
         
-        {/* Desktop Table View */}
-        <div className={`overflow-x-auto custom-scrollbar pb-4 ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}>
+        {/* Desktop Table View - 스크롤 성능 최적화 */}
+        <div className={`overflow-x-auto custom-scrollbar scroll-container pb-4 ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}>
             <table className="w-full text-left border-collapse flex-1 table-fixed min-w-[1000px]">
             <thead className="bg-slate-50/80 dark:bg-slate-700 backdrop-blur sticky top-0 z-20 border-b-2 border-slate-300 dark:border-slate-600 rounded-t-xl">
                 <tr>
@@ -949,8 +909,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
             </table>
         </div>
 
-        {/* Mobile List View (Optimized Card Style) */}
-        <div className={`lg:hidden flex-col ${viewMode === 'table' ? 'flex' : 'hidden'} space-y-3`}>
+        {/* Mobile List View (Optimized Card Style) - 렌더링 최적화 */}
+        <div className={`lg:hidden flex-col optimized-list scroll-container ${viewMode === 'table' ? 'flex' : 'hidden'} space-y-3`}>
             {paginatedMaterials.map(item => {
                 const minStock = item.minStockLevel || 0;
                 const maxStock = item.maxStockLevel || 0;

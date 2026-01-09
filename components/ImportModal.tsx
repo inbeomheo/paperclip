@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { X, Upload, Download, FileSpreadsheet, AlertCircle, CheckCircle2, HelpCircle, Loader2, Trash2, AlertTriangle, Plus, ArrowRight, Settings, Users, Truck, RefreshCw } from 'lucide-react';
 import { Material, TransactionType, MaterialCategory, Supplier } from '../types';
-import * as XLSX from 'xlsx';
+// XLSX는 동적 import로 변경 (번들 최적화)
 
 interface ImportModalProps {
   isOpen: boolean;
@@ -198,11 +198,13 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
   const parseFile = (file: File, encoding: string) => {
     setIsProcessing(true);
 
-    // Excel 파일 처리
+    // Excel 파일 처리 (동적 import로 번들 최적화)
     if (isExcelFile(file.name)) {
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
+          // XLSX 동적 import - Excel 파일 처리 시에만 로드
+          const XLSX = await import('xlsx');
           const data = new Uint8Array(e.target?.result as ArrayBuffer);
           const workbook = XLSX.read(data, { type: 'array' });
           const firstSheetName = workbook.SheetNames[0];

@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { Download, Upload, BookOpen, Save, Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
-import * as XLSX from 'xlsx';
+// XLSX는 동적 import로 변경 (번들 최적화)
 
 import Dashboard from './components/Dashboard';
 import InventoryList from './components/InventoryList';
@@ -23,6 +23,7 @@ import AppLayout from './components/AppLayout';
 import Manual from './components/Manual';
 import BackupModal from './components/BackupModal';
 import OrderReceiveModal from './components/OrderReceiveModal';
+import QuantityStatus from './components/QuantityStatus';
 
 import { useInventoryData } from './hooks/useInventoryData';
 import { Material, Transaction, TransactionType } from './types';
@@ -46,7 +47,7 @@ export default function App() {
   } = useInventoryData();
 
   // --- UI State ---
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity'>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   
   // Modals State
@@ -159,8 +160,8 @@ export default function App() {
       }
   };
 
-  // --- Export Handler ---
-  const handleExport = (options: ExportOptions) => {
+  // --- Export Handler (async로 변경 - XLSX 동적 import 지원) ---
+  const handleExport = async (options: ExportOptions) => {
     const { type, startDate, endDate, filename, selectedColumns, expandItems, format = 'csv' } = options;
     
     const escapeCsv = (str: any) => {
@@ -348,7 +349,7 @@ export default function App() {
       }
     }
 
-    // Excel 내보내기
+    // Excel 내보내기 (동적 import로 번들 최적화)
     if (format === 'xlsx') {
       // rows에서 escapeCsv 처리된 값들을 원본으로 되돌리기 위해 rawRows 사용
       const rawRows = rows.map(row => row.map(cell => {
@@ -359,6 +360,8 @@ export default function App() {
         return cell;
       }));
 
+      // XLSX 동적 import - Excel 내보내기 시에만 로드
+      const XLSX = await import('xlsx');
       const wsData = [headerLabels, ...rawRows];
       const ws = XLSX.utils.aoa_to_sheet(wsData);
 
@@ -520,6 +523,13 @@ export default function App() {
                 onUpdateTransaction={updateTransaction}
                 onFileUpload={uploadImage}
                 />
+            )}
+            {activeTab === 'quantity' && (
+              <QuantityStatus
+                materials={activeMaterials}
+                transactions={activeTransactions}
+                onUpdateMaterial={updateMaterial}
+              />
             )}
             {activeTab === 'manual' && <Manual />}
         </div>

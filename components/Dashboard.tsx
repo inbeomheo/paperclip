@@ -199,10 +199,17 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
         };
     }, [materials, transactions]);
 
+    // 성능 최적화: 데이터 로드 즉시 렌더링 (인위적 200ms 지연 제거)
     useEffect(() => {
-        const rafId = requestAnimationFrame(() => setTimeout(() => setIsReady(true), 200));
-        return () => cancelAnimationFrame(rafId);
-    }, []);
+        // 데이터가 있으면 즉시 렌더링, 없어도 짧은 지연 후 렌더링
+        if (materials.length > 0 || transactions.length > 0) {
+            setIsReady(true);
+        } else {
+            // 최초 로딩 시에만 짧은 지연 (50ms)
+            const timeoutId = setTimeout(() => setIsReady(true), 50);
+            return () => clearTimeout(timeoutId);
+        }
+    }, [materials.length, transactions.length]);
 
     const getEnglishCategoryName = (koreanName: string) => {
         switch (koreanName) {
