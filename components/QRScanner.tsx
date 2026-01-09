@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { X, Camera, AlertCircle } from 'lucide-react';
+import { logger } from '../utils/logger';
 
 interface QRScannerProps {
   isOpen: boolean;
@@ -38,7 +39,7 @@ const QRScanner: React.FC<QRScannerProps> = ({ isOpen, onClose, onScan }) => {
                 video: { facingMode: { exact: "environment" } } 
             });
         } catch (e) {
-            console.log("Environment camera not found, trying fallback...");
+            logger.log("Environment camera not found, trying fallback...");
             // Attempt 2: Fallback to any available video device
             stream = await navigator.mediaDevices.getUserMedia({ 
                 video: true 

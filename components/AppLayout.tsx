@@ -1,15 +1,15 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  LayoutDashboard, Package, ShoppingCart, History, Users, 
-  Plus, Trash2, Cloud, BookOpen, ChevronUp, FileText, Sparkles, Key, X, Eye, EyeOff, Save
+import {
+  LayoutDashboard, Package, ShoppingCart, History, Users,
+  Plus, Trash2, Cloud, BookOpen, ChevronUp, FileText, Sparkles, Key, X, Eye, EyeOff, Save, BarChart3
 } from 'lucide-react';
 import { Transaction, TransactionType } from '../types';
 
 interface AppLayoutProps {
   children: React.ReactNode;
   activeTab: string;
-  setActiveTab: (tab: 'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual') => void;
+  setActiveTab: (tab: 'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity') => void;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (isOpen: boolean) => void;
   onOpenNewTransaction: () => void;
@@ -187,6 +187,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
           <NavItem icon={<LayoutDashboard size={20}/>} label="대시보드" active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} collapsed={!isSidebarOpen} />
           <NavItem icon={<Package size={20}/>} label="자재 현황" active={activeTab === 'inventory'} onClick={() => setActiveTab('inventory')} collapsed={!isSidebarOpen} />
           <NavItem icon={<ShoppingCart size={20}/>} label="발주 관리" active={activeTab === 'orders'} onClick={() => setActiveTab('orders')} badge={pendingOrdersCount} collapsed={!isSidebarOpen} />
+          <NavItem icon={<BarChart3 size={20}/>} label="물량 현황" active={activeTab === 'quantity'} onClick={() => setActiveTab('quantity')} collapsed={!isSidebarOpen} />
           <NavItem icon={<History size={20}/>} label="입출고 이력" active={activeTab === 'history'} onClick={() => setActiveTab('history')} collapsed={!isSidebarOpen} />
           <NavItem icon={<FileText size={20}/>} label="성적서 관리" active={activeTab === 'documents'} onClick={() => setActiveTab('documents')} collapsed={!isSidebarOpen} />
           <NavItem icon={<Users size={20}/>} label="거래처 관리" active={activeTab === 'suppliers'} onClick={() => setActiveTab('suppliers')} collapsed={!isSidebarOpen} />

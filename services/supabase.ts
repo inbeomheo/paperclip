@@ -1,6 +1,7 @@
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Material, Transaction, Supplier, BackupData } from '../types';
+import { logger } from '../utils/logger';
 
 let supabase: SupabaseClient | undefined;
 
@@ -31,7 +32,7 @@ export const initSupabase = (url?: string, key?: string) => {
     // 이미 초기화되어 있더라도, 새로운 설정값이 들어오면 재초기화 (클라우드 연결 설정 변경 시 필요)
     if (!supabase || (url && key)) {
         supabase = createClient(targetUrl, targetKey);
-        console.log("Supabase initialized");
+        logger.log("Supabase initialized");
     }
     
     return true;
@@ -73,13 +74,13 @@ export const subscribeToMaterials = (
     .on('postgres_changes', { event: '*', schema: 'public', table: 'materials' }, () => {
        clearTimeout(timeoutId);
        timeoutId = setTimeout(() => {
-           console.log('Material change detected (debounced), refreshing...');
+           logger.log('Material change detected (debounced), refreshing...');
            fetchAndCallback();
        }, 500);
     })
     .subscribe((status) => {
       if (status === 'SUBSCRIBED') {
-        console.log('Realtime connected: Materials');
+        logger.log('Realtime connected: Materials');
       } else if (status === 'CHANNEL_ERROR') {
         console.error('Realtime connection failed: Materials');
       }
@@ -118,13 +119,13 @@ export const subscribeToTransactions = (
     .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => {
         clearTimeout(timeoutId);
         timeoutId = setTimeout(() => {
-            console.log('Transaction change detected (debounced), refreshing...');
+            logger.log('Transaction change detected (debounced), refreshing...');
             fetchAndCallback();
         }, 500);
     })
     .subscribe((status) => {
       if (status === 'SUBSCRIBED') {
-        console.log('Realtime connected: Transactions');
+        logger.log('Realtime connected: Transactions');
       } else if (status === 'CHANNEL_ERROR') {
         console.error('Realtime connection failed: Transactions');
       }
@@ -163,13 +164,13 @@ export const subscribeToSuppliers = (
     .on('postgres_changes', { event: '*', schema: 'public', table: 'suppliers' }, () => {
        clearTimeout(timeoutId);
        timeoutId = setTimeout(() => {
-           console.log('Supplier change detected (debounced), refreshing...');
+           logger.log('Supplier change detected (debounced), refreshing...');
            fetchAndCallback();
        }, 500);
     })
     .subscribe((status) => {
       if (status === 'SUBSCRIBED') {
-        console.log('Realtime connected: Suppliers');
+        logger.log('Realtime connected: Suppliers');
       } else if (status === 'CHANNEL_ERROR') {
         console.error('Realtime connection failed: Suppliers');
       }
@@ -337,7 +338,7 @@ export const deleteImageFromCloud = async (fullUrl: string) => {
       if (error) {
           console.error("Failed to delete file from storage:", error);
       } else {
-          console.log("File deleted from storage:", path);
+          logger.log("File deleted from storage:", path);
       }
   } catch (e) {
       console.error("Error deleting file:", e);

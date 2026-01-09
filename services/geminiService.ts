@@ -1,6 +1,7 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
 import { PDFDocument } from 'pdf-lib';
+import { logger } from '../utils/logger';
 
 const getApiKey = () => {
   return localStorage.getItem('gemini_api_key');
@@ -19,7 +20,7 @@ export const analyzeTestReport = async (fileData: string, mimeType: string) => {
   // PDF이고 용량이 크면 분할 처리 로직 실행
   if (mimeType === 'application/pdf' && fileData.length > LARGE_FILE_THRESHOLD) {
       try {
-          console.log("Large PDF detected, attempting to split...");
+          logger.log("Large PDF detected, attempting to split...");
           return await analyzeLargePdf(fileData, apiKey);
       } catch (e) {
           console.warn("Splitting failed, falling back to single request", e);

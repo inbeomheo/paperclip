@@ -1,12 +1,12 @@
 
 import { initializeApp, FirebaseApp, deleteApp } from 'firebase/app';
-import { 
-  getAuth, 
-  signInAnonymously, 
-  Auth, 
-  User, 
-  createUserWithEmailAndPassword, 
-  signInWithEmailAndPassword, 
+import {
+  getAuth,
+  signInAnonymously,
+  Auth,
+  User,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   setPersistence,
@@ -15,6 +15,7 @@ import {
 import { getFirestore, Firestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy, writeBatch } from 'firebase/firestore';
 import { getStorage, FirebaseStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Material, Transaction, Supplier } from '../types';
+import { logger } from '../utils/logger';
 
 // 기본 설정값 초기화 (사용자 입력값 사용)
 const DEFAULT_CONFIG = {
@@ -54,13 +55,13 @@ const attemptSignIn = async (): Promise<User | null> => {
         // 자동 익명 로그인 시도 (설정이 허용된 경우)
         signInAnonymously(auth!)
             .then((cred) => {
-                console.log("Signed in anonymously:", cred.user.uid);
+                logger.log("Signed in anonymously:", cred.user.uid);
                 resolve(cred.user);
             })
             .catch((error) => {
                 // 익명 로그인이 활성화되지 않았거나 실패한 경우
                 // 사용자가 직접 로그인 버튼을 통해 로그인해야 함
-                console.log("Auto-login skipped or failed (Authentication required)");
+                logger.log("Auto-login skipped or failed (Authentication required)");
                 resolve(null);
             })
             .finally(() => {
@@ -119,7 +120,7 @@ export const initFirebase = async (config: any = DEFAULT_CONFIG) => {
         const newProjectId = config.projectId;
         
         if (currentProjectId !== newProjectId) {
-            console.log("Switching Firebase project...");
+            logger.log("Switching Firebase project...");
             try {
               await deleteApp(app);
             } catch (e) {
@@ -150,7 +151,7 @@ export const initFirebase = async (config: any = DEFAULT_CONFIG) => {
 
       await attemptSignIn();
 
-      console.log("Firebase initialized successfully");
+      logger.log("Firebase initialized successfully");
       return true;
     }
     return true;

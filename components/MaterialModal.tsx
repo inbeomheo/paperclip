@@ -18,7 +18,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
     spec: '',
     unit: 'ea',
     minStockLevel: 10,
-    maxStockLevel: 100, // Default target
+    maxStockLevel: 100, // Default target (계획 물량)
     quantity: 0,
     location: '',
     note: '',

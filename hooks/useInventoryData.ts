@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Material, Transaction, Supplier, TransactionType, TransactionItem, MaterialCategory, TransactionStatus, BackupData } from '../types';
 import * as SupabaseService from '../services/supabase';
-// import toast from 'react-hot-toast'; // Keeping comment for toast potentially used later
+import { logger } from '../utils/logger';
 
 const STORAGE_KEYS = {
   MATERIALS: 'pipeMaster_materials',
@@ -47,7 +47,7 @@ export const useInventoryData = () => {
     if (savedUrl && savedKey) {
       const success = SupabaseService.initSupabase(savedUrl, savedKey);
       if (success) {
-        console.log("Connecting to Cloud...");
+        logger.log("Connecting to Cloud...");
         setIsCloudConnected(true);
         
         unsubMat = SupabaseService.subscribeToMaterials(setMaterials);
@@ -120,7 +120,7 @@ export const useInventoryData = () => {
           }
 
           localStorage.setItem(backupKey, JSON.stringify(backupData));
-          console.log(`[Auto Backup] Successfully saved snapshot for ${dateKey}`);
+          logger.log(`[Auto Backup] Successfully saved snapshot for ${dateKey}`);
       } catch (e) {
           console.error("[Auto Backup] Failed to save snapshot", e);
       }

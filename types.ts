@@ -40,7 +40,7 @@ export interface Material {
   quantity: number;
   unit: string;
   minStockLevel: number;
-  maxStockLevel: number;
+  maxStockLevel: number; // 계획/목표 물량으로 사용
   location?: string;
   note?: string;
   defaultSupplierId?: string;
