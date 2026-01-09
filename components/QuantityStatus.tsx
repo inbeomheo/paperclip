@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Material, Transaction, TransactionType, MaterialCategory } from '../types';
 import { BarChart3, Search, Download, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
-import { useTheme } from '../hooks/useTheme';
 
 interface QuantityStatusProps {
   materials: Material[];
@@ -13,7 +12,6 @@ type SortField = 'name' | 'maxStockLevel' | 'initial' | 'ordered' | 'received' |
 type SortDirection = 'asc' | 'desc';
 
 const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions, onUpdateMaterial }) => {
-  const { isDark } = useTheme();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<MaterialCategory | 'ALL'>('ALL');
   const [sortField, setSortField] = useState<SortField>('name');
@@ -182,16 +180,16 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
   };
 
   return (
-    <div className={`p-4 md:p-6 ${isDark ? 'bg-slate-900' : 'bg-slate-50'} min-h-full`}>
+    <div className="p-4 md:p-6 bg-slate-50 dark:bg-slate-900 min-h-full">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-lg ${isDark ? 'bg-blue-900/50' : 'bg-blue-100'}`}>
-            <BarChart3 className={`w-6 h-6 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+          <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50">
+            <BarChart3 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
-            <h1 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>물량 현황</h1>
-            <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            <h1 className="text-xl font-bold text-slate-800 dark:text-white">물량 현황</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               자재별 계획/발주/입고/사용 현황
             </p>
           </div>
@@ -199,10 +197,8 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
 
         <button
           onClick={exportToCSV}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors
-            ${isDark
-              ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}`}
+          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors
+            bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700"
         >
           <Download size={16} />
           CSV 내보내기
@@ -210,28 +206,24 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Filters */}
-      <div className={`flex flex-col md:flex-row gap-3 mb-4 p-4 rounded-xl ${isDark ? 'bg-slate-800' : 'bg-white'} shadow-sm`}>
+      <div className="flex flex-col md:flex-row gap-3 mb-4 p-4 rounded-xl bg-white dark:bg-slate-800 shadow-sm">
         <div className="relative flex-1">
-          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             placeholder="품목명, 규격 검색..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={`w-full pl-10 pr-4 py-2 rounded-lg border text-sm
-              ${isDark
-                ? 'bg-slate-900 border-slate-700 text-white placeholder-slate-500'
-                : 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400'}`}
+            className="w-full pl-10 pr-4 py-2 rounded-lg border text-sm
+              bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500"
           />
         </div>
 
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as MaterialCategory | 'ALL')}
-          className={`px-4 py-2 rounded-lg border text-sm
-            ${isDark
-              ? 'bg-slate-900 border-slate-700 text-white'
-              : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+          className="px-4 py-2 rounded-lg border text-sm
+            bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
         >
           <option value="ALL">전체 카테고리</option>
           {Object.values(MaterialCategory).map(cat => (
@@ -243,19 +235,19 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       {/* Summary Cards */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-4">
         {[
-          { label: '계획', value: totals.maxStockLevel, color: 'slate', warn: false },
-          { label: '기초', value: totals.initial, color: 'cyan', warn: totals.initial < 0 },
-          { label: '발주', value: totals.ordered, color: 'purple', warn: false },
-          { label: '입고', value: totals.received, color: 'blue', warn: false },
-          { label: '사용', value: totals.used, color: 'orange', warn: false },
-          { label: '재고', value: totals.stock, color: 'green', warn: false },
+          { label: '계획', value: totals.maxStockLevel, warn: false },
+          { label: '기초', value: totals.initial, warn: totals.initial < 0 },
+          { label: '발주', value: totals.ordered, warn: false },
+          { label: '입고', value: totals.received, warn: false },
+          { label: '사용', value: totals.used, warn: false },
+          { label: '재고', value: totals.stock, warn: false },
         ].map(item => (
-          <div key={item.label} className={`p-3 rounded-xl ${isDark ? 'bg-slate-800' : 'bg-white'} shadow-sm ${item.warn ? 'ring-2 ring-red-500/50' : ''}`}>
-            <div className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'} flex items-center gap-1`}>
+          <div key={item.label} className={`p-3 rounded-xl bg-white dark:bg-slate-800 shadow-sm ${item.warn ? 'ring-2 ring-red-500/50' : ''}`}>
+            <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
               {item.warn && <AlertTriangle size={12} className="text-red-500" />}
               {item.label}
             </div>
-            <div className={`text-lg font-bold ${item.warn ? 'text-red-500' : isDark ? 'text-white' : 'text-slate-800'}`}>
+            <div className={`text-lg font-bold ${item.warn ? 'text-red-500' : 'text-slate-800 dark:text-white'}`}>
               {item.value.toLocaleString()}
             </div>
           </div>
@@ -263,10 +255,10 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Table */}
-      <div className={`rounded-xl overflow-hidden shadow-sm ${isDark ? 'bg-slate-800' : 'bg-white'}`}>
+      <div className="rounded-xl overflow-hidden shadow-sm bg-white dark:bg-slate-800">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className={isDark ? 'bg-slate-900' : 'bg-slate-50'}>
+            <thead className="bg-slate-50 dark:bg-slate-900">
               <tr>
                 {[
                   { key: 'name', label: '품목명', width: 'w-40' },
@@ -283,7 +275,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
                     key={col.key}
                     onClick={() => handleSort(col.key as SortField)}
                     className={`px-4 py-3 text-left font-medium cursor-pointer ${col.width}
-                      ${isDark ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'}`}
+                      text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800`}
                   >
                     <div className="flex items-center gap-1">
                       {col.label}
@@ -296,7 +288,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
             <tbody>
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className={`px-4 py-8 text-center ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+                  <td colSpan={9} className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">
                     표시할 데이터가 없습니다
                   </td>
                 </tr>
@@ -304,20 +296,18 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
                 filteredData.map(m => (
                   <tr
                     key={m.id}
-                    className={`border-t ${isDark ? 'border-slate-700 hover:bg-slate-700/50' : 'border-slate-100 hover:bg-slate-50'}`}
+                    className="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
                   >
-                    <td className={`px-4 py-3 font-medium ${isDark ? 'text-white' : 'text-slate-800'}`}>
+                    <td className="px-4 py-3 font-medium text-slate-800 dark:text-white">
                       {m.name}
                     </td>
-                    <td className={`px-4 py-3 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                       {m.spec}
                     </td>
-                    <td className={`px-4 py-3 text-right ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                    <td className="px-4 py-3 text-right text-slate-600 dark:text-slate-300">
                       {m.maxStockLevel?.toLocaleString() ?? '-'}
                     </td>
-                    <td className={`px-4 py-3 text-right ${m.initial < 0
-                      ? 'text-red-500'
-                      : isDark ? 'text-cyan-400' : 'text-cyan-600'}`}
+                    <td className={`px-4 py-3 text-right ${m.initial < 0 ? 'text-red-500' : 'text-cyan-600 dark:text-cyan-400'}`}
                       title={m.initial < 0 ? '데이터 확인 필요: 입고 과다 또는 사용 누락' : undefined}
                     >
                       <span className="inline-flex items-center gap-1">
@@ -325,16 +315,16 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
                         {m.initial.toLocaleString()}
                       </span>
                     </td>
-                    <td className={`px-4 py-3 text-right ${isDark ? 'text-purple-400' : 'text-purple-600'}`}>
+                    <td className="px-4 py-3 text-right text-purple-600 dark:text-purple-400">
                       {m.ordered.toLocaleString()}
                     </td>
-                    <td className={`px-4 py-3 text-right ${isDark ? 'text-blue-400' : 'text-blue-600'}`}>
+                    <td className="px-4 py-3 text-right text-blue-600 dark:text-blue-400">
                       {m.received.toLocaleString()}
                     </td>
-                    <td className={`px-4 py-3 text-right ${isDark ? 'text-orange-400' : 'text-orange-600'}`}>
+                    <td className="px-4 py-3 text-right text-orange-600 dark:text-orange-400">
                       {m.used.toLocaleString()}
                     </td>
-                    <td className={`px-4 py-3 text-right font-medium ${isDark ? 'text-green-400' : 'text-green-600'}`}>
+                    <td className="px-4 py-3 text-right font-medium text-green-600 dark:text-green-400">
                       {m.stock.toLocaleString()}
                     </td>
                     <td className="px-4 py-3">
@@ -349,7 +339,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Footer Info */}
-      <div className={`mt-4 text-xs ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+      <div className="mt-4 text-xs text-slate-400 dark:text-slate-500">
         총 {filteredData.length}개 항목
       </div>
     </div>
