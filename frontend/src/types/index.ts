@@ -6,10 +6,11 @@
 export interface User {
   id: string;
   email: string;
-  displayName: string | null;
-  avatarUrl: string | null;
-  createdAt: string;
-  updatedAt: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  provider: 'google' | 'github';
+  created_at: string;
+  updated_at: string;
 }
 
 // Workflow types
@@ -34,6 +35,7 @@ export interface NodeData {
 }
 
 export interface AgentNodeData {
+  type: 'agent';
   name: string;
   description: string;
   prompt: string;
@@ -42,17 +44,20 @@ export interface AgentNodeData {
 }
 
 export interface McpNodeData {
+  type: 'mcp';
   name: string;
   serverUrl: string;
   tools: string[];
 }
 
 export interface ToolNodeData {
+  type: 'tool';
   name: string;
-  type: 'Read' | 'Edit' | 'Write' | 'Bash' | 'Grep' | 'Glob';
+  toolType: 'Read' | 'Edit' | 'Write' | 'Bash' | 'Grep' | 'Glob';
 }
 
 export interface PromptNodeData {
+  type: 'prompt';
   name: string;
   content: string;
   variables: string[];
@@ -63,6 +68,7 @@ export interface EdgeData {
   id: string;
   source: string;
   target: string;
+  type?: string;
   label?: string;
 }
 
