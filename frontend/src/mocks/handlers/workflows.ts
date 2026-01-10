@@ -157,12 +157,13 @@ export const workflowHandlers = [
       return HttpResponse.json({ error: 'Not found' }, { status: 404 });
     }
 
-    const body = await request.json() as { format: string };
+    // format 옵션은 Phase 2에서 구현 예정
+    await request.json();
 
     // Generate mock export files
     const files = workflow.nodes.map((node) => ({
       path: `.claude/agents/${node.data.name}.md`,
-      content: `# ${node.data.name}\n\n${node.data.description || ''}\n`,
+      content: `# ${node.data.name}\n\n${'description' in node.data ? node.data.description : ''}\n`,
     }));
 
     return HttpResponse.json({

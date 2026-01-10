@@ -58,7 +58,7 @@ export const useEditorStore = create<EditorState>((set) => ({
     set((state) => ({
       nodes: state.nodes.map((node) =>
         node.id === nodeId
-          ? { ...node, data: { ...node.data, ...data } }
+          ? { ...node, data: { ...node.data, ...data } as typeof node.data }
           : node
       ),
       isDirty: true,

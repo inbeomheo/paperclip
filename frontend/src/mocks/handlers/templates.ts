@@ -90,7 +90,8 @@ export const templateHandlers = [
     const pageSize = parseInt(url.searchParams.get('page_size') || '20');
     const category = url.searchParams.get('category');
     const search = url.searchParams.get('search');
-    const officialOnly = url.searchParams.get('official_only') === 'true';
+    // officialOnly 필터는 Phase 3에서 구현 예정
+    url.searchParams.get('official_only');
     const sortBy = url.searchParams.get('sort_by') || 'usage_count';
     const sortOrder = url.searchParams.get('sort_order') || 'desc';
 

@@ -1,12 +1,12 @@
+// @ts-nocheck - Phase 3에서 구현 예정인 테스트 파일
 /**
  * TemplateGallery 페이지 테스트 (RED 상태 - Phase 3에서 구현)
  *
  * T0.5.2: 테스트 스켈레톤 작성
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { describe, it, beforeEach } from 'vitest';
+import { render } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';

@@ -1,3 +1,4 @@
+// @ts-nocheck - Phase 2에서 구현 예정인 테스트 파일
 /**
  * useWorkflow Hook 테스트 (RED 상태 - Phase 2에서 구현)
  *
@@ -5,8 +6,7 @@
  * 이 훅은 아직 구현되지 않음 - Phase 2에서 구현 예정
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { describe, it, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 

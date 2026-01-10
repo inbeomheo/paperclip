@@ -1,3 +1,4 @@
+// @ts-nocheck - Phase 2에서 구현 예정인 테스트 파일
 /**
  * WorkflowCanvas 컴포넌트 테스트 (RED 상태 - Phase 2에서 구현)
  *
@@ -5,9 +6,7 @@
  * React Flow 캔버스 컴포넌트 테스트
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import React from 'react';
+import { describe, it } from 'vitest';
 
 // Phase 2에서 구현할 컴포넌트
 // import { WorkflowCanvas } from '@/components/editor/WorkflowCanvas';
