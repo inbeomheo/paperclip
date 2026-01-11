@@ -28,8 +28,8 @@ describe('App', () => {
     expect(screen.getByText('ClaudeFlow')).toBeInTheDocument();
   });
 
-  it('renders the workflow editor button', () => {
+  it('renders the login button when not authenticated', () => {
     renderApp();
-    expect(screen.getByText('워크플로우 에디터 열기')).toBeInTheDocument();
+    expect(screen.getByText('로그인하고 시작하기')).toBeInTheDocument();
   });
 });
