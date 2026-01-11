@@ -119,4 +119,36 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient(API_BASE_URL);
+
+// Generic REST API methods
+export const api = {
+  get: <T>(endpoint: string): Promise<T> => {
+    return apiClient['request']<T>(endpoint);
+  },
+
+  post: <T>(endpoint: string, body?: unknown): Promise<T> => {
+    return apiClient['request']<T>(endpoint, {
+      method: 'POST',
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  },
+
+  patch: <T>(endpoint: string, body?: unknown): Promise<T> => {
+    return apiClient['request']<T>(endpoint, {
+      method: 'PATCH',
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  },
+
+  delete: <T>(endpoint: string): Promise<T> => {
+    return apiClient['request']<T>(endpoint, {
+      method: 'DELETE',
+    });
+  },
+
+  setAccessToken: (token: string | null) => {
+    apiClient.setAccessToken(token);
+  },
+};
+
 export type { ApiError };

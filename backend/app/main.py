@@ -6,7 +6,7 @@ from typing import AsyncGenerator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth
+from app.api.routes import auth, workflows
 from app.core.config import settings
 
 
@@ -36,6 +36,7 @@ app.add_middleware(
 
 # API 라우터 등록
 app.include_router(auth.router, prefix="/api")
+app.include_router(workflows.router, prefix="/api")
 
 
 @app.get("/health")

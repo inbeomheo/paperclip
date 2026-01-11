@@ -1,5 +1,5 @@
-import { Routes, Route, Link } from 'react-router-dom';
-import { Login, AuthCallback } from '@/pages';
+import { Routes, Route, Link, Navigate } from 'react-router-dom';
+import { Login, AuthCallback, Workflows, Editor } from '@/pages';
 import { useAuth } from '@/hooks/useAuth';
 
 function App() {
@@ -7,12 +7,54 @@ function App() {
     <div className="min-h-screen bg-surface-secondary">
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/editor" element={<EditorPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route
+          path="/workflows"
+          element={
+            <ProtectedRoute>
+              <Workflows />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/editor"
+          element={
+            <ProtectedRoute>
+              <Editor />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/editor/:workflowId"
+          element={
+            <ProtectedRoute>
+              <Editor />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </div>
   );
+}
+
+// Protected Route Component
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
 }
 
 function HomePage() {
@@ -50,10 +92,10 @@ function HomePage() {
             </div>
             <div className="flex gap-3 justify-center">
               <Link
-                to="/editor"
+                to="/workflows"
                 className="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary-600 transition-colors"
               >
-                워크플로우 에디터 열기
+                내 워크플로우
               </Link>
               <button
                 onClick={logout}
@@ -77,36 +119,6 @@ function HomePage() {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function EditorPage() {
-  const { isAuthenticated } = useAuth();
-
-  if (!isAuthenticated) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <p className="text-text-secondary mb-4">
-            워크플로우 에디터를 사용하려면 로그인이 필요합니다.
-          </p>
-          <Link
-            to="/login"
-            className="inline-block px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary-600 transition-colors"
-          >
-            로그인하기
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center justify-center min-h-screen">
-      <p className="text-text-secondary">
-        에디터 페이지 - Phase 2에서 구현 예정
-      </p>
     </div>
   );
 }
