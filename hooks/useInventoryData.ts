@@ -259,27 +259,51 @@ export const useInventoryData = () => {
     }
   }, [isCloudConnected, materials]);
 
+  // 발주 상태 자동 계산 헬퍼 함수
+  const calculateOrderStatus = (orderItems: TransactionItem[]): TransactionStatus => {
+    const activeItems = orderItems.filter(item => item.quantity > 0);
+    if (activeItems.length === 0) return 'CANCELLED';
+
+    let totalOrdered = 0;
+    let totalReceived = 0;
+    for (const item of activeItems) {
+      totalOrdered += item.quantity;
+      totalReceived += item.receivedQuantity || 0;
+    }
+
+    if (totalReceived === 0) return 'PENDING';
+    if (totalReceived >= totalOrdered) return 'COMPLETED';
+    return 'PARTIAL';
+  };
+
   const updateTransaction = useCallback(async (id: string, updates: Partial<Transaction>) => {
+    const tx = transactions.find(t => t.id === id);
+    if (!tx) return;
+
+    // 발주 아이템이 변경된 경우 상태 자동 계산
+    let finalUpdates = { ...updates };
+    if (updates.items && tx.type === TransactionType.ORDER) {
+      const newStatus = calculateOrderStatus(updates.items);
+      finalUpdates.status = newStatus;
+    }
+
     if (isCloudConnected) {
-      const tx = transactions.find(t => t.id === id);
-      if (tx) {
-        // If attachmentUrls is provided in updates, re-split them
-        let payload = { ...updates };
-        if (updates.attachmentUrls) {
-            const { imageUrl, metadata } = splitImagesForSave(updates.attachmentUrls, tx.metadata);
-            payload.imageUrl = imageUrl;
-            payload.metadata = metadata;
-            delete payload.attachmentUrls;
-        }
-        await SupabaseService.saveTransactionToCloud({ ...tx, ...payload });
+      // If attachmentUrls is provided in updates, re-split them
+      let payload = { ...finalUpdates };
+      if (finalUpdates.attachmentUrls) {
+          const { imageUrl, metadata } = splitImagesForSave(finalUpdates.attachmentUrls, tx.metadata);
+          payload.imageUrl = imageUrl;
+          payload.metadata = metadata;
+          delete payload.attachmentUrls;
       }
+      await SupabaseService.saveTransactionToCloud({ ...tx, ...payload });
     } else {
       setTransactions(prev => prev.map(t => {
           if (t.id !== id) return t;
-          
-          let payload = { ...updates };
-          if (updates.attachmentUrls) {
-              const { imageUrl, metadata } = splitImagesForSave(updates.attachmentUrls, t.metadata);
+
+          let payload = { ...finalUpdates };
+          if (finalUpdates.attachmentUrls) {
+              const { imageUrl, metadata } = splitImagesForSave(finalUpdates.attachmentUrls, t.metadata);
               payload.imageUrl = imageUrl;
               payload.metadata = metadata;
               delete payload.attachmentUrls;

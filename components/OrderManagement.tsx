@@ -77,7 +77,11 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   // Linked History Modal State
   const [historyOrder, setHistoryOrder] = useState<Transaction | null>(null);
   const [revertingId, setRevertingId] = useState<string | null>(null);
-  const [editingInboundId, setEditingInboundId] = useState<string | null>(null); 
+  const [editingInboundId, setEditingInboundId] = useState<string | null>(null);
+
+  // 발주 수량 수정 상태
+  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
+  const [editingQuantities, setEditingQuantities] = useState<Record<string, number>>({}); 
 
   // Image Viewer State
   const [zoomScale, setZoomScale] = useState(1);
@@ -355,6 +359,60 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       }
   };
 
+  // 발주 수량 수정 핸들러
+  const startEditOrder = (e: React.MouseEvent, order: Transaction) => {
+    e.stopPropagation();
+
+    // COMPLETED 상태인 경우 경고 다이얼로그
+    if (order.status === 'COMPLETED') {
+      const confirmed = window.confirm(
+        "이미 완료된 발주입니다.\n\n" +
+        "수량을 수정하면 상태가 변경될 수 있습니다.\n" +
+        "- 발주량 증가 시: '진행 중' 상태로 변경\n" +
+        "- 발주량 감소 시: 입고량 이하로 감소 불가\n\n" +
+        "계속하시겠습니까?"
+      );
+      if (!confirmed) return;
+    }
+
+    const initialQuantities: Record<string, number> = {};
+    order.items.forEach(item => {
+      initialQuantities[item.materialId] = item.quantity;
+    });
+    setEditingQuantities(initialQuantities);
+    setEditingOrderId(order.id);
+  };
+
+  const cancelEditOrder = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setEditingOrderId(null);
+    setEditingQuantities({});
+  };
+
+  const saveEditOrder = (e: React.MouseEvent, order: Transaction) => {
+    e.stopPropagation();
+    if (!onUpdateTransaction) return;
+
+    // 입고량보다 작은 값으로 변경하려고 하면 에러
+    for (const item of order.items) {
+      const newQty = editingQuantities[item.materialId] ?? item.quantity;
+      const received = item.receivedQuantity || 0;
+      if (newQty < received) {
+        alert(`${getMaterialName(item.materialId)}의 발주량(${newQty})이 입고량(${received})보다 작을 수 없습니다.`);
+        return;
+      }
+    }
+
+    const updatedItems = order.items.map(item => ({
+      ...item,
+      quantity: editingQuantities[item.materialId] ?? item.quantity
+    }));
+
+    onUpdateTransaction(order.id, { items: updatedItems });
+    setEditingOrderId(null);
+    setEditingQuantities({});
+  };
+
   const getDayDiffBadge = (dateStr: string) => {
       const diff = Date.now() - new Date(dateStr).getTime();
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -551,6 +609,9 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                         <div className="flex items-center justify-between mb-2">
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${statusBadgeClass}`}>{statusText}</span>
                             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                {editingOrderId !== order.id && onUpdateTransaction && order.status !== 'CANCELLED' && (
+                                    <button onClick={(e) => startEditOrder(e, order)} className="p-1 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors" title="수량 수정"><PenTool size={14} /></button>
+                                )}
                                 {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
                                     <button onClick={(e) => { e.stopPropagation(); setHistoryOrder(order); }} className="p-1 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded transition-colors" title="입고 이력 및 수정"><RotateCcw size={14} /></button>
                                 )}
@@ -571,25 +632,49 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                             )}
                             {visibleItems.map((item, idx) => {
                                 const received = item.receivedQuantity || 0;
-                                const isCompleted = received >= item.quantity;
+                                const isEditing = editingOrderId === order.id;
+                                const currentQty = isEditing ? (editingQuantities[item.materialId] ?? item.quantity) : item.quantity;
+                                const isCompleted = received >= currentQty;
                                 return (
-                                <div key={idx} className={`flex justify-between items-center text-xs py-1.5 px-2 rounded transition-colors ${isCompleted ? 'bg-slate-100 dark:bg-slate-600/50 text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300'}`}>
+                                <div key={idx} className={`flex justify-between items-center text-xs py-1.5 px-2 rounded transition-colors ${isCompleted && !isEditing ? 'bg-slate-100 dark:bg-slate-600/50 text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300'}`}>
                                     <div className="flex items-center gap-2 flex-1 mr-2 min-w-0">
-                                        {isCompleted && <Check size={12} className="text-slate-400 dark:text-slate-500 shrink-0"/>}
-                                        <span className={`truncate font-medium ${isCompleted ? 'line-through decoration-slate-300 dark:decoration-slate-600' : ''}`}>{getMaterialName(item.materialId)}</span>
-                                        <span className={`text-[10px] text-slate-400 dark:text-slate-500 font-mono ${isCompleted ? 'line-through' : ''}`}>({getMaterialSpec(item.materialId)})</span>
+                                        {isCompleted && !isEditing && <Check size={12} className="text-slate-400 dark:text-slate-500 shrink-0"/>}
+                                        <span className={`truncate font-medium ${isCompleted && !isEditing ? 'line-through decoration-slate-300 dark:decoration-slate-600' : ''}`}>{getMaterialName(item.materialId)}</span>
+                                        <span className={`text-[10px] text-slate-400 dark:text-slate-500 font-mono ${isCompleted && !isEditing ? 'line-through' : ''}`}>({getMaterialSpec(item.materialId)})</span>
                                     </div>
-                                    <span className="font-mono whitespace-nowrap">
-                                        <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
-                                        <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
-                                        {item.quantity}
-                                    </span>
+                                    {isEditing ? (
+                                        <input
+                                            type="number"
+                                            min={received}
+                                            value={editingQuantities[item.materialId] ?? item.quantity}
+                                            onChange={(e) => {
+                                                e.stopPropagation();
+                                                setEditingQuantities(prev => ({
+                                                    ...prev,
+                                                    [item.materialId]: Math.max(0, parseInt(e.target.value) || 0)
+                                                }));
+                                            }}
+                                            onClick={(e) => e.stopPropagation()}
+                                            className="w-16 text-right px-1 py-0.5 border border-blue-300 dark:border-blue-600 rounded text-xs font-mono bg-white dark:bg-slate-700 dark:text-slate-100"
+                                        />
+                                    ) : (
+                                        <span className="font-mono whitespace-nowrap">
+                                            <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
+                                            <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
+                                            {item.quantity}
+                                        </span>
+                                    )}
                                 </div>
                                 );
                             })}
                             {remainingCount > 0 && !isExpanded && <div className="text-xs text-center text-blue-600 dark:text-blue-400 pt-1 font-medium">+{remainingCount}개 더보기</div>}
                         </div>
-                        {(activeTab === 'active' || activeTab === 'all') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
+                        {editingOrderId === order.id ? (
+                            <div className="mt-4 flex gap-2">
+                                <button onClick={(e) => saveEditOrder(e, order)} className="flex-1 bg-blue-600 text-white hover:bg-blue-700 font-bold rounded-lg text-sm shadow-sm py-2.5 flex items-center justify-center gap-1.5"><CheckCircle2 size={16} /><span>저장</span></button>
+                                <button onClick={(e) => cancelEditOrder(e)} className="px-4 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-600 font-bold rounded-lg text-sm transition-colors">취소</button>
+                            </div>
+                        ) : (activeTab === 'active' || activeTab === 'all') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
                             <div className="mt-4 flex gap-2">
                                 <button onClick={(e) => handleProcessClick(e, order)} disabled={!!cancellingId} className="flex-1 bg-blue-600 text-white hover:bg-blue-700 font-bold rounded-lg text-sm shadow-sm py-2.5 flex items-center justify-center gap-1.5"><span>입고 처리</span><ArrowRight size={16} /></button>
                                 <button onClick={(e) => handleCancelClick(e, order.id)} disabled={cancellingId === order.id} className="px-4 bg-white dark:bg-slate-700 border border-red-200 dark:border-red-800 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-700 dark:hover:text-red-300 font-bold rounded-lg text-sm transition-colors">{cancellingId === order.id ? <Loader2 size={16} className="animate-spin text-red-600 dark:text-red-400" /> : '취소'}</button>
@@ -670,24 +755,43 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                 )}
                                                 {visibleItems.map((item, i) => {
                                                     const received = item.receivedQuantity || 0;
-                                                    const isCompleted = received >= item.quantity;
-                                                    
+                                                    const isEditing = editingOrderId === order.id;
+                                                    const currentQty = isEditing ? (editingQuantities[item.materialId] ?? item.quantity) : item.quantity;
+                                                    const isCompleted = received >= currentQty;
+
                                                     return (
-                                                    <div key={i} className={`flex items-center justify-between text-sm p-1 rounded ${isCompleted ? 'bg-slate-50 dark:bg-slate-700/50' : ''}`}>
+                                                    <div key={i} className={`flex items-center justify-between text-sm p-1 rounded ${isCompleted && !isEditing ? 'bg-slate-50 dark:bg-slate-700/50' : ''}`}>
                                                         <div className="flex items-center gap-2">
-                                                            {isCompleted ? (
+                                                            {isCompleted && !isEditing ? (
                                                                 <CheckCircle2 size={14} className="text-slate-300 dark:text-slate-600" />
                                                             ) : (
                                                                 <span className={`w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-400`}></span>
                                                             )}
-                                                            <span className={isCompleted ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-300'}>{getMaterialName(item.materialId)}</span>
-                                                            <span className={`text-xs font-mono ${isCompleted ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}`}>{getMaterialSpec(item.materialId)}</span>
+                                                            <span className={isCompleted && !isEditing ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-300'}>{getMaterialName(item.materialId)}</span>
+                                                            <span className={`text-xs font-mono ${isCompleted && !isEditing ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}`}>{getMaterialSpec(item.materialId)}</span>
                                                         </div>
-                                                        <span className="font-mono text-xs font-bold">
-                                                            <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
-                                                            <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
-                                                            <span className={isCompleted ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}>{item.quantity}</span>
-                                                        </span>
+                                                        {isEditing ? (
+                                                            <input
+                                                                type="number"
+                                                                min={received}
+                                                                value={editingQuantities[item.materialId] ?? item.quantity}
+                                                                onChange={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setEditingQuantities(prev => ({
+                                                                        ...prev,
+                                                                        [item.materialId]: Math.max(0, parseInt(e.target.value) || 0)
+                                                                    }));
+                                                                }}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                className="w-20 text-right px-2 py-0.5 border border-blue-300 dark:border-blue-600 rounded text-xs font-mono bg-white dark:bg-slate-700 dark:text-slate-100"
+                                                            />
+                                                        ) : (
+                                                            <span className="font-mono text-xs font-bold">
+                                                                <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
+                                                                <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
+                                                                <span className={isCompleted ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}>{item.quantity}</span>
+                                                            </span>
+                                                        )}
                                                     </div>
                                                     );
                                                 })}
@@ -723,23 +827,41 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                         </td>
                                         <td className="p-4 text-right">
                                             <div className="flex justify-end gap-1">
-                                                {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
-                                                    <button onClick={(e) => { e.stopPropagation(); setHistoryOrder(order); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors" title="입고 이력 및 수정">
-                                                        <RotateCcw size={16} />
-                                                    </button>
-                                                )}
-                                                {(activeTab === 'active' || activeTab === 'all') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
-                                                    <button onClick={(e) => handleProcessClick(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
-                                                        입고 <ArrowRight size={12}/>
-                                                    </button>
-                                                )}
-                                                <button onClick={(e) => { e.stopPropagation(); setSelectedReceiptTransaction(order); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="발주서 출력">
-                                                    <Printer size={16} />
-                                                </button>
-                                                {onDelete && (
-                                                    <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="삭제">
-                                                        <Trash2 size={16} />
-                                                    </button>
+                                                {editingOrderId === order.id ? (
+                                                    <>
+                                                        <button onClick={(e) => saveEditOrder(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
+                                                            <CheckCircle2 size={12}/> 저장
+                                                        </button>
+                                                        <button onClick={(e) => cancelEditOrder(e)} className="p-1.5 text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="취소">
+                                                            <X size={16} />
+                                                        </button>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        {onUpdateTransaction && order.status !== 'CANCELLED' && (
+                                                            <button onClick={(e) => startEditOrder(e, order)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="수량 수정">
+                                                                <PenTool size={16} />
+                                                            </button>
+                                                        )}
+                                                        {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
+                                                            <button onClick={(e) => { e.stopPropagation(); setHistoryOrder(order); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors" title="입고 이력 및 수정">
+                                                                <RotateCcw size={16} />
+                                                            </button>
+                                                        )}
+                                                        {(activeTab === 'active' || activeTab === 'all') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
+                                                            <button onClick={(e) => handleProcessClick(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
+                                                                입고 <ArrowRight size={12}/>
+                                                            </button>
+                                                        )}
+                                                        <button onClick={(e) => { e.stopPropagation(); setSelectedReceiptTransaction(order); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="발주서 출력">
+                                                            <Printer size={16} />
+                                                        </button>
+                                                        {onDelete && (
+                                                            <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="삭제">
+                                                                <Trash2 size={16} />
+                                                            </button>
+                                                        )}
+                                                    </>
                                                 )}
                                             </div>
                                         </td>
