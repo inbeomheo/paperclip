@@ -2,14 +2,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard, Package, ShoppingCart, History, Users,
-  Plus, Trash2, Cloud, BookOpen, ChevronUp, FileText, Sparkles, Key, X, Eye, EyeOff, Save, BarChart3
+  Plus, Trash2, Cloud, BookOpen, ChevronUp, FileText, Sparkles, Key, X, Eye, EyeOff, Save, BarChart3, Rocket
 } from 'lucide-react';
 import { Transaction, TransactionType } from '../types';
 
 interface AppLayoutProps {
   children: React.ReactNode;
   activeTab: string;
-  setActiveTab: (tab: 'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity') => void;
+  setActiveTab: (tab: 'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates') => void;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (isOpen: boolean) => void;
   onOpenNewTransaction: () => void;
@@ -192,6 +192,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
           <NavItem icon={<FileText size={20}/>} label="성적서 관리" active={activeTab === 'documents'} onClick={() => setActiveTab('documents')} collapsed={!isSidebarOpen} />
           <NavItem icon={<Users size={20}/>} label="거래처 관리" active={activeTab === 'suppliers'} onClick={() => setActiveTab('suppliers')} collapsed={!isSidebarOpen} />
           <NavItem icon={<BookOpen size={20}/>} label="사용 매뉴얼" active={activeTab === 'manual'} onClick={() => setActiveTab('manual')} collapsed={!isSidebarOpen} />
+          <NavItem icon={<Rocket size={20}/>} label="업데이트 내역" active={activeTab === 'updates'} onClick={() => setActiveTab('updates')} collapsed={!isSidebarOpen} />
         </nav>
 
         <div className="p-3 border-t border-slate-800 space-y-1">

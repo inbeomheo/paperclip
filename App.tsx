@@ -24,6 +24,7 @@ import Manual from './components/Manual';
 import BackupModal from './components/BackupModal';
 import OrderReceiveModal from './components/OrderReceiveModal';
 import QuantityStatus from './components/QuantityStatus';
+import UpdateLog from './components/UpdateLog';
 
 import { useInventoryData } from './hooks/useInventoryData';
 import { Material, Transaction, TransactionType } from './types';
@@ -47,7 +48,7 @@ export default function App() {
   } = useInventoryData();
 
   // --- UI State ---
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates'>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   
   // Modals State
@@ -532,6 +533,7 @@ export default function App() {
               />
             )}
             {activeTab === 'manual' && <Manual />}
+            {activeTab === 'updates' && <UpdateLog />}
         </div>
 
         {/* Modals */}

@@ -1,0 +1,82 @@
+// 앱 버전 정보 및 업데이트 내역
+export const APP_VERSION = '1.3.0';
+
+export interface ChangelogEntry {
+  version: string;
+  date: string;
+  title: string;
+  type: 'feature' | 'fix' | 'improve' | 'breaking';
+  changes: string[];
+}
+
+export const changelog: ChangelogEntry[] = [
+  {
+    version: '1.3.0',
+    date: '2026-01-14',
+    title: '발주 수량 수정 기능 개선',
+    type: 'feature',
+    changes: [
+      '발주 아이템 수량 수정 시 상태 자동 계산 (PENDING/PARTIAL/COMPLETED/CANCELLED)',
+      '완료된 발주 수정 시 경고 다이얼로그 추가',
+      'Grid view 및 Table view에 수량 수정 버튼 추가',
+      '입고량 이하로 수량 감소 방지 검증 로직 추가',
+      '업데이트 내역 탭 추가'
+    ]
+  },
+  {
+    version: '1.2.1',
+    date: '2026-01-13',
+    title: '시간 고정 문제 해결',
+    type: 'fix',
+    changes: [
+      '입출고/발주 등록 시 시간이 09:00으로 고정되던 문제 해결',
+      '엑셀 가져오기 시 현재 시간 반영'
+    ]
+  },
+  {
+    version: '1.2.0',
+    date: '2026-01-10',
+    title: '사용 매뉴얼 대폭 업데이트',
+    type: 'improve',
+    changes: [
+      '사용 매뉴얼 v2.0 업데이트',
+      '각 기능별 상세 설명 추가',
+      '자주 묻는 질문(FAQ) 섹션 추가'
+    ]
+  },
+  {
+    version: '1.1.0',
+    date: '2026-01-05',
+    title: '서비스 워커 개선',
+    type: 'improve',
+    changes: [
+      '서비스 워커 Network First 전략으로 변경',
+      '오프라인 모드 안정성 향상',
+      '캐시 관리 개선'
+    ]
+  },
+  {
+    version: '1.0.0',
+    date: '2026-01-01',
+    title: '정식 출시',
+    type: 'feature',
+    changes: [
+      '자재 현황 관리 기능',
+      '발주 관리 및 입고 처리',
+      '입출고 이력 관리',
+      '거래처 관리',
+      '성적서 관리 (AI 분석 지원)',
+      '클라우드 동기화 (Supabase)',
+      '데이터 백업/복원',
+      '엑셀 가져오기/내보내기'
+    ]
+  }
+];
+
+// 타입별 라벨 및 색상
+export const typeConfig = {
+  feature: { label: '새 기능', color: 'emerald' },
+  fix: { label: '버그 수정', color: 'red' },
+  improve: { label: '개선', color: 'blue' },
+  breaking: { label: '중요 변경', color: 'orange' }
+};
