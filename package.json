@@ -19,7 +19,6 @@
     "pdf-lib": "1.17.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-hot-toast": "^2.6.0",
     "react-qr-code": "^2.0.15",
     "recharts": "^3.4.1",
     "xlsx": "^0.18.5"
