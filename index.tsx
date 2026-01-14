@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import MobileApp from './components/mobile/MobileApp';
+import { ModalProvider } from './contexts/ModalContext';
 
 // Check if current path is mobile route
 const isMobileRoute = window.location.pathname.startsWith('/m');
@@ -14,6 +15,8 @@ if (!rootElement) {
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
-    {isMobileRoute ? <MobileApp /> : <App />}
+    <ModalProvider>
+      {isMobileRoute ? <MobileApp /> : <App />}
+    </ModalProvider>
   </React.StrictMode>
 );

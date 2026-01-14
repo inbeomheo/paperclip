@@ -11,10 +11,10 @@ const DEFAULT_SUPABASE_KEY = "";
 // ----------------------
 
 // Helper to strip Supabase system fields that shouldn't be upserted manually
-const stripSystemFields = (data: any) => {
+const stripSystemFields = <T extends Record<string, unknown>>(data: T | null | undefined): Omit<T, 'created_at' | 'user_id'> | null | undefined => {
   if (!data) return data;
-  const { created_at, user_id, ...rest } = data; 
-  return rest;
+  const { created_at, user_id, ...rest } = data as T & { created_at?: unknown; user_id?: unknown };
+  return rest as Omit<T, 'created_at' | 'user_id'>;
 };
 
 // --- Initialization ---
@@ -54,19 +54,19 @@ export const fetchMaterials = async (): Promise<Material[]> => {
 };
 
 export const subscribeToMaterials = (
-  callback: (data: Material[]) => void, 
-  onError?: (error: any) => void
+  callback: (data: Material[]) => void,
+  onError?: (error: Error) => void
 ) => {
   if (!supabase) return () => {};
 
   const fetchAndCallback = () => {
-      fetchMaterials().then(callback).catch(e => onError?.(e));
+      fetchMaterials().then(callback).catch(e => onError?.(e instanceof Error ? e : new Error(String(e))));
   };
 
   // Initial Fetch
   fetchAndCallback();
 
-  let timeoutId: any;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
   // Realtime Subscription (Fetch-on-Change with Debounce)
   const channel = supabase
@@ -101,18 +101,18 @@ export const fetchTransactions = async (): Promise<Transaction[]> => {
 
 export const subscribeToTransactions = (
   callback: (data: Transaction[]) => void,
-  onError?: (error: any) => void
+  onError?: (error: Error) => void
 ) => {
   if (!supabase) return () => {};
 
   const fetchAndCallback = () => {
-      fetchTransactions().then(callback).catch(e => onError?.(e));
+      fetchTransactions().then(callback).catch(e => onError?.(e instanceof Error ? e : new Error(String(e))));
   };
 
   // Initial Fetch
   fetchAndCallback();
 
-  let timeoutId: any;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
   const channel = supabase
     .channel('transactions_changes')
@@ -146,18 +146,18 @@ export const fetchSuppliers = async (): Promise<Supplier[]> => {
 
 export const subscribeToSuppliers = (
   callback: (data: Supplier[]) => void,
-  onError?: (error: any) => void
+  onError?: (error: Error) => void
 ) => {
   if (!supabase) return () => {};
 
   const fetchAndCallback = () => {
-      fetchSuppliers().then(callback).catch(e => onError?.(e));
+      fetchSuppliers().then(callback).catch(e => onError?.(e instanceof Error ? e : new Error(String(e))));
   };
 
   // Initial Fetch
   fetchAndCallback();
 
-  let timeoutId: any;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
   const channel = supabase
     .channel('suppliers_changes')
@@ -272,12 +272,12 @@ export const deleteSupplierFromCloud = async (id: string) => {
 
 export const saveBatchData = async (materials: Material[], transactions: Transaction[], suppliers: Supplier[] = []) => {
   if (!supabase) throw new Error("Supabase not initialized");
-  
-  const BATCH_SIZE = 100; 
-  const upsertInChunks = async (table: string, data: any[]) => {
+
+  const BATCH_SIZE = 100;
+  const upsertInChunks = async <T extends Record<string, unknown>>(table: string, data: T[]) => {
       for (let i = 0; i < data.length; i += BATCH_SIZE) {
           const chunk = data.slice(i, i + BATCH_SIZE);
-          const { error } = await supabase!.from(table).upsert(chunk.map(stripSystemFields));
+          const { error } = await supabase!.from(table).upsert(chunk.map(item => stripSystemFields(item)));
           if (error) throw error;
       }
   };

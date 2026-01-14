@@ -18,6 +18,49 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      build: {
+        rollupOptions: {
+          output: {
+            manualChunks(id) {
+              if (id.includes('node_modules')) {
+                // React core
+                if (id.includes('/react-dom') || id.includes('/react/')) {
+                  return 'vendor-react';
+                }
+                // Supabase
+                if (id.includes('@supabase')) {
+                  return 'vendor-supabase';
+                }
+                // Firebase
+                if (id.includes('firebase')) {
+                  return 'vendor-firebase';
+                }
+                // Charts
+                if (id.includes('recharts') || id.includes('d3-')) {
+                  return 'vendor-charts';
+                }
+                // Excel
+                if (id.includes('exceljs')) {
+                  return 'vendor-excel';
+                }
+                // PDF
+                if (id.includes('pdf-lib')) {
+                  return 'vendor-pdf';
+                }
+                // UI icons
+                if (id.includes('lucide-react')) {
+                  return 'vendor-ui';
+                }
+                // Google AI
+                if (id.includes('@google/genai')) {
+                  return 'vendor-google';
+                }
+              }
+            }
+          }
+        },
+        chunkSizeWarningLimit: 500,
       }
     };
 });

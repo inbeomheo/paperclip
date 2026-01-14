@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { Material, Transaction, Supplier, TransactionType, TransactionItem, MaterialCategory, TransactionStatus, BackupData } from '../types';
+import { Material, Transaction, Supplier, TransactionType, TransactionItem, MaterialCategory, TransactionStatus, BackupData, TransactionMetadata } from '../types';
 import * as SupabaseService from '../services/supabase';
 import { logger } from '../utils/logger';
 
@@ -160,7 +160,7 @@ export const useInventoryData = () => {
   }, []);
 
   // Helper to split images into main + metadata
-  const splitImagesForSave = (images?: string[] | null, currentMetadata?: any) => {
+  const splitImagesForSave = (images?: string[] | null, currentMetadata?: TransactionMetadata) => {
       if (!images || images.length === 0) {
           return { imageUrl: null, metadata: { ...currentMetadata, additionalImages: [] } };
       }
@@ -548,7 +548,7 @@ export const useInventoryData = () => {
       }
   }, [isCloudConnected]);
 
-  const importData = useCallback(async (data: any[], mode: 'transaction' | 'material' | 'supplier', isUpdateMode: boolean) => {
+  const importData = useCallback(async (data: Record<string, unknown>[], mode: 'transaction' | 'material' | 'supplier', isUpdateMode: boolean) => {
       // Reuse logic from previous implementation
       if (mode === 'supplier') {
           const newSuppliers: Supplier[] = data.map((row, idx) => ({
