@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { X, Upload, Download, FileSpreadsheet, AlertCircle, CheckCircle2, HelpCircle, Loader2, Trash2, AlertTriangle, Plus, ArrowRight, Settings, Users, Truck, RefreshCw } from 'lucide-react';
 import { Material, TransactionType, MaterialCategory, Supplier } from '../types';
-// XLSX는 동적 import로 변경 (번들 최적화)
+// ExcelJS는 동적 import로 변경 (번들 최적화)
 
 interface ImportModalProps {
   isOpen: boolean;
@@ -203,13 +203,20 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
-          // XLSX 동적 import - Excel 파일 처리 시에만 로드
-          const XLSX = await import('xlsx');
-          const data = new Uint8Array(e.target?.result as ArrayBuffer);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
-          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as string[][];
+          // ExcelJS 동적 import - Excel 파일 처리 시에만 로드
+          const ExcelJS = await import('exceljs');
+          const workbook = new ExcelJS.Workbook();
+          const buffer = e.target?.result as ArrayBuffer;
+          await workbook.xlsx.load(buffer);
+
+          const worksheet = workbook.worksheets[0];
+          const jsonData: string[][] = [];
+
+          worksheet.eachRow((row) => {
+            const rowData = row.values as (string | number | null)[];
+            // ExcelJS의 row.values는 1-indexed이므로 첫 번째 요소(undefined) 제거
+            jsonData.push(rowData.slice(1).map(cell => cell?.toString() || ''));
+          });
 
           // JSON 데이터를 lines 형식으로 변환
           const lines = jsonData.filter(row => row.some(cell => cell !== '')).map(row => row.join(','));

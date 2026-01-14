@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { Download, Upload, BookOpen, Save, Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
-// XLSX는 동적 import로 변경 (번들 최적화)
+// ExcelJS는 동적 import로 변경 (번들 최적화)
 
 import Dashboard from './components/Dashboard';
 import InventoryList from './components/InventoryList';
@@ -361,24 +361,35 @@ export default function App() {
         return cell;
       }));
 
-      // XLSX 동적 import - Excel 내보내기 시에만 로드
-      const XLSX = await import('xlsx');
-      const wsData = [headerLabels, ...rawRows];
-      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      // ExcelJS 동적 import - Excel 내보내기 시에만 로드
+      const ExcelJS = await import('exceljs');
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet('Sheet1');
+
+      // 헤더 추가
+      worksheet.addRow(headerLabels);
+
+      // 데이터 추가
+      rawRows.forEach(row => {
+        worksheet.addRow(row);
+      });
 
       // 열 너비 자동 조정
-      const colWidths = headerLabels.map((_, colIndex) => {
+      worksheet.columns.forEach((column, colIndex) => {
         const maxLength = Math.max(
           headerLabels[colIndex]?.length || 0,
           ...rawRows.map(row => String(row[colIndex] || '').length)
         );
-        return { wch: Math.min(maxLength + 2, 50) };
+        column.width = Math.min(maxLength + 2, 50);
       });
-      ws['!cols'] = colWidths;
 
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-      XLSX.writeFile(wb, `${filename || 'export'}.xlsx`);
+      // 파일 다운로드
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${filename || 'export'}.xlsx`;
+      link.click();
     } else {
       // CSV 내보내기
       let csvContent = "\uFEFF";
