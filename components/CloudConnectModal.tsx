@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Cloud, X, CheckCircle, AlertCircle, LogOut, QrCode, Copy, Eye, EyeOff, Settings, Database, Terminal } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import { initSupabase } from '../services/supabase';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface CloudConnectModalProps {
   isOpen: boolean;
@@ -105,6 +106,9 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
   const [isConnecting, setIsConnecting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showSql, setShowSql] = useState(false);
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {

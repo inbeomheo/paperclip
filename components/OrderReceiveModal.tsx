@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Transaction, TransactionItem, Material } from '../types';
 import { X, CheckCircle, AlertTriangle, PackageCheck, Camera, Image as ImageIcon, RotateCcw, Loader2, ListChecks, ArrowDown, Hash, FileText, Filter, CheckSquare, Square } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface OrderReceiveInitialData {
     quantities: Record<string, number>;
@@ -30,13 +31,16 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
   const [attachedDocument, setAttachedDocument] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  
+
   const [batchQty, setBatchQty] = useState(''); // State for batch input
   const [viewFilter, setViewFilter] = useState<'all' | 'pending'>('all'); // 'all' or 'pending'
 
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const documentInputRef = useRef<HTMLInputElement>(null);
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen && order) {

@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Material, MaterialCategory, Supplier } from '../types';
 import { X, Save, Package, Ruler, Hash, MapPin, Truck, StickyNote, AlertCircle } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface MaterialModalProps {
   isOpen: boolean;
@@ -25,6 +26,9 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
     defaultSupplierId: ''
   });
   const [error, setError] = useState<string | null>(null);
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   // Modal open 시 초기화
   useEffect(() => {

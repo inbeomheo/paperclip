@@ -2,11 +2,12 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Material, MaterialCategory, Supplier, TransactionType, Transaction } from '../types';
-import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, ArrowRightLeft, History, CheckSquare, Square, Trash2, ChevronDown, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, Activity, ArrowDownLeft, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw } from 'lucide-react';
+import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, ArrowRightLeft, History, CheckSquare, Square, Trash2, ChevronDown, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, Activity, ArrowDownLeft, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Building2, Tag, Warehouse, FileText, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, BarChart3, GripVertical } from 'lucide-react';
 import QRCodeModal from './QRCodeModal';
 import BulkEditModal from './BulkEditModal';
 import ConfirmationModal from './ConfirmationModal';
 import SmartStatusBar from './SmartStatusBar';
+import MaterialDetailPanel from './MaterialDetailPanel';
 
 interface InventoryListProps {
   materials: Material[];
@@ -24,9 +25,42 @@ interface InventoryListProps {
 
 type SortKey = 'name' | 'category' | 'stock' | 'supplier' | 'location';
 type SortDirection = 'asc' | 'desc';
+type SortConfigItem = { key: SortKey; direction: SortDirection };
 
 // New Filter Type for Stock Status
 type StockStatusFilter = 'ALL' | 'CRITICAL' | 'ORDER_NEEDED' | 'WAITING';
+
+// Column visibility configuration
+type ColumnId = 'checkbox' | 'item' | 'category' | 'stock' | 'location' | 'supplier' | 'actions';
+
+interface ColumnConfig {
+  id: ColumnId;
+  label: string;
+  required: boolean; // If true, column cannot be hidden
+  defaultVisible: boolean;
+}
+
+const COLUMNS: ColumnConfig[] = [
+  { id: 'checkbox', label: '선택', required: true, defaultVisible: true },
+  { id: 'item', label: '품목 정보', required: true, defaultVisible: true },
+  { id: 'category', label: '카테고리', required: false, defaultVisible: true },
+  { id: 'stock', label: '진행 현황', required: true, defaultVisible: true },
+  { id: 'location', label: '보관 위치', required: false, defaultVisible: true },
+  { id: 'supplier', label: '거래처', required: false, defaultVisible: true },
+  { id: 'actions', label: '관리', required: true, defaultVisible: true },
+];
+
+const COLUMN_STORAGE_KEY = 'inventoryListVisibleColumns';
+const COLUMN_WIDTH_STORAGE_KEY = 'inventoryListColumnWidths';
+
+// Default column widths (in pixels)
+const DEFAULT_COLUMN_WIDTHS: Record<string, number> = {
+  item: 280,
+  category: 120,
+  stock: 320,
+  location: 140,
+  supplier: 140,
+};
 
 const getCategoryStyle = (category: MaterialCategory) => {
     switch (category) {
@@ -53,7 +87,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
   
   // Excel-like Filters & Sorting
   // Default sort updated to 'category' to prevent mixing initially
-  const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: SortDirection }>({ key: 'category', direction: 'asc' });
+  // Supports multi-column sorting (Shift+Click to add secondary sort)
+  const [sortConfig, setSortConfig] = useState<SortConfigItem[]>([{ key: 'category', direction: 'asc' }]);
   const [activeHeaderMenu, setActiveHeaderMenu] = useState<string | null>(null);
   
   // Changed to array for multi-selection
@@ -80,14 +115,151 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
   // Settings/Tools Menu State
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isRecalculating, setIsRecalculating] = useState(false);
+  const [isColumnSettingsOpen, setIsColumnSettingsOpen] = useState(false);
 
+  // Column width state with localStorage persistence
+  const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() => {
+    try {
+      const saved = localStorage.getItem(COLUMN_WIDTH_STORAGE_KEY);
+      if (saved) {
+        return { ...DEFAULT_COLUMN_WIDTHS, ...JSON.parse(saved) };
+      }
+    } catch (e) {
+      console.error('Failed to load column widths:', e);
+    }
+    return { ...DEFAULT_COLUMN_WIDTHS };
+  });
+
+  // Column resizing state
+  const [resizingColumn, setResizingColumn] = useState<string | null>(null);
+  const [resizeStartX, setResizeStartX] = useState<number>(0);
+  const [resizeStartWidth, setResizeStartWidth] = useState<number>(0);
+
+  // Save column widths to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(COLUMN_WIDTH_STORAGE_KEY, JSON.stringify(columnWidths));
+    } catch (e) {
+      console.error('Failed to save column widths:', e);
+    }
+  }, [columnWidths]);
+
+  // Column resize handlers
+  const handleResizeStart = useCallback((e: React.MouseEvent, columnId: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setResizingColumn(columnId);
+    setResizeStartX(e.clientX);
+    setResizeStartWidth(columnWidths[columnId] || DEFAULT_COLUMN_WIDTHS[columnId] || 100);
+  }, [columnWidths]);
+
+  useEffect(() => {
+    if (!resizingColumn) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const diff = e.clientX - resizeStartX;
+      const newWidth = Math.max(60, Math.min(600, resizeStartWidth + diff));
+      setColumnWidths(prev => ({ ...prev, [resizingColumn]: newWidth }));
+    };
+
+    const handleMouseUp = () => {
+      setResizingColumn(null);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+  }, [resizingColumn, resizeStartX, resizeStartWidth]);
+
+  // Action menu state
   const [activeActionMenuId, setActiveActionMenuId] = useState<string | null>(null);
   const [menuPosition, setMenuPosition] = useState<{ top: number, right: number } | null>(null);
+
+  // Keyboard navigation state
+  const [focusedIndex, setFocusedIndex] = useState<number>(-1);
+  const [isTableFocused, setIsTableFocused] = useState(false);
+
+  // Split View state
+  const [isSplitViewEnabled, setIsSplitViewEnabled] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('inventoryListSplitView');
+      return saved === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [detailMaterialId, setDetailMaterialId] = useState<string | null>(null);
+
+  // Save split view preference
+  useEffect(() => {
+    localStorage.setItem('inventoryListSplitView', String(isSplitViewEnabled));
+  }, [isSplitViewEnabled]);
+
+  // Get the material for detail panel
+  const detailMaterial = useMemo(() => {
+    if (!detailMaterialId) return null;
+    return materials.find(m => m.id === detailMaterialId) || null;
+  }, [detailMaterialId, materials]);
+
+  // Refs
   const actionMenuRef = useRef<HTMLDivElement>(null);
   const headerMenuRef = useRef<HTMLDivElement>(null);
   const listTopRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const settingsMenuRef = useRef<HTMLDivElement>(null);
+  const columnSettingsRef = useRef<HTMLDivElement>(null);
+  const tableContainerRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<Map<number, HTMLTableRowElement>>(new Map());
+
+  // Column visibility state with localStorage persistence
+  const [visibleColumns, setVisibleColumns] = useState<Set<ColumnId>>(() => {
+    try {
+      const saved = localStorage.getItem(COLUMN_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as ColumnId[];
+        return new Set(parsed);
+      }
+    } catch (e) {
+      console.error('Failed to load column settings:', e);
+    }
+    return new Set(COLUMNS.filter(c => c.defaultVisible).map(c => c.id));
+  });
+
+  // Save column settings to localStorage when changed
+  useEffect(() => {
+    try {
+      localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify([...visibleColumns]));
+    } catch (e) {
+      console.error('Failed to save column settings:', e);
+    }
+  }, [visibleColumns]);
+
+  // Column visibility toggle function
+  const toggleColumnVisibility = (columnId: ColumnId) => {
+    const column = COLUMNS.find(c => c.id === columnId);
+    if (column?.required) return; // Cannot toggle required columns
+
+    setVisibleColumns(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(columnId)) {
+        newSet.delete(columnId);
+      } else {
+        newSet.add(columnId);
+      }
+      return newSet;
+    });
+  };
+
+  // Helper function for column visibility check
+  const isColumnVisible = useCallback((columnId: ColumnId) => visibleColumns.has(columnId), [visibleColumns]);
 
   // Close menus when clicking outside
   useEffect(() => {
@@ -103,6 +275,9 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
       }
       if (settingsMenuRef.current && !settingsMenuRef.current.contains(event.target as Node)) {
         setIsSettingsOpen(false);
+      }
+      if (columnSettingsRef.current && !columnSettingsRef.current.contains(event.target as Node)) {
+        setIsColumnSettingsOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -227,51 +402,54 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         return matchesSearch && matchesCategory && matchesSupplier && matchesStockStatus;
       })
       .sort((a, b) => {
-        const dir = sortConfig.direction === 'asc' ? 1 : -1;
-        
-        // Multi-level sorting logic
-        if (sortConfig.key === 'category') {
-            // 1. Category
-            const catDiff = a.category.localeCompare(b.category);
-            if (catDiff !== 0) return catDiff * dir;
-            // 2. Name
-            const nameDiff = a.name.localeCompare(b.name);
-            if (nameDiff !== 0) return nameDiff * dir; 
-            // 3. Spec (Natural Sort)
-            return naturalSort(a.spec, b.spec) * dir;
+        // Multi-column sorting: iterate through sortConfig array
+        for (const config of sortConfig) {
+            const dir = config.direction === 'asc' ? 1 : -1;
+            let diff = 0;
+
+            switch (config.key) {
+                case 'category':
+                    diff = a.category.localeCompare(b.category) * dir;
+                    if (diff !== 0) return diff;
+                    break;
+
+                case 'name':
+                    diff = a.name.localeCompare(b.name) * dir;
+                    if (diff !== 0) return diff;
+                    // Secondary: spec (natural sort)
+                    diff = naturalSort(a.spec, b.spec) * dir;
+                    if (diff !== 0) return diff;
+                    break;
+
+                case 'stock':
+                    const ratioA = a.maxStockLevel > 0 ? a.quantity / a.maxStockLevel : a.quantity;
+                    const ratioB = b.maxStockLevel > 0 ? b.quantity / b.maxStockLevel : b.quantity;
+                    if (a.maxStockLevel === 0 && b.maxStockLevel === 0) {
+                        diff = (a.quantity - b.quantity) * dir;
+                    } else {
+                        diff = (ratioA - ratioB) * dir;
+                    }
+                    if (diff !== 0) return diff;
+                    break;
+
+                case 'location':
+                    diff = (a.location || '').localeCompare(b.location || '') * dir;
+                    if (diff !== 0) return diff;
+                    break;
+
+                case 'supplier':
+                    const supA = suppliers.find(s => s.id === a.defaultSupplierId)?.name || '';
+                    const supB = suppliers.find(s => s.id === b.defaultSupplierId)?.name || '';
+                    diff = supA.localeCompare(supB) * dir;
+                    if (diff !== 0) return diff;
+                    break;
+            }
         }
-        
-        if (sortConfig.key === 'name') {
-            // 1. Name
-            const nameDiff = a.name.localeCompare(b.name);
-            if (nameDiff !== 0) return nameDiff * dir;
-            // 2. Spec (Natural Sort)
-            return naturalSort(a.spec, b.spec) * dir;
-        }
-        
-        if (sortConfig.key === 'stock') {
-            // Sort by Fill Rate (Current / Max) if targets are set, otherwise raw quantity
-            const ratioA = a.maxStockLevel > 0 ? a.quantity / a.maxStockLevel : a.quantity;
-            const ratioB = b.maxStockLevel > 0 ? b.quantity / b.maxStockLevel : b.quantity;
-            
-            // If raw quantity comparison is preferred when no max stock:
-            if (a.maxStockLevel === 0 && b.maxStockLevel === 0) return (a.quantity - b.quantity) * dir;
-            
-            const stockDiff = (ratioA - ratioB) * dir;
-            if (stockDiff !== 0) return stockDiff;
-            
-            // Tie-break with name
-            return a.name.localeCompare(b.name);
-        }
-        
-        if (sortConfig.key === 'location') return ((a.location || '').localeCompare(b.location || '')) * dir;
-        
-        if (sortConfig.key === 'supplier') {
-            const supA = suppliers.find(s => s.id === a.defaultSupplierId)?.name || '';
-            const supB = suppliers.find(s => s.id === b.defaultSupplierId)?.name || '';
-            return supA.localeCompare(supB) * dir;
-        }
-        return 0;
+
+        // Final tie-breaker: name then spec
+        const nameDiff = a.name.localeCompare(b.name);
+        if (nameDiff !== 0) return nameDiff;
+        return naturalSort(a.spec, b.spec);
       });
   }, [materials, searchTerm, categoryFilters, supplierFilter, stockStatusFilter, sortConfig, materialStats]);
 
@@ -332,12 +510,53 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
       }
   };
 
-  const handleSort = (key: SortKey) => {
-      setSortConfig(prev => ({
-          key,
-          direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc'
-      }));
+  // Multi-column sort handler: Shift+Click adds secondary sort, regular click replaces
+  const handleSort = (key: SortKey, e?: React.MouseEvent) => {
+      const isShiftKey = e?.shiftKey;
+
+      setSortConfig(prev => {
+          const existingIndex = prev.findIndex(s => s.key === key);
+
+          if (isShiftKey) {
+              // Shift+Click: Add or toggle in multi-sort
+              if (existingIndex >= 0) {
+                  // Toggle direction of existing sort key
+                  const newConfig = [...prev];
+                  newConfig[existingIndex] = {
+                      ...newConfig[existingIndex],
+                      direction: newConfig[existingIndex].direction === 'asc' ? 'desc' : 'asc'
+                  };
+                  return newConfig;
+              } else {
+                  // Add new sort key (max 3 levels)
+                  if (prev.length >= 3) {
+                      return [...prev.slice(1), { key, direction: 'asc' }];
+                  }
+                  return [...prev, { key, direction: 'asc' }];
+              }
+          } else {
+              // Regular click: Replace with single sort
+              if (existingIndex >= 0 && prev.length === 1) {
+                  // Toggle direction if same key
+                  return [{ key, direction: prev[0].direction === 'asc' ? 'desc' : 'asc' }];
+              }
+              return [{ key, direction: 'asc' }];
+          }
+      });
       setActiveHeaderMenu(null);
+  };
+
+  // Helper to get sort index for display (1-based)
+  const getSortIndex = (key: SortKey): number | null => {
+      if (sortConfig.length <= 1) return null;
+      const index = sortConfig.findIndex(s => s.key === key);
+      return index >= 0 ? index + 1 : null;
+  };
+
+  // Helper to get sort direction for a key
+  const getSortDirection = (key: SortKey): SortDirection | null => {
+      const item = sortConfig.find(s => s.key === key);
+      return item?.direction || null;
   };
 
   const startEditing = (item: Material) => {
@@ -429,6 +648,105 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
           setSelectedIds(new Set());
       }
   };
+
+  // --- Keyboard Navigation ---
+  // Reset focused index when page changes or data changes
+  useEffect(() => {
+    setFocusedIndex(-1);
+  }, [currentPage, searchTerm, categoryFilters, supplierFilter, stockStatusFilter, sortConfig]);
+
+  // Scroll focused row into view
+  useEffect(() => {
+    if (focusedIndex >= 0 && isTableFocused) {
+      const row = rowRefs.current.get(focusedIndex);
+      if (row) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  }, [focusedIndex, isTableFocused]);
+
+  // Keyboard navigation handler for table
+  const handleTableKeyDown = useCallback((e: React.KeyboardEvent) => {
+    // Skip if editing or if a menu is open
+    if (editingId || activeActionMenuId || activeHeaderMenu) return;
+
+    const itemCount = paginatedMaterials.length;
+    if (itemCount === 0) return;
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setFocusedIndex(prev => {
+          const next = prev < itemCount - 1 ? prev + 1 : prev;
+          return next;
+        });
+        break;
+
+      case 'ArrowUp':
+        e.preventDefault();
+        setFocusedIndex(prev => {
+          const next = prev > 0 ? prev - 1 : 0;
+          return next;
+        });
+        break;
+
+      case 'Enter':
+        e.preventDefault();
+        if (focusedIndex >= 0 && focusedIndex < itemCount) {
+          const item = paginatedMaterials[focusedIndex];
+          if (isSplitViewEnabled) {
+            // Show in detail panel
+            setDetailMaterialId(item.id);
+          } else if (onViewHistory) {
+            // Open material history
+            onViewHistory(item);
+          }
+        }
+        break;
+
+      case ' ': // Space
+        e.preventDefault();
+        if (focusedIndex >= 0 && focusedIndex < itemCount) {
+          const item = paginatedMaterials[focusedIndex];
+          toggleSelection(item.id);
+        }
+        break;
+
+      case 'a':
+      case 'A':
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          toggleSelectAll();
+        }
+        break;
+
+      case 'Home':
+        e.preventDefault();
+        setFocusedIndex(0);
+        break;
+
+      case 'End':
+        e.preventDefault();
+        setFocusedIndex(itemCount - 1);
+        break;
+
+      case 'PageDown':
+        e.preventDefault();
+        setFocusedIndex(prev => Math.min(prev + 10, itemCount - 1));
+        break;
+
+      case 'PageUp':
+        e.preventDefault();
+        setFocusedIndex(prev => Math.max(prev - 10, 0));
+        break;
+
+      case 'Escape':
+        // Clear focus
+        setFocusedIndex(-1);
+        tableContainerRef.current?.blur();
+        break;
+    }
+  }, [editingId, activeActionMenuId, activeHeaderMenu, paginatedMaterials, focusedIndex, onViewHistory, toggleSelection, toggleSelectAll, isSplitViewEnabled]);
 
   // --- Delete Modal Handlers ---
   const handleBulkDelete = () => {
@@ -547,6 +865,88 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                 <div className="hidden md:flex items-center bg-slate-100 dark:bg-slate-700 rounded-lg p-1 border border-slate-200 dark:border-slate-600 shrink-0">
                     <button onClick={() => setViewMode('table')} className={`p-2 rounded-md transition-all ${viewMode === 'table' ? 'bg-white dark:bg-slate-600 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'}`} title="리스트 뷰"><LayoutList size={18} /></button>
                     <button onClick={() => setViewMode('grid')} className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white dark:bg-slate-600 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'}`} title="그리드 뷰"><LayoutGrid size={18} /></button>
+                </div>
+
+                {/* Split View Toggle (Desktop Only, Table Mode) */}
+                {viewMode === 'table' && (
+                <button
+                    onClick={() => {
+                        setIsSplitViewEnabled(!isSplitViewEnabled);
+                        if (!isSplitViewEnabled) setDetailMaterialId(null);
+                    }}
+                    className={`hidden xl:flex p-2.5 rounded-xl border transition-all items-center gap-1.5 ${
+                        isSplitViewEnabled
+                        ? 'bg-brand-600 dark:bg-brand-500 text-white border-brand-600 dark:border-brand-500'
+                        : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'
+                    }`}
+                    title={isSplitViewEnabled ? "Split View 끄기" : "Split View 켜기"}
+                >
+                    {isSplitViewEnabled ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
+                    <span className="text-xs font-medium hidden 2xl:inline">Split</span>
+                </button>
+                )}
+
+                {/* Column Settings Button (Desktop Only) */}
+                <div className="relative hidden lg:block" ref={columnSettingsRef}>
+                    <button
+                        onClick={() => setIsColumnSettingsOpen(!isColumnSettingsOpen)}
+                        className={`p-2.5 rounded-xl border transition-all ${
+                            isColumnSettingsOpen
+                            ? 'bg-brand-600 dark:bg-brand-500 text-white border-brand-600 dark:border-brand-500'
+                            : COLUMNS.filter(c => !c.required && !visibleColumns.has(c.id)).length > 0
+                              ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 border-brand-200 dark:border-brand-700'
+                              : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'
+                        }`}
+                        title="열 표시 설정"
+                    >
+                        <Columns3 size={20} />
+                    </button>
+
+                    {isColumnSettingsOpen && (
+                        <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in overflow-hidden">
+                            <div className="px-4 py-3 bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2">
+                                <Columns3 size={14} className="text-brand-500" />
+                                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">열 표시 설정</span>
+                            </div>
+                            <div className="p-2">
+                                {COLUMNS.map(col => {
+                                    const isVisible = visibleColumns.has(col.id);
+                                    const isRequired = col.required;
+                                    return (
+                                        <button
+                                            key={col.id}
+                                            onClick={() => !isRequired && toggleColumnVisibility(col.id)}
+                                            disabled={isRequired}
+                                            className={`w-full text-left px-3 py-2.5 text-xs font-medium rounded flex items-center justify-between gap-2 transition-colors ${
+                                                isRequired
+                                                ? 'text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                                                : isVisible
+                                                  ? 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                                                  : 'text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700'
+                                            }`}
+                                        >
+                                            <span className="flex items-center gap-2">
+                                                {isRequired && <Lock size={10} className="text-slate-400" />}
+                                                {col.label}
+                                            </span>
+                                            {isRequired ? (
+                                                <span className="text-[10px] text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">필수</span>
+                                            ) : isVisible ? (
+                                                <Eye size={14} className="text-brand-500" />
+                                            ) : (
+                                                <EyeOff size={14} className="text-slate-300 dark:text-slate-600" />
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50">
+                                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center">
+                                    설정은 자동으로 저장됩니다
+                                </p>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 <div className="relative" ref={settingsMenuRef}>
@@ -674,13 +1074,22 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
             </div>
       </div>
 
-      {/* 3. Main Content List */}
-      <div className={`flex-1 min-h-[400px] ${viewMode === 'table' ? 'bg-transparent md:bg-white md:dark:bg-slate-800 md:rounded-xl md:shadow-card md:border md:border-slate-300 md:dark:border-slate-700' : ''}`}>
-        
-        {/* Desktop Table View - 스크롤 성능 최적화 */}
-        <div className={`overflow-x-auto custom-scrollbar scroll-container pb-4 ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}>
+      {/* 3. Main Content List with Split View Support */}
+      <div className={`flex-1 min-h-[400px] flex gap-4 ${viewMode === 'table' ? '' : ''}`}>
+        {/* Left: List Panel */}
+        <div className={`${isSplitViewEnabled && detailMaterial && viewMode === 'table' ? 'flex-1 min-w-0' : 'w-full'} ${viewMode === 'table' ? 'bg-transparent md:bg-white md:dark:bg-slate-800 md:rounded-xl md:shadow-card md:border md:border-slate-300 md:dark:border-slate-700' : ''} transition-all duration-300`}>
+
+        {/* Desktop Table View - 스크롤 성능 최적화, Sticky 헤더 지원, 키보드 탐색 */}
+        <div
+            ref={tableContainerRef}
+            tabIndex={0}
+            onKeyDown={handleTableKeyDown}
+            onFocus={() => setIsTableFocused(true)}
+            onBlur={() => setIsTableFocused(false)}
+            className={`overflow-auto custom-scrollbar scroll-container max-h-[calc(100vh-280px)] outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
+        >
             <table className="w-full text-left border-collapse flex-1 table-fixed min-w-[1000px]">
-            <thead className="bg-slate-50/80 dark:bg-slate-700 backdrop-blur sticky top-0 z-20 border-b-2 border-slate-300 dark:border-slate-600 rounded-t-xl">
+            <thead className="bg-slate-50 dark:bg-slate-700 sticky top-0 z-20 border-b-2 border-slate-300 dark:border-slate-600 shadow-sm">
                 <tr>
                     <th className="p-4 w-12 text-center whitespace-nowrap rounded-tl-xl border-r border-slate-200 dark:border-slate-600">
                         <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
@@ -688,25 +1097,38 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         </button>
                     </th>
 
-                    {/* Header: Item Name (Sortable) */}
-                    <th className="p-4 w-auto text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600">
-                        <button onClick={() => handleSort('name')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${sortConfig.key === 'name' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
+                    {/* Header: Item Name (Sortable, Resizable) */}
+                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnWidths.item }}>
+                        <button onClick={(e) => handleSort('name', e)} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('name') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                             품목 정보 (비고)
-                            {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? <ArrowDownAZ size={14}/> : <ArrowUpAZ size={14}/>)}
+                            {getSortDirection('name') && (getSortDirection('name') === 'asc' ? <ArrowDownAZ size={14}/> : <ArrowUpAZ size={14}/>)}
+                            {getSortIndex('name') && <span className="ml-1 text-[10px] bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-1 rounded">{getSortIndex('name')}</span>}
                         </button>
+                        {/* Column Resizer */}
+                        <div
+                            className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors"
+                            onMouseDown={(e) => handleResizeStart(e, 'item')}
+                        />
                     </th>
 
-                    {/* Header: Category (Filterable Multi-Select & Sortable) */}
-                    <th className="p-4 w-32 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative border-r border-slate-200 dark:border-slate-600">
+                    {/* Header: Category (Filterable Multi-Select & Sortable, Resizable) */}
+                    {isColumnVisible('category') && (
+                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnWidths.category }}>
                         <div className="flex items-center gap-2">
-                            <button onClick={() => handleSort('category')} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${sortConfig.key === 'category' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
+                            <button onClick={(e) => handleSort('category', e)} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('category') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                                 카테고리
-                                {sortConfig.key === 'category' && (sortConfig.direction === 'asc' ? <ArrowDownAZ size={14}/> : <ArrowUpAZ size={14}/>)}
+                                {getSortDirection('category') && (getSortDirection('category') === 'asc' ? <ArrowDownAZ size={14}/> : <ArrowUpAZ size={14}/>)}
+                                {getSortIndex('category') && <span className="ml-1 text-[10px] bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-1 rounded">{getSortIndex('category')}</span>}
                             </button>
                             <button onClick={() => setActiveHeaderMenu(prev => prev === 'category' ? null : 'category')} className={`hover:text-brand-600 dark:hover:text-brand-400 ${!categoryFilters.includes('ALL') ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
                                 <Filter size={12} className={!categoryFilters.includes('ALL') ? 'fill-current' : ''} />
                             </button>
                         </div>
+                        {/* Column Resizer */}
+                        <div
+                            className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors z-10"
+                            onMouseDown={(e) => handleResizeStart(e, 'category')}
+                        />
                         {activeHeaderMenu === 'category' && (
                             <div ref={headerMenuRef} className="absolute left-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in p-1">
                                 <button onClick={() => { setCategoryFilters(['ALL']); }} className={`w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${categoryFilters.includes('ALL') ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
@@ -726,16 +1148,18 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             </div>
                         )}
                     </th>
+                    )}
 
-                    {/* Header: Stock Status (Filterable & Sortable) */}
-                    <th className="p-4 w-80 text-right pr-8 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative border-r border-slate-200 dark:border-slate-600">
+                    {/* Header: Stock Status (Filterable & Sortable, Resizable) */}
+                    <th className="p-4 text-right pr-8 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnWidths.stock }}>
                         <div className="flex items-center justify-end gap-3">
                             <button onClick={() => setActiveHeaderMenu(prev => prev === 'status' ? null : 'status')} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${stockStatusFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
                                 <Filter size={12} className={stockStatusFilter !== 'ALL' ? 'fill-current' : ''} />
                             </button>
-                            <button onClick={() => handleSort('stock')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${sortConfig.key === 'stock' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
+                            <button onClick={(e) => handleSort('stock', e)} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('stock') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                                 진행 현황 (사용/재고/입고대기)
-                                {sortConfig.key === 'stock' && (sortConfig.direction === 'asc' ? <ArrowUpNarrowWide size={14}/> : <ArrowDownWideNarrow size={14}/>)}
+                                {getSortDirection('stock') && (getSortDirection('stock') === 'asc' ? <ArrowUpNarrowWide size={14}/> : <ArrowDownWideNarrow size={14}/>)}
+                                {getSortIndex('stock') && <span className="ml-1 text-[10px] bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-1 rounded">{getSortIndex('stock')}</span>}
                             </button>
                         </div>
                         {activeHeaderMenu === 'status' && (
@@ -755,13 +1179,28 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 </button>
                             </div>
                         )}
+                        {/* Column Resizer */}
+                        <div
+                            className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors z-10"
+                            onMouseDown={(e) => handleResizeStart(e, 'stock')}
+                        />
                     </th>
 
-                    {/* Header: Location */}
-                    <th className="p-4 w-40 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-600">보관 위치</th>
+                    {/* Header: Location (Resizable) */}
+                    {isColumnVisible('location') && (
+                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnWidths.location }}>
+                        보관 위치
+                        {/* Column Resizer */}
+                        <div
+                            className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors"
+                            onMouseDown={(e) => handleResizeStart(e, 'location')}
+                        />
+                    </th>
+                    )}
 
-                    {/* Header: Supplier (Filterable) */}
-                    <th className="p-4 w-40 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative border-r border-slate-200 dark:border-slate-600">
+                    {/* Header: Supplier (Filterable, Resizable) */}
+                    {isColumnVisible('supplier') && (
+                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnWidths.supplier }}>
                         <button onClick={() => setActiveHeaderMenu(prev => prev === 'supplier' ? null : 'supplier')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${supplierFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                             거래처
                             <Filter size={12} className={supplierFilter !== 'ALL' ? 'fill-current' : ''} />
@@ -778,26 +1217,61 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 </div>
                             </div>
                         )}
+                        {/* Column Resizer */}
+                        <div
+                            className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors z-10"
+                            onMouseDown={(e) => handleResizeStart(e, 'supplier')}
+                        />
                     </th>
+                    )}
 
                     <th className="p-4 w-24 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider rounded-tr-xl">관리</th>
                 </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                 {paginatedMaterials.length === 0 ? (
-                <tr><td colSpan={7} className="p-16 text-center text-slate-400 dark:text-slate-500">검색 결과가 없습니다.</td></tr>
+                <tr><td colSpan={4 + (isColumnVisible('category') ? 1 : 0) + (isColumnVisible('location') ? 1 : 0) + (isColumnVisible('supplier') ? 1 : 0)} className="p-16 text-center text-slate-400 dark:text-slate-500">검색 결과가 없습니다.</td></tr>
                 ) : (
-                paginatedMaterials.map((item) => {
+                paginatedMaterials.map((item, index) => {
                     const isEditing = editingId === item.id;
                     const isSelected = selectedIds.has(item.id);
                     const maxStock = item.maxStockLevel || 0;
                     const minStock = item.minStockLevel || 0;
                     const stats = materialStats[item.id] || { totalOrdered: 0, totalIn: 0, totalOut: 0, totalReturn: 0, pendingOrder: 0 };
-                    
+
                     const isCritical = item.quantity > 0 && item.quantity <= minStock;
+                    const isFocused = isTableFocused && focusedIndex === index;
+
+                    const isDetailSelected = detailMaterialId === item.id;
 
                     return (
-                    <tr key={item.id} className={`transition-colors group hover:bg-slate-50 dark:hover:bg-slate-700 ${isSelected ? 'bg-brand-50/50 dark:bg-brand-900/20' : ''} ${isCritical ? 'bg-red-50/30 dark:bg-red-900/20' : ''}`} onClick={() => !isEditing && toggleSelection(item.id)}>
+                    <tr
+                        key={item.id}
+                        ref={(el) => {
+                            if (el) rowRefs.current.set(index, el);
+                            else rowRefs.current.delete(index);
+                        }}
+                        className={`transition-colors group hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer ${isSelected ? 'bg-brand-50/50 dark:bg-brand-900/20' : ''} ${isCritical ? 'bg-red-50/30 dark:bg-red-900/20' : ''} ${isFocused ? 'ring-2 ring-inset ring-brand-500 bg-brand-50 dark:bg-brand-900/30' : ''} ${isDetailSelected && isSplitViewEnabled ? 'bg-brand-100 dark:bg-brand-900/40 ring-2 ring-brand-400' : ''}`}
+                        onClick={() => {
+                            if (isEditing) return;
+                            if (isSplitViewEnabled) {
+                                setDetailMaterialId(item.id);
+                            } else {
+                                toggleSelection(item.id);
+                            }
+                        }}
+                        onDoubleClick={() => onViewHistory && onViewHistory(item)}
+                        onContextMenu={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const scrollY = window.scrollY || document.documentElement.scrollTop;
+                            setMenuPosition({
+                                top: e.clientY + scrollY,
+                                right: document.documentElement.clientWidth - e.clientX
+                            });
+                            setActiveActionMenuId(item.id);
+                        }}
+                    >
                         <td className="p-4 text-center whitespace-nowrap border-r border-slate-100 dark:border-slate-700" onClick={(e) => e.stopPropagation()}>
                             <button onClick={() => toggleSelection(item.id)} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
                                 {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
@@ -840,6 +1314,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 </div>
                             )}
                         </td>
+                        {isColumnVisible('category') && (
                         <td className="p-4 border-r border-slate-100 dark:border-slate-700">
                             {isEditing ? (
                                 <select
@@ -857,7 +1332,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 </span>
                             )}
                         </td>
-                        
+                        )}
+
                         <td className="p-4 pr-8 text-right align-top border-r border-slate-100 dark:border-slate-700" onClick={(e) => isEditing && e.stopPropagation()}>
                             {isEditing ? (
                                 <div className="flex gap-2 justify-end">
@@ -868,6 +1344,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             )}
                         </td>
 
+                        {isColumnVisible('location') && (
                         <td className="p-4 text-sm text-slate-600 dark:text-slate-300 border-r border-slate-100 dark:border-slate-700">
                             {isEditing ? (
                                 <input type="text" value={editForm.location || ''} onChange={(e) => handleEditChange('location', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100" />
@@ -875,7 +1352,9 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 item.location ? <span className="flex items-center gap-1"><MapPin size={12} className="text-slate-400 dark:text-slate-500"/> {item.location}</span> : <span className="text-slate-300 dark:text-slate-600">-</span>
                             )}
                         </td>
+                        )}
 
+                        {isColumnVisible('supplier') && (
                         <td className="p-4 text-sm text-slate-600 dark:text-slate-300 border-r border-slate-100 dark:border-slate-700">
                             {isEditing ? (
                                 <select value={editForm.defaultSupplierId || ''} onChange={(e) => handleEditChange('defaultSupplierId', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100">
@@ -886,7 +1365,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 getSupplierName(item.defaultSupplierId) || <span className="text-slate-300 dark:text-slate-600">-</span>
                             )}
                         </td>
-                        
+                        )}
+
                         <td className="p-4 text-center overflow-visible whitespace-nowrap relative" onClick={(e) => e.stopPropagation()}>
                             {isEditing ? (
                                 <div className="flex justify-center gap-1">
@@ -923,6 +1403,15 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         key={item.id}
                         className={`bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border relative overflow-hidden group active:scale-[0.99] transition-all duration-200 ${isCritical ? 'border-red-200 dark:border-red-700' : 'border-slate-100 dark:border-slate-700'}`}
                         onClick={() => toggleSelection(item.id)}
+                        onContextMenu={(e) => {
+                            e.preventDefault();
+                            const scrollY = window.scrollY || document.documentElement.scrollTop;
+                            setMenuPosition({
+                                top: e.clientY + scrollY,
+                                right: document.documentElement.clientWidth - e.clientX
+                            });
+                            setActiveActionMenuId(item.id);
+                        }}
                     >
                         {/* Selection Overlay Indicator */}
                         <div className={`absolute left-0 top-0 bottom-0 w-1.5 transition-colors ${isSelected ? 'bg-brand-500' : isCritical ? 'bg-red-500' : 'bg-transparent'}`}></div>
@@ -1005,6 +1494,15 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     key={item.id}
                     className={`bg-white dark:bg-slate-800 rounded-xl shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-md ${isCritical ? 'border-rose-300 dark:border-rose-700' : 'border-slate-300 dark:border-slate-700'} ${isSelected ? 'ring-2 ring-brand-500' : ''}`}
                     onClick={() => toggleSelection(item.id)}
+                    onContextMenu={(e) => {
+                        e.preventDefault();
+                        const scrollY = window.scrollY || document.documentElement.scrollTop;
+                        setMenuPosition({
+                            top: e.clientY + scrollY,
+                            right: document.documentElement.clientWidth - e.clientX
+                        });
+                        setActiveActionMenuId(item.id);
+                    }}
                 >
                     <div className={`p-4 border-b flex justify-between items-start ${isCritical ? 'bg-rose-50/30 dark:bg-rose-900/20 border-rose-200 dark:border-rose-700' : 'bg-slate-50/50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-700'}`}>
                         <div className="flex-1 min-w-0 pr-2">
@@ -1062,8 +1560,32 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                 </div>
             </div>
         )}
+        </div>
+        {/* End Left: List Panel */}
+
+        {/* Right: Detail Panel (Split View) */}
+        {isSplitViewEnabled && detailMaterial && viewMode === 'table' && (
+          <div className="hidden xl:block w-[400px] shrink-0 h-[calc(100vh-280px)] bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200 dark:border-slate-700 overflow-hidden animate-slide-left">
+            <MaterialDetailPanel
+              material={detailMaterial}
+              supplier={suppliers.find(s => s.id === detailMaterial.defaultSupplierId)}
+              transactions={transactions}
+              stats={materialStats[detailMaterial.id] || { totalOrdered: 0, totalIn: 0, totalOut: 0, totalReturn: 0, pendingOrder: 0 }}
+              onClose={() => setDetailMaterialId(null)}
+              onViewHistory={() => {
+                if (onViewHistory) onViewHistory(detailMaterial);
+              }}
+              onQuickAction={(type) => {
+                if (onQuickAction) {
+                  onQuickAction(type, [detailMaterial]);
+                }
+              }}
+            />
+          </div>
+        )}
       </div>
-      
+      {/* End Main Content with Split View */}
+
       {/* ... (Menu Portals remain the same) ... */}
       {activeActionMenuId && activeItem && menuPosition && createPortal(
         <>

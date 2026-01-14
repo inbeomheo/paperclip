@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { X, Lock, ShieldCheck, AlertCircle, LogIn } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -11,6 +12,9 @@ interface AuthModalProps {
 const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAdminSuccess }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 

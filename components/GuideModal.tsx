@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { X, BookOpen, Package, ShoppingCart, ArrowRightLeft, Cloud, FileSpreadsheet, QrCode, Sparkles, CheckCircle2, AlertCircle, LayoutDashboard, History, Settings, Search, Activity, HelpCircle } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface GuideModalProps {
   isOpen: boolean;
@@ -11,6 +12,9 @@ type GuideTab = 'basics' | 'status' | 'ai' | 'cloud';
 
 const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState<GuideTab>('basics');
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 

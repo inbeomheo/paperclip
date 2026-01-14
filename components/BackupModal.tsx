@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Save, Upload, Clock, Download, AlertTriangle, FileJson, RefreshCw, X, CheckCircle2, Info, HardDrive, Cloud, CloudUpload, CloudDownload } from 'lucide-react';
 import { BackupData } from '../types';
 import { useInventoryData } from '../hooks/useInventoryData';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface BackupModalProps {
   isOpen: boolean;
@@ -20,6 +21,9 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
   const { isCloudConnected, uploadCloudBackup, fetchCloudBackups, restoreCloudBackup } = useInventoryData();
   const [cloudBackups, setCloudBackups] = useState<any[]>([]);
   const [isLoadingCloud, setIsLoadingCloud] = useState(false);
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
       if (isOpen) {

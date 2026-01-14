@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { AlertTriangle, Lock, Loader2 } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface ConfirmationModalProps {
   isOpen: boolean;
@@ -14,11 +15,11 @@ interface ConfirmationModalProps {
   isLoading?: boolean;
 }
 
-const ConfirmationModal: React.FC<ConfirmationModalProps> = ({ 
-  isOpen, 
-  onClose, 
-  onConfirm, 
-  title, 
+const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
+  isOpen,
+  onClose,
+  onConfirm,
+  title,
   message,
   confirmText = "삭제",
   cancelText = "취소",
@@ -28,6 +29,9 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   const [input, setInput] = useState('');
   const [error, setError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {

@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Material, Transaction, Supplier } from '../types';
 import { X, Trash2, RotateCcw, Package, History, Users, AlertTriangle } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface TrashBinModalProps {
   isOpen: boolean;
@@ -15,16 +16,19 @@ interface TrashBinModalProps {
 
 type Tab = 'material' | 'transaction' | 'supplier';
 
-const TrashBinModal: React.FC<TrashBinModalProps> = ({ 
-  isOpen, 
-  onClose, 
-  deletedMaterials, 
-  deletedTransactions, 
-  deletedSuppliers, 
-  onRestore, 
-  onPermanentDelete 
+const TrashBinModal: React.FC<TrashBinModalProps> = ({
+  isOpen,
+  onClose,
+  deletedMaterials,
+  deletedTransactions,
+  deletedSuppliers,
+  onRestore,
+  onPermanentDelete
 }) => {
   const [activeTab, setActiveTab] = useState<Tab>('material');
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 

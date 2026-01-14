@@ -2,6 +2,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../types';
 import { X, History, ArrowDownLeft, ArrowUpRight, ShoppingCart, ArrowRightLeft, Calendar, Trash2, Filter, ChevronDown, RotateCcw, Clock, Image as ImageIcon, MapPin, HardHat, Users, ArrowRight, ZoomIn, ZoomOut } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface MaterialHistoryModalProps {
   isOpen: boolean;
@@ -16,7 +17,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
   const [filterType, setFilterType] = useState<TransactionType | 'ALL'>('ALL');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [viewImage, setViewImage] = useState<string | null>(null);
-  
+
   // Image Viewer State
   const [zoomScale, setZoomScale] = useState(1);
   const [panPosition, setPanPosition] = useState({ x: 0, y: 0 });
@@ -25,6 +26,9 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
   const imageContainerRef = useRef<HTMLDivElement>(null);
 
   const filterRef = useRef<HTMLDivElement>(null);
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {

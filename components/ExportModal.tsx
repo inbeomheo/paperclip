@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Download, Calendar, Package, History, CheckSquare, FileSpreadsheet, ListTree, HardHat, TrendingUp, FileText } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 export type ExportType = 'inventory' | 'history' | 'project';
 export type ExportFormat = 'csv' | 'xlsx';
@@ -68,6 +69,9 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [expandItems, setExpandItems] = useState(true); // Default true for history/project
   const [exportFormat, setExportFormat] = useState<ExportFormat>('xlsx');
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {

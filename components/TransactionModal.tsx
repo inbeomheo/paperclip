@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Material, TransactionType, TransactionItem, Supplier, Transaction } from '../types';
 import { X, Plus, Minus, Trash2, Save, Search, ChevronDown, HardHat, MapPin, Users, AlertCircle, Camera, Image as ImageIcon, Loader2, Calendar, FileText, ArrowDownAZ } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -60,6 +61,9 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
       // 3. Spec (Natural Sort)
       return naturalSort(a.spec, b.spec);
   };
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

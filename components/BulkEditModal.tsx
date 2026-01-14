@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Supplier, Material, MaterialCategory } from '../types';
 import { X, Save, CheckSquare, Square, MapPin, Truck, AlertCircle, Hash, StickyNote, Package } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface BulkEditModalProps {
   isOpen: boolean;
@@ -17,6 +18,9 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
 
   const [enableSupplier, setEnableSupplier] = useState(false);
   const [supplierId, setSupplierId] = useState('');
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   const [enableCategory, setEnableCategory] = useState(false);
   const [category, setCategory] = useState<MaterialCategory>(MaterialCategory.OTHER);

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import QRCode from 'react-qr-code';
 import { Material } from '../types';
 import { X, Printer, PackagePlus, RotateCcw } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface QRCodeModalProps {
   isOpen: boolean;
@@ -13,6 +14,9 @@ interface QRCodeModalProps {
 
 const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, material }) => {
   const [quantity, setQuantity] = useState<string>('');
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
       if (isOpen) {

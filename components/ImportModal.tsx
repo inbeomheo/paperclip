@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { X, Upload, Download, FileSpreadsheet, AlertCircle, CheckCircle2, HelpCircle, Loader2, Trash2, AlertTriangle, Plus, ArrowRight, Settings, Users, Truck, RefreshCw } from 'lucide-react';
 import { Material, TransactionType, MaterialCategory, Supplier } from '../types';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 // ExcelJS는 동적 import로 변경 (번들 최적화)
 
 interface ImportModalProps {
@@ -140,8 +141,11 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
   const [useEucKr, setUseEucKr] = useState(false);
   const [importMode, setImportMode] = useState<ImportMode>('transaction');
   const [isUpdateMode, setIsUpdateMode] = useState(false); // New State for Update Mode
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
     if (file) {

@@ -1,7 +1,8 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { Download, Upload, BookOpen, Save, Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
+import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
 // ExcelJS는 동적 import로 변경 (번들 최적화)
 
 import Dashboard from './components/Dashboard';
@@ -65,16 +66,47 @@ export default function App() {
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
-  
+  const [isKeyboardShortcutsOpen, setIsKeyboardShortcutsOpen] = useState(false);
+
   // Order Receive Modal State (Lifted from OrderManagement)
   const [selectedOrderForReceive, setSelectedOrderForReceive] = useState<Transaction | null>(null);
   const [receiveModalInitialData, setReceiveModalInitialData] = useState<any>(null);
 
   const [selectedMaterialHistory, setSelectedMaterialHistory] = useState<Material | null>(null);
 
+  // Ref for search input focus
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Tab mapping for number keys
+  const tabMap: Record<string, typeof activeTab> = {
+    '1': 'dashboard',
+    '2': 'inventory',
+    '3': 'orders',
+    '4': 'quantity',
+    '5': 'history',
+    '6': 'documents',
+    '7': 'suppliers',
+    '8': 'manual',
+    '9': 'updates',
+  };
+
+  // Check if any modal is open (to disable shortcuts)
+  const isAnyModalOpen = useCallback(() => {
+    return isTxModalOpen || isMaterialModalOpen || isImportModalOpen || isExportModalOpen ||
+           isCloudModalOpen || isTrashBinOpen || isGuideModalOpen || isCommandPaletteOpen ||
+           isBackupModalOpen || isKeyboardShortcutsOpen || !!selectedOrderForReceive || !!selectedMaterialHistory;
+  }, [isTxModalOpen, isMaterialModalOpen, isImportModalOpen, isExportModalOpen,
+      isCloudModalOpen, isTrashBinOpen, isGuideModalOpen, isCommandPaletteOpen,
+      isBackupModalOpen, isKeyboardShortcutsOpen, selectedOrderForReceive, selectedMaterialHistory]);
+
   // --- Keyboard Shortcuts ---
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Check if focus is on input/textarea (disable shortcuts)
+      const target = e.target as HTMLElement;
+      const isInputFocused = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
+
+      // Alt+K or Ctrl+K always work (global shortcuts)
       if ((e.altKey && e.key === 'k') || (e.ctrlKey && e.key === 'k')) {
         e.preventDefault();
         if (e.altKey) setIsCommandPaletteOpen(prev => !prev);
@@ -84,11 +116,52 @@ export default function App() {
             setTxModalDate(null);
             setIsTxModalOpen(true);
         }
+        return;
+      }
+
+      // Skip other shortcuts if input focused or modal open
+      if (isInputFocused || isAnyModalOpen()) return;
+
+      // Number keys 1-9: Tab switching
+      if (tabMap[e.key]) {
+        e.preventDefault();
+        setActiveTab(tabMap[e.key]);
+        return;
+      }
+
+      // N: New transaction
+      if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        setTxModalInitialData(null);
+        setTxModalEditData(null);
+        setTxModalDate(null);
+        setIsTxModalOpen(true);
+        return;
+      }
+
+      // /: Focus search (scroll to inventory and focus)
+      if (e.key === '/') {
+        e.preventDefault();
+        setActiveTab('inventory');
+        // Focus will be handled by InventoryList component via ref
+        setTimeout(() => {
+          const searchInput = document.querySelector('input[placeholder*="검색"]') as HTMLInputElement;
+          searchInput?.focus();
+        }, 100);
+        return;
+      }
+
+      // ?: Show keyboard shortcuts
+      if (e.key === '?') {
+        e.preventDefault();
+        setIsKeyboardShortcutsOpen(true);
+        return;
       }
     };
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isAnyModalOpen, tabMap]);
 
   // --- Data Filtering ---
   const activeMaterials = useMemo(() => materials.filter(m => !m.deletedAt), [materials]);
@@ -633,7 +706,7 @@ export default function App() {
             onDeleteTransaction={deleteTransaction}
         />
 
-        <CommandPalette 
+        <CommandPalette
             isOpen={isCommandPaletteOpen}
             onClose={() => setIsCommandPaletteOpen(false)}
             materials={activeMaterials}
@@ -641,6 +714,11 @@ export default function App() {
             onNavigate={(tab) => setActiveTab(tab as any)}
             onAction={(type) => { setIsCommandPaletteOpen(false); setTxModalInitialData({ type, materials: [] }); setTxModalEditData(null); setIsTxModalOpen(true); }}
             onSelectMaterial={(m) => { setIsCommandPaletteOpen(false); setSelectedMaterialHistory(m); }}
+        />
+
+        <KeyboardShortcutsModal
+            isOpen={isKeyboardShortcutsOpen}
+            onClose={() => setIsKeyboardShortcutsOpen(false)}
         />
     </AppLayout>
   );

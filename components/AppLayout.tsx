@@ -5,9 +5,13 @@ import {
   Plus, Trash2, Cloud, BookOpen, ChevronUp, FileText, Sparkles, Key, X, Eye, EyeOff, Save, BarChart3, Rocket, Smartphone, Monitor
 } from 'lucide-react';
 import { Transaction, TransactionType } from '../types';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 // Mobile Redirect Modal Component
 const MobileRedirectModal = ({ isOpen, onClose, onRedirect }: { isOpen: boolean; onClose: () => void; onRedirect: () => void }) => {
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
+
   if (!isOpen) return null;
 
   return (
@@ -104,6 +108,9 @@ const NavItem = ({
 const ApiKeyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
     const [apiKey, setApiKey] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+
+    // ESC 키로 모달 닫기
+    useEscapeKey(isOpen, onClose);
 
     useEffect(() => {
         if (isOpen) {

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Material, Transaction, TransactionType, Supplier } from '../types';
 import { X, Printer, Edit2, Check, Trash2, AlertTriangle } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface TransactionReceiptModalProps {
   isOpen: boolean;
@@ -396,6 +397,9 @@ const ReceiptContent = ({
 const TransactionReceiptModal: React.FC<TransactionReceiptModalProps> = ({ isOpen, onClose, transaction, materials, suppliers, onDelete }) => {
   const [myCompany, setMyCompany] = useState<CompanyDetails>(DEFAULT_MY_COMPANY);
   const [isEditingCompany, setIsEditingCompany] = useState(false);
+
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
 
   useEffect(() => {
     const saved = localStorage.getItem(MY_COMPANY_STORAGE_KEY);
