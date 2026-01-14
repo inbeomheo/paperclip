@@ -396,3 +396,67 @@ PC/데스크톱 환경에서의 사용성을 극대화하기 위한 UX 개선 �
 - `components/AppLayout.tsx` (ApiKeyModal, MobileRedirectModal)
 - `components/InventoryList.tsx` (Sticky 헤더)
 - `App.tsx` (전역 키보드 단축키)
+
+---
+
+# Design System Renewal: Apple Aesthetic (2026-01-14)
+
+## Summary
+기존의 따뜻한 오렌지/베이지 테마에서 애플(Apple) 스타일의 미니멀하고 세련된 디자인으로 전면 리뉴얼.
+- **키워드**: Minimalism, Clarity, Depth, Glassmorphism
+- **Color**: Neutral Grays, Cool White, Apple Blue (#007AFF)
+- **Typography**: SF Pro 스타일 (Pretendard 유지하되 Weight 대비 극대화)
+- **Texture**: Translucency (반투명), Soft Shadows, Smooth Animation
+
+## Design Tokens
+
+### 1. Colors (Tailwind Config)
+- **Base**: `slate` 계열 대신 `gray` (Cool Gray) 또는 `zinc` 사용
+- **Primary**: Brand Orange (#ec782f) → **Apple Blue (#007AFF)**
+- **Background**:
+  - Light: `#F5F5F7` (App Base), `#FFFFFF` (Card/Modal)
+  - Dark: `#000000` (App Base), `#1C1C1E` (Card/Modal)
+- **Semantic**:
+  - Success: `#34C759` (Apple Green)
+  - Warning: `#FF9500` (Apple Orange)
+  - Destructive: `#FF3B30` (Apple Red)
+
+### 2. Components
+- **Card**:
+  - Radius: `rounded-2xl` (더 둥글게)
+  - Shadow: `shadow-sm` (평소), `shadow-lg` (호버/플로팅) - 더 부드럽고 확산된 그림자
+  - Border: 아주 연한 보더 (`border-gray-200`) 또는 보더 없이 그림자만 사용
+- **Sidebar & Header**:
+  - `backdrop-blur-xl` + `bg-white/70` (Glassmorphism 필수)
+  - Border: `border-b border-gray-200/50`
+- **Buttons**:
+  - Primary: Blue Gradient 또는 Solid Blue, `rounded-full` (옵션)
+  - Secondary: Gray Background (`bg-gray-100` text-gray-900)
+
+## Implementation Steps
+
+### Step 1: Tailwind Configuration Update (index.html) ✅
+- [x] Color Palette 교체 (Warm Beige 삭제, Apple Colors 추가)
+- [x] Font Family: SF Pro 우선순위 높이기
+- [x] Custom Utilities: `glass`, `glass-dark` 업데이트
+
+### Step 2: Global Layer Update (App.tsx / AppLayout.tsx) ✅
+- [x] 전체 배경색 변경 (`bg-slate-50` → `bg-[#F5F5F7]`)
+- [x] 사이드바 디자인 변경 (Translucent effect)
+- [x] 헤더 디자인 변경 (Sticky + Blur)
+
+### Step 3: Component Visual Update ✅
+- [x] 버튼/배지 스타일 일괄 변경 (Primary Color 교체)
+- [x] 카드/리스트 스타일 변경 (Radius, Padding 증가)
+- [x] 모달 스타일 변경 (Backdrop Blur 강화, 애니메이션 부드럽게)
+
+### Step 4: Dark Mode Tuning ✅
+- [x] True Black (#000000) 배경 적용
+- [x] Dark Gray (#1C1C1E) 카드 배경 적용
+- [x] 텍스트 대비 조정
+
+### Step 5: UX Refinement & Polish (2026-01-14) ✅
+- [x] 모바일 반응형 개선 (InventoryList 카드 뷰 리디자인)
+- [x] Empty State (데이터 없음) UI 개선 (더 크고 직관적인 아이콘/메시지)
+- [x] 스크롤바 디자인 변경 (Apple 스타일 미니멀 스크롤바)
+- [x] 대시보드 및 리스트 뷰 전반적인 시각적 완성도 향상

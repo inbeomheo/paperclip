@@ -34,24 +34,24 @@ const SmartStatusBar: React.FC<SmartStatusBarProps> = memo(({
     const pendingPct = (pending / denominator) * 100;
 
     return (
-        <div className="w-full flex flex-col gap-0.5 mt-1">
-            <div className="relative w-full h-5 bg-slate-100 dark:bg-slate-700 rounded-md overflow-hidden flex shadow-inner border border-slate-300 dark:border-slate-600">
+        <div className="w-full flex flex-col gap-1 mt-1">
+            <div className="relative w-full h-5 bg-slate-100/50 dark:bg-slate-700/50 rounded-full overflow-hidden flex ring-1 ring-black/5 dark:ring-white/10">
                 {usage > 0 && (
                     <div
                         style={{ width: `${usedPct}%` }}
-                        className="bg-orange-400 flex items-center justify-center border-r border-white/20 h-full transition-all duration-500 shrink-0"
+                        className="bg-orange-500 flex items-center justify-center border-r border-white/20 h-full transition-all duration-500 shrink-0"
                         title={`사용(Used): ${usage.toLocaleString()}`}
                     >
-                        <span className="text-[10px] text-white font-bold truncate px-0.5 drop-shadow-sm">{usage}</span>
+                        <span className="text-[10px] text-white font-bold truncate px-1 drop-shadow-md">{usage}</span>
                     </div>
                 )}
                 {current > 0 ? (
                     <div
                         style={{ width: `${currentPct}%` }}
-                        className="bg-emerald-500 flex items-center justify-center border-r border-white/20 h-full transition-all duration-500 shrink-0"
+                        className="bg-[#34C759] flex items-center justify-center border-r border-white/20 h-full transition-all duration-500 shrink-0"
                         title={`재고(Current): ${current.toLocaleString()}`}
                     >
-                        <span className="text-[10px] text-white font-bold truncate px-0.5 drop-shadow-sm">{current}</span>
+                        <span className="text-[10px] text-white font-bold truncate px-1 drop-shadow-md">{current}</span>
                     </div>
                 ) : current < 0 ? (
                     <div
@@ -64,10 +64,10 @@ const SmartStatusBar: React.FC<SmartStatusBarProps> = memo(({
                 {pending > 0 && (
                     <div
                         style={{ width: `${pendingPct}%` }}
-                        className="bg-blue-500 flex items-center justify-center h-full transition-all duration-500 shrink-0"
+                        className="bg-[#007AFF] flex items-center justify-center h-full transition-all duration-500 shrink-0"
                         title={`입고대기(Pending): ${pending.toLocaleString()}`}
                     >
-                        <span className="text-[10px] text-white font-bold truncate px-0.5 drop-shadow-sm">{pending}</span>
+                        <span className="text-[10px] text-white font-bold truncate px-1 drop-shadow-md">{pending}</span>
                     </div>
                 )}
                 {totalVolume === 0 && current >= 0 && (
@@ -76,7 +76,7 @@ const SmartStatusBar: React.FC<SmartStatusBarProps> = memo(({
                     </div>
                 )}
             </div>
-            <div className="flex justify-end items-center text-[10px] text-slate-400 dark:text-slate-500 px-0.5 gap-1">
+            <div className="flex justify-end items-center text-[10px] text-slate-400 dark:text-slate-500 px-1 gap-1">
                 {current < 0 && (
                     <span className="text-red-500 dark:text-red-400 font-bold">
                         수량 오류 ({current})

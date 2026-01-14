@@ -1,229 +1,250 @@
-
 <!DOCTYPE html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>자재관리 앱 - 배관자재 관리</title>
 
-    <!-- PWA Meta Tags -->
-    <meta name="application-name" content="자재관리">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="자재관리">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#ec782f">
-    <meta name="msapplication-TileColor" content="#FDF1E2">
-    <meta name="msapplication-tap-highlight" content="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>자재관리 앱 - 배관자재 관리</title>
 
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="/manifest.json">
+  <!-- PWA Meta Tags -->
+  <meta name="application-name" content="자재관리">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="자재관리">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#ec782f">
+  <meta name="msapplication-TileColor" content="#FDF1E2">
+  <meta name="msapplication-tap-highlight" content="no">
 
-    <!-- Favicon and App Icons -->
-    <link rel="icon" type="image/svg+xml" href="/icon-192.svg">
-    <link rel="apple-touch-icon" href="/icon-192.svg">
-    <!-- Pretendard Font -->
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'sans-serif'],
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json">
+
+  <!-- Favicon and App Icons -->
+  <link rel="icon" type="image/svg+xml" href="/icon-192.svg">
+  <link rel="apple-touch-icon" href="/icon-192.svg">
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['SF Pro Display', 'SF Pro Text', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'sans-serif'],
+          },
+          colors: {
+            // Base Grays (Cool/Neutral Zinc) - replacing warm Slate
+            slate: {
+              50: '#F9FAFB', // Ultra Light Gray
+              100: '#F2F4F6', // Light Background
+              200: '#E5E7EB', // Border Default
+              300: '#D1D5DB', // Border Active
+              400: '#9CA3AF', // Text Muted
+              500: '#6B7280', // Text Secondary
+              600: '#4B5563', // Text Primary Light
+              700: '#374151', // Text Primary
+              800: '#1F2937', // Dark Gray
+              900: '#111827', // Almost Black
+              950: '#030712', // True Black
             },
-            colors: {
-              // Override default slate with Stone (Warm Gray) to match Cream Beige theme
-              slate: {
-                50: '#fafaf9',
-                100: '#f5f5f4',
-                200: '#e7e5e4',
-                300: '#d6d3d1',
-                400: '#a8a29e',
-                500: '#78716c',
-                600: '#57534e',
-                700: '#44403c',
-                800: '#292524',
-                900: '#1c1917',
-                950: '#0c0a09',
-              },
-              // Custom Brand Palette based on #FDF1E2 (Cream Beige)
-              brand: {
-                50: '#fffbf7',        // Lighter Cream
-                100: '#fdf1e2',       // SIGNATURE COLOR (Cream Beige)
-                200: '#fce1c3',       // Warm Beige
-                300: '#f8c390',       // Light Orange/Brown
-                400: '#f29d58',       // Soft Orange
-                500: '#ec782f',       // Primary Action (Warm Orange)
-                600: '#dd5a1b',       // Hover Action (Burnt Orange)
-                700: '#b74116',       // Deep Orange
-                800: '#923416',       // Rust
-                900: '#762d16',       // Dark Rust
-                950: '#40140a',       // Deepest Brown
-              }
+            // Apple System Blue Palette
+            brand: {
+              50: '#F0F7FF',        // Lightest Blue
+              100: '#E0F0FF',       // Light Blue Background
+              200: '#BAE0FF',       // Soft Blue
+              300: '#7CC4FA',       // Bright Blue
+              400: '#36A2EB',       // Sky Blue
+              500: '#007AFF',       // PRIMARY (Apple System Blue)
+              600: '#0062CC',       // Hover Blue
+              700: '#004999',       // Deep Blue
+              800: '#003066',       // Dark Blue
+              900: '#001833',       // Midnight Blue
+              950: '#000C1A',       // Deepest
             },
-            boxShadow: {
-              'soft': '0 4px 20px -2px rgba(28, 25, 23, 0.05)',
-              'glow': '0 0 15px rgba(236, 120, 47, 0.3)',
-              'card': '0 0 0 1px rgba(0,0,0,0.03), 0 2px 8px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04)',
-              'float': '0 20px 40px -5px rgba(0,0,0,0.15), 0 10px 20px -5px rgba(0,0,0,0.1)',
+            // Apple Semantic Colors
+            semantic: {
+              success: '#34C759', // Green
+              warning: '#FF9500', // Orange
+              danger: '#FF3B30',  // Red
+              info: '#5856D6',    // Indigo
+            }
+          },
+          boxShadow: {
+            'soft': '0 2px 8px -2px rgba(0, 0, 0, 0.04), 0 4px 16px -4px rgba(0, 0, 0, 0.02)',
+            'glow': '0 0 20px rgba(0, 122, 255, 0.25)',
+            'card': '0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.04)',
+            'float': '0 12px 32px -4px rgba(0,0,0,0.12), 0 4px 12px -2px rgba(0,0,0,0.08)',
+            'inner-light': 'inset 0 1px 2px rgba(255,255,255,0.5)',
+            'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.3s ease-out',
+            'slide-up': 'slideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)',
+            'slide-in-right': 'slideInRight 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)',
+            'scale-in': 'scaleIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
+            'bounce-soft': 'bounceSoft 2s infinite',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
             },
-            animation: {
-              'fade-in': 'fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-              'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-              'slide-in-right': 'slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-              'slide-left': 'slideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-              'scale-in': 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-              'scan-line': 'scanLine 2s linear infinite',
-              'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
-              'pulse-soft': 'pulseSoft 2s infinite',
+            slideUp: {
+              '0%': { transform: 'translateY(10px)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
             },
-            keyframes: {
-              fadeIn: {
-                '0%': { opacity: '0', transform: 'translateY(10px)' },
-                '100%': { opacity: '1', transform: 'translateY(0)' },
-              },
-              slideUp: {
-                '0%': { transform: 'translateY(100%)', opacity: '0' },
-                '100%': { transform: 'translateY(0)', opacity: '1' },
-              },
-              slideInRight: {
-                '0%': { transform: 'translateX(100%)' },
-                '100%': { transform: 'translateX(0)' },
-              },
-              slideLeft: {
-                '0%': { transform: 'translateX(100%)' },
-                '100%': { transform: 'translateX(0)' },
-              },
-              scaleIn: {
-                '0%': { transform: 'scale(0.95)', opacity: '0' },
-                '100%': { transform: 'scale(1)', opacity: '1' },
-              },
-              scanLine: {
-                '0%': { top: '0%' },
-                '100%': { top: '100%' },
-              },
-              shake: {
-                '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
-                '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
-                '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
-                '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
-              },
-              pulseSoft: {
-                '0%, 100%': { opacity: '1' },
-                '50%': { opacity: '0.7' },
-              }
+            slideInRight: {
+              '0%': { transform: 'translateX(20px)', opacity: '0' },
+              '100%': { transform: 'translateX(0)', opacity: '1' },
+            },
+            scaleIn: {
+              '0%': { transform: 'scale(0.96)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            bounceSoft: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-4px)' },
             }
           }
         }
       }
-    </script>
-    <style>
-      body { 
-        font-family: 'Pretendard', sans-serif; 
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-      }
-      /* Hide scrollbar for Chrome, Safari and Opera */
-      .no-scrollbar::-webkit-scrollbar {
-          display: none;
-      }
-      /* Hide scrollbar for IE, Edge and Firefox */
-      .no-scrollbar {
-          -ms-overflow-style: none;  /* IE and Edge */
-          scrollbar-width: none;  /* Firefox */
-      }
-      
-      /* Custom Scrollbar for standard elements */
-      .custom-scrollbar::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-      }
-      .custom-scrollbar::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      .custom-scrollbar::-webkit-scrollbar-thumb {
-        background-color: rgba(168, 162, 158, 0.5); /* Warm gray thumb */
-        border-radius: 20px;
-      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
-      /* Glassmorphism Utilities */
-      .glass {
-        background: rgba(255, 255, 255, 0.7);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-      }
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
 
-      /* Dark mode glass */
-      .dark .glass {
-        background: rgba(41, 37, 36, 0.8);
-        border: 1px solid rgba(68, 64, 60, 0.5);
-      }
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      /* IE and Edge */
+      scrollbar-width: none;
+      /* Firefox */
+    }
 
-      /* Dark mode scrollbar */
-      .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-        background-color: rgba(120, 113, 108, 0.5);
-      }
+    /* Global Minimal Scrollbar (Apple-like) */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
 
-      /* Dark mode selection */
-      .dark ::selection {
-        background-color: rgba(236, 120, 47, 0.3);
-        color: #fdf1e2;
-      }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
 
-      /* === Performance Optimization CSS === */
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(156, 163, 175, 0.5);
+      /* Neutral Gray 400 */
+      border-radius: 9999px;
+      /* Pill shape */
+      border: 2px solid transparent;
+      /* Padding effect */
+      background-clip: content-box;
+    }
 
-      /* 터치 인터페이스 최적화 */
-      * {
-        -webkit-tap-highlight-color: transparent;
-      }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(107, 114, 128, 0.8);
+      /* Gray 500 */
+    }
 
-      /* 스크롤 성능 최적화 */
-      .scroll-container {
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior: contain;
-        will-change: scroll-position;
-      }
+    /* Dark mode scrollbar */
+    .dark ::-webkit-scrollbar-thumb {
+      background-color: rgba(156, 163, 175, 0.3);
+    }
 
-      /* 리스트 렌더링 최적화 */
-      .optimized-list {
-        contain: content;
-      }
+    .dark ::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(209, 213, 219, 0.5);
+    }
 
-      .optimized-list > * {
-        contain: layout style;
-      }
+    /* Glassmorphism Utilities */
+    .glass {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
 
-      /* 카드/버튼 터치 영역 확대 */
-      @media (pointer: coarse) {
-        button, .touchable {
-          min-height: 44px;
-          min-width: 44px;
-        }
-      }
+    /* Dark mode glass */
+    .dark .glass {
+      background: rgba(41, 37, 36, 0.8);
+      border: 1px solid rgba(68, 64, 60, 0.5);
+    }
 
-      /* GPU 가속 레이어 힌트 */
-      .gpu-accelerated {
-        transform: translateZ(0);
-        backface-visibility: hidden;
-      }
 
-      /* 모달 오버레이 최적화 */
-      .modal-overlay {
-        contain: strict;
-      }
 
-      /* 애니메이션 감소 (사용자 설정 존중) */
-      @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after {
-          animation-duration: 0.01ms !important;
-          animation-iteration-count: 1 !important;
-          transition-duration: 0.01ms !important;
-        }
+    /* Dark mode selection */
+    .dark ::selection {
+      background-color: rgba(236, 120, 47, 0.3);
+      color: #fdf1e2;
+    }
+
+    /* === Performance Optimization CSS === */
+
+    /* 터치 인터페이스 최적화 */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 스크롤 성능 최적화 */
+    .scroll-container {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      will-change: scroll-position;
+    }
+
+    /* 리스트 렌더링 최적화 */
+    .optimized-list {
+      contain: content;
+    }
+
+    .optimized-list>* {
+      contain: layout style;
+    }
+
+    /* 카드/버튼 터치 영역 확대 */
+    @media (pointer: coarse) {
+
+      button,
+      .touchable {
+        min-height: 44px;
+        min-width: 44px;
       }
-    </style>
+    }
+
+    /* GPU 가속 레이어 힌트 */
+    .gpu-accelerated {
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    /* 모달 오버레이 최적화 */
+    .modal-overlay {
+      contain: strict;
+    }
+
+    /* 애니메이션 감소 (사용자 설정 존중) */
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
   <script type="importmap">
 {
   "imports": {
@@ -243,10 +264,12 @@
   }
 }
 </script>
-<link rel="stylesheet" href="/index.css">
+  <link rel="stylesheet" href="/index.css">
 </head>
-  <body class="bg-slate-50 text-slate-900 selection:bg-brand-100 selection:text-brand-900 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200">
-    <div id="root"></div>
+
+<body
+  class="bg-[#F5F5F7] text-slate-900 selection:bg-brand-500/30 selection:text-brand-900 dark:bg-black dark:text-slate-100 transition-colors duration-300">
+  <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 
   <!-- Service Worker Registration -->
@@ -264,4 +287,5 @@
     }
   </script>
 </body>
+
 </html>

@@ -240,8 +240,8 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
         <div className="p-4 md:p-8 space-y-6 pb-24 max-w-[1600px] mx-auto animate-fade-in font-sans bg-slate-50 dark:bg-slate-900 min-h-screen transition-colors duration-300">
 
             {/* 1. Top Banner: Project Status */}
-            <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
-                <div className="inline-block bg-slate-800 dark:bg-slate-700 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-4 tracking-wider">PROJECT STATUS ●</div>
+            <div className="bg-white/90 dark:bg-[#1C1C1E]/90 backdrop-blur-xl rounded-[32px] p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 relative overflow-hidden">
+                <div className="inline-block bg-black/5 dark:bg-white/10 text-slate-800 dark:text-slate-200 text-[10px] font-bold px-3 py-1 rounded-full mb-4 tracking-wider">PROJECT STATUS</div>
                 <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
                     <div>
                         <h1 className="text-4xl font-black text-slate-800 dark:text-slate-100 mb-2 tracking-tight">
@@ -262,8 +262,8 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                     </div>
                 </div>
                 <div className="relative pt-4 pb-2">
-                    <div className="h-4 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-orange-500 rounded-full transition-all duration-1000 ease-out" style={{ width: `${Math.min(analysis.progressRate, 100)}%` }}></div>
+                    <div className="h-4 w-full bg-[#E5E5EA] dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div className="h-full bg-[#FF9500] rounded-full transition-all duration-1000 ease-out shadow-lg shadow-orange-500/30" style={{ width: `${Math.min(analysis.progressRate, 100)}%` }}></div>
                     </div>
                     <div className="flex justify-between text-xs font-bold text-slate-400 dark:text-slate-500 mt-3">
                         <span>0% (착공)</span>
@@ -274,7 +274,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
             </div>
 
             {/* 1.5 Volume Status Section (물량 현황) */}
-            <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 shadow-sm border border-slate-100 dark:border-slate-700">
+            <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl rounded-[32px] p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5">
                 <div className="flex items-center justify-between mb-6">
                     <div>
                         <div className="inline-block bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-2 tracking-wider">VOLUME STATUS</div>
@@ -285,7 +285,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {/* 전체물량 (BOM) */}
-                    <div className="bg-slate-50 dark:bg-slate-700/50 rounded-2xl p-5 border border-slate-100 dark:border-slate-600">
+                    <div className="bg-[#F5F5F7] dark:bg-[#2C2C2E] rounded-2xl p-5 border border-slate-200/50 dark:border-slate-700">
                         <div className="flex items-center justify-between mb-3">
                             <span className="text-sm font-bold text-slate-600 dark:text-slate-300">전체물량 (BOM)</span>
                             <span className="text-xs font-bold text-slate-400 bg-slate-200 dark:bg-slate-600 px-2 py-0.5 rounded-full">100%</span>
@@ -294,14 +294,14 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                             {volumeAnalysis.totalBOM.toLocaleString()}
                             <span className="text-sm font-medium text-slate-400 dark:text-slate-500 ml-1">EA</span>
                         </div>
-                        <div className="h-3 w-full bg-slate-200 dark:bg-slate-600 rounded-full overflow-hidden">
+                        <div className="h-3 w-full bg-[#E5E5EA] dark:bg-slate-600 rounded-full overflow-hidden">
                             <div className="h-full bg-slate-500 dark:bg-slate-400 rounded-full" style={{ width: '100%' }}></div>
                         </div>
                         <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">계약 물량 기준</p>
                     </div>
 
                     {/* 발주물량 (초과 제외) */}
-                    <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-5 border border-blue-100 dark:border-blue-800/50">
+                    <div className="bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl p-5 border border-blue-100 dark:border-blue-800/30 ring-1 ring-blue-500/10">
                         <div className="flex items-center justify-between mb-3">
                             <span className="text-sm font-bold text-blue-700 dark:text-blue-300">발주물량</span>
                             <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-200 dark:bg-blue-800/50 px-2 py-0.5 rounded-full">
@@ -324,7 +324,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                     </div>
 
                     {/* 입고물량 (초과 제외) */}
-                    <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl p-5 border border-emerald-100 dark:border-emerald-800/50">
+                    <div className="bg-green-50/50 dark:bg-green-900/10 rounded-2xl p-5 border border-green-100 dark:border-green-800/30 ring-1 ring-green-500/10">
                         <div className="flex items-center justify-between mb-3">
                             <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">입고물량</span>
                             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-200 dark:bg-emerald-800/50 px-2 py-0.5 rounded-full">
@@ -337,7 +337,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         </div>
                         <div className="h-3 w-full bg-emerald-200 dark:bg-emerald-800/50 rounded-full overflow-hidden">
                             <div
-                                className="h-full bg-emerald-500 rounded-full transition-all duration-700"
+                                className="h-full bg-[#34C759] rounded-full transition-all duration-700"
                                 style={{ width: `${Math.min(volumeAnalysis.receiveRate, 100)}%` }}
                             ></div>
                         </div>
@@ -347,7 +347,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                     </div>
 
                     {/* 초과물량 */}
-                    <div className="bg-amber-50 dark:bg-amber-900/20 rounded-2xl p-5 border border-amber-100 dark:border-amber-800/50">
+                    <div className="bg-orange-50/50 dark:bg-orange-900/10 rounded-2xl p-5 border border-orange-100 dark:border-orange-800/30 ring-1 ring-orange-500/10">
                         <div className="flex items-center justify-between mb-3">
                             <span className="text-sm font-bold text-amber-700 dark:text-amber-300">초과물량</span>
                             <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-200 dark:bg-amber-800/50 px-2 py-0.5 rounded-full">
@@ -373,7 +373,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
 
                 {/* Card 1: Transaction Volume Table (Spans 2 columns on large screens) */}
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 md:col-span-2 flex flex-col">
+                <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl p-6 rounded-[32px] shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 md:col-span-2 flex flex-col">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-xl text-slate-600 dark:text-slate-400">
                             <CalendarRange size={20} />
@@ -409,7 +409,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                 </div>
 
                 {/* Card 2: Delayed Suppliers */}
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col">
+                <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl p-6 rounded-[32px] shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 flex flex-col">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                             <div className="p-2 bg-red-50 rounded-xl text-red-500">
@@ -445,7 +445,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                 {/* Card 3: Inactive Items */}
                 <div
                     onClick={() => onNavigate('inventory')}
-                    className="bg-slate-800 p-6 rounded-[2rem] shadow-lg shadow-slate-200 border border-slate-700 flex flex-col justify-between group cursor-pointer hover:bg-slate-700 transition-all text-white"
+                    className="bg-[#1C1C1E] p-6 rounded-[32px] shadow-card border border-slate-700 flex flex-col justify-between group cursor-pointer hover:bg-[#2C2C2E] transition-all text-white ring-1 ring-black/10"
                 >
                     <div className="flex items-start justify-between">
                         <div>
@@ -467,7 +467,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
                 {/* 3. Category List (Existing) */}
-                <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 shadow-sm border border-slate-100 dark:border-slate-700 min-h-[500px]">
+                <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl rounded-[32px] p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 min-h-[500px]">
                     <div className="flex justify-between items-center mb-10">
                         <div>
                             <h2 className="text-xl font-black text-slate-800 dark:text-slate-100">공종별 물량 한도 현황</h2>
@@ -480,7 +480,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                             <div key={idx} className="group">
                                 <div className="flex justify-between items-end mb-2">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-1.5 h-6 bg-emerald-500 rounded-full"></div>
+                                        <div className="w-1.5 h-6 bg-[#34C759] rounded-full"></div>
                                         <h3 className="font-bold text-lg text-slate-700 dark:text-slate-200">
                                             {cat.name} <span className="text-sm font-normal text-slate-400 dark:text-slate-500 ml-1">({getEnglishCategoryName(cat.name)})</span>
                                         </h3>
@@ -492,8 +492,8 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                         </div>
                                     </div>
                                 </div>
-                                <div className="relative h-6 bg-slate-100 dark:bg-slate-700 rounded-md overflow-hidden">
-                                    <div className={`h-full ${cat.rate > 100 ? 'bg-red-500' : 'bg-emerald-500'} opacity-80 rounded-r-md transition-all duration-1000`} style={{ width: `${Math.min(cat.rate, 100)}%` }}></div>
+                                <div className="relative h-6 bg-[#E5E5EA] dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div className={`h-full ${cat.rate > 100 ? 'bg-[#FF3B30]' : 'bg-[#34C759]'} opacity-90 rounded-r-lg transition-all duration-1000`} style={{ width: `${Math.min(cat.rate, 100)}%` }}></div>
                                 </div>
                                 <div className="flex justify-between items-center mt-2 text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
                                     <span>{cat.used.toLocaleString()} <span className="font-normal text-slate-400 dark:text-slate-500">/ {cat.contract.toLocaleString()}</span></span>
@@ -505,7 +505,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                 </div>
 
                 {/* 4. Supplier Delivery Status (Existing) */}
-                <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-8 shadow-sm border border-slate-100 dark:border-slate-700 min-h-[500px] flex flex-col">
+                <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl rounded-[32px] p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 min-h-[500px] flex flex-col">
                     <div className="flex justify-between items-center mb-6">
                         <div>
                             <h2 className="text-xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
@@ -519,13 +519,16 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                     <div className="flex-1 overflow-hidden flex flex-col">
                         <div className="overflow-y-auto custom-scrollbar flex-1 pr-2">
                             {supplierStats.length === 0 ? (
-                                <div className="h-full flex flex-col items-center justify-center text-slate-400">
-                                    <Truck size={48} className="mb-3 opacity-20" />
-                                    <p className="text-sm">입고/발주 내역이 있는 거래처가 없습니다.</p>
+                                <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 py-12">
+                                    <div className="bg-slate-50 dark:bg-slate-700/50 p-6 rounded-full mb-3">
+                                        <Truck size={40} className="text-slate-300 dark:text-slate-500" strokeWidth={1.5} />
+                                    </div>
+                                    <p className="text-sm font-bold text-slate-600 dark:text-slate-400">데이터가 없습니다</p>
+                                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">입고/발주 내역이 있는 거래처가 없습니다.</p>
                                 </div>
                             ) : (
                                 <table className="w-full text-left border-collapse">
-                                    <thead className="bg-slate-50 dark:bg-slate-700 sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    <thead className="bg-[#F5F5F7]/80 dark:bg-slate-700/50 backdrop-blur-md sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                         <tr>
                                             <th className="p-3 rounded-l-lg">거래처명</th>
                                             <th className="p-3 text-center">총 발주 (Total)</th>
@@ -538,8 +541,8 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                             <tr key={supplier.id} className="group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                                                 <td className="p-3 font-bold text-slate-700 dark:text-slate-200">{supplier.name}</td>
                                                 <td className="p-3 text-center"><span className="font-black text-slate-900 dark:text-slate-100 text-base">{supplier.total.toLocaleString()}</span></td>
-                                                <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-md border text-xs font-bold ${supplier.received > 0 ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-300 border-slate-100'}`}>{supplier.received.toLocaleString()}</span></td>
-                                                <td className="p-3 text-center">{supplier.pending > 0 ? (<span className="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100 flex items-center justify-center gap-1 mx-auto w-fit">{supplier.pending.toLocaleString()} <ChevronRight size={10} /></span>) : (<span className="text-slate-300 text-xs">-</span>)}</td>
+                                                <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full border text-xs font-bold ${supplier.received > 0 ? 'bg-[#34C759]/10 text-[#34C759] border-[#34C759]/20' : 'bg-slate-50 text-slate-300 border-slate-100'}`}>{supplier.received.toLocaleString()}</span></td>
+                                                <td className="p-3 text-center">{supplier.pending > 0 ? (<span className="font-bold text-[#007AFF] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 flex items-center justify-center gap-1 mx-auto w-fit">{supplier.pending.toLocaleString()} <ChevronRight size={10} /></span>) : (<span className="text-slate-300 text-xs">-</span>)}</td>
                                             </tr>
                                         ))}
                                     </tbody>

@@ -29,10 +29,6 @@ const getCategoryStyle = (category: MaterialCategory) => {
     case MaterialCategory.FITTING: return 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300';
     case MaterialCategory.VALVE: return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
     case MaterialCategory.FLANGE: return 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300';
-    case MaterialCategory.SUPPORT: return 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300';
-    case MaterialCategory.INSULATION: return 'bg-pink-100 text-pink-700 dark:bg-pink-900/50 dark:text-pink-300';
-    case MaterialCategory.EQUIPMENT: return 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
-    case MaterialCategory.CONSUMABLE: return 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300';
     default: return 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300';
   }
 };
@@ -53,7 +49,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
 
   // Recent transactions for this material (last 5)
   const recentTransactions = transactions
-    .filter(t => t.materialId === material.id)
+    .filter(t => t.items && t.items.some(item => item.materialId === material.id))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 5);
 
@@ -156,7 +152,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
             </div>
             <div className="p-2 bg-white dark:bg-slate-800 rounded-lg">
               <div className="text-[10px] text-slate-400 uppercase">계약</div>
-              <div className="text-sm font-bold text-slate-600 dark:text-slate-300">{material.contractQuantity || '-'}</div>
+              <div className="text-sm font-bold text-slate-600 dark:text-slate-300">{material.maxStockLevel || '-'}</div>
             </div>
           </div>
         </div>
@@ -258,7 +254,8 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-bold text-slate-700 dark:text-slate-200">
-                      {tx.type === TransactionType.OUTBOUND ? '-' : '+'}{tx.quantity}
+                      {tx.type === TransactionType.OUTBOUND ? '-' : '+'}
+                      {tx.items.find(i => i.materialId === material.id)?.quantity || 0}
                     </span>
                     <span className="text-slate-400 text-[10px]">
                       {new Date(tx.date).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' })}
