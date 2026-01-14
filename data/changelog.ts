@@ -1,5 +1,5 @@
 // 앱 버전 정보 및 업데이트 내역
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.4.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,22 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: '1.4.0',
+    date: '2026-01-14',
+    title: '데스크톱 UX 대폭 개선',
+    type: 'feature',
+    changes: [
+      'ESC 키로 모든 모달 닫기 (18개 모달)',
+      '전역 단축키 추가 (1-9 탭전환, N 새작업, / 검색, ? 도움말)',
+      '키보드로 리스트 탐색 (↑↓ 이동, Enter 상세, Space 선택, Ctrl+A 전체선택)',
+      'Split View: xl 화면에서 좌측 리스트 + 우측 상세 패널',
+      '열 표시/숨김 설정 (카테고리, 위치, 거래처)',
+      '열 너비 드래그 조절 (설정 자동 저장)',
+      '다중 열 정렬 (Shift+클릭으로 보조 정렬 추가)',
+      '우클릭 컨텍스트 메뉴 지원'
+    ]
+  },
   {
     version: '1.3.0',
     date: '2026-01-14',
