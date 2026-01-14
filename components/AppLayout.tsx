@@ -2,9 +2,54 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard, Package, ShoppingCart, History, Users,
-  Plus, Trash2, Cloud, BookOpen, ChevronUp, FileText, Sparkles, Key, X, Eye, EyeOff, Save, BarChart3, Rocket
+  Plus, Trash2, Cloud, BookOpen, ChevronUp, FileText, Sparkles, Key, X, Eye, EyeOff, Save, BarChart3, Rocket, Smartphone, Monitor
 } from 'lucide-react';
 import { Transaction, TransactionType } from '../types';
+
+// Mobile Redirect Modal Component
+const MobileRedirectModal = ({ isOpen, onClose, onRedirect }: { isOpen: boolean; onClose: () => void; onRedirect: () => void }) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl animate-scale-in overflow-hidden">
+        <div className="p-6 text-center">
+          <div className="w-16 h-16 bg-brand-100 dark:bg-brand-900/50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Smartphone className="text-brand-500" size={32} />
+          </div>
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-2">
+            모바일 버전 사용하기
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+            모바일 기기에서는 <span className="font-medium text-brand-500">간편 조회 모드</span>를 사용해보세요.
+            빠른 재고 확인과 QR 스캔이 가능합니다.
+          </p>
+
+          <div className="space-y-3">
+            <button
+              onClick={onRedirect}
+              className="w-full py-3 bg-brand-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-brand-600 transition-colors"
+            >
+              <Smartphone size={18} />
+              모바일 버전으로 이동
+            </button>
+            <button
+              onClick={onClose}
+              className="w-full py-3 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-medium flex items-center justify-center gap-2 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
+            >
+              <Monitor size={18} />
+              PC 버전 계속 사용
+            </button>
+          </div>
+
+          <p className="text-xs text-slate-400 mt-4">
+            이 선택은 기억됩니다. 언제든 /m으로 직접 접속 가능합니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -139,11 +184,32 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   transactions
 }) => {
   const pendingOrdersCount = transactions.filter(t => t.type === TransactionType.ORDER && (t.status === 'PENDING' || t.status === 'PARTIAL' || !t.status)).length;
-  
+
   // Scroll to Top Logic
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
+  const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+
+  // Mobile device detection and redirect prompt
+  useEffect(() => {
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
+    const hasSeenPrompt = localStorage.getItem('mobileRedirectChoice');
+
+    if (isMobile && !hasSeenPrompt) {
+      setIsMobileModalOpen(true);
+    }
+  }, []);
+
+  const handleMobileRedirect = () => {
+    localStorage.setItem('mobileRedirectChoice', 'mobile');
+    window.location.href = '/m';
+  };
+
+  const handleStayDesktop = () => {
+    localStorage.setItem('mobileRedirectChoice', 'desktop');
+    setIsMobileModalOpen(false);
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -170,6 +236,13 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 
   return (
     <div className="flex h-screen bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-200">
+      {/* Mobile Redirect Modal */}
+      <MobileRedirectModal
+        isOpen={isMobileModalOpen}
+        onClose={handleStayDesktop}
+        onRedirect={handleMobileRedirect}
+      />
+
       {/* Sidebar (Desktop) */}
       <aside className={`hidden md:flex bg-slate-900 text-slate-300 flex-shrink-0 transition-all duration-300 flex-col ${isSidebarOpen ? 'w-64' : 'w-20'} z-50`}>
         <div className="p-5 flex items-center justify-between">
