@@ -1,6 +1,21 @@
 import path from 'path';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+
+// 프로덕션 빌드 시 import map 제거 플러그인
+function removeImportMap(): Plugin {
+  return {
+    name: 'remove-import-map',
+    transformIndexHtml(html, ctx) {
+      // 프로덕션 빌드에서만 import map 제거
+      if (ctx.bundle) {
+        // import map 스크립트 태그 제거
+        html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/g, '');
+      }
+      return html;
+    }
+  };
+}
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, '.', '');
@@ -9,7 +24,7 @@ export default defineConfig(({ mode }) => {
         port: 3000,
         host: '0.0.0.0',
       },
-      plugins: [react()],
+      plugins: [react(), removeImportMap()],
       define: {
         'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
         'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
@@ -22,41 +37,13 @@ export default defineConfig(({ mode }) => {
       build: {
         rollupOptions: {
           output: {
-            manualChunks(id) {
-              if (id.includes('node_modules')) {
-                // React core
-                if (id.includes('/react-dom') || id.includes('/react/')) {
-                  return 'vendor-react';
-                }
-                // Supabase
-                if (id.includes('@supabase')) {
-                  return 'vendor-supabase';
-                }
-                // Firebase
-                if (id.includes('firebase')) {
-                  return 'vendor-firebase';
-                }
-                // Charts
-                if (id.includes('recharts') || id.includes('d3-')) {
-                  return 'vendor-charts';
-                }
-                // Excel
-                if (id.includes('exceljs')) {
-                  return 'vendor-excel';
-                }
-                // PDF
-                if (id.includes('pdf-lib')) {
-                  return 'vendor-pdf';
-                }
-                // UI icons
-                if (id.includes('lucide-react')) {
-                  return 'vendor-ui';
-                }
-                // Google AI
-                if (id.includes('@google/genai')) {
-                  return 'vendor-google';
-                }
-              }
+            // 객체 형태로 manualChunks 정의 (의존성 순서 보장)
+            manualChunks: {
+              // React는 메인 번들에 포함 (분리하지 않음)
+              'vendor-supabase': ['@supabase/supabase-js'],
+              'vendor-charts': ['recharts'],
+              'vendor-ui': ['lucide-react'],
+              'vendor-google': ['@google/genai'],
             }
           }
         },
