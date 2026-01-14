@@ -1,9 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
-import { Cloud, X, CheckCircle, AlertCircle, LogOut, QrCode, ScanLine, Copy, Eye, EyeOff, Settings, Database, Terminal } from 'lucide-react';
+import { Cloud, X, CheckCircle, AlertCircle, LogOut, QrCode, Copy, Eye, EyeOff, Settings, Database, Terminal } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import { initSupabase } from '../services/supabase';
-import QRScanner from './QRScanner';
 
 interface CloudConnectModalProps {
   isOpen: boolean;
@@ -104,8 +103,6 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
   const [apiKey, setApiKey] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
-  const [mode, setMode] = useState<'scan' | 'manual'>('scan'); // Default to scan for easier mobile login
-  const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showSql, setShowSql] = useState(false);
 
@@ -113,14 +110,10 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
     if (isOpen) {
         const savedUrl = localStorage.getItem('supabaseUrl');
         const savedKey = localStorage.getItem('supabaseKey');
-        
+
         if (savedUrl) setUrl(savedUrl);
         if (savedKey) setApiKey(savedKey);
-        
-        // If credentials exist but not connected (or just opened), default to manual view if on desktop, or scan if empty
-        if (!savedUrl && !savedKey) setMode('scan');
-        else setMode('manual');
-        
+
         setShowSql(false);
     }
   }, [isOpen]);
@@ -164,37 +157,6 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
               localStorage.removeItem('supabaseKey');
               onClose();
           }
-      }
-  };
-
-  const handleScanSuccess = (data: string) => {
-      setIsScannerOpen(false);
-      try {
-          // Format: JSON { "sUrl": "...", "sKey": "..." }
-          const parsed = JSON.parse(data);
-          if (parsed.sUrl && parsed.sKey) {
-              setUrl(parsed.sUrl);
-              setApiKey(parsed.sKey);
-              
-              // Auto connect logic
-              setIsConnecting(true);
-              setTimeout(() => {
-                  const success = initSupabase(parsed.sUrl, parsed.sKey);
-                  setIsConnecting(false);
-                  if (success) {
-                      onConnect({ url: parsed.sUrl, apiKey: parsed.sKey });
-                      onClose();
-                      alert("팀 데이터베이스에 연결되었습니다!");
-                  } else {
-                      setError("QR 코드 정보로 연결할 수 없습니다.");
-                      setMode('manual'); // Switch to manual to show the filled fields and error
-                  }
-              }, 800);
-          } else {
-              alert("유효하지 않은 초대 코드입니다.");
-          }
-      } catch (e) {
-          alert("QR 코드 형식이 올바르지 않습니다.");
       }
   };
 
@@ -283,106 +245,69 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
                     </div>
                 </div>
             ) : (
-                /* 2. Disconnected State: Tabbed Interface */
-                <div className="space-y-6">
-                    {/* Mode Tabs */}
-                    <div className="flex bg-slate-100 p-1 rounded-xl">
-                        <button 
-                            onClick={() => setMode('scan')}
-                            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold transition-all ${mode === 'scan' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                /* 2. Disconnected State: Manual Input */
+                <div className="space-y-4 animate-fade-in">
+                    <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs text-slate-600 mb-2">
+                        <p>Supabase 프로젝트의 URL과 API Key를 직접 입력하여 연결합니다.</p>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Project URL</label>
+                        <input
+                            type="text"
+                            value={url}
+                            onChange={(e) => setUrl(e.target.value)}
+                            className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white transition-colors text-sm"
+                            placeholder="https://your-project.supabase.co"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1.5">API Key (Password)</label>
+                        <div className="relative">
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                value={apiKey}
+                                onChange={(e) => setApiKey(e.target.value)}
+                                className="w-full pl-4 pr-10 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white font-mono text-sm transition-colors"
+                                placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                            >
+                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="pt-4">
+                        <button
+                            onClick={handleConnect}
+                            disabled={isConnecting}
+                            className="w-full flex items-center justify-center gap-2 py-3 bg-slate-800 text-white hover:bg-slate-900 rounded-xl font-bold transition-all shadow-md disabled:opacity-50 hover:scale-[1.02] active:scale-95"
                         >
-                            <ScanLine size={18} /> QR 스캔 로그인
-                        </button>
-                        <button 
-                            onClick={() => setMode('manual')}
-                            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold transition-all ${mode === 'manual' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                        >
-                            <Settings size={18} /> 관리자 설정
+                            {isConnecting ? '연결 중...' : '연결 확인 및 저장'}
                         </button>
                     </div>
 
-                    {mode === 'scan' ? (
-                        <div className="flex flex-col items-center justify-center py-8 animate-fade-in">
-                            <div className="bg-blue-50 p-6 rounded-full mb-6">
-                                <QrCode size={64} className="text-blue-500" />
-                            </div>
-                            <h3 className="text-xl font-bold text-slate-800 mb-2">팀 초대 코드가 있나요?</h3>
-                            <p className="text-slate-500 text-center max-w-xs mb-8 text-sm leading-relaxed">
-                                관리자의 화면에 있는 QR 코드를 스캔하면<br/>
-                                복잡한 입력 없이 즉시 로그인됩니다.
-                            </p>
-                            <button 
-                                onClick={() => setIsScannerOpen(true)}
-                                className="w-full max-w-sm bg-blue-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-blue-600/30 hover:bg-blue-700 transition-all flex items-center justify-center gap-3 active:scale-95"
-                            >
-                                <ScanLine size={24} /> 카메라 켜기
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="space-y-4 animate-fade-in">
-                            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs text-slate-600 mb-2">
-                                <p>Supabase 프로젝트의 URL과 API Key를 직접 입력하여 연결합니다.</p>
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Project URL</label>
-                                <input 
-                                    type="text" 
-                                    value={url}
-                                    onChange={(e) => setUrl(e.target.value)}
-                                    className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white transition-colors text-sm"
-                                    placeholder="https://your-project.supabase.co"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1.5">API Key (Password)</label>
-                                <div className="relative">
-                                    <input 
-                                        type={showPassword ? "text" : "password"}
-                                        value={apiKey}
-                                        onChange={(e) => setApiKey(e.target.value)}
-                                        className="w-full pl-4 pr-10 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white font-mono text-sm transition-colors"
-                                        placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                                    />
-                                    <button 
-                                        type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
-                                    >
-                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                    </button>
-                                </div>
-                            </div>
-                            
-                            <div className="pt-4">
-                                <button 
-                                    onClick={handleConnect}
-                                    disabled={isConnecting}
-                                    className="w-full flex items-center justify-center gap-2 py-3 bg-slate-800 text-white hover:bg-slate-900 rounded-xl font-bold transition-all shadow-md disabled:opacity-50 hover:scale-[1.02] active:scale-95"
-                                >
-                                    {isConnecting ? '연결 중...' : '연결 확인 및 저장'}
+                    <div className="border-t border-slate-100 pt-4 mt-4">
+                        <button
+                            onClick={() => setShowSql(!showSql)}
+                            className="flex items-center gap-2 text-xs text-slate-400 hover:text-slate-600 w-full justify-center"
+                        >
+                            <Terminal size={14} /> DB 초기 설정 스크립트 보기
+                        </button>
+                        {showSql && (
+                            <div className="mt-3 bg-slate-800 text-slate-300 p-4 rounded-xl text-xs font-mono relative group">
+                                <button onClick={copySqlToClipboard} className="absolute top-2 right-2 bg-white/10 hover:bg-white/20 text-white p-1.5 rounded transition-colors" title="복사">
+                                    <Copy size={14} />
                                 </button>
+                                <pre className="whitespace-pre-wrap overflow-x-auto max-h-60 custom-scrollbar-dark leading-relaxed">
+                                    {SETUP_SQL}
+                                </pre>
                             </div>
-
-                            <div className="border-t border-slate-100 pt-4 mt-4">
-                                <button 
-                                    onClick={() => setShowSql(!showSql)}
-                                    className="flex items-center gap-2 text-xs text-slate-400 hover:text-slate-600 w-full justify-center"
-                                >
-                                    <Terminal size={14} /> DB 초기 설정 스크립트 보기
-                                </button>
-                                {showSql && (
-                                    <div className="mt-3 bg-slate-800 text-slate-300 p-4 rounded-xl text-xs font-mono relative group">
-                                        <button onClick={copySqlToClipboard} className="absolute top-2 right-2 bg-white/10 hover:bg-white/20 text-white p-1.5 rounded transition-colors" title="복사">
-                                            <Copy size={14} />
-                                        </button>
-                                        <pre className="whitespace-pre-wrap overflow-x-auto max-h-60 custom-scrollbar-dark leading-relaxed">
-                                            {SETUP_SQL}
-                                        </pre>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
             )}
 
@@ -406,12 +331,6 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
             </div>
         )}
       </div>
-      
-      <QRScanner 
-        isOpen={isScannerOpen} 
-        onClose={() => setIsScannerOpen(false)} 
-        onScan={handleScanSuccess} 
-      />
     </div>
   );
 };

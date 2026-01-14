@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Material, TransactionType, TransactionItem, Supplier, Transaction } from '../types';
-import { X, Plus, Minus, Trash2, Save, Search, ChevronDown, HardHat, MapPin, ScanLine, Users, AlertCircle, Camera, Image as ImageIcon, Loader2, Calendar, FileText, ArrowDownAZ } from 'lucide-react';
-import QRScanner from './QRScanner';
+import { X, Plus, Minus, Trash2, Save, Search, ChevronDown, HardHat, MapPin, Users, AlertCircle, Camera, Image as ImageIcon, Loader2, Calendar, FileText, ArrowDownAZ } from 'lucide-react';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -45,8 +44,6 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
 
   const [searchTerm, setSearchTerm] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  const [isScannerOpen, setIsScannerOpen] = useState(false);
 
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
@@ -144,7 +141,6 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
       setQuantity('1');
       setBatchItemQty('');
       setIsDropdownOpen(false);
-      setIsScannerOpen(false);
       setErrorMessage(null);
       setShowPhotoWarning(false);
       setIsUploading(false);
@@ -427,29 +423,6 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
     setIsDropdownOpen(false);
   };
 
-  const handleScanSuccess = (data: string) => {
-    setIsScannerOpen(false);
-    let foundId = data;
-    let foundQty = '';
-    try {
-        const parsed = JSON.parse(data);
-        if (parsed.id) {
-            foundId = parsed.id;
-            if (parsed.qty || parsed.quantity) foundQty = String(parsed.qty || parsed.quantity);
-        }
-    } catch (e) {}
-    
-    const material = materials.find(m => m.id === foundId);
-    if (material) {
-        handleSelectMaterial(material);
-        if (foundQty && parseInt(foundQty) > 0) setQuantity(foundQty);
-        else setQuantity('1');
-        setTimeout(() => quantityInputRef.current?.focus(), 100);
-    } else {
-        alert(`자재를 찾을 수 없습니다.\n스캔된 코드: ${data}`);
-    }
-  };
-
   const getDayOfWeek = (dateStr: string) => {
       if (!dateStr) return '';
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -639,8 +612,8 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
               <div className="flex-1 relative">
                 <label className="block text-sm font-medium text-slate-700 mb-1">품목 검색</label>
                 {isDropdownOpen && (<div className="fixed inset-0 z-10" onClick={() => setIsDropdownOpen(false)} />)}
-                <div className="relative z-20 flex gap-2">
-                    <div className="relative flex-1">
+                <div className="relative z-20">
+                    <div className="relative">
                         <input type="text" placeholder="품목명 또는 규격 검색..." value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setSelectedMaterialId(''); setIsDropdownOpen(true); }} onFocus={() => setIsDropdownOpen(true)} className={`w-full border rounded-lg pl-10 pr-10 py-2 focus:ring-2 focus:ring-brand-500 outline-none transition-all ${selectedMaterialId ? 'border-brand-500 bg-brand-50 text-brand-700 font-medium' : 'border-slate-300'}`}/>
                         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={18} />
                         <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
@@ -648,7 +621,6 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                             <ChevronDown className="text-slate-400" size={16} />
                         </div>
                     </div>
-                    <button onClick={() => setIsScannerOpen(true)} className="px-3 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-900 transition-colors shadow-sm" title="QR 스캔"><ScanLine size={20} /></button>
                 </div>
                 {isDropdownOpen && (
                   <div className="absolute z-30 w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl max-h-60 overflow-y-auto custom-scrollbar">
@@ -822,7 +794,6 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
           <button onClick={handleSaveClick} disabled={items.length === 0 || (type === TransactionType.TRANSFER && !targetLocation) || isUploading} className="bg-brand-600 text-white px-5 py-2.5 rounded-lg hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium shadow-md flex items-center gap-2 transition-colors">{isUploading ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}{isUploading ? '업로드 중...' : (editModeData ? '수정 완료' : (type === TransactionType.TRANSFER ? '이동 처리' : '저장 (Ctrl+Enter)'))}</button>
         </div>
       </div>
-      <QRScanner isOpen={isScannerOpen} onClose={() => setIsScannerOpen(false)} onScan={handleScanSuccess} />
     </div>
   );
 };
