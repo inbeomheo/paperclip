@@ -1,5 +1,5 @@
 // 앱 버전 정보 및 업데이트 내역
-export const APP_VERSION = '1.4.0';
+export const APP_VERSION = '1.4.1';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,17 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: '1.4.1',
+    date: '2026-01-15',
+    title: '입출고 이력 페이지네이션 및 입력 UX 개선',
+    type: 'fix',
+    changes: [
+      '입출고 이력 페이지네이션 UI 추가 (10/20/50/100개씩 보기)',
+      '숫자 입력 필드 마우스 휠 스크롤 방지 (의도치 않은 수량 변경 방지)',
+      '페이지네이션 위치 버그 수정 (테이블 하단에 올바르게 표시)'
+    ]
+  },
   {
     version: '1.4.0',
     date: '2026-01-14',
