@@ -25,11 +25,13 @@ export default defineConfig({
       },
     },
   ],
-  // webServer 설정 - 수동으로 서버 실행 필요
-  // webServer: {
-  //   command: 'npm run dev',
-  //   url: 'http://localhost:5173',
-  //   reuseExistingServer: !process.env.CI,
-  //   timeout: 120 * 1000,
-  // },
+  // CI 환경에서는 preview 서버 자동 실행
+  webServer: process.env.CI
+    ? {
+        command: 'npm run preview',
+        url: 'http://localhost:4173',
+        reuseExistingServer: false,
+        timeout: 120 * 1000,
+      }
+    : undefined,
 });
