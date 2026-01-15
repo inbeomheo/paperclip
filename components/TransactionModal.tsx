@@ -669,13 +669,14 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                     </div>
                     <div className="flex items-center">
                         <button onClick={decrementQuantity} className="p-2.5 bg-slate-100 border border-slate-300 rounded-l-lg hover:bg-slate-200 active:bg-slate-300 transition-colors text-slate-700"><Minus size={16} /></button>
-                        <input 
-                            ref={quantityInputRef} 
-                            type="number" 
-                            min="1" 
-                            value={quantity} 
-                            onChange={(e) => setQuantity(e.target.value)} 
+                        <input
+                            ref={quantityInputRef}
+                            type="number"
+                            min="1"
+                            value={quantity}
+                            onChange={(e) => setQuantity(e.target.value)}
                             onKeyDown={(e) => { if(e.key === '-' || e.key === 'e') e.preventDefault(); }}
+                            onWheel={(e) => e.currentTarget.blur()}
                             className={`w-full border-y border-slate-300 py-2 text-center outline-none transition-all font-bold h-[42px] ${isMainExceeded ? 'border-red-500 bg-red-50 text-red-700 animate-shake z-10' : ''}`}
                         />
                         <button onClick={incrementQuantity} className="p-2.5 bg-slate-100 border border-slate-300 rounded-r-lg hover:bg-slate-200 active:bg-slate-300 transition-colors text-slate-700"><Plus size={16} /></button>
@@ -700,13 +701,14 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                           >
                               <ArrowDownAZ size={12} /> 정렬
                           </button>
-                          <input 
-                            type="number" 
-                            min="1" 
-                            placeholder="일괄 수량" 
+                          <input
+                            type="number"
+                            min="1"
+                            placeholder="일괄 수량"
                             value={batchItemQty}
                             onChange={(e) => setBatchItemQty(e.target.value)}
                             onKeyDown={(e) => { if(e.key === '-' || e.key === 'e') e.preventDefault(); }}
+                            onWheel={(e) => e.currentTarget.blur()}
                             className="flex-1 md:w-20 px-2 py-1 text-xs border border-slate-200 rounded focus:border-brand-500 outline-none"
                           />
                           <button onClick={handleBatchItemQuantityUpdate} className="text-xs bg-white border border-slate-200 px-3 py-1 rounded hover:bg-slate-50 text-slate-600 whitespace-nowrap shadow-sm">적용</button>
@@ -756,7 +758,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                             {type === TransactionType.TRANSFER && item.fromLocation && (<div className="text-xs text-slate-400 flex items-center gap-1 mt-1"><MapPin size={10}/> from: {item.fromLocation}</div>)}
                         </div>
                         <div className="flex items-center gap-3 justify-end">
-                          <div className={`flex items-center rounded-md overflow-hidden border ${isItemExceeded ? 'border-red-300 ring-1 ring-red-300' : 'border-slate-300'}`}><button onClick={() => handleUpdateItemQuantity(idx, item.quantity - 1)} className="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 border-r border-slate-200 text-slate-600"><Minus size={12} /></button><input type="number" min="1" value={item.quantity} onChange={(e) => handleUpdateItemQuantity(idx, parseInt(e.target.value) || 0)} className={`w-12 py-1 text-center text-sm font-bold outline-none bg-white ${isItemExceeded ? 'text-red-700' : 'text-slate-700'}`} onClick={(e) => (e.target as HTMLInputElement).select()}/><button onClick={() => handleUpdateItemQuantity(idx, item.quantity + 1)} className="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 border-l border-slate-200 text-slate-600"><Plus size={12} /></button></div>
+                          <div className={`flex items-center rounded-md overflow-hidden border ${isItemExceeded ? 'border-red-300 ring-1 ring-red-300' : 'border-slate-300'}`}><button onClick={() => handleUpdateItemQuantity(idx, item.quantity - 1)} className="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 border-r border-slate-200 text-slate-600"><Minus size={12} /></button><input type="number" min="1" value={item.quantity} onChange={(e) => handleUpdateItemQuantity(idx, parseInt(e.target.value) || 0)} onWheel={(e) => e.currentTarget.blur()} className={`w-12 py-1 text-center text-sm font-bold outline-none bg-white ${isItemExceeded ? 'text-red-700' : 'text-slate-700'}`} onClick={(e) => (e.target as HTMLInputElement).select()}/><button onClick={() => handleUpdateItemQuantity(idx, item.quantity + 1)} className="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 border-l border-slate-200 text-slate-600"><Plus size={12} /></button></div>
                           <div className="text-xs text-slate-500 min-w-[2rem] text-center">{material?.unit}</div>
                           <button onClick={() => handleRemoveItem(idx)} className="text-slate-400 hover:text-red-500 p-2 hover:bg-red-50 rounded-md transition-colors"><Trash2 size={18} /></button>
                         </div>

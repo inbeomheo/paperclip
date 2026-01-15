@@ -655,6 +655,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                 }));
                                             }}
                                             onClick={(e) => e.stopPropagation()}
+                                            onWheel={(e) => e.currentTarget.blur()}
                                             className="w-16 text-right px-1 py-0.5 border border-blue-300 dark:border-blue-600 rounded text-xs font-mono bg-white dark:bg-slate-700 dark:text-slate-100"
                                         />
                                     ) : (
@@ -783,6 +784,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                                     }));
                                                                 }}
                                                                 onClick={(e) => e.stopPropagation()}
+                                                                onWheel={(e) => e.currentTarget.blur()}
                                                                 className="w-20 text-right px-2 py-0.5 border border-blue-300 dark:border-blue-600 rounded text-xs font-mono bg-white dark:bg-slate-700 dark:text-slate-100"
                                                             />
                                                         ) : (

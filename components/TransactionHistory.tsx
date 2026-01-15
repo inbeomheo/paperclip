@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Transaction, Material, TransactionType, Supplier } from '../types';
-import { ArrowDownLeft, ArrowUpRight, ShoppingCart, History, HardHat, ArrowRightLeft, MapPin, Search, Printer, CheckCircle2, XCircle, Clock, Camera, Users, X, CalendarDays, ChevronDown, ChevronUp, Edit2, ChevronLeft, ChevronRight, Loader2, Trash2, CheckSquare, Square, Filter, Calendar, RotateCcw, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, ListFilter, Image as ImageIcon, ImagePlus, RefreshCw, FileText, ExternalLink, Download, ZoomIn, ZoomOut, Move, Save, PenTool, MoreHorizontal } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ShoppingCart, History, HardHat, ArrowRightLeft, MapPin, Search, Printer, CheckCircle2, XCircle, Clock, Camera, Users, X, CalendarDays, ChevronDown, ChevronUp, Edit2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Loader2, Trash2, CheckSquare, Square, Filter, Calendar, RotateCcw, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, ListFilter, Image as ImageIcon, ImagePlus, RefreshCw, FileText, ExternalLink, Download, ZoomIn, ZoomOut, Move, Save, PenTool, MoreHorizontal } from 'lucide-react';
 import TransactionReceiptModal from './TransactionReceiptModal';
 import CalendarView from './CalendarView';
 import ConfirmationModal from './ConfirmationModal';
@@ -726,6 +726,65 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                         </tbody>
                     </table>
                 </div>
+                {/* Desktop Pagination - inside table container */}
+                {filteredTransactions.length > 0 && (
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-slate-200 dark:border-slate-700 mt-auto">
+                        <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                            <span>페이지당</span>
+                            <select
+                                value={itemsPerPage}
+                                onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                                className="border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 bg-white dark:bg-slate-700 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 outline-none"
+                            >
+                                <option value={10}>10</option>
+                                <option value={20}>20</option>
+                                <option value={50}>50</option>
+                                <option value={100}>100</option>
+                            </select>
+                            <span>개</span>
+                            <span className="text-slate-400 dark:text-slate-500 ml-2">
+                                (총 {filteredTransactions.length}건)
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                            <button
+                                onClick={() => setCurrentPage(1)}
+                                disabled={currentPage === 1}
+                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                title="첫 페이지"
+                            >
+                                <ChevronsLeft size={18} />
+                            </button>
+                            <button
+                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                disabled={currentPage === 1}
+                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                title="이전 페이지"
+                            >
+                                <ChevronLeft size={18} />
+                            </button>
+                            <span className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+                                {currentPage} / {totalPages}
+                            </span>
+                            <button
+                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                disabled={currentPage === totalPages}
+                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                title="다음 페이지"
+                            >
+                                <ChevronRight size={18} />
+                            </button>
+                            <button
+                                onClick={() => setCurrentPage(totalPages)}
+                                disabled={currentPage === totalPages}
+                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                title="마지막 페이지"
+                            >
+                                <ChevronsRight size={18} />
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* --- Mobile List View --- */}
@@ -763,6 +822,66 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                     );
                 })}
             </div>
+
+            {/* Mobile Pagination Controls - only visible on mobile */}
+            {filteredTransactions.length > 0 && (
+                <div className="md:hidden flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-300 dark:border-slate-700">
+                    <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                        <span>페이지당</span>
+                        <select
+                            value={itemsPerPage}
+                            onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                            className="border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 bg-white dark:bg-slate-700 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 outline-none"
+                        >
+                            <option value={10}>10</option>
+                            <option value={20}>20</option>
+                            <option value={50}>50</option>
+                            <option value={100}>100</option>
+                        </select>
+                        <span>개</span>
+                        <span className="text-slate-400 dark:text-slate-500 ml-2">
+                            (총 {filteredTransactions.length}건)
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                        <button
+                            onClick={() => setCurrentPage(1)}
+                            disabled={currentPage === 1}
+                            className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            title="첫 페이지"
+                        >
+                            <ChevronsLeft size={18} />
+                        </button>
+                        <button
+                            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                            disabled={currentPage === 1}
+                            className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            title="이전 페이지"
+                        >
+                            <ChevronLeft size={18} />
+                        </button>
+                        <span className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+                            {currentPage} / {totalPages}
+                        </span>
+                        <button
+                            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                            disabled={currentPage === totalPages}
+                            className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            title="다음 페이지"
+                        >
+                            <ChevronRight size={18} />
+                        </button>
+                        <button
+                            onClick={() => setCurrentPage(totalPages)}
+                            disabled={currentPage === totalPages}
+                            className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            title="마지막 페이지"
+                        >
+                            <ChevronsRight size={18} />
+                        </button>
+                    </div>
+                </div>
+            )}
 
             <input type="file" ref={fileInputRef} className="hidden" multiple accept="image/*,application/pdf" onChange={handleFileUpload} />
 
@@ -927,72 +1046,6 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
 
             {selectedReceiptTransaction && <TransactionReceiptModal isOpen={!!selectedReceiptTransaction} onClose={() => setSelectedReceiptTransaction(null)} transaction={selectedReceiptTransaction} materials={materials} suppliers={suppliers} onDelete={(id) => onDeleteTransaction && onDeleteTransaction(id)} />}
             <ConfirmationModal isOpen={deleteModal.isOpen} onClose={() => setDeleteModal({ ...deleteModal, isOpen: false })} onConfirm={performDelete} title="기록 삭제" message={deleteModal.customMessage || (deleteModal.type === 'bulk' ? `선택된 ${selectedTxIds.size}개의 기록을 삭제하시겠습니까?` : '정말 이 기록을 삭제하시겠습니까?')} confirmText="삭제하기" cancelText="취소" />
-
-            {/* Pagination Controls */}
-            {filteredTransactions.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-300 dark:border-slate-700">
-                    <div className="text-sm text-slate-500 dark:text-slate-400">
-                        총 <span className="font-bold text-slate-700 dark:text-slate-200">{filteredTransactions.length}</span>건 중{' '}
-                        <span className="font-bold text-slate-700 dark:text-slate-200">{(currentPage - 1) * itemsPerPage + 1}</span>-
-                        <span className="font-bold text-slate-700 dark:text-slate-200">{Math.min(currentPage * itemsPerPage, filteredTransactions.length)}</span>건
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        {/* Items per page selector */}
-                        <select
-                            value={itemsPerPage}
-                            onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                            className="text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 bg-white dark:bg-slate-700 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 outline-none"
-                        >
-                            <option value={10}>10개씩</option>
-                            <option value={20}>20개씩</option>
-                            <option value={50}>50개씩</option>
-                            <option value={100}>100개씩</option>
-                        </select>
-
-                        {/* Page navigation */}
-                        <div className="flex items-center gap-1">
-                            <button
-                                onClick={() => setCurrentPage(1)}
-                                disabled={currentPage === 1}
-                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                title="처음으로"
-                            >
-                                <ChevronLeft size={16} className="inline" /><ChevronLeft size={16} className="inline -ml-2" />
-                            </button>
-                            <button
-                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                                disabled={currentPage === 1}
-                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                title="이전"
-                            >
-                                <ChevronLeft size={16} />
-                            </button>
-
-                            <span className="px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
-                                {currentPage} / {totalPages}
-                            </span>
-
-                            <button
-                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                                disabled={currentPage === totalPages}
-                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                title="다음"
-                            >
-                                <ChevronRight size={16} />
-                            </button>
-                            <button
-                                onClick={() => setCurrentPage(totalPages)}
-                                disabled={currentPage === totalPages}
-                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                title="마지막으로"
-                            >
-                                <ChevronRight size={16} className="inline" /><ChevronRight size={16} className="inline -ml-2" />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 };

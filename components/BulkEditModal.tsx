@@ -255,6 +255,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                             min="0"
                             value={quantity}
                             onChange={(e) => handleQuantityChange(e.target.value)}
+                            onWheel={(e) => e.currentTarget.blur()}
                             className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none transition-colors font-bold ${enableQuantity ? 'border-red-300 focus:ring-2 focus:ring-red-500 text-red-600' : 'border-slate-300 bg-slate-100'}`}
                             placeholder="0"
                         />
@@ -281,6 +282,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                             min="0"
                             value={minStock}
                             onChange={(e) => handleMinStockChange(e.target.value)}
+                            onWheel={(e) => e.currentTarget.blur()}
                             className={`w-full px-3 py-2 border rounded-lg outline-none font-bold transition-colors ${enableMinStock ? 'border-blue-300 focus:ring-2 focus:ring-blue-500 text-red-600' : 'border-slate-300 bg-slate-100 text-slate-400'}`}
                         />
                     </div>
@@ -297,6 +299,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                             min="0"
                             value={maxStock}
                             onChange={(e) => handleMaxStockChange(e.target.value)}
+                            onWheel={(e) => e.currentTarget.blur()}
                             className={`w-full px-3 py-2 border rounded-lg outline-none font-bold transition-colors ${enableMaxStock ? 'border-blue-300 focus:ring-2 focus:ring-blue-500 text-green-600' : 'border-slate-300 bg-slate-100 text-slate-400'}`}
                         />
                     </div>

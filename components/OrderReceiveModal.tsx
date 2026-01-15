@@ -271,13 +271,14 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
                       <div className="flex items-center gap-2 w-full">
                           <div className="relative flex-1">
                               <Hash size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/>
-                              <input 
-                                type="number" 
-                                min="0" 
-                                placeholder="일괄 수량 입력" 
+                              <input
+                                type="number"
+                                min="0"
+                                placeholder="일괄 수량 입력"
                                 value={batchQty}
                                 onChange={(e) => setBatchQty(e.target.value)}
                                 onKeyDown={(e) => { if(e.key === '-' || e.key === 'e') e.preventDefault(); }}
+                                onWheel={(e) => e.currentTarget.blur()}
                                 className="w-full pl-8 pr-2 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-500"
                               />
                           </div>
@@ -362,13 +363,14 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
                             <td className="p-3 text-center"><span className={`font-bold ${remaining > 0 ? 'text-orange-500' : 'text-slate-400'}`}>{remaining}</span></td>
                             <td className="p-3 bg-blue-50/20">
                                 <div className="flex items-center justify-center">
-                                    <input 
-                                        type="number" 
-                                        min="0" 
-                                        value={receivedItem.quantity === 0 ? '' : receivedItem.quantity} 
-                                        placeholder="0" 
-                                        onChange={(e) => handleQuantityChange(originalIndex, e.target.value)} 
-                                        onKeyDown={(e) => { if(e.key === '-' || e.key === 'e') e.preventDefault(); }} 
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        value={receivedItem.quantity === 0 ? '' : receivedItem.quantity}
+                                        placeholder="0"
+                                        onChange={(e) => handleQuantityChange(originalIndex, e.target.value)}
+                                        onKeyDown={(e) => { if(e.key === '-' || e.key === 'e') e.preventDefault(); }}
+                                        onWheel={(e) => e.currentTarget.blur()}
                                         className={`w-24 text-center border rounded-lg py-2 px-2 outline-none focus:ring-2 transition-all font-bold ${isOverReceived ? 'border-red-300 bg-red-50 focus:ring-red-500 text-red-600' : willBeFullyReceived ? 'border-emerald-300 bg-emerald-50 focus:ring-emerald-500 text-emerald-700' : receivedItem.quantity > 0 ? 'border-orange-300 bg-orange-50 focus:ring-orange-500 text-orange-700' : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500'}`}
                                     />
                                 </div>

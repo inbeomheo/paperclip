@@ -857,11 +857,12 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                     </div>
                                                 </td>
                                                 <td className="p-2 align-top pt-3">
-                                                    <input 
-                                                        type="number" 
+                                                    <input
+                                                        type="number"
                                                         value={row.quantity}
                                                         min="0"
                                                         onChange={(e) => handleRowChange(idx, 'quantity', parseInt(e.target.value))}
+                                                        onWheel={(e) => e.currentTarget.blur()}
                                                         className={`w-full text-right border rounded px-2 py-1 text-xs outline-none focus:ring-1 ${
                                                             row.quantity < 0 || isNaN(row.quantity) ? 'border-red-300 bg-red-50' : 'border-slate-200 focus:border-blue-500'
                                                         }`}
@@ -890,20 +891,22 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                         {/* Min/Max Stock Inputs (Only for new materials or material mode) */}
                                                         {(row.isNewMaterial || importMode === 'material') && (
                                                             <div className="flex gap-2">
-                                                                <input 
-                                                                    type="number" 
+                                                                <input
+                                                                    type="number"
                                                                     placeholder="최소(Min)"
                                                                     title="최소 안전 재고"
                                                                     value={row.minStock || ''}
                                                                     onChange={(e) => handleRowChange(idx, 'minStock', parseInt(e.target.value))}
+                                                                    onWheel={(e) => e.currentTarget.blur()}
                                                                     className="w-full border border-slate-200 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 text-red-600"
                                                                 />
-                                                                <input 
-                                                                    type="number" 
+                                                                <input
+                                                                    type="number"
                                                                     placeholder="최대(Max)"
                                                                     title="목표 재고"
                                                                     value={row.maxStock || ''}
                                                                     onChange={(e) => handleRowChange(idx, 'maxStock', parseInt(e.target.value))}
+                                                                    onWheel={(e) => e.currentTarget.blur()}
                                                                     className="w-full border border-slate-200 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 text-green-600"
                                                                 />
                                                             </div>

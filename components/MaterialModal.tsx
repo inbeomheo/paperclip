@@ -176,6 +176,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                     min="0"
                     value={formData.minStockLevel}
                     onChange={e => setFormData({...formData, minStockLevel: Number(e.target.value)})}
+                    onWheel={(e) => e.currentTarget.blur()}
                     className="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none text-red-600 font-medium"
                   />
                </div>
@@ -186,6 +187,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                     min="0"
                     value={formData.maxStockLevel}
                     onChange={e => setFormData({...formData, maxStockLevel: Number(e.target.value)})}
+                    onWheel={(e) => e.currentTarget.blur()}
                     className="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none text-green-600 font-medium"
                   />
                </div>
@@ -201,6 +203,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                             min="0"
                             value={formData.quantity}
                             onChange={e => setFormData({...formData, quantity: Number(e.target.value)})}
+                            onWheel={(e) => e.currentTarget.blur()}
                             className="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none"
                         />
                     </div>

@@ -1342,7 +1342,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                 <td className="p-4 pr-8 text-right align-top border-r border-slate-100 dark:border-slate-700" onClick={(e) => isEditing && e.stopPropagation()}>
                                                     {isEditing ? (
                                                         <div className="flex gap-2 justify-end">
-                                                            <input type="number" value={editForm.quantity} onChange={(e) => handleEditChange('quantity', parseInt(e.target.value) || 0)} className="w-16 border border-slate-300 dark:border-slate-600 rounded px-1 py-1 text-right text-sm font-bold bg-white dark:bg-slate-700 dark:text-slate-100" />
+                                                            <input type="number" value={editForm.quantity} onChange={(e) => handleEditChange('quantity', parseInt(e.target.value) || 0)} onWheel={(e) => e.currentTarget.blur()} className="w-16 border border-slate-300 dark:border-slate-600 rounded px-1 py-1 text-right text-sm font-bold bg-white dark:bg-slate-700 dark:text-slate-100" />
                                                         </div>
                                                     ) : (
                                                         <SmartStatusBar current={item.quantity} max={maxStock} min={minStock} stats={stats} unit={item.unit} />
