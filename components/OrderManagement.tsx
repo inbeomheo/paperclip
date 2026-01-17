@@ -692,7 +692,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         {/* ... Table Header ... */}
-                        <thead className="bg-slate-50/80 dark:bg-slate-700 backdrop-blur sticky top-0 z-10 border-b-2 border-slate-300 dark:border-slate-600">
+                        <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
                             <tr>
                                 <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200 dark:border-slate-600">날짜 / 상태</th>
                                 <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-40 border-r border-slate-200 dark:border-slate-600">거래처</th>
