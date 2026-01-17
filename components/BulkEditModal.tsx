@@ -132,36 +132,36 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
 
   return (
     <div className="fixed inset-0 bg-black/50 z-[9999] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
         
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0 rounded-t-2xl">
+        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0 rounded-t-2xl">
           <div>
-              <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
                 일괄 수정
               </h2>
-              <p className="text-xs text-slate-500 mt-1">선택된 <span className="font-bold text-blue-600">{selectedCount}개</span> 항목의 정보를 한 번에 변경합니다.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">선택된 <span className="font-bold text-blue-600 dark:text-blue-400">{selectedCount}개</span> 항목의 정보를 한 번에 변경합니다.</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors">
-            <X size={20} className="text-slate-500" />
+          <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors">
+            <X size={20} className="text-slate-500 dark:text-slate-400" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-6">
-            
+        <div className="p-6 overflow-y-auto space-y-6 bg-white dark:bg-slate-800">
+
             {!hasChanges && (
-                <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 flex items-start gap-2 text-sm text-blue-800">
+                <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800 rounded-lg p-3 flex items-start gap-2 text-sm text-blue-800 dark:text-blue-300">
                     <AlertCircle size={16} className="mt-0.5 shrink-0"/>
                     <p>변경하려는 항목의 값을 입력하거나 체크박스를 선택하세요.</p>
                 </div>
             )}
 
             {/* Note Section */}
-            <div className={`p-4 rounded-xl border transition-all ${enableNote ? 'bg-white border-blue-500 shadow-sm ring-1 ring-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+            <div className={`p-4 rounded-xl border transition-all ${enableNote ? 'bg-white dark:bg-slate-800 border-blue-500 shadow-sm ring-1 ring-blue-200 dark:ring-blue-800' : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600'}`}>
                 <div className="flex items-center gap-3 mb-3 cursor-pointer select-none" onClick={() => setEnableNote(!enableNote)}>
-                    {enableNote ? <CheckSquare className="text-blue-600" size={20} /> : <Square className="text-slate-400" size={20} />}
-                    <span className={`font-bold ${enableNote ? 'text-slate-800' : 'text-slate-500'}`}>비고(메모) 일괄 변경</span>
+                    {enableNote ? <CheckSquare className="text-blue-600 dark:text-blue-400" size={20} /> : <Square className="text-slate-400" size={20} />}
+                    <span className={`font-bold ${enableNote ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>비고(메모) 일괄 변경</span>
                 </div>
                 <div className="pl-8 animate-fade-in">
                     <div className="relative">
@@ -169,7 +169,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                         <textarea
                             value={note}
                             onChange={(e) => handleNoteChange(e.target.value)}
-                            className={`w-full pl-9 pr-3 py-2 border rounded-lg outline-none transition-colors h-20 resize-none text-sm ${enableNote ? 'border-blue-300 focus:ring-2 focus:ring-blue-500' : 'border-slate-300 bg-slate-100'}`}
+                            className={`w-full pl-9 pr-3 py-2 border rounded-lg outline-none transition-colors h-20 resize-none text-sm ${enableNote ? 'border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-white' : 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-600 dark:text-slate-300'}`}
                             placeholder="새 비고 내용 입력 (비우면 삭제됨)"
                         />
                     </div>
@@ -177,10 +177,10 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
             </div>
 
             {/* Category Section */}
-            <div className={`p-4 rounded-xl border transition-all ${enableCategory ? 'bg-white border-blue-500 shadow-sm ring-1 ring-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+            <div className={`p-4 rounded-xl border transition-all ${enableCategory ? 'bg-white dark:bg-slate-800 border-blue-500 shadow-sm ring-1 ring-blue-200 dark:ring-blue-800' : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600'}`}>
                 <div className="flex items-center gap-3 mb-3 cursor-pointer select-none" onClick={() => setEnableCategory(!enableCategory)}>
-                    {enableCategory ? <CheckSquare className="text-blue-600" size={20} /> : <Square className="text-slate-400" size={20} />}
-                    <span className={`font-bold ${enableCategory ? 'text-slate-800' : 'text-slate-500'}`}>카테고리 변경</span>
+                    {enableCategory ? <CheckSquare className="text-blue-600 dark:text-blue-400" size={20} /> : <Square className="text-slate-400" size={20} />}
+                    <span className={`font-bold ${enableCategory ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>카테고리 변경</span>
                 </div>
                 <div className="pl-8 animate-fade-in">
                     <div className="relative">
@@ -188,7 +188,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                         <select
                             value={category}
                             onChange={(e) => handleCategoryChange(e.target.value as MaterialCategory)}
-                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none bg-white appearance-none transition-colors ${enableCategory ? 'border-blue-300 focus:ring-2 focus:ring-blue-500' : 'border-slate-300 bg-slate-100'}`}
+                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none appearance-none transition-colors ${enableCategory ? 'border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-white' : 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-600 dark:text-slate-300'}`}
                         >
                             {Object.values(MaterialCategory).map(cat => (
                                 <option key={cat} value={cat}>{cat}</option>
@@ -199,10 +199,10 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
             </div>
 
             {/* Location Section */}
-            <div className={`p-4 rounded-xl border transition-all ${enableLocation ? 'bg-white border-blue-500 shadow-sm ring-1 ring-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+            <div className={`p-4 rounded-xl border transition-all ${enableLocation ? 'bg-white dark:bg-slate-800 border-blue-500 shadow-sm ring-1 ring-blue-200 dark:ring-blue-800' : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600'}`}>
                 <div className="flex items-center gap-3 mb-3 cursor-pointer select-none" onClick={() => setEnableLocation(!enableLocation)}>
-                    {enableLocation ? <CheckSquare className="text-blue-600" size={20} /> : <Square className="text-slate-400" size={20} />}
-                    <span className={`font-bold ${enableLocation ? 'text-slate-800' : 'text-slate-500'}`}>보관 위치 변경</span>
+                    {enableLocation ? <CheckSquare className="text-blue-600 dark:text-blue-400" size={20} /> : <Square className="text-slate-400" size={20} />}
+                    <span className={`font-bold ${enableLocation ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>보관 위치 변경</span>
                 </div>
                 <div className="pl-8 animate-fade-in">
                     <div className="relative">
@@ -211,7 +211,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                             type="text"
                             value={location}
                             onChange={(e) => handleLocationChange(e.target.value)}
-                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none transition-colors ${enableLocation ? 'border-blue-300 focus:ring-2 focus:ring-blue-500' : 'border-slate-300 bg-slate-100'}`}
+                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none transition-colors ${enableLocation ? 'border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-white' : 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-600 dark:text-slate-300'}`}
                             placeholder="새 위치 입력 (예: 창고 A-1)"
                         />
                     </div>
@@ -219,10 +219,10 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
             </div>
 
             {/* Supplier Section */}
-            <div className={`p-4 rounded-xl border transition-all ${enableSupplier ? 'bg-white border-blue-500 shadow-sm ring-1 ring-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+            <div className={`p-4 rounded-xl border transition-all ${enableSupplier ? 'bg-white dark:bg-slate-800 border-blue-500 shadow-sm ring-1 ring-blue-200 dark:ring-blue-800' : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600'}`}>
                 <div className="flex items-center gap-3 mb-3 cursor-pointer select-none" onClick={() => setEnableSupplier(!enableSupplier)}>
-                    {enableSupplier ? <CheckSquare className="text-blue-600" size={20} /> : <Square className="text-slate-400" size={20} />}
-                    <span className={`font-bold ${enableSupplier ? 'text-slate-800' : 'text-slate-500'}`}>기본 거래처 변경</span>
+                    {enableSupplier ? <CheckSquare className="text-blue-600 dark:text-blue-400" size={20} /> : <Square className="text-slate-400" size={20} />}
+                    <span className={`font-bold ${enableSupplier ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>기본 거래처 변경</span>
                 </div>
                 <div className="pl-8 animate-fade-in">
                     <div className="relative">
@@ -230,7 +230,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                         <select
                             value={supplierId}
                             onChange={(e) => handleSupplierChange(e.target.value)}
-                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none bg-white appearance-none transition-colors ${enableSupplier ? 'border-blue-300 focus:ring-2 focus:ring-blue-500' : 'border-slate-300 bg-slate-100'}`}
+                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none appearance-none transition-colors ${enableSupplier ? 'border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-white' : 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-600 dark:text-slate-300'}`}
                         >
                             <option value="">(거래처 미지정)</option>
                             {suppliers.map(s => (
@@ -242,10 +242,10 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
             </div>
 
             {/* Quantity Section (New) */}
-            <div className={`p-4 rounded-xl border transition-all ${enableQuantity ? 'bg-white border-red-500 shadow-sm ring-1 ring-red-200' : 'bg-slate-50 border-slate-200'}`}>
+            <div className={`p-4 rounded-xl border transition-all ${enableQuantity ? 'bg-white dark:bg-slate-800 border-red-500 shadow-sm ring-1 ring-red-200 dark:ring-red-800' : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600'}`}>
                 <div className="flex items-center gap-3 mb-3 cursor-pointer select-none" onClick={() => setEnableQuantity(!enableQuantity)}>
-                    {enableQuantity ? <CheckSquare className="text-red-600" size={20} /> : <Square className="text-slate-400" size={20} />}
-                    <span className={`font-bold ${enableQuantity ? 'text-slate-800' : 'text-slate-500'}`}>현재 재고 수량 변경 (주의)</span>
+                    {enableQuantity ? <CheckSquare className="text-red-600 dark:text-red-400" size={20} /> : <Square className="text-slate-400" size={20} />}
+                    <span className={`font-bold ${enableQuantity ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>현재 재고 수량 변경 (주의)</span>
                 </div>
                 <div className="pl-8 animate-fade-in">
                     <div className="relative">
@@ -256,12 +256,12 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                             value={quantity}
                             onChange={(e) => handleQuantityChange(e.target.value)}
                             onWheel={(e) => e.currentTarget.blur()}
-                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none transition-colors font-bold ${enableQuantity ? 'border-red-300 focus:ring-2 focus:ring-red-500 text-red-600' : 'border-slate-300 bg-slate-100'}`}
+                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none transition-colors font-bold ${enableQuantity ? 'border-red-300 dark:border-red-600 focus:ring-2 focus:ring-red-500 text-red-600 dark:text-red-400 bg-white dark:bg-slate-700' : 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-600 dark:text-slate-300'}`}
                             placeholder="0"
                         />
                     </div>
                     {enableQuantity && (
-                        <p className="text-xs text-red-500 mt-2 flex items-center gap-1">
+                        <p className="text-xs text-red-500 dark:text-red-400 mt-2 flex items-center gap-1">
                             <AlertCircle size={12} />
                             선택한 모든 항목의 재고가 이 값으로 덮어씌워집니다.
                         </p>
@@ -271,10 +271,10 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
 
             {/* Stock Level Section */}
             <div className="grid grid-cols-2 gap-4">
-                <div className={`p-4 rounded-xl border transition-all ${enableMinStock ? 'bg-white border-blue-500 shadow-sm ring-1 ring-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+                <div className={`p-4 rounded-xl border transition-all ${enableMinStock ? 'bg-white dark:bg-slate-800 border-blue-500 shadow-sm ring-1 ring-blue-200 dark:ring-blue-800' : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600'}`}>
                     <div className="flex items-center gap-2 mb-3 cursor-pointer select-none" onClick={() => setEnableMinStock(!enableMinStock)}>
-                        {enableMinStock ? <CheckSquare className="text-blue-600" size={18} /> : <Square className="text-slate-400" size={18} />}
-                        <span className={`font-bold text-sm ${enableMinStock ? 'text-slate-800' : 'text-slate-500'}`}>최소 안전재고</span>
+                        {enableMinStock ? <CheckSquare className="text-blue-600 dark:text-blue-400" size={18} /> : <Square className="text-slate-400" size={18} />}
+                        <span className={`font-bold text-sm ${enableMinStock ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>최소 안전재고</span>
                     </div>
                     <div className="animate-fade-in">
                             <input
@@ -283,15 +283,15 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                             value={minStock}
                             onChange={(e) => handleMinStockChange(e.target.value)}
                             onWheel={(e) => e.currentTarget.blur()}
-                            className={`w-full px-3 py-2 border rounded-lg outline-none font-bold transition-colors ${enableMinStock ? 'border-blue-300 focus:ring-2 focus:ring-blue-500 text-red-600' : 'border-slate-300 bg-slate-100 text-slate-400'}`}
+                            className={`w-full px-3 py-2 border rounded-lg outline-none font-bold transition-colors ${enableMinStock ? 'border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 text-red-600 dark:text-red-400 bg-white dark:bg-slate-700' : 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-600 text-slate-400'}`}
                         />
                     </div>
                 </div>
 
-                <div className={`p-4 rounded-xl border transition-all ${enableMaxStock ? 'bg-white border-blue-500 shadow-sm ring-1 ring-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+                <div className={`p-4 rounded-xl border transition-all ${enableMaxStock ? 'bg-white dark:bg-slate-800 border-blue-500 shadow-sm ring-1 ring-blue-200 dark:ring-blue-800' : 'bg-slate-50 dark:bg-slate-700 border-slate-200 dark:border-slate-600'}`}>
                     <div className="flex items-center gap-2 mb-3 cursor-pointer select-none" onClick={() => setEnableMaxStock(!enableMaxStock)}>
-                        {enableMaxStock ? <CheckSquare className="text-blue-600" size={18} /> : <Square className="text-slate-400" size={18} />}
-                        <span className={`font-bold text-sm ${enableMaxStock ? 'text-slate-800' : 'text-slate-500'}`}>최대 목표재고</span>
+                        {enableMaxStock ? <CheckSquare className="text-blue-600 dark:text-blue-400" size={18} /> : <Square className="text-slate-400" size={18} />}
+                        <span className={`font-bold text-sm ${enableMaxStock ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>최대 목표재고</span>
                     </div>
                     <div className="animate-fade-in">
                             <input
@@ -300,7 +300,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                             value={maxStock}
                             onChange={(e) => handleMaxStockChange(e.target.value)}
                             onWheel={(e) => e.currentTarget.blur()}
-                            className={`w-full px-3 py-2 border rounded-lg outline-none font-bold transition-colors ${enableMaxStock ? 'border-blue-300 focus:ring-2 focus:ring-blue-500 text-green-600' : 'border-slate-300 bg-slate-100 text-slate-400'}`}
+                            className={`w-full px-3 py-2 border rounded-lg outline-none font-bold transition-colors ${enableMaxStock ? 'border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 text-green-600 dark:text-green-400 bg-white dark:bg-slate-700' : 'border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-600 text-slate-400'}`}
                         />
                     </div>
                 </div>
@@ -308,14 +308,14 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t border-slate-100 flex justify-end gap-3 bg-slate-50 rounded-b-2xl shrink-0">
-            <button onClick={onClose} className="px-4 py-2.5 text-slate-600 hover:bg-slate-200 rounded-lg font-medium transition-colors text-sm">
+        <div className="p-5 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-slate-700 rounded-b-2xl shrink-0">
+            <button onClick={onClose} className="px-4 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg font-medium transition-colors text-sm">
                 취소
             </button>
-            <button 
+            <button
                 onClick={handleSave}
                 disabled={!hasChanges}
-                className={`px-6 py-2.5 rounded-lg font-medium shadow-sm flex items-center gap-2 transition-colors text-sm ${hasChanges ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                className={`px-6 py-2.5 rounded-lg font-medium shadow-sm flex items-center gap-2 transition-colors text-sm ${hasChanges ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-slate-200 dark:bg-slate-600 text-slate-400 cursor-not-allowed'}`}
             >
                 <Save size={18} />
                 일괄 수정 적용
