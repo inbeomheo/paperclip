@@ -140,28 +140,28 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
 
   return (
     <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl flex flex-col animate-scale-in max-h-[90vh]">
-        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-2xl shrink-0">
-          <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl flex flex-col animate-scale-in max-h-[90vh]">
+        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 rounded-t-2xl shrink-0">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Download size={20} className="text-green-600"/>
             데이터 내보내기 (Excel/CSV)
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors">
-            <X size={20} className="text-slate-500" />
+          <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors">
+            <X size={20} className="text-slate-500 dark:text-slate-400" />
           </button>
         </div>
 
         <div className="p-6 space-y-6 overflow-y-auto">
           {/* Type Selection */}
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-3">내보낼 데이터 유형</label>
+            <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-3">내보낼 데이터 유형</label>
             <div className="grid grid-cols-3 gap-3">
               <button
                 onClick={() => handleTypeChange('inventory')}
                 className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
                   exportType === 'inventory'
-                    ? 'border-blue-500 bg-blue-50 text-blue-700 ring-1 ring-blue-200'
-                    : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 ring-1 ring-blue-200 dark:ring-blue-800'
+                    : 'border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 <Package size={24} className="mb-2" />
@@ -171,8 +171,8 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                 onClick={() => handleTypeChange('history')}
                 className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
                   exportType === 'history'
-                    ? 'border-blue-500 bg-blue-50 text-blue-700 ring-1 ring-blue-200'
-                    : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 ring-1 ring-blue-200 dark:ring-blue-800'
+                    : 'border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 <History size={24} className="mb-2" />
@@ -182,8 +182,8 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                 onClick={() => handleTypeChange('project')}
                 className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
                   exportType === 'project'
-                    ? 'border-blue-500 bg-blue-50 text-blue-700 ring-1 ring-blue-200'
-                    : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 ring-1 ring-blue-200 dark:ring-blue-800'
+                    : 'border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 <HardHat size={24} className="mb-2" />
@@ -194,9 +194,9 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
 
           {/* Date Range & Options */}
           {(exportType === 'history' || exportType === 'project') && (
-            <div className="bg-slate-50 p-4 rounded-lg border border-slate-100 animate-fade-in space-y-4">
+            <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-lg border border-slate-100 dark:border-slate-600 animate-fade-in space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-2 flex items-center gap-2">
                     <Calendar size={16} />
                     기간 설정
                 </label>
@@ -205,37 +205,37 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+                    className="flex-1 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-white"
                     />
                     <span className="text-slate-400">~</span>
                     <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+                    className="flex-1 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-white"
                     />
                 </div>
                 <p className="text-xs text-slate-400 mt-2">* 날짜 미선택 시 전체 기간 데이터가 추출됩니다.</p>
               </div>
 
               {exportType === 'history' && (
-                  <div className="pt-3 border-t border-slate-200">
+                  <div className="pt-3 border-t border-slate-200 dark:border-slate-600">
                     <label className="flex items-start gap-3 cursor-pointer group">
-                        <div className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center transition-colors ${expandItems ? 'bg-blue-600 border-blue-600' : 'bg-white border-slate-300 group-hover:border-blue-400'}`}>
+                        <div className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center transition-colors ${expandItems ? 'bg-blue-600 border-blue-600' : 'bg-white dark:bg-slate-600 border-slate-300 dark:border-slate-500 group-hover:border-blue-400'}`}>
                             {expandItems && <CheckSquare size={14} className="text-white" />}
                         </div>
-                        <input 
-                            type="checkbox" 
-                            checked={expandItems} 
+                        <input
+                            type="checkbox"
+                            checked={expandItems}
                             onChange={(e) => setExpandItems(e.target.checked)}
                             className="hidden"
                         />
                         <div>
-                            <span className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                                <ListTree size={16} className="text-blue-600"/>
+                            <span className="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                                <ListTree size={16} className="text-blue-600 dark:text-blue-400"/>
                                 품목 단위로 행 분리
                             </span>
-                            <p className="text-xs text-slate-500 mt-1">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                                 체크 시 하나의 거래에 포함된 여러 품목을 각각 별도의 행으로 나눕니다. (분석 권장)
                             </p>
                         </div>
@@ -248,27 +248,27 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
           {/* Column Selection */}
           <div className="animate-fade-in">
                 <div className="flex justify-between items-center mb-2">
-                    <label className="block text-sm font-bold text-slate-700 flex items-center gap-2">
+                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
                         <CheckSquare size={16} />
                         포함할 항목
                     </label>
-                    <button 
+                    <button
                         onClick={handleSelectAll}
-                        className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+                        className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
                     >
                         {selectedColumns.length === currentColumns.length ? '전체 해제' : '전체 선택'}
                     </button>
                 </div>
                 <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto custom-scrollbar p-1">
                     {currentColumns.map(col => (
-                        <label key={col.key} className="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
-                            <input 
+                        <label key={col.key} className="flex items-center gap-2 p-2 rounded-lg border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors">
+                            <input
                                 type="checkbox"
                                 checked={selectedColumns.includes(col.key)}
                                 onChange={() => toggleColumn(col.key)}
-                                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 border-gray-300"
+                                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 border-gray-300 dark:border-slate-500 dark:bg-slate-700"
                             />
-                            <span className="text-sm text-slate-600">{col.label}</span>
+                            <span className="text-sm text-slate-600 dark:text-slate-300">{col.label}</span>
                         </label>
                     ))}
                 </div>
@@ -277,14 +277,14 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
           {/* File Format & Name */}
           <div className="pt-2 space-y-4">
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-2">파일 형식</label>
+              <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">파일 형식</label>
               <div className="flex gap-2">
                 <button
                   onClick={() => setExportFormat('xlsx')}
                   className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 transition-all ${
                     exportFormat === 'xlsx'
-                      ? 'border-green-500 bg-green-50 text-green-700'
-                      : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                      ? 'border-green-500 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                      : 'border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   <FileSpreadsheet size={18} />
@@ -294,8 +294,8 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                   onClick={() => setExportFormat('csv')}
                   className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 transition-all ${
                     exportFormat === 'csv'
-                      ? 'border-green-500 bg-green-50 text-green-700'
-                      : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                      ? 'border-green-500 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300'
+                      : 'border-slate-200 dark:border-slate-600 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   <FileText size={18} />
@@ -304,22 +304,22 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
               </div>
             </div>
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">파일 이름</label>
+              <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">파일 이름</label>
               <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={filename}
                     onChange={(e) => setFilename(e.target.value)}
-                    className="flex-1 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none font-medium"
+                    className="flex-1 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none font-medium bg-white dark:bg-slate-700 text-slate-800 dark:text-white"
                   />
-                  <span className="text-sm text-slate-500 font-bold bg-slate-100 px-2 py-2 rounded-lg">.{exportFormat}</span>
+                  <span className="text-sm text-slate-500 dark:text-slate-300 font-bold bg-slate-100 dark:bg-slate-600 px-2 py-2 rounded-lg">.{exportFormat}</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="p-5 border-t border-slate-100 flex justify-end gap-3 bg-slate-50 rounded-b-2xl shrink-0">
-            <button onClick={onClose} className="px-4 py-2.5 text-slate-600 hover:bg-slate-200 rounded-lg font-medium transition-colors text-sm">
+        <div className="p-5 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-slate-700 rounded-b-2xl shrink-0">
+            <button onClick={onClose} className="px-4 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg font-medium transition-colors text-sm">
                 취소
             </button>
             <button 
