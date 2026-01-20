@@ -4,6 +4,7 @@ import {
   ArrowDownLeft, ArrowUpRight, AlertCircle, Clock,
   ChevronRight, Package, TrendingUp, Truck
 } from 'lucide-react';
+import { getMaterialInfo, getSupplierName as getSupplierNameHelper, getSevenDaysAgo } from '../../utils';
 
 interface MobileHomeProps {
   materials: Material[];
@@ -36,14 +37,14 @@ const MobileHome: React.FC<MobileHomeProps> = ({
     return { inbound, outbound };
   }, [transactions]);
 
-  // Alerts
+  // Alerts - 공통 dateHelpers 사용
   const alerts = useMemo(() => {
     const criticalStock = materials.filter(m =>
       !m.deletedAt && m.quantity > 0 && m.minStockLevel > 0 && m.quantity <= m.minStockLevel
     ).length;
 
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    // dateHelpers 사용
+    const sevenDaysAgo = getSevenDaysAgo();
 
     const delayedOrders = transactions.filter(tx =>
       !tx.deletedAt &&
@@ -69,15 +70,10 @@ const MobileHome: React.FC<MobileHomeProps> = ({
       .slice(0, 5);
   }, [transactions]);
 
-  const getMaterialInfo = (id: string) => {
-    const m = materials.find(mat => mat.id === id);
-    return m ? { name: m.name, spec: m.spec } : { name: 'Unknown', spec: '' };
-  };
+  // 공통 헬퍼 래핑
+  const getMaterialInfoLocal = (id: string) => getMaterialInfo(id, materials);
 
-  const getSupplierName = (id?: string) => {
-    if (!id) return null;
-    return suppliers.find(s => s.id === id)?.name || null;
-  };
+  const getSupplierName = (id?: string) => getSupplierNameHelper(id, suppliers);
 
   const formatTime = (dateStr: string) => {
     const date = new Date(dateStr);
@@ -236,7 +232,7 @@ const MobileHome: React.FC<MobileHomeProps> = ({
             {recentTransactions.map(tx => {
               const isInbound = tx.type === TransactionType.INBOUND;
               const firstItem = tx.items[0];
-              const matInfo = getMaterialInfo(firstItem?.materialId);
+              const matInfo = getMaterialInfoLocal(firstItem?.materialId);
               const supplierName = getSupplierName(tx.supplierId);
 
               return (

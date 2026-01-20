@@ -28,6 +28,16 @@ interface AttachmentState {
     url: string;
 }
 
+// 통합 모달 상태 타입 정의
+type ModalState =
+  | { type: 'none' }
+  | { type: 'receipt'; order: Transaction }
+  | { type: 'attachment'; data: AttachmentState }
+  | { type: 'history'; order: Transaction }
+  | { type: 'editNote'; orderId: string; content: string }
+  | { type: 'editOrder'; orderId: string; quantities: Record<string, number> }
+  | { type: 'editInbound'; inboundId: string };
+
 const fileToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -60,28 +70,19 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   // Expanded state for showing more items
   const [expandedOrderIds, setExpandedOrderIds] = useState<Set<string>>(new Set());
 
-  // Note Editing State
-  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
-  const [editNoteContent, setEditNoteContent] = useState('');
+  // 통합 모달 상태 (분산된 모달 상태 통합)
+  const [modal, setModal] = useState<ModalState>({ type: 'none' });
 
   // Chart state
   const [isChartReady, setIsChartReady] = useState(false);
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
-  // Receipt & Attachment State
-  const [selectedReceiptTransaction, setSelectedReceiptTransaction] = useState<Transaction | null>(null);
-  const [activeAttachment, setActiveAttachment] = useState<AttachmentState | null>(null);
+  // 파일 업로드 관련 (모달과 독립적)
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
 
-  // Linked History Modal State
-  const [historyOrder, setHistoryOrder] = useState<Transaction | null>(null);
-  const [revertingId, setRevertingId] = useState<string | null>(null);
-  const [editingInboundId, setEditingInboundId] = useState<string | null>(null);
-
-  // 발주 수량 수정 상태
-  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
-  const [editingQuantities, setEditingQuantities] = useState<Record<string, number>>({}); 
+  // 입고 취소 진행 중 상태 (로딩 표시용)
+  const [revertingId, setRevertingId] = useState<string | null>(null); 
 
   // Image Viewer State
   const [zoomScale, setZoomScale] = useState(1);
@@ -126,11 +127,11 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
 
   // Reset viewer when attachment opens/closes
   useEffect(() => {
-      if (activeAttachment) {
+      if (modal.type === 'attachment') {
           setZoomScale(1);
           setPanPosition({ x: 0, y: 0 });
       }
-  }, [activeAttachment]);
+  }, [modal]);
 
   // 1. Statistics Calculation
   const orderStats = useMemo(() => {
@@ -188,23 +189,26 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   // Note Editing Handlers
   const startEditNote = (e: React.MouseEvent, order: Transaction) => {
       e.stopPropagation();
-      setEditingNoteId(order.id);
-      setEditNoteContent(order.note || '');
+      setModal({ type: 'editNote', orderId: order.id, content: order.note || '' });
   };
 
   const cancelEditNote = (e?: React.MouseEvent | React.KeyboardEvent) => {
       e?.stopPropagation();
-      setEditingNoteId(null);
-      setEditNoteContent('');
+      setModal({ type: 'none' });
   };
 
   const saveEditNote = (e: React.MouseEvent | React.KeyboardEvent, id: string) => {
       e.stopPropagation();
-      if (onUpdateTransaction) {
-          onUpdateTransaction(id, { note: editNoteContent });
+      if (onUpdateTransaction && modal.type === 'editNote') {
+          onUpdateTransaction(id, { note: modal.content });
       }
-      setEditingNoteId(null);
-      setEditNoteContent('');
+      setModal({ type: 'none' });
+  };
+
+  const updateNoteContent = (content: string) => {
+      if (modal.type === 'editNote') {
+          setModal({ ...modal, content });
+      }
   };
 
   // Filter Logic based on Active Tab & Filters
@@ -286,7 +290,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
 
   const handleHistoryClick = (e: React.MouseEvent, order: Transaction) => {
       e.stopPropagation();
-      setHistoryOrder(order);
+      setModal({ type: 'history', order });
   };
 
   const handleRevertInbound = async (inboundTxId: string) => {
@@ -312,15 +316,17 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   };
 
   const handleEditInbound = async (inboundTx: Transaction) => {
-      if (!onRevertInbound || !historyOrder) return;
-      if (editingInboundId) return;
+      if (!onRevertInbound || modal.type !== 'history') return;
+      if (modal.type === 'editInbound') return;
+
+      const historyOrder = modal.order;
 
       if (!window.confirm("입고 내역을 수정하시겠습니까?\n\n수정을 위해 현재 입고 기록을 '취소(삭제)'하고,\n입력했던 내용으로 입고 창을 다시 엽니다.")) {
           return;
       }
 
-      setEditingInboundId(inboundTx.id);
-      
+      setModal({ type: 'editInbound', inboundId: inboundTx.id });
+
       try {
           // 1. Capture Data
           const quantities: Record<string, number> = {};
@@ -344,17 +350,17 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
               }
               return orderItem;
           });
-          
+
           const simulatedOrder = { ...historyOrder, items: revertedItems, status: 'PARTIAL' as const }; // Status logic is complex, partial is safe enough to allow receive
 
           // 4. Open Modal via Prop
           onOpenReceiveModal(simulatedOrder, initialData);
-          
+
       } catch (e: any) {
           console.error("Edit failed", e);
           alert(`수정 준비 중 오류 발생: ${e.message}`);
       } finally {
-          setEditingInboundId(null);
+          setModal({ type: 'none' });
           // Don't close history modal yet, user might want to see it
       }
   };
@@ -379,19 +385,28 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
     order.items.forEach(item => {
       initialQuantities[item.materialId] = item.quantity;
     });
-    setEditingQuantities(initialQuantities);
-    setEditingOrderId(order.id);
+    setModal({ type: 'editOrder', orderId: order.id, quantities: initialQuantities });
   };
 
   const cancelEditOrder = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setEditingOrderId(null);
-    setEditingQuantities({});
+    setModal({ type: 'none' });
+  };
+
+  const updateEditingQuantity = (materialId: string, quantity: number) => {
+    if (modal.type === 'editOrder') {
+      setModal({
+        ...modal,
+        quantities: { ...modal.quantities, [materialId]: quantity }
+      });
+    }
   };
 
   const saveEditOrder = (e: React.MouseEvent, order: Transaction) => {
     e.stopPropagation();
-    if (!onUpdateTransaction) return;
+    if (!onUpdateTransaction || modal.type !== 'editOrder') return;
+
+    const editingQuantities = modal.quantities;
 
     // 입고량보다 작은 값으로 변경하려고 하면 에러
     for (const item of order.items) {
@@ -409,8 +424,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
     }));
 
     onUpdateTransaction(order.id, { items: updatedItems });
-    setEditingOrderId(null);
-    setEditingQuantities({});
+    setModal({ type: 'none' });
   };
 
   const getDayDiffBadge = (dateStr: string) => {
@@ -609,13 +623,13 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                         <div className="flex items-center justify-between mb-2">
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${statusBadgeClass}`}>{statusText}</span>
                             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                                {editingOrderId !== order.id && onUpdateTransaction && order.status !== 'CANCELLED' && (
+                                {!(modal.type === 'editOrder' && modal.orderId === order.id) && onUpdateTransaction && order.status !== 'CANCELLED' && (
                                     <button onClick={(e) => startEditOrder(e, order)} className="p-1 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors" title="수량 수정"><PenTool size={14} /></button>
                                 )}
                                 {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
-                                    <button onClick={(e) => { e.stopPropagation(); setHistoryOrder(order); }} className="p-1 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded transition-colors" title="입고 이력 및 수정"><RotateCcw size={14} /></button>
+                                    <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'history', order }); }} className="p-1 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded transition-colors" title="입고 이력 및 수정"><RotateCcw size={14} /></button>
                                 )}
-                                <button onClick={(e) => { e.stopPropagation(); setSelectedReceiptTransaction(order); }} className="p-1 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded transition-colors"><Printer size={14} /></button>
+                                <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'receipt', order }); }} className="p-1 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded transition-colors"><Printer size={14} /></button>
                                 {onDelete && <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1 text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"><Trash2 size={14} /></button>}
                                 {getDayDiffBadge(order.date)}
                             </div>
@@ -632,7 +646,8 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                             )}
                             {visibleItems.map((item, idx) => {
                                 const received = item.receivedQuantity || 0;
-                                const isEditing = editingOrderId === order.id;
+                                const isEditing = modal.type === 'editOrder' && modal.orderId === order.id;
+                                const editingQuantities = isEditing ? modal.quantities : {};
                                 const currentQty = isEditing ? (editingQuantities[item.materialId] ?? item.quantity) : item.quantity;
                                 const isCompleted = received >= currentQty;
                                 return (
@@ -649,10 +664,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                             value={editingQuantities[item.materialId] ?? item.quantity}
                                             onChange={(e) => {
                                                 e.stopPropagation();
-                                                setEditingQuantities(prev => ({
-                                                    ...prev,
-                                                    [item.materialId]: Math.max(0, parseInt(e.target.value) || 0)
-                                                }));
+                                                updateEditingQuantity(item.materialId, Math.max(0, parseInt(e.target.value) || 0));
                                             }}
                                             onClick={(e) => e.stopPropagation()}
                                             onWheel={(e) => e.currentTarget.blur()}
@@ -670,7 +682,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                             })}
                             {remainingCount > 0 && !isExpanded && <div className="text-xs text-center text-blue-600 dark:text-blue-400 pt-1 font-medium">+{remainingCount}개 더보기</div>}
                         </div>
-                        {editingOrderId === order.id ? (
+                        {modal.type === 'editOrder' && modal.orderId === order.id ? (
                             <div className="mt-4 flex gap-2">
                                 <button onClick={(e) => saveEditOrder(e, order)} className="flex-1 bg-blue-600 text-white hover:bg-blue-700 font-bold rounded-lg text-sm shadow-sm py-2.5 flex items-center justify-center gap-1.5"><CheckCircle2 size={16} /><span>저장</span></button>
                                 <button onClick={(e) => cancelEditOrder(e)} className="px-4 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-600 font-bold rounded-lg text-sm transition-colors">취소</button>
@@ -756,7 +768,8 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                 )}
                                                 {visibleItems.map((item, i) => {
                                                     const received = item.receivedQuantity || 0;
-                                                    const isEditing = editingOrderId === order.id;
+                                                    const isEditing = modal.type === 'editOrder' && modal.orderId === order.id;
+                                                    const editingQuantities = isEditing ? modal.quantities : {};
                                                     const currentQty = isEditing ? (editingQuantities[item.materialId] ?? item.quantity) : item.quantity;
                                                     const isCompleted = received >= currentQty;
 
@@ -778,10 +791,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                                 value={editingQuantities[item.materialId] ?? item.quantity}
                                                                 onChange={(e) => {
                                                                     e.stopPropagation();
-                                                                    setEditingQuantities(prev => ({
-                                                                        ...prev,
-                                                                        [item.materialId]: Math.max(0, parseInt(e.target.value) || 0)
-                                                                    }));
+                                                                    updateEditingQuantity(item.materialId, Math.max(0, parseInt(e.target.value) || 0));
                                                                 }}
                                                                 onClick={(e) => e.stopPropagation()}
                                                                 onWheel={(e) => e.currentTarget.blur()}
@@ -807,13 +817,13 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                         <td className="p-4 border-r border-slate-100 dark:border-slate-700">
                                             <div className="text-xs text-slate-500 dark:text-slate-400 italic p-2 bg-slate-50 dark:bg-slate-700/50 rounded border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors cursor-pointer group/note" onClick={(e) => startEditNote(e, order)}>
                                                 {/* ... Note editing UI ... */}
-                                                {editingNoteId === order.id ? (
+                                                {modal.type === 'editNote' && modal.orderId === order.id ? (
                                                     <div className="flex items-center gap-1">
                                                         <input
                                                             autoFocus
                                                             className="w-full bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-600 rounded px-1 py-0.5 outline-none dark:text-slate-100"
-                                                            value={editNoteContent}
-                                                            onChange={e => setEditNoteContent(e.target.value)}
+                                                            value={modal.content}
+                                                            onChange={e => updateNoteContent(e.target.value)}
                                                             onKeyDown={e => { if(e.key === 'Enter') saveEditNote(e, order.id); }}
                                                             onClick={e => e.stopPropagation()}
                                                         />
@@ -829,7 +839,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                         </td>
                                         <td className="p-4 text-right">
                                             <div className="flex justify-end gap-1">
-                                                {editingOrderId === order.id ? (
+                                                {modal.type === 'editOrder' && modal.orderId === order.id ? (
                                                     <>
                                                         <button onClick={(e) => saveEditOrder(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
                                                             <CheckCircle2 size={12}/> 저장
@@ -846,7 +856,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                             </button>
                                                         )}
                                                         {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
-                                                            <button onClick={(e) => { e.stopPropagation(); setHistoryOrder(order); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors" title="입고 이력 및 수정">
+                                                            <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'history', order }); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors" title="입고 이력 및 수정">
                                                                 <RotateCcw size={16} />
                                                             </button>
                                                         )}
@@ -855,7 +865,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                                 입고 <ArrowRight size={12}/>
                                                             </button>
                                                         )}
-                                                        <button onClick={(e) => { e.stopPropagation(); setSelectedReceiptTransaction(order); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="발주서 출력">
+                                                        <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'receipt', order }); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="발주서 출력">
                                                             <Printer size={16} />
                                                         </button>
                                                         {onDelete && (
@@ -879,7 +889,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       )}
 
       {/* History & Correction Modal */}
-      {historyOrder && (
+      {modal.type === 'history' && (
           <div className="fixed inset-0 bg-black/50 z-[110] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
               <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-scale-in">
                   <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
@@ -892,13 +902,14 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                               입고 내역을 취소하거나 수정할 수 있습니다.
                           </p>
                       </div>
-                      <button onClick={() => setHistoryOrder(null)} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors text-slate-500 dark:text-slate-400">
+                      <button onClick={() => setModal({ type: 'none' })} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors text-slate-500 dark:text-slate-400">
                           <X size={20} />
                       </button>
                   </div>
-                  
+
                   <div className="p-4 overflow-y-auto flex-1 bg-slate-50/50 dark:bg-slate-800/50">
                       {(() => {
+                          const historyOrder = modal.order;
                           const linkedInbounds = transactions.filter(t => t.relatedTransactionId === historyOrder.id && t.type === TransactionType.INBOUND && !t.deletedAt).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
                           if (linkedInbounds.length === 0) {
@@ -926,10 +937,10 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                           e.stopPropagation();
                                                           handleEditInbound(inbound);
                                                       }}
-                                                      disabled={!!revertingId || !!editingInboundId}
+                                                      disabled={!!revertingId || modal.type === 'editInbound'}
                                                       className="text-xs bg-slate-100 dark:bg-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg font-bold border border-slate-200 dark:border-slate-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 active:scale-95 transition-all flex items-center gap-1"
                                                   >
-                                                      {editingInboundId === inbound.id ? <Loader2 size={12} className="animate-spin"/> : <PenTool size={12}/>}
+                                                      <PenTool size={12}/>
                                                       수정
                                                   </button>
 
@@ -939,7 +950,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                           e.stopPropagation();
                                                           handleRevertInbound(inbound.id);
                                                       }}
-                                                      disabled={!!revertingId || !!editingInboundId}
+                                                      disabled={!!revertingId || modal.type === 'editInbound'}
                                                       className="text-xs bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 px-3 py-1.5 rounded-lg font-bold border border-red-100 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/40 active:scale-95 transition-all flex items-center gap-1"
                                                   >
                                                       {revertingId === inbound.id ? <Loader2 size={12} className="animate-spin"/> : <RotateCcw size={12}/>}
@@ -947,7 +958,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                   </button>
                                               </div>
                                           </div>
-                                          
+
                                           <div className="bg-slate-50 dark:bg-slate-600/50 rounded-lg p-2 text-xs text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-500">
                                               <ul className="space-y-1">
                                                   {inbound.items.map((item, idx) => (
@@ -964,7 +975,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                           );
                       })()}
                   </div>
-                  
+
                   <div className="p-4 bg-orange-50 dark:bg-orange-900/20 border-t border-orange-100 dark:border-orange-800 text-[11px] text-orange-700 dark:text-orange-400 flex items-start gap-2">
                       <AlertTriangle size={14} className="shrink-0 mt-0.5" />
                       <div>
@@ -975,7 +986,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
           </div>
       )}
 
-      {selectedReceiptTransaction && <TransactionReceiptModal isOpen={!!selectedReceiptTransaction} onClose={() => setSelectedReceiptTransaction(null)} transaction={selectedReceiptTransaction} materials={materials} suppliers={suppliers} onDelete={onDelete} />}
+      {modal.type === 'receipt' && <TransactionReceiptModal isOpen={true} onClose={() => setModal({ type: 'none' })} transaction={modal.order} materials={materials} suppliers={suppliers} onDelete={onDelete} />}
     </div>
   );
 };

@@ -5,6 +5,10 @@
 import { ColumnConfig, ColumnId } from './types';
 import { MaterialCategory } from '../../types';
 
+// 공통 헬퍼에서 import 및 재export
+import { naturalSort as naturalSortHelper } from '../../utils';
+export const naturalSort = naturalSortHelper;
+
 // Column configuration
 export const COLUMNS: ColumnConfig[] = [
     { id: 'checkbox', label: '선택', required: true, defaultVisible: true },
@@ -32,9 +36,6 @@ export const DEFAULT_COLUMN_WIDTHS: Record<string, number> = {
 
 // Display limit for suggestions
 export const DISPLAY_LIMIT = 100;
-
-// Natural sort collator
-export const naturalSort = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }).compare;
 
 // Category styles
 const categoryStyleBase = "ring-1 ring-inset px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight transition-colors";

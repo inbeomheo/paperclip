@@ -9,6 +9,17 @@ import ConfirmationModal from './ConfirmationModal';
 import SmartStatusBar from './SmartStatusBar';
 import MaterialDetailPanel from './MaterialDetailPanel';
 
+// Inventory hooks
+import { useInventoryFilters } from './inventory/hooks/useInventoryFilters';
+import { useInventorySelection } from './inventory/hooks/useInventorySelection';
+import { useInventoryColumns, COLUMNS } from './inventory/hooks/useInventoryColumns';
+import { useInventoryEditing } from './inventory/hooks/useInventoryEditing';
+import { useInventoryKeyboard } from './inventory/hooks/useInventoryKeyboard';
+
+// Types and constants
+import { SortKey, ColumnId, DeleteModalState, MenuPosition, ViewMode } from './inventory/types';
+import { getCategoryStyle, DISPLAY_LIMIT } from './inventory/constants';
+
 interface InventoryListProps {
     materials: Material[];
     suppliers: Supplier[];
@@ -20,173 +31,23 @@ interface InventoryListProps {
     onDeleteMaterials?: (ids: string[]) => void;
     onQuickAction?: (type: TransactionType, materials: Material[]) => void;
     onViewHistory?: (material: Material) => void;
-    onRecalculateStock?: () => Promise<number>; // Added for stock recalculation
+    onRecalculateStock?: () => Promise<number>;
 }
-
-type SortKey = 'name' | 'category' | 'stock' | 'supplier' | 'location';
-type SortDirection = 'asc' | 'desc';
-type SortConfigItem = { key: SortKey; direction: SortDirection };
-
-// New Filter Type for Stock Status
-type StockStatusFilter = 'ALL' | 'CRITICAL' | 'ORDER_NEEDED' | 'WAITING';
-
-// Column visibility configuration
-type ColumnId = 'checkbox' | 'item' | 'category' | 'stock' | 'location' | 'supplier' | 'actions';
-
-interface ColumnConfig {
-    id: ColumnId;
-    label: string;
-    required: boolean; // If true, column cannot be hidden
-    defaultVisible: boolean;
-}
-
-const COLUMNS: ColumnConfig[] = [
-    { id: 'checkbox', label: '선택', required: true, defaultVisible: true },
-    { id: 'item', label: '품목 정보', required: true, defaultVisible: true },
-    { id: 'category', label: '카테고리', required: false, defaultVisible: true },
-    { id: 'stock', label: '진행 현황', required: true, defaultVisible: true },
-    { id: 'location', label: '보관 위치', required: false, defaultVisible: true },
-    { id: 'supplier', label: '거래처', required: false, defaultVisible: true },
-    { id: 'actions', label: '관리', required: true, defaultVisible: true },
-];
-
-const COLUMN_STORAGE_KEY = 'inventoryListVisibleColumns';
-const COLUMN_WIDTH_STORAGE_KEY = 'inventoryListColumnWidths';
-
-// Default column widths (in pixels)
-const DEFAULT_COLUMN_WIDTHS: Record<string, number> = {
-    item: 280,
-    category: 120,
-    stock: 320,
-    location: 140,
-    supplier: 140,
-};
-
-const getCategoryStyle = (category: MaterialCategory) => {
-    const baseStyle = "ring-1 ring-inset px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight transition-colors";
-    switch (category) {
-        case MaterialCategory.PIPE: return `${baseStyle} bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-400/10 dark:text-blue-400 dark:ring-blue-400/30`;
-        case MaterialCategory.FITTING: return `${baseStyle} bg-orange-50 text-orange-700 ring-orange-600/20 dark:bg-orange-400/10 dark:text-orange-400 dark:ring-orange-400/30`;
-        case MaterialCategory.VALVE: return `${baseStyle} bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/30`;
-        case MaterialCategory.FLANGE: return `${baseStyle} bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-400/10 dark:text-rose-400 dark:ring-rose-400/30`;
-        case MaterialCategory.GASKET: return `${baseStyle} bg-purple-50 text-purple-700 ring-purple-600/20 dark:bg-purple-400/10 dark:text-purple-400 dark:ring-purple-400/30`;
-        case MaterialCategory.STRUCTURAL: return `${baseStyle} bg-zinc-50 text-zinc-700 ring-zinc-500/20 dark:bg-zinc-400/10 dark:text-zinc-400 dark:ring-zinc-400/30`;
-        case MaterialCategory.HILTI: return `${baseStyle} bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-400/10 dark:text-red-400 dark:ring-red-400/30`;
-        case MaterialCategory.BOLT: return `${baseStyle} bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-700/50 dark:text-slate-300 dark:ring-slate-500/30`;
-        case MaterialCategory.DUAL_WORK: return `${baseStyle} bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-400/10 dark:text-teal-400 dark:ring-teal-400/30`;
-        case MaterialCategory.SUPPLIED: return `${baseStyle} bg-pink-50 text-pink-700 ring-pink-600/20 dark:bg-pink-400/10 dark:text-pink-400 dark:ring-pink-400/30`;
-        default: return `${baseStyle} bg-gray-50 text-gray-600 ring-gray-500/20 dark:bg-gray-700/30 dark:text-gray-400 dark:ring-gray-500/30`;
-    }
-};
-
-// Natural Sort Comparator (숫자 인식 정렬)
-const naturalSort = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }).compare;
 
 const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, transactions = [], onUpdateMaterial, onBatchUpdateMaterials, onOpenAddMaterial, onDeleteMaterial, onDeleteMaterials, onQuickAction, onViewHistory, onRecalculateStock }) => {
-    const [searchTerm, setSearchTerm] = useState('');
+    // UI state that remains local
     const [showSuggestions, setShowSuggestions] = useState(false);
-
-    // Excel-like Filters & Sorting
-    // Default sort updated to 'category' to prevent mixing initially
-    // Supports multi-column sorting (Shift+Click to add secondary sort)
-    const [sortConfig, setSortConfig] = useState<SortConfigItem[]>([{ key: 'category', direction: 'asc' }]);
     const [activeHeaderMenu, setActiveHeaderMenu] = useState<string | null>(null);
-
-    // Changed to array for multi-selection
-    const [categoryFilters, setCategoryFilters] = useState<string[]>(['ALL']);
-
-    const [supplierFilter, setSupplierFilter] = useState<string>('ALL');
-    const [stockStatusFilter, setStockStatusFilter] = useState<StockStatusFilter>('ALL');
-
-    const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
-
-    const [editingId, setEditingId] = useState<string | null>(null);
-    const [editForm, setEditForm] = useState<Partial<Material>>({});
-
-    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    const [viewMode, setViewMode] = useState<ViewMode>('table');
     const [qrMaterial, setQrMaterial] = useState<Material | null>(null);
     const [isBulkEditModalOpen, setIsBulkEditModalOpen] = useState(false);
     const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-
-    // Delete Modal State
-    const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean, type: 'single' | 'bulk', id?: string }>({ isOpen: false, type: 'single' });
-
-    // Settings/Tools Menu State
+    const [deleteModal, setDeleteModal] = useState<DeleteModalState>({ isOpen: false, type: 'single' });
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isRecalculating, setIsRecalculating] = useState(false);
     const [isColumnSettingsOpen, setIsColumnSettingsOpen] = useState(false);
-
-    // Column width state with localStorage persistence
-    const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() => {
-        try {
-            const saved = localStorage.getItem(COLUMN_WIDTH_STORAGE_KEY);
-            if (saved) {
-                return { ...DEFAULT_COLUMN_WIDTHS, ...JSON.parse(saved) };
-            }
-        } catch (e) {
-            console.error('Failed to load column widths:', e);
-        }
-        return { ...DEFAULT_COLUMN_WIDTHS };
-    });
-
-    // Column resizing state
-    const [resizingColumn, setResizingColumn] = useState<string | null>(null);
-    const [resizeStartX, setResizeStartX] = useState<number>(0);
-    const [resizeStartWidth, setResizeStartWidth] = useState<number>(0);
-
-    // Save column widths to localStorage
-    useEffect(() => {
-        try {
-            localStorage.setItem(COLUMN_WIDTH_STORAGE_KEY, JSON.stringify(columnWidths));
-        } catch (e) {
-            console.error('Failed to save column widths:', e);
-        }
-    }, [columnWidths]);
-
-    // Column resize handlers
-    const handleResizeStart = useCallback((e: React.MouseEvent, columnId: string) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setResizingColumn(columnId);
-        setResizeStartX(e.clientX);
-        setResizeStartWidth(columnWidths[columnId] || DEFAULT_COLUMN_WIDTHS[columnId] || 100);
-    }, [columnWidths]);
-
-    useEffect(() => {
-        if (!resizingColumn) return;
-
-        const handleMouseMove = (e: MouseEvent) => {
-            const diff = e.clientX - resizeStartX;
-            const newWidth = Math.max(60, Math.min(600, resizeStartWidth + diff));
-            setColumnWidths(prev => ({ ...prev, [resizingColumn]: newWidth }));
-        };
-
-        const handleMouseUp = () => {
-            setResizingColumn(null);
-        };
-
-        document.addEventListener('mousemove', handleMouseMove);
-        document.addEventListener('mouseup', handleMouseUp);
-        document.body.style.cursor = 'col-resize';
-        document.body.style.userSelect = 'none';
-
-        return () => {
-            document.removeEventListener('mousemove', handleMouseMove);
-            document.removeEventListener('mouseup', handleMouseUp);
-            document.body.style.cursor = '';
-            document.body.style.userSelect = '';
-        };
-    }, [resizingColumn, resizeStartX, resizeStartWidth]);
-
-    // Action menu state
     const [activeActionMenuId, setActiveActionMenuId] = useState<string | null>(null);
-    const [menuPosition, setMenuPosition] = useState<{ top: number, right: number } | null>(null);
-
-    // Keyboard navigation state
-    const [focusedIndex, setFocusedIndex] = useState<number>(-1);
-    const [isTableFocused, setIsTableFocused] = useState(false);
+    const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
 
     // Split View state
     const [isSplitViewEnabled, setIsSplitViewEnabled] = useState<boolean>(() => {
@@ -204,12 +65,6 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         localStorage.setItem('inventoryListSplitView', String(isSplitViewEnabled));
     }, [isSplitViewEnabled]);
 
-    // Get the material for detail panel
-    const detailMaterial = useMemo(() => {
-        if (!detailMaterialId) return null;
-        return materials.find(m => m.id === detailMaterialId) || null;
-    }, [detailMaterialId, materials]);
-
     // Refs
     const actionMenuRef = useRef<HTMLDivElement>(null);
     const headerMenuRef = useRef<HTMLDivElement>(null);
@@ -218,49 +73,170 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     const settingsMenuRef = useRef<HTMLDivElement>(null);
     const columnSettingsRef = useRef<HTMLDivElement>(null);
     const tableContainerRef = useRef<HTMLDivElement>(null);
-    const rowRefs = useRef<Map<number, HTMLTableRowElement>>(new Map());
 
-    // Column visibility state with localStorage persistence
-    const [visibleColumns, setVisibleColumns] = useState<Set<ColumnId>>(() => {
-        try {
-            const saved = localStorage.getItem(COLUMN_STORAGE_KEY);
-            if (saved) {
-                const parsed = JSON.parse(saved) as ColumnId[];
-                return new Set(parsed);
-            }
-        } catch (e) {
-            console.error('Failed to load column settings:', e);
-        }
-        return new Set(COLUMNS.filter(c => c.defaultVisible).map(c => c.id));
+    // ===== HOOKS =====
+
+    // 1. useInventoryFilters - 필터링, 정렬, 페이지네이션
+    const {
+        searchTerm,
+        setSearchTerm,
+        searchSuggestions,
+        sortConfig,
+        handleSort: handleSortFromHook,
+        getSortDirection,
+        getSortIndex,
+        categoryFilters,
+        setCategoryFilters,
+        toggleCategoryFilter,
+        supplierFilter,
+        setSupplierFilter,
+        stockStatusFilter,
+        setStockStatusFilter,
+        currentPage,
+        setCurrentPage,
+        itemsPerPage,
+        setItemsPerPage,
+        totalPages,
+        handlePageChange: handlePageChangeFromHook,
+        filteredMaterials,
+        paginatedMaterials,
+        materialStats,
+        totalFilteredQuantity,
+        totalPendingOrder,
+    } = useInventoryFilters({ materials, transactions, suppliers });
+
+    // 2. useInventorySelection - 선택 관리
+    const {
+        selectedIds,
+        setSelectedIds,
+        toggleSelection,
+        toggleSelectAll,
+        handleBatchAction,
+        confirmBulkEdit,
+        selectedItemsStats,
+        isFloatingBarVisible,
+    } = useInventorySelection({
+        materials,
+        filteredMaterials,
+        materialStats,
+        onQuickAction,
+        onBatchUpdateMaterials,
+        onDeleteMaterials,
     });
 
-    // Save column settings to localStorage when changed
-    useEffect(() => {
-        try {
-            localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify([...visibleColumns]));
-        } catch (e) {
-            console.error('Failed to save column settings:', e);
-        }
-    }, [visibleColumns]);
+    // 3. useInventoryColumns - 컬럼 가시성 및 리사이징
+    const {
+        visibleColumns,
+        toggleColumnVisibility,
+        isColumnVisible,
+        columnWidths,
+        resizingColumn,
+        handleResizeStart,
+    } = useInventoryColumns();
 
-    // Column visibility toggle function
-    const toggleColumnVisibility = (columnId: ColumnId) => {
-        const column = COLUMNS.find(c => c.id === columnId);
-        if (column?.required) return; // Cannot toggle required columns
+    // 4. useInventoryEditing - 인라인 편집
+    const {
+        editingId,
+        editForm,
+        startEditing: startEditingFromHook,
+        cancelEditing,
+        saveEditing,
+        handleEditChange,
+    } = useInventoryEditing({ onUpdateMaterial });
 
-        setVisibleColumns(prev => {
-            const newSet = new Set(prev);
-            if (newSet.has(columnId)) {
-                newSet.delete(columnId);
-            } else {
-                newSet.add(columnId);
-            }
-            return newSet;
-        });
+    // 5. useInventoryKeyboard - 키보드 네비게이션
+    const {
+        focusedIndex,
+        setFocusedIndex,
+        isTableFocused,
+        setIsTableFocused,
+        handleTableKeyDown: handleTableKeyDownFromHook,
+        rowRefs,
+    } = useInventoryKeyboard({
+        paginatedMaterials,
+        selectedIds,
+        toggleSelection,
+        setSelectedIds,
+        onViewHistory,
+        setDetailMaterialId,
+        isSplitViewEnabled,
+        tableContainerRef: tableContainerRef as React.RefObject<HTMLDivElement>,
+    });
+
+    // ===== DERIVED STATE =====
+
+    // Get the material for detail panel
+    const detailMaterial = useMemo(() => {
+        if (!detailMaterialId) return null;
+        return materials.find(m => m.id === detailMaterialId) || null;
+    }, [detailMaterialId, materials]);
+
+    // ===== LOCAL HANDLERS =====
+
+    // Wrap hook handlers to add local side effects
+    const handleSort = useCallback((key: SortKey, e?: React.MouseEvent) => {
+        handleSortFromHook(key, e);
+        setActiveHeaderMenu(null);
+    }, [handleSortFromHook]);
+
+    const handlePageChange = useCallback((newPage: number) => {
+        handlePageChangeFromHook(newPage);
+        listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, [handlePageChangeFromHook]);
+
+    const startEditing = useCallback((item: Material) => {
+        startEditingFromHook(item);
+        setActiveActionMenuId(null);
+    }, [startEditingFromHook]);
+
+    const handleTableKeyDown = useCallback((e: React.KeyboardEvent) => {
+        // Skip if editing or if a menu is open
+        if (editingId || activeActionMenuId || activeHeaderMenu) return;
+        handleTableKeyDownFromHook(e);
+    }, [editingId, activeActionMenuId, activeHeaderMenu, handleTableKeyDownFromHook]);
+
+    // ===== LOCAL UTILITIES =====
+
+    const highlightMatch = (text: string, term: string) => {
+        if (!term) return text;
+        const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const parts = text.split(new RegExp(`(${escapedTerm})`, 'gi'));
+        return parts.map((part, i) =>
+            part.toLowerCase() === term.toLowerCase()
+                ? <span key={i} className="text-brand-600 font-bold">{part}</span>
+                : part
+        );
     };
 
-    // Helper function for column visibility check
-    const isColumnVisible = useCallback((columnId: ColumnId) => visibleColumns.has(columnId), [visibleColumns]);
+    const getSupplierName = (id?: string) => {
+        if (!id) return null;
+        return suppliers.find(s => s.id === id)?.name;
+    };
+
+    const toggleActionMenu = (e: React.MouseEvent, id: string) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeActionMenuId === id) {
+            setActiveActionMenuId(null);
+        } else {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const scrollY = window.scrollY || document.documentElement.scrollTop;
+            setMenuPosition({
+                top: rect.bottom + scrollY,
+                right: document.documentElement.clientWidth - rect.right
+            });
+            setActiveActionMenuId(id);
+        }
+    };
+
+    const handleAction = (type: TransactionType, material: Material) => {
+        if (onQuickAction) {
+            onQuickAction(type, [material]);
+        }
+        setActiveActionMenuId(null);
+    };
+
+    // ===== EFFECTS =====
 
     // Close menus when clicking outside
     useEffect(() => {
@@ -299,455 +275,6 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
             window.removeEventListener('resize', handleScroll);
         };
     }, [activeActionMenuId]);
-
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [searchTerm, categoryFilters, supplierFilter, stockStatusFilter, sortConfig, itemsPerPage]);
-
-    // Enhanced Statistics Logic for Project Lifecycle
-    const materialStats = useMemo(() => {
-        const stats: Record<string, { totalOrdered: number; totalIn: number; totalOut: number; totalReturn: number; pendingOrder: number }> = {};
-
-        // Initialize
-        materials.forEach(m => {
-            stats[m.id] = { totalOrdered: 0, totalIn: 0, totalOut: 0, totalReturn: 0, pendingOrder: 0 };
-        });
-
-        transactions.forEach(t => {
-            t.items.forEach(item => {
-                if (!stats[item.materialId]) stats[item.materialId] = { totalOrdered: 0, totalIn: 0, totalOut: 0, totalReturn: 0, pendingOrder: 0 };
-
-                if (t.type === TransactionType.INBOUND) {
-                    stats[item.materialId].totalIn += item.quantity;
-                } else if (t.type === TransactionType.OUTBOUND) {
-                    stats[item.materialId].totalOut += item.quantity;
-                } else if (t.type === TransactionType.RETURN) {
-                    stats[item.materialId].totalReturn += item.quantity;
-                } else if (t.type === TransactionType.ORDER) {
-                    if (t.status !== 'CANCELLED') {
-                        stats[item.materialId].totalOrdered += item.quantity;
-
-                        // Calculate pending (remaining)
-                        if (t.status !== 'COMPLETED') {
-                            const received = item.receivedQuantity || 0;
-                            const pending = Math.max(0, item.quantity - received);
-                            stats[item.materialId].pendingOrder += pending;
-                        }
-                    }
-                }
-            });
-        });
-        return stats;
-    }, [transactions, materials]);
-
-    // --- Search Suggestions Logic ---
-    const searchSuggestions = useMemo(() => {
-        if (!searchTerm.trim()) return [];
-        const lowerTerm = searchTerm.toLowerCase();
-        // Find matches in Name or Spec
-        const matches = materials
-            .filter(m =>
-                m.name.toLowerCase().includes(lowerTerm) ||
-                m.spec.toLowerCase().includes(lowerTerm)
-            )
-            .map(m => `${m.name} (${m.spec})`) // Create distinct identifier
-            .filter((value, index, self) => self.indexOf(value) === index) // Unique
-            .sort(); // Alphabetical
-        // Removed slice limit to show all results via scroll
-        return matches;
-    }, [materials, searchTerm]);
-
-    const highlightMatch = (text: string, term: string) => {
-        if (!term) return text;
-        // Escape regex characters in term and parenthesis
-        const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const parts = text.split(new RegExp(`(${escapedTerm})`, 'gi'));
-        return parts.map((part, i) =>
-            part.toLowerCase() === term.toLowerCase()
-                ? <span key={i} className="text-brand-600 font-bold">{part}</span>
-                : part
-        );
-    };
-
-    const filteredMaterials = useMemo(() => {
-        const term = searchTerm.toLowerCase();
-        return materials
-            .filter(m => {
-                // Robust combined string search to support "Name (Spec)" format from suggestions
-                // Includes: Name, Spec, Note, and explicit "Name (Spec)" format
-                const combinedString = `${m.name} (${m.spec}) ${m.name} ${m.spec} ${m.note || ''}`.toLowerCase();
-                const matchesSearch = combinedString.includes(term);
-
-                // Multi-select Category Filter Logic
-                const matchesCategory = categoryFilters.includes('ALL') || categoryFilters.includes(m.category);
-
-                const matchesSupplier = supplierFilter === 'ALL' || m.defaultSupplierId === supplierFilter;
-
-                let matchesStockStatus = true;
-                if (stockStatusFilter !== 'ALL') {
-                    const stats = materialStats[m.id] || { totalOrdered: 0, pendingOrder: 0 };
-                    const max = m.maxStockLevel || 0;
-                    const min = m.minStockLevel || 0;
-
-                    if (stockStatusFilter === 'CRITICAL') {
-                        // Ignore 0 stock items for critical alerts as per user request
-                        matchesStockStatus = m.quantity > 0 && m.quantity <= min;
-                    } else if (stockStatusFilter === 'ORDER_NEEDED') {
-                        // Total Ordered < Target AND Current Stock < Target
-                        matchesStockStatus = (stats.totalOrdered < max) && (m.quantity < max);
-                    } else if (stockStatusFilter === 'WAITING') {
-                        matchesStockStatus = stats.pendingOrder > 0;
-                    }
-                }
-
-                return matchesSearch && matchesCategory && matchesSupplier && matchesStockStatus;
-            })
-            .sort((a, b) => {
-                // Multi-column sorting: iterate through sortConfig array
-                for (const config of sortConfig) {
-                    const dir = config.direction === 'asc' ? 1 : -1;
-                    let diff = 0;
-
-                    switch (config.key) {
-                        case 'category':
-                            diff = a.category.localeCompare(b.category) * dir;
-                            if (diff !== 0) return diff;
-                            break;
-
-                        case 'name':
-                            diff = a.name.localeCompare(b.name) * dir;
-                            if (diff !== 0) return diff;
-                            // Secondary: spec (natural sort)
-                            diff = naturalSort(a.spec, b.spec) * dir;
-                            if (diff !== 0) return diff;
-                            break;
-
-                        case 'stock':
-                            const ratioA = a.maxStockLevel > 0 ? a.quantity / a.maxStockLevel : a.quantity;
-                            const ratioB = b.maxStockLevel > 0 ? b.quantity / b.maxStockLevel : b.quantity;
-                            if (a.maxStockLevel === 0 && b.maxStockLevel === 0) {
-                                diff = (a.quantity - b.quantity) * dir;
-                            } else {
-                                diff = (ratioA - ratioB) * dir;
-                            }
-                            if (diff !== 0) return diff;
-                            break;
-
-                        case 'location':
-                            diff = (a.location || '').localeCompare(b.location || '') * dir;
-                            if (diff !== 0) return diff;
-                            break;
-
-                        case 'supplier':
-                            const supA = suppliers.find(s => s.id === a.defaultSupplierId)?.name || '';
-                            const supB = suppliers.find(s => s.id === b.defaultSupplierId)?.name || '';
-                            diff = supA.localeCompare(supB) * dir;
-                            if (diff !== 0) return diff;
-                            break;
-                    }
-                }
-
-                // Final tie-breaker: name then spec
-                const nameDiff = a.name.localeCompare(b.name);
-                if (nameDiff !== 0) return nameDiff;
-                return naturalSort(a.spec, b.spec);
-            });
-    }, [materials, searchTerm, categoryFilters, supplierFilter, stockStatusFilter, sortConfig, materialStats]);
-
-    const totalFilteredQuantity = useMemo(() => {
-        return filteredMaterials.reduce((acc, curr) => acc + curr.quantity, 0);
-    }, [filteredMaterials]);
-
-    // Selected Item Calculations
-    const selectedItemsStats = useMemo(() => {
-        if (selectedIds.size === 0) return { totalStock: 0, totalPending: 0 };
-
-        let totalStock = 0;
-        let totalPending = 0;
-
-        materials.forEach(m => {
-            if (selectedIds.has(m.id)) {
-                totalStock += m.quantity;
-                const stats = materialStats[m.id];
-                totalPending += (stats?.pendingOrder || 0);
-            }
-        });
-
-        return { totalStock, totalPending };
-    }, [materials, selectedIds, materialStats]);
-
-    // Calculate Total Pending Order for current filter (Global)
-    const totalPendingOrder = useMemo(() => {
-        return filteredMaterials.reduce((acc, curr) => {
-            const stats = materialStats[curr.id];
-            return acc + (stats?.pendingOrder || 0);
-        }, 0);
-    }, [filteredMaterials, materialStats]);
-
-    const toggleCategoryFilter = (cat: string) => {
-        setCategoryFilters(prev => {
-            if (cat === 'ALL') return ['ALL'];
-
-            const newFilters = prev.filter(c => c !== 'ALL');
-            if (newFilters.includes(cat)) {
-                const remaining = newFilters.filter(c => c !== cat);
-                return remaining.length === 0 ? ['ALL'] : remaining;
-            } else {
-                return [...newFilters, cat];
-            }
-        });
-    };
-
-    const totalPages = Math.max(1, Math.ceil(filteredMaterials.length / itemsPerPage));
-    const paginatedMaterials = useMemo(() => {
-        const start = (currentPage - 1) * itemsPerPage;
-        return filteredMaterials.slice(start, start + itemsPerPage);
-    }, [filteredMaterials, currentPage, itemsPerPage]);
-
-    const handlePageChange = (newPage: number) => {
-        if (newPage >= 1 && newPage <= totalPages) {
-            setCurrentPage(newPage);
-            listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-    };
-
-    // Multi-column sort handler: Shift+Click adds secondary sort, regular click replaces
-    const handleSort = (key: SortKey, e?: React.MouseEvent) => {
-        const isShiftKey = e?.shiftKey;
-
-        setSortConfig(prev => {
-            const existingIndex = prev.findIndex(s => s.key === key);
-
-            if (isShiftKey) {
-                // Shift+Click: Add or toggle in multi-sort
-                if (existingIndex >= 0) {
-                    // Toggle direction of existing sort key
-                    const newConfig = [...prev];
-                    newConfig[existingIndex] = {
-                        ...newConfig[existingIndex],
-                        direction: newConfig[existingIndex].direction === 'asc' ? 'desc' : 'asc'
-                    };
-                    return newConfig;
-                } else {
-                    // Add new sort key (max 3 levels)
-                    if (prev.length >= 3) {
-                        return [...prev.slice(1), { key, direction: 'asc' }];
-                    }
-                    return [...prev, { key, direction: 'asc' }];
-                }
-            } else {
-                // Regular click: Replace with single sort
-                if (existingIndex >= 0 && prev.length === 1) {
-                    // Toggle direction if same key
-                    return [{ key, direction: prev[0].direction === 'asc' ? 'desc' : 'asc' }];
-                }
-                return [{ key, direction: 'asc' }];
-            }
-        });
-        setActiveHeaderMenu(null);
-    };
-
-    // Helper to get sort index for display (1-based)
-    const getSortIndex = (key: SortKey): number | null => {
-        if (sortConfig.length <= 1) return null;
-        const index = sortConfig.findIndex(s => s.key === key);
-        return index >= 0 ? index + 1 : null;
-    };
-
-    // Helper to get sort direction for a key
-    const getSortDirection = (key: SortKey): SortDirection | null => {
-        const item = sortConfig.find(s => s.key === key);
-        return item?.direction || null;
-    };
-
-    const startEditing = (item: Material) => {
-        setEditingId(item.id);
-        setEditForm({
-            quantity: item.quantity,
-            location: item.location,
-            minStockLevel: item.minStockLevel,
-            maxStockLevel: item.maxStockLevel,
-            defaultSupplierId: item.defaultSupplierId,
-            category: item.category,
-            note: item.note || ''
-        });
-        setActiveActionMenuId(null);
-    };
-
-    const cancelEditing = () => {
-        setEditingId(null);
-        setEditForm({});
-    };
-
-    const saveEditing = (id: string) => {
-        if (onUpdateMaterial) {
-            onUpdateMaterial(id, editForm);
-        }
-        setEditingId(null);
-        setEditForm({});
-    };
-
-    const handleEditChange = (field: keyof Material, value: string | number) => {
-        setEditForm(prev => ({
-            ...prev,
-            [field]: value
-        }));
-    };
-
-    const getSupplierName = (id?: string) => {
-        if (!id) return null;
-        return suppliers.find(s => s.id === id)?.name;
-    }
-
-    const toggleActionMenu = (e: React.MouseEvent, id: string) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (activeActionMenuId === id) {
-            setActiveActionMenuId(null);
-        } else {
-            // Calculate position for the Portal
-            const rect = e.currentTarget.getBoundingClientRect();
-            const scrollY = window.scrollY || document.documentElement.scrollTop;
-            setMenuPosition({
-                top: rect.bottom + scrollY,
-                right: document.documentElement.clientWidth - rect.right
-            });
-            setActiveActionMenuId(id);
-        }
-    };
-
-    const handleAction = (type: TransactionType, material: Material) => {
-        if (onQuickAction) {
-            onQuickAction(type, [material]);
-        }
-        setActiveActionMenuId(null);
-    };
-
-    const toggleSelection = (id: string) => {
-        const newSelection = new Set(selectedIds);
-        if (newSelection.has(id)) newSelection.delete(id);
-        else newSelection.add(id);
-        setSelectedIds(newSelection);
-    };
-
-    const toggleSelectAll = () => {
-        if (selectedIds.size === filteredMaterials.length) setSelectedIds(new Set());
-        else setSelectedIds(new Set(filteredMaterials.map(m => m.id)));
-    };
-
-    const handleBatchAction = (type: TransactionType) => {
-        const selectedMaterials = materials.filter(m => selectedIds.has(m.id));
-        if (onQuickAction && selectedMaterials.length > 0) {
-            onQuickAction(type, selectedMaterials);
-            setSelectedIds(new Set());
-        }
-    };
-
-    const confirmBulkEdit = (updates: Partial<Material>) => {
-        if (onBatchUpdateMaterials && selectedIds.size > 0) {
-            onBatchUpdateMaterials(Array.from(selectedIds), updates);
-            setSelectedIds(new Set());
-        }
-    };
-
-    // --- Keyboard Navigation ---
-    // Reset focused index when page changes or data changes
-    useEffect(() => {
-        setFocusedIndex(-1);
-    }, [currentPage, searchTerm, categoryFilters, supplierFilter, stockStatusFilter, sortConfig]);
-
-    // Scroll focused row into view
-    useEffect(() => {
-        if (focusedIndex >= 0 && isTableFocused) {
-            const row = rowRefs.current.get(focusedIndex);
-            if (row) {
-                row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-        }
-    }, [focusedIndex, isTableFocused]);
-
-    // Keyboard navigation handler for table
-    const handleTableKeyDown = useCallback((e: React.KeyboardEvent) => {
-        // Skip if editing or if a menu is open
-        if (editingId || activeActionMenuId || activeHeaderMenu) return;
-
-        const itemCount = paginatedMaterials.length;
-        if (itemCount === 0) return;
-
-        switch (e.key) {
-            case 'ArrowDown':
-                e.preventDefault();
-                setFocusedIndex(prev => {
-                    const next = prev < itemCount - 1 ? prev + 1 : prev;
-                    return next;
-                });
-                break;
-
-            case 'ArrowUp':
-                e.preventDefault();
-                setFocusedIndex(prev => {
-                    const next = prev > 0 ? prev - 1 : 0;
-                    return next;
-                });
-                break;
-
-            case 'Enter':
-                e.preventDefault();
-                if (focusedIndex >= 0 && focusedIndex < itemCount) {
-                    const item = paginatedMaterials[focusedIndex];
-                    if (isSplitViewEnabled) {
-                        // Show in detail panel
-                        setDetailMaterialId(item.id);
-                    } else if (onViewHistory) {
-                        // Open material history
-                        onViewHistory(item);
-                    }
-                }
-                break;
-
-            case ' ': // Space
-                e.preventDefault();
-                if (focusedIndex >= 0 && focusedIndex < itemCount) {
-                    const item = paginatedMaterials[focusedIndex];
-                    toggleSelection(item.id);
-                }
-                break;
-
-            case 'a':
-            case 'A':
-                if (e.ctrlKey || e.metaKey) {
-                    e.preventDefault();
-                    toggleSelectAll();
-                }
-                break;
-
-            case 'Home':
-                e.preventDefault();
-                setFocusedIndex(0);
-                break;
-
-            case 'End':
-                e.preventDefault();
-                setFocusedIndex(itemCount - 1);
-                break;
-
-            case 'PageDown':
-                e.preventDefault();
-                setFocusedIndex(prev => Math.min(prev + 10, itemCount - 1));
-                break;
-
-            case 'PageUp':
-                e.preventDefault();
-                setFocusedIndex(prev => Math.max(prev - 10, 0));
-                break;
-
-            case 'Escape':
-                // Clear focus
-                setFocusedIndex(-1);
-                tableContainerRef.current?.blur();
-                break;
-        }
-    }, [editingId, activeActionMenuId, activeHeaderMenu, paginatedMaterials, focusedIndex, onViewHistory, toggleSelection, toggleSelectAll, isSplitViewEnabled]);
 
     // --- Delete Modal Handlers ---
     const handleBulkDelete = () => {
@@ -797,9 +324,6 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     // SmartStatusBar는 별도 파일(./SmartStatusBar.tsx)로 분리되어 React.memo로 최적화됨
 
     const activeItem = useMemo(() => materials.find(m => m.id === activeActionMenuId), [materials, activeActionMenuId]);
-    const isFloatingBarVisible = selectedIds.size > 0;
-
-    const DISPLAY_LIMIT = 100;
 
     return (
         <div className="p-2 md:p-4 flex flex-col space-y-3 md:space-y-4 relative pb-32 lg:pb-24 bg-slate-50 dark:bg-slate-900 min-h-screen">

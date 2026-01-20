@@ -4,6 +4,7 @@ import {
   Search, X, Truck, Clock, CheckCircle, XCircle,
   Calendar, ChevronRight, Package, AlertTriangle
 } from 'lucide-react';
+import { getMaterialInfo, getSupplierName as getSupplierNameHelper, getSevenDaysAgo, getDaysDiff } from '../../utils';
 
 interface MobileOrdersProps {
   materials: Material[];
@@ -13,6 +14,7 @@ interface MobileOrdersProps {
 
 type OrderTab = 'active' | 'completed' | 'cancelled';
 
+// 모바일 전용 스타일 (유지)
 const getStatusStyle = (status?: string) => {
   switch (status) {
     case 'COMPLETED':
@@ -67,15 +69,14 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
     });
   }, [orders, activeTab, searchTerm, materials, suppliers]);
 
-  // Stats
+  // Stats - 공통 헬퍼 사용
   const stats = useMemo(() => {
     const active = orders.filter(o => o.status !== 'COMPLETED' && o.status !== 'CANCELLED').length;
     const completed = orders.filter(o => o.status === 'COMPLETED').length;
     const cancelled = orders.filter(o => o.status === 'CANCELLED').length;
 
-    // Delayed (over 7 days)
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    // Delayed (over 7 days) - dateHelpers 사용
+    const sevenDaysAgo = getSevenDaysAgo();
     const delayed = orders.filter(o =>
       (o.status === 'PENDING' || o.status === 'PARTIAL' || !o.status) &&
       new Date(o.date) < sevenDaysAgo
@@ -84,14 +85,12 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
     return { active, completed, cancelled, delayed };
   }, [orders]);
 
-  const getMaterialInfo = (id: string) => {
-    const m = materials.find(mat => mat.id === id);
-    return m ? { name: m.name, spec: m.spec, unit: m.unit } : { name: 'Unknown', spec: '', unit: '' };
-  };
+  // 공통 헬퍼 래핑
+  const getMaterialInfoLocal = (id: string) => getMaterialInfo(id, materials);
 
   const getSupplierName = (id?: string) => {
-    if (!id) return '미지정';
-    return suppliers.find(s => s.id === id)?.name || '미지정';
+    const name = getSupplierNameHelper(id, suppliers);
+    return name || '미지정';
   };
 
   const formatDate = (dateStr: string) => {
@@ -101,8 +100,9 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
     });
   };
 
-  const getDaysAgo = (dateStr: string) => {
-    const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24));
+  // 공통 dateHelpers 사용
+  const getDaysAgoText = (dateStr: string) => {
+    const diff = getDaysDiff(dateStr);
     if (diff === 0) return '오늘';
     if (diff === 1) return '어제';
     return `${diff}일 전`;
@@ -211,7 +211,7 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
                         </span>
                       )}
                     </div>
-                    <span className="text-xs text-slate-400">{getDaysAgo(order.date)}</span>
+                    <span className="text-xs text-slate-400">{getDaysAgoText(order.date)}</span>
                   </div>
 
                   {/* Supplier */}
@@ -222,7 +222,7 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
                   {/* Items Preview */}
                   <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
                     {(() => {
-                      const first = getMaterialInfo(order.items[0]?.materialId);
+                      const first = getMaterialInfoLocal(order.items[0]?.materialId);
                       if (order.items.length === 1) {
                         return `${first.name} ${first.spec}`;
                       }
@@ -322,7 +322,7 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
               <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">발주 품목</h3>
               <div className="bg-slate-50 dark:bg-slate-900 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
                 {selectedOrder.items.map((item, idx) => {
-                  const mat = getMaterialInfo(item.materialId);
+                  const mat = getMaterialInfoLocal(item.materialId);
                   const received = item.receivedQuantity || 0;
                   const remaining = item.quantity - received;
 

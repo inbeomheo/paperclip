@@ -1,12 +1,13 @@
 
 import React, { useState, useMemo, useRef } from 'react';
 import { Transaction, Material, Supplier, TransactionType } from '../types';
-import { 
-  FileText, Search, Calendar, Filter, CheckSquare, Square, 
-  Upload, ExternalLink, Download, Clock, Package, Users, 
+import {
+  FileText, Search, Calendar, Filter, CheckSquare, Square,
+  Upload, ExternalLink, Download, Clock, Package, Users,
   CheckCircle2, AlertCircle, Loader2, X, Trash2, ArrowRight, ListFilter, Sparkles, Tag, Building2, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { analyzeTestReport } from '../services/geminiService';
+import { withRetry, getErrorMessage } from '../utils';
 
 interface DocumentManagementProps {
   transactions: Transaction[];
@@ -89,7 +90,8 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   const [selectedTxIds, setSelectedTxIds] = useState<Set<string>>(new Set());
   const [isUploading, setIsUploading] = useState(false);
   const [analyzingId, setAnalyzingId] = useState<string | null>(null);
-  
+  const [retryCount, setRetryCount] = useState(0);
+
   // Item Expansion State
   const [expandedTxIds, setExpandedTxIds] = useState<Set<string>>(new Set());
   
@@ -196,32 +198,52 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   const handleRunAiAnalysis = async (tx: Transaction) => {
       if (!tx.documentUrl) return;
       setAnalyzingId(tx.id);
+      setRetryCount(0);
+
       try {
+          // 파일 데이터 준비 (재시도 적용)
           let fileData = tx.documentUrl;
           if (tx.documentUrl.startsWith('http')) {
-              fileData = await urlToBase64(tx.documentUrl);
+              fileData = await withRetry(
+                  () => urlToBase64(tx.documentUrl!),
+                  {
+                      maxRetries: 2,
+                      initialDelayMs: 1000,
+                      retryableErrors: ['CORS_ERROR', 'NETWORK_ERROR', 'Failed to fetch'],
+                      onRetry: (attempt) => setRetryCount(attempt),
+                  }
+              );
           }
 
-          const result = await analyzeTestReport(fileData, 'application/pdf');
-          onUpdateTransaction(tx.id, { 
-              metadata: { 
+          // AI 분석 실행 (재시도 적용)
+          const result = await withRetry(
+              () => analyzeTestReport(fileData, 'application/pdf'),
+              {
+                  maxRetries: 3,
+                  initialDelayMs: 2000,
+                  maxDelayMs: 15000,
+                  retryableErrors: ['RATE_LIMIT', 'SERVER_ERROR', 'TIMEOUT', 'NETWORK_ERROR'],
+                  onRetry: (attempt, error, nextDelay) => {
+                      setRetryCount(attempt);
+                      console.log(`AI 분석 재시도 ${attempt}/3 (${nextDelay}ms 후): ${error.message}`);
+                  },
+              }
+          );
+
+          onUpdateTransaction(tx.id, {
+              metadata: {
                   ...(tx.metadata || {}),
                   heatNumbers: result.heatNumbers,
-                  isAiAnalyzed: true 
-              } 
+                  isAiAnalyzed: true
+              }
           });
       } catch (e: any) {
           console.error("AI Analysis Failed:", e);
-          let msg = "알 수 없는 오류가 발생했습니다.";
-          if (e.message === "API_KEY_MISSING") msg = "AI 분석을 위해서는 API 키 설정이 필요합니다.";
-          else if (e.message === "CORS_ERROR") msg = "파일 접근 권한(CORS) 오류입니다.";
-          else if (e.message === "ACCESS_DENIED") msg = "파일 접근이 거부되었습니다 (403).";
-          else if (e.message === "FILE_TOO_LARGE") msg = "파일이 너무 큽니다 (80MB 초과).";
-          else if (e.message && e.message.startsWith("DOWNLOAD_FAILED")) msg = `파일 불러오기 실패: ${e.message.split(': ')[1]}`;
-          else if (e.message) msg = `오류: ${e.message}`;
-          alert(msg);
+          const userMessage = getErrorMessage(e, 'ai');
+          alert(userMessage);
       } finally {
           setAnalyzingId(null);
+          setRetryCount(0);
       }
   };
 
@@ -457,7 +479,9 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                             className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${tx.metadata?.isAiAnalyzed ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-600' : 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
                          >
                             {analyzingId === tx.id ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                            {analyzingId === tx.id ? '분할 분석 중...' : (tx.metadata?.isAiAnalyzed ? '재분석' : 'AI 분석')}
+                            {analyzingId === tx.id
+                                ? (retryCount > 0 ? `재시도 ${retryCount}/3...` : '분석 중...')
+                                : (tx.metadata?.isAiAnalyzed ? '재분석' : 'AI 분석')}
                          </button>
 
                          <div className="flex gap-1">
@@ -563,7 +587,9 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                                   disabled={analyzingId === tx.id}
                                                   onClick={() => handleRunAiAnalysis(tx)}
                                                   className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAiAnalyzed ? 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800' : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
-                                                  title={tx.metadata?.isAiAnalyzed ? 'AI 재분석' : 'AI 분석 실행'}
+                                                  title={analyzingId === tx.id
+                                                      ? (retryCount > 0 ? `재시도 중 (${retryCount}/3)` : '분석 중...')
+                                                      : (tx.metadata?.isAiAnalyzed ? 'AI 재분석' : 'AI 분석 실행')}
                                                >
                                                   {analyzingId === tx.id ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
                                                </button>

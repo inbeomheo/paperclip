@@ -4,6 +4,8 @@ import {
   Search, Filter, X, ChevronDown, Package, MapPin,
   AlertCircle, Clock, ChevronRight, ArrowUpDown
 } from 'lucide-react';
+import { naturalSort, getSupplierName as getSupplierNameHelper, getStockStatus as getStockStatusHelper } from '../../utils';
+import { getCategoryStyle } from '../inventory/constants';
 
 interface MobileInventoryProps {
   materials: Material[];
@@ -16,38 +18,25 @@ type SortKey = 'name' | 'category' | 'stock';
 type SortDir = 'asc' | 'desc';
 type StockFilter = 'ALL' | 'CRITICAL' | 'ORDER_NEEDED' | 'WAITING';
 
-const getCategoryStyle = (category: MaterialCategory) => {
-  switch (category) {
-    case MaterialCategory.PIPE: return 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300';
-    case MaterialCategory.FITTING: return 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
-    case MaterialCategory.VALVE: return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
-    case MaterialCategory.FLANGE: return 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300';
-    case MaterialCategory.GASKET: return 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300';
-    case MaterialCategory.STRUCTURAL: return 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-300';
-    case MaterialCategory.HILTI: return 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300';
-    case MaterialCategory.BOLT: return 'bg-slate-200 text-slate-700 dark:bg-slate-700/50 dark:text-slate-300';
-    case MaterialCategory.DUAL_WORK: return 'bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300';
-    case MaterialCategory.SUPPLIED: return 'bg-pink-100 text-pink-700 dark:bg-pink-900/50 dark:text-pink-300';
-    default: return 'bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-300';
-  }
-};
-
+// 모바일용 재고 상태 - 공통 헬퍼를 래핑하여 모바일 전용 라벨 유지
 const getStockStatus = (material: Material, pendingQty: number) => {
   const { quantity, minStockLevel, maxStockLevel } = material;
 
+  // 부족 상태
   if (quantity > 0 && minStockLevel > 0 && quantity <= minStockLevel) {
     return { label: '부족', color: 'text-red-500', bg: 'bg-red-500' };
   }
+  // 대기 중
   if (pendingQty > 0) {
     return { label: '대기중', color: 'text-blue-500', bg: 'bg-blue-500' };
   }
+  // 주문 필요
   if (maxStockLevel > 0 && quantity < maxStockLevel) {
     return { label: '주문필요', color: 'text-amber-500', bg: 'bg-amber-500' };
   }
+  // 정상
   return { label: '정상', color: 'text-emerald-500', bg: 'bg-emerald-500' };
 };
-
-const naturalSort = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }).compare;
 
 const MobileInventory: React.FC<MobileInventoryProps> = ({
   materials,
@@ -140,10 +129,8 @@ const MobileInventory: React.FC<MobileInventoryProps> = ({
     stockFilter !== 'ALL'
   ].filter(Boolean).length;
 
-  const getSupplierName = (id?: string) => {
-    if (!id) return null;
-    return suppliers.find(s => s.id === id)?.name || null;
-  };
+  // 공통 헬퍼 사용
+  const getSupplierName = (id?: string) => getSupplierNameHelper(id, suppliers);
 
   const handleMaterialClick = (material: Material) => {
     setSelectedMaterial(material);

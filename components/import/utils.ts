@@ -5,8 +5,11 @@
 import { Material, TransactionType, MaterialCategory, Supplier } from '../../types';
 import { ImportRow, ImportMode, ColumnMapIndex } from './types';
 
-// Natural Sort for Specs (e.g. 25A < 100A)
-export const naturalSort = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }).compare;
+// 공통 헬퍼에서 import
+import { naturalSort } from '../../utils';
+
+// 재export
+export { naturalSort };
 
 // Clean string for comparison
 export const cleanString = (str: string): string => str ? str.replace(/\s+/g, '').toLowerCase() : '';

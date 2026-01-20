@@ -6,6 +6,7 @@ import {
     AlertCircle, Clock, PackageX, CheckCircle2
 } from 'lucide-react';
 import Skeleton from './Skeleton';
+import { getDaysAgo, getMonthStart, getSevenDaysAgo } from '../utils';
 
 interface DashboardProps {
     materials: Material[];
@@ -17,21 +18,114 @@ interface DashboardProps {
 const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, suppliers, onNavigate }) => {
     const [isReady, setIsReady] = useState(false);
 
-    // --- 1. Project Progress & Category Logic (Existing) ---
-    const analysis = useMemo(() => {
+    // --- 통합 통계 계산 (한 번의 순회로 모든 데이터 수집) ---
+    const allStats = useMemo(() => {
+        const now = new Date().getTime();
+        const oneWeekAgo = getDaysAgo(7);
+        const startOfMonth = getMonthStart();
+
+        // 거래처 이름 맵 (O(1) 조회용)
+        const supplierNameMap = new Map(suppliers.map(s => [s.id, s.name]));
+
+        // 집계용 데이터 구조
+        const usageMap = new Map<string, number>(); // 출고 수량
+        const activeIds = new Set<string>(); // 활성 자재 ID
+        const materialOrderReceive: Record<string, { ordered: number; received: number }> = {};
+        const supplierStatsMap: Record<string, { id: string; name: string; received: number; pending: number }> = {};
+        const delaysMap: Record<string, { name: string; maxDays: number; orderCount: number }> = {};
+
+        // 입출고 건수
+        const volumeCounts = {
+            weekly: { in: 0, out: 0 },
+            monthly: { in: 0, out: 0 },
+            total: { in: 0, out: 0 }
+        };
+
+        // 자재별 초기화
+        materials.forEach(m => {
+            materialOrderReceive[m.id] = { ordered: 0, received: 0 };
+        });
+
+        // === 단일 transactions 순회 ===
+        transactions.forEach(tx => {
+            if (tx.deletedAt) return;
+
+            const txDate = new Date(tx.date);
+            const isWeek = txDate >= oneWeekAgo;
+            const isMonth = txDate >= startOfMonth;
+            const sId = tx.supplierId;
+            const sName = sId ? (supplierNameMap.get(sId) || 'Unknown') : '미지정 거래처';
+
+            // 거래처 통계 초기화
+            if (sId && !supplierStatsMap[sId]) {
+                supplierStatsMap[sId] = { id: sId, name: sName, received: 0, pending: 0 };
+            }
+
+            switch (tx.type) {
+                case TransactionType.OUTBOUND:
+                    // 출고: usageMap, volumeCounts
+                    volumeCounts.total.out++;
+                    if (isWeek) volumeCounts.weekly.out++;
+                    if (isMonth) volumeCounts.monthly.out++;
+                    tx.items.forEach(item => {
+                        const current = usageMap.get(item.materialId) || 0;
+                        usageMap.set(item.materialId, current + item.quantity);
+                    });
+                    break;
+
+                case TransactionType.INBOUND:
+                    // 입고: volumeCounts, supplierStats, materialOrderReceive, activeIds
+                    volumeCounts.total.in++;
+                    if (isWeek) volumeCounts.weekly.in++;
+                    if (isMonth) volumeCounts.monthly.in++;
+                    tx.items.forEach(item => {
+                        activeIds.add(item.materialId);
+                        if (materialOrderReceive[item.materialId]) {
+                            materialOrderReceive[item.materialId].received += item.quantity;
+                        }
+                    });
+                    if (sId) {
+                        const qty = tx.items.reduce((acc, i) => acc + i.quantity, 0);
+                        supplierStatsMap[sId].received += qty;
+                    }
+                    break;
+
+                case TransactionType.ORDER:
+                    // 발주: supplierStats, delaysMap, materialOrderReceive, activeIds
+                    tx.items.forEach(item => {
+                        activeIds.add(item.materialId);
+                        if (tx.status !== 'CANCELLED' && materialOrderReceive[item.materialId]) {
+                            materialOrderReceive[item.materialId].ordered += item.quantity;
+                        }
+                    });
+
+                    if (sId && tx.status !== 'CANCELLED' && tx.status !== 'COMPLETED') {
+                        const pending = tx.items.reduce((acc, i) => acc + Math.max(0, i.quantity - (i.receivedQuantity || 0)), 0);
+                        supplierStatsMap[sId].pending += pending;
+                    }
+
+                    // 지연 계산
+                    if ((tx.status === 'PENDING' || tx.status === 'PARTIAL' || !tx.status)) {
+                        const diffDays = Math.floor((now - txDate.getTime()) / (1000 * 60 * 60 * 24));
+                        const delayKey = sId || 'unknown';
+                        if (!delaysMap[delayKey]) {
+                            delaysMap[delayKey] = { name: sName, maxDays: 0, orderCount: 0 };
+                        }
+                        if (diffDays > delaysMap[delayKey].maxDays) {
+                            delaysMap[delayKey].maxDays = diffDays;
+                        }
+                        delaysMap[delayKey].orderCount++;
+                    }
+                    break;
+            }
+        });
+
+        // === 결과 계산 ===
+
+        // 1. analysis (프로젝트 진행률)
         let totalContractQty = 0;
         let totalUsedQty = 0;
         const catStats: Record<string, { contract: number; used: number; name: string }> = {};
-        const usageMap = new Map<string, number>();
-
-        transactions.forEach(t => {
-            if (t.type === TransactionType.OUTBOUND) {
-                t.items.forEach(item => {
-                    const current = usageMap.get(item.materialId) || 0;
-                    usageMap.set(item.materialId, current + item.quantity);
-                });
-            }
-        });
 
         materials.forEach(m => {
             const contract = m.maxStockLevel || 0;
@@ -57,122 +151,22 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
             }))
             .sort((a, b) => b.rate - a.rate);
 
-        return { progressRate, totalContractQty, totalUsedQty, remainingTotal: totalContractQty - totalUsedQty, categoryList };
-    }, [materials, transactions]);
-
-    // --- 2. Supplier Stats Logic (Existing) ---
-    const supplierStats = useMemo(() => {
-        const stats: Record<string, { id: string, name: string, received: number, pending: number }> = {};
-        transactions.forEach(tx => {
-            if (!tx.supplierId) return;
-            const sId = tx.supplierId;
-            const sName = suppliers.find(s => s.id === sId)?.name || 'Unknown';
-            if (!stats[sId]) stats[sId] = { id: sId, name: sName, received: 0, pending: 0 };
-
-            if (tx.type === TransactionType.INBOUND) {
-                const qty = tx.items.reduce((acc, i) => acc + i.quantity, 0);
-                stats[sId].received += qty;
-            } else if (tx.type === TransactionType.ORDER && tx.status !== 'CANCELLED' && tx.status !== 'COMPLETED') {
-                const pending = tx.items.reduce((acc, i) => acc + Math.max(0, i.quantity - (i.receivedQuantity || 0)), 0);
-                stats[sId].pending += pending;
-            }
-        });
-        return Object.values(stats)
+        // 2. supplierStats
+        const supplierStats = Object.values(supplierStatsMap)
             .map(s => ({ ...s, total: s.received + s.pending }))
             .filter(s => s.total > 0)
             .sort((a, b) => b.total - a.total);
-    }, [transactions, suppliers]);
 
-    // --- 3. NEW: Transaction Volume (Weekly/Monthly/Total) ---
-    const volumeStats = useMemo(() => {
-        const now = new Date();
-        const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-        const stats = {
-            weekly: { in: 0, out: 0 },
-            monthly: { in: 0, out: 0 },
-            total: { in: 0, out: 0 }
-        };
-
-        transactions.forEach(tx => {
-            if (tx.deletedAt) return;
-            const txDate = new Date(tx.date);
-            const isWeek = txDate >= oneWeekAgo;
-            const isMonth = txDate >= startOfMonth;
-
-            if (tx.type === TransactionType.INBOUND) {
-                stats.total.in++;
-                if (isWeek) stats.weekly.in++;
-                if (isMonth) stats.monthly.in++;
-            } else if (tx.type === TransactionType.OUTBOUND) {
-                stats.total.out++;
-                if (isWeek) stats.weekly.out++;
-                if (isMonth) stats.monthly.out++;
-            }
-        });
-        return stats;
-    }, [transactions]);
-
-    // --- 4. NEW: Delayed Suppliers (Pending orders by age) ---
-    const delayedSuppliers = useMemo(() => {
-        const now = new Date().getTime();
-        const delays: Record<string, { name: string, maxDays: number, orderCount: number }> = {};
-
-        transactions.forEach(tx => {
-            if (tx.type === TransactionType.ORDER && (tx.status === 'PENDING' || tx.status === 'PARTIAL' || !tx.status) && !tx.deletedAt) {
-                const txTime = new Date(tx.date).getTime();
-                const diffDays = Math.floor((now - txTime) / (1000 * 60 * 60 * 24));
-                const sId = tx.supplierId || 'unknown';
-                const sName = suppliers.find(s => s.id === sId)?.name || '미지정 거래처';
-
-                if (!delays[sId]) delays[sId] = { name: sName, maxDays: 0, orderCount: 0 };
-
-                if (diffDays > delays[sId].maxDays) delays[sId].maxDays = diffDays;
-                delays[sId].orderCount++;
-            }
-        });
-
-        return Object.values(delays)
-            .filter(d => d.maxDays > 0) // Only show if at least 1 day passed
+        // 3. delayedSuppliers
+        const delayedSuppliers = Object.values(delaysMap)
+            .filter(d => d.maxDays > 0)
             .sort((a, b) => b.maxDays - a.maxDays)
-            .slice(0, 5); // Top 5 delayed
-    }, [transactions, suppliers]);
+            .slice(0, 5);
 
-    // --- 5. NEW: Inactive Items (Never Ordered/Received) ---
-    const inactiveItemsCount = useMemo(() => {
-        const activeIds = new Set<string>();
-        transactions.forEach(tx => {
-            if ((tx.type === TransactionType.INBOUND || tx.type === TransactionType.ORDER) && !tx.deletedAt) {
-                tx.items.forEach(i => activeIds.add(i.materialId));
-            }
-        });
+        // 4. inactiveItemsCount
+        const inactiveItemsCount = materials.filter(m => !activeIds.has(m.id)).length;
 
-        return materials.filter(m => !activeIds.has(m.id)).length;
-    }, [materials, transactions]);
-
-    // --- 6. NEW: Volume Analysis (전체/발주/입고/초과 물량) ---
-    const volumeAnalysis = useMemo(() => {
-        const materialStats: Record<string, { ordered: number; received: number }> = {};
-
-        // 품목별 발주/입고 집계
-        materials.forEach(m => {
-            materialStats[m.id] = { ordered: 0, received: 0 };
-        });
-
-        transactions.forEach(tx => {
-            if (tx.deletedAt || tx.status === 'CANCELLED') return;
-            tx.items.forEach(item => {
-                if (!materialStats[item.materialId]) return;
-                if (tx.type === TransactionType.ORDER) {
-                    materialStats[item.materialId].ordered += item.quantity;
-                } else if (tx.type === TransactionType.INBOUND) {
-                    materialStats[item.materialId].received += item.quantity;
-                }
-            });
-        });
-
-        // 총계 계산 (초과분 분리)
+        // 5. volumeAnalysis
         let totalBOM = 0;
         let totalOrdered = 0;
         let totalReceived = 0;
@@ -180,24 +174,40 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
 
         materials.forEach(m => {
             const bom = m.maxStockLevel || 0;
-            const stats = materialStats[m.id] || { ordered: 0, received: 0 };
+            const stats = materialOrderReceive[m.id] || { ordered: 0, received: 0 };
 
             totalBOM += bom;
-            totalOrdered += Math.min(stats.ordered, bom); // 초과분 제외
-            totalReceived += Math.min(stats.received, bom); // 초과분 제외
-            excessReceived += Math.max(0, stats.received - bom); // 입고 초과분
+            totalOrdered += Math.min(stats.ordered, bom);
+            totalReceived += Math.min(stats.received, bom);
+            excessReceived += Math.max(0, stats.received - bom);
         });
 
         return {
-            totalBOM,
-            totalOrdered,
-            totalReceived,
-            excessReceived,
-            orderRate: totalBOM > 0 ? (totalOrdered / totalBOM) * 100 : 0,
-            receiveRate: totalBOM > 0 ? (totalReceived / totalBOM) * 100 : 0,
-            excessRate: totalBOM > 0 ? (excessReceived / totalBOM) * 100 : 0
+            analysis: {
+                progressRate,
+                totalContractQty,
+                totalUsedQty,
+                remainingTotal: totalContractQty - totalUsedQty,
+                categoryList
+            },
+            supplierStats,
+            volumeStats: volumeCounts,
+            delayedSuppliers,
+            inactiveItemsCount,
+            volumeAnalysis: {
+                totalBOM,
+                totalOrdered,
+                totalReceived,
+                excessReceived,
+                orderRate: totalBOM > 0 ? (totalOrdered / totalBOM) * 100 : 0,
+                receiveRate: totalBOM > 0 ? (totalReceived / totalBOM) * 100 : 0,
+                excessRate: totalBOM > 0 ? (excessReceived / totalBOM) * 100 : 0
+            }
         };
-    }, [materials, transactions]);
+    }, [materials, transactions, suppliers]);
+
+    // 개별 통계 추출 (가독성을 위해)
+    const { analysis, supplierStats, volumeStats, delayedSuppliers, inactiveItemsCount, volumeAnalysis } = allStats;
 
     // 성능 최적화: 데이터 로드 즉시 렌더링 (인위적 200ms 지연 제거)
     useEffect(() => {

@@ -6,9 +6,10 @@ import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import { Transaction, TransactionType, Material, Supplier } from '../../types';
 import { OrderStats, PieDataItem } from './types';
+import { getSevenDaysAgo, getDaysDiff } from '../../utils';
 
-// Natural Sort for Specs (e.g. 25A < 100A)
-export const naturalSort = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }).compare;
+// 공통 헬퍼에서 재export
+export { naturalSort, getMaterialName, getMaterialSpec, getSupplierName } from '../../utils';
 
 /**
  * File to Base64 conversion
@@ -23,7 +24,7 @@ export const fileToBase64 = (file: File): Promise<string> => {
 };
 
 /**
- * Calculate order statistics
+ * Calculate order statistics - 공통 dateHelpers 사용
  */
 export const calculateOrderStats = (transactions: Transaction[]): OrderStats => {
     const orders = transactions.filter(t => t.type === TransactionType.ORDER);
@@ -33,8 +34,8 @@ export const calculateOrderStats = (transactions: Transaction[]): OrderStats => 
     const partial = orders.filter(t => t.status === 'PARTIAL').length;
     const cancelled = orders.filter(t => t.status === 'CANCELLED').length;
 
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    // dateHelpers 사용
+    const sevenDaysAgo = getSevenDaysAgo();
     const delayed = orders.filter(t =>
         (t.status === 'PENDING' || t.status === 'PARTIAL' || !t.status) &&
         new Date(t.date) < sevenDaysAgo
@@ -53,36 +54,13 @@ export const calculateOrderStats = (transactions: Transaction[]): OrderStats => 
     return { total, completed, pending, partial, cancelled, active, delayed, completionRate, pieData };
 };
 
-/**
- * Get material name by ID
- */
-export const getMaterialName = (id: string, materials: Material[]): string => {
-    const m = materials.find(mat => mat.id === id);
-    return m ? m.name : 'Unknown';
-};
+// getMaterialName, getMaterialSpec, getSupplierName은 ../../utils에서 재export됨
 
 /**
- * Get material spec by ID
- */
-export const getMaterialSpec = (id: string, materials: Material[]): string => {
-    const m = materials.find(mat => mat.id === id);
-    return m ? m.spec : '';
-};
-
-/**
- * Get supplier name by ID
- */
-export const getSupplierName = (id: string | undefined, suppliers: Supplier[]): string | null => {
-    if (!id) return null;
-    return suppliers.find(s => s.id === id)?.name || null;
-};
-
-/**
- * Get day difference badge element
+ * Get day difference badge element - 공통 dateHelpers 사용
  */
 export const getDayDiffBadge = (dateStr: string): React.ReactNode => {
-    const diff = Date.now() - new Date(dateStr).getTime();
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const days = getDaysDiff(dateStr);
 
     if (days === 0) {
         return React.createElement('span', {
