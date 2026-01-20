@@ -76,7 +76,12 @@ services/supabase.ts (클라우드 모드) 또는 localStorage (로컬 모드)
 components/
 ├── inventory/          # InventoryList 분해
 │   ├── types.ts, constants.ts
-│   ├── hooks/ (useInventoryFilters, useInventorySelection)
+│   ├── hooks/
+│   │   ├── useInventoryFilters.ts   # 검색, 정렬, 필터, 페이지네이션
+│   │   ├── useInventorySelection.ts # 다중 선택, 전체 선택
+│   │   ├── useInventoryColumns.ts   # 컬럼 가시성, 리사이징
+│   │   ├── useInventoryEditing.ts   # 인라인 편집 모드
+│   │   └── useInventoryKeyboard.ts  # 키보드 네비게이션
 │   └── InventoryGrid, InventoryPagination, InventoryFloatingBar
 ├── import/             # ImportModal 분해
 │   ├── types.ts, utils.ts
@@ -86,6 +91,19 @@ components/
 │   └── OrderStatsDashboard, OrderHistoryModal
 └── mobile/             # 모바일 전용 뷰 (/m 경로)
 ```
+
+### 공통 유틸리티 (`utils/`)
+
+```
+utils/
+├── commonHelpers.ts   # naturalSort, getMaterialName, getSupplierName, getStockStatus
+├── dateHelpers.ts     # getSevenDaysAgo, getDaysDiff, formatDateKorean, isDateDelayed
+├── retryHelpers.ts    # withRetry (지수 백오프), getErrorMessage (사용자 친화적 에러)
+├── typeGuards.ts      # 타입 가드 함수
+└── index.ts           # 통합 export
+```
+
+**주의:** 컴포넌트에서 중복 정의하지 말고 `utils/`에서 import
 
 ### 거래 타입
 ```typescript
@@ -182,6 +200,38 @@ specs/                    # 테스트 계획 문서
 - `playwright-test-generator.agent.md` - E2E 테스트 생성
 - `playwright-test-healer.agent.md` - 테스트 오류 수정
 - `playwright-test-planner.agent.md` - 테스트 계획
+
+## 패턴 및 컨벤션
+
+### AI API 호출 시 재시도
+```typescript
+import { withRetry, getErrorMessage } from '../utils';
+
+const result = await withRetry(
+  () => analyzeTestReport(fileData, 'application/pdf'),
+  { maxRetries: 3, initialDelayMs: 2000, maxDelayMs: 15000 }
+);
+```
+
+### 모달 상태 관리 (Discriminated Union)
+```typescript
+type ModalState =
+  | { type: 'none' }
+  | { type: 'history'; order: Transaction }
+  | { type: 'edit'; orderId: string };
+
+const [modal, setModal] = useState<ModalState>({ type: 'none' });
+```
+
+### useMemo 최적화
+여러 통계를 계산할 때 단일 순회로 통합:
+```typescript
+const allStats = useMemo(() => {
+  // 6개 useMemo 대신 1개로 통합, 단일 순회
+  transactions.forEach(tx => { ... });
+  return { stat1, stat2, stat3 };
+}, [deps]);
+```
 
 ## 개발 기록
 
