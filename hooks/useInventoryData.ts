@@ -67,24 +67,15 @@ export const useInventoryData = () => {
     };
   }, []);
 
-  // --- Persistence for Local Mode ---
+  // --- Persistence for Local Mode (통합) ---
   useEffect(() => {
     if (!isCloudConnected) {
+      // 단일 useEffect로 통합하여 중복 저장 방지
       localStorage.setItem(STORAGE_KEYS.MATERIALS, JSON.stringify(materials));
-    }
-  }, [materials, isCloudConnected]);
-
-  useEffect(() => {
-    if (!isCloudConnected) {
       localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
-    }
-  }, [transactions, isCloudConnected]);
-
-  useEffect(() => {
-    if (!isCloudConnected) {
       localStorage.setItem(STORAGE_KEYS.SUPPLIERS, JSON.stringify(suppliers));
     }
-  }, [suppliers, isCloudConnected]);
+  }, [materials, transactions, suppliers, isCloudConnected]);
 
   // --- Auto Backup Logic (Runs every minute to check time) ---
   const performAutoBackup = useCallback(() => {
@@ -726,16 +717,18 @@ export const useInventoryData = () => {
 
   const recalculateAllStocks = useCallback(async () => {
       const stockMap: Record<string, number> = {};
+      // O(1) 조회를 위한 Map 생성 (기존: O(n) find 반복 → O(m²))
+      const materialMap = new Map(materials.map(m => [m.id, m]));
       materials.forEach(m => stockMap[m.id] = 0);
 
       const sortedTx = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-      
+
       sortedTx.forEach(tx => {
           if (tx.status === 'CANCELLED' || tx.deletedAt) return;
-          
+
           tx.items.forEach(item => {
               if (stockMap[item.materialId] === undefined) stockMap[item.materialId] = 0;
-              
+
               if (tx.type === TransactionType.INBOUND || tx.type === TransactionType.RETURN) {
                   stockMap[item.materialId] += item.quantity;
               } else if (tx.type === TransactionType.OUTBOUND) {
@@ -746,7 +739,7 @@ export const useInventoryData = () => {
 
       if (isCloudConnected) {
           const updates = Object.keys(stockMap).map(id => {
-              const mat = materials.find(m => m.id === id);
+              const mat = materialMap.get(id); // O(1) 조회
               if (mat && mat.quantity !== stockMap[id]) {
                   return SupabaseService.saveMaterialToCloud({ ...mat, quantity: stockMap[id] });
               }

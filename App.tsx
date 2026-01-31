@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { Download, Upload, BookOpen, Save, Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
@@ -90,9 +90,10 @@ export default function App() {
     '9': 'updates',
   };
 
-  // Check if any modal is open (to disable shortcuts)
-  const isAnyModalOpen = useCallback(() => {
-    return isTxModalOpen || isMaterialModalOpen || isImportModalOpen || isExportModalOpen ||
+  // Check if any modal is open (to disable shortcuts) - useRef로 stale closure 방지
+  const isAnyModalOpenRef = useRef(false);
+  useEffect(() => {
+    isAnyModalOpenRef.current = isTxModalOpen || isMaterialModalOpen || isImportModalOpen || isExportModalOpen ||
            isCloudModalOpen || isTrashBinOpen || isGuideModalOpen || isCommandPaletteOpen ||
            isBackupModalOpen || isKeyboardShortcutsOpen || !!selectedOrderForReceive || !!selectedMaterialHistory;
   }, [isTxModalOpen, isMaterialModalOpen, isImportModalOpen, isExportModalOpen,
@@ -100,7 +101,7 @@ export default function App() {
       isBackupModalOpen, isKeyboardShortcutsOpen, selectedOrderForReceive, selectedMaterialHistory]);
 
   // --- Keyboard Shortcuts ---
-  React.useEffect(() => {
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Check if focus is on input/textarea (disable shortcuts)
       const target = e.target as HTMLElement;
@@ -120,7 +121,7 @@ export default function App() {
       }
 
       // Skip other shortcuts if input focused or modal open
-      if (isInputFocused || isAnyModalOpen()) return;
+      if (isInputFocused || isAnyModalOpenRef.current) return;
 
       // Number keys 1-9: Tab switching
       if (tabMap[e.key]) {
@@ -161,7 +162,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAnyModalOpen, tabMap]);
+  }, []); // 빈 의존성 - ref 사용으로 항상 최신 상태 참조
 
   // --- Data Filtering ---
   const activeMaterials = useMemo(() => materials.filter(m => !m.deletedAt), [materials]);
@@ -460,9 +461,12 @@ export default function App() {
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
+      const xlsxUrl = URL.createObjectURL(blob);
+      link.href = xlsxUrl;
       link.download = `${filename || 'export'}.xlsx`;
       link.click();
+      // 메모리 누수 방지
+      setTimeout(() => URL.revokeObjectURL(xlsxUrl), 100);
     } else {
       // CSV 내보내기
       let csvContent = "\uFEFF";
@@ -480,6 +484,8 @@ export default function App() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      // 메모리 누수 방지
+      setTimeout(() => URL.revokeObjectURL(url), 100);
     }
   };
 

@@ -290,10 +290,30 @@ export const saveBatchData = async (materials: Material[], transactions: Transac
 export const updateBatchMaterials = async (ids: string[], updates: Partial<Material>) => {
   if (!supabase) throw new Error("Supabase not initialized");
   const sanitizedUpdates = stripSystemFields(updates);
-  const promises = ids.map(id => 
-      supabase!.from('materials').update(sanitizedUpdates).eq('id', id)
-  );
-  await Promise.all(promises);
+
+  // 배치 크기 제한으로 네트워크 부하 분산 + 에러 처리
+  const BATCH_SIZE = 10;
+  const errors: Array<{ id: string; error: unknown }> = [];
+
+  for (let i = 0; i < ids.length; i += BATCH_SIZE) {
+    const batch = ids.slice(i, i + BATCH_SIZE);
+    const results = await Promise.allSettled(
+      batch.map(id => supabase!.from('materials').update(sanitizedUpdates).eq('id', id))
+    );
+
+    results.forEach((result, idx) => {
+      if (result.status === 'rejected') {
+        errors.push({ id: batch[idx], error: result.reason });
+      } else if (result.value.error) {
+        errors.push({ id: batch[idx], error: result.value.error });
+      }
+    });
+  }
+
+  if (errors.length > 0) {
+    console.error('[updateBatchMaterials] 일부 항목 실패:', errors);
+    throw new Error(`${errors.length}개 항목 업데이트 실패`);
+  }
 };
 
 // --- Storage Operations (Backups & Images) ---

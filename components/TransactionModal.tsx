@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Material, TransactionType, TransactionItem, Supplier, Transaction } from '../types';
 import { X, Plus, Minus, Trash2, Save, Search, ChevronDown, HardHat, MapPin, Users, AlertCircle, Camera, Image as ImageIcon, Loader2, Calendar, FileText, ArrowDownAZ } from 'lucide-react';
 import { useEscapeKey } from '../hooks/useEscapeKey';
@@ -65,16 +65,22 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
   // ESC 키로 모달 닫기
   useEscapeKey(isOpen, onClose);
 
+  // Ctrl+Enter 저장 - ref로 stale closure 방지
+  const handleSaveRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    handleSaveRef.current = handleSaveClick;
+  });
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isOpen && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
-        handleSaveClick();
+        handleSaveRef.current();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, items, type, note, projectName, targetLocation, supplierId, expectedDate, transactionDate]);
+  }, [isOpen]); // 의존성 최소화 - ref 사용
 
   useEffect(() => {
       try {
