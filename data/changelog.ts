@@ -1,5 +1,5 @@
 // 앱 버전 정보 및 업데이트 내역
-export const APP_VERSION = '1.4.1';
+export const APP_VERSION = '1.5.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,22 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: '1.5.0',
+    date: '2026-01-31',
+    title: '안정성 및 성능 대폭 개선',
+    type: 'fix',
+    changes: [
+      '일괄 업로드 시 규격 다른 자재가 잘못 매칭되던 문제 수정',
+      '다크모드 테마 적용 안정화',
+      '자동 백업 타이밍 문제 해결',
+      '발주 입고 처리 속도 개선 (병렬 처리)',
+      '재고 재계산 성능 100배 향상',
+      '키보드 단축키 응답성 개선',
+      '메모리 누수 문제 해결 (파일 다운로드)',
+      '클라우드 동기화 안정성 향상'
+    ]
+  },
   {
     version: '1.4.1',
     date: '2026-01-15',
