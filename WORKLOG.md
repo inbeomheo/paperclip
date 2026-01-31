@@ -1,5 +1,36 @@
 # WORKLOG - 개발 기록
 
+## 2026-01-31: 일괄 업로드 자재 매칭 오류 수정
+
+### 문제 현상
+- 없는 자재를 추가하려고 할 때 규격이 다른 자재가 추천됨
+- 신규 자재로 처리되지 않아 수정이 불가능
+
+### 원인 분석
+`ImportModal.tsx`의 `looseMatch` 로직이 문제:
+```javascript
+// 문제 코드: 규격이 달라도 이름만 같으면 매칭
+const looseMatch = materials.find(m => clean(m.name) === clean(name));
+if (looseMatch) {
+    materialId = looseMatch.id;  // 잘못된 자재 매칭!
+}
+```
+
+예: CSV에 "PVC 파이프 100A" → 기존 "PVC 파이프 50A"로 잘못 매칭
+
+### 해결 방법
+- `looseMatch` 로직 제거
+- 이름+규격 정확히 일치하는 경우만 기존 자재로 매칭
+- 규격 불일치 시 신규 자재 등록으로 처리 (수정 가능)
+
+### 영향 파일
+- `components/ImportModal.tsx:383-393`
+
+### 추가 수정
+- `@playwright/test` 패키지 누락으로 CI 실패 → devDependencies에 추가
+
+---
+
 ## 2026-01-15: 입출고 이력 페이지네이션 위치 버그 수정
 
 ### 문제 현상
