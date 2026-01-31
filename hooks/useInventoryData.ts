@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Material, Transaction, Supplier, TransactionType, TransactionItem, MaterialCategory, TransactionStatus, BackupData, TransactionMetadata } from '../types';
 import * as SupabaseService from '../services/supabase';
 import { logger } from '../utils/logger';
@@ -126,23 +126,29 @@ export const useInventoryData = () => {
       }
   }, [materials, transactions, suppliers]);
 
+  // Auto Backup ref (인터벌 재설정 방지)
+  const performAutoBackupRef = useRef(performAutoBackup);
+  useEffect(() => {
+      performAutoBackupRef.current = performAutoBackup;
+  }, [performAutoBackup]);
+
   useEffect(() => {
       // Check every minute
       const interval = setInterval(() => {
           const now = new Date();
           // If it is past 10 PM (22:00), try to backup
           if (now.getHours() >= 22) {
-              performAutoBackup();
+              performAutoBackupRef.current();
           }
       }, 60000); // 1 minute
 
       // Run once on mount if it's already past 10PM
       if (new Date().getHours() >= 22) {
-          performAutoBackup();
+          performAutoBackupRef.current();
       }
 
       return () => clearInterval(interval);
-  }, [performAutoBackup]);
+  }, []); // 의존성 제거 - ref 사용으로 항상 최신 함수 참조
 
 
   // --- Actions ---
@@ -280,6 +286,9 @@ export const useInventoryData = () => {
     const tx = transactions.find(t => t.id === id);
     if (!tx) return;
 
+    // 모드 스냅샷 (함수 실행 중 변경 방지)
+    const cloudMode = isCloudConnected;
+
     // 발주 아이템이 변경된 경우 상태 자동 계산
     let finalUpdates = { ...updates };
     if (updates.items && tx.type === TransactionType.ORDER) {
@@ -287,29 +296,34 @@ export const useInventoryData = () => {
       finalUpdates.status = newStatus;
     }
 
-    if (isCloudConnected) {
-      // If attachmentUrls is provided in updates, re-split them
-      let payload = { ...finalUpdates };
-      if (finalUpdates.attachmentUrls) {
-          const { imageUrl, metadata } = splitImagesForSave(finalUpdates.attachmentUrls, tx.metadata);
-          payload.imageUrl = imageUrl;
-          payload.metadata = metadata;
-          delete payload.attachmentUrls;
-      }
-      await SupabaseService.saveTransactionToCloud({ ...tx, ...payload });
-    } else {
-      setTransactions(prev => prev.map(t => {
-          if (t.id !== id) return t;
+    try {
+      if (cloudMode) {
+        // If attachmentUrls is provided in updates, re-split them
+        let payload = { ...finalUpdates };
+        if (finalUpdates.attachmentUrls) {
+            const { imageUrl, metadata } = splitImagesForSave(finalUpdates.attachmentUrls, tx.metadata);
+            payload.imageUrl = imageUrl;
+            payload.metadata = metadata;
+            delete payload.attachmentUrls;
+        }
+        await SupabaseService.saveTransactionToCloud({ ...tx, ...payload });
+      } else {
+        setTransactions(prev => prev.map(t => {
+            if (t.id !== id) return t;
 
-          let payload = { ...finalUpdates };
-          if (finalUpdates.attachmentUrls) {
-              const { imageUrl, metadata } = splitImagesForSave(finalUpdates.attachmentUrls, t.metadata);
-              payload.imageUrl = imageUrl;
-              payload.metadata = metadata;
-              delete payload.attachmentUrls;
-          }
-          return { ...t, ...payload };
-      }));
+            let payload = { ...finalUpdates };
+            if (finalUpdates.attachmentUrls) {
+                const { imageUrl, metadata } = splitImagesForSave(finalUpdates.attachmentUrls, t.metadata);
+                payload.imageUrl = imageUrl;
+                payload.metadata = metadata;
+                delete payload.attachmentUrls;
+            }
+            return { ...t, ...payload };
+        }));
+      }
+    } catch (error) {
+      console.error('[updateTransaction] 저장 실패:', error);
+      throw error;
     }
   }, [isCloudConnected, transactions]);
 
@@ -354,15 +368,22 @@ export const useInventoryData = () => {
     };
 
     if (isCloudConnected) {
-        await SupabaseService.saveTransactionToCloud(inboundTx);
-        await SupabaseService.saveTransactionToCloud({ ...order, ...orderUpdates });
-        
-        for (const item of inboundItems) {
-            const mat = materials.find(m => m.id === item.materialId);
-            if (mat) {
-                await SupabaseService.saveMaterialToCloud({ ...mat, quantity: mat.quantity + item.quantity });
-            }
-        }
+        // 병렬 처리로 성능 개선 (기존: 순차 for...await)
+        const materialUpdates = inboundItems
+            .map(item => {
+                const mat = materials.find(m => m.id === item.materialId);
+                if (mat) {
+                    return SupabaseService.saveMaterialToCloud({ ...mat, quantity: mat.quantity + item.quantity });
+                }
+                return null;
+            })
+            .filter(Boolean);
+
+        await Promise.all([
+            SupabaseService.saveTransactionToCloud(inboundTx),
+            SupabaseService.saveTransactionToCloud({ ...order, ...orderUpdates }),
+            ...materialUpdates
+        ]);
     } else {
         setTransactions(prev => {
             const newTxList = [inboundTx, ...prev];

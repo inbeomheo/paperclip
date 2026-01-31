@@ -37,7 +37,7 @@ export const useTheme = () => {
   // Initial theme application
   useEffect(() => {
     applyTheme(theme);
-  }, []);
+  }, [theme, applyTheme]);
 
   // Listen for system theme changes
   useEffect(() => {
