@@ -379,7 +379,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                 else if (typeStr.includes('반납') || typeStr.toLowerCase().includes('return')) type = TransactionType.RETURN;
             }
 
-            // Try match material
+            // Try match material - 이름+규격 정확히 일치하는 경우만 매칭
             let materialId = '';
             let isNewMaterial = false;
 
@@ -387,14 +387,9 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
             if (matched) {
                 materialId = matched.id;
             } else {
-                // Fallback: Try loose name match
-                const looseMatch = materials.find(m => clean(m.name) === clean(name));
-                if (looseMatch) {
-                    materialId = looseMatch.id;
-                } else {
-                    // No match found -> Mark as new
-                    isNewMaterial = true;
-                }
+                // 규격이 다르면 완전히 다른 자재이므로 신규 등록으로 처리
+                // (기존 looseMatch는 규격이 달라도 이름만 같으면 매칭해서 문제 발생)
+                isNewMaterial = true;
             }
 
             const quantity = parseInt(qtyStr.replace(/[^0-9-]/g, ''));
