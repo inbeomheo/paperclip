@@ -511,17 +511,17 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
               <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                   <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse">
-                          <thead>
-                              <tr className="bg-slate-50 dark:bg-slate-700 border-b border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                  <th className="p-4 w-24">Date</th>
-                                  <th className="p-4 w-32">Status</th>
-                                  <th className="p-4 min-w-[250px]">Items</th>
-                                  <th className="p-4 w-64">Heat / Lot Numbers</th>
-                                  <th className="p-4 w-40">Supplier</th>
-                                  <th className="p-4 w-48 text-right">Actions</th>
+                          <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
+                              <tr>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-24 border-r border-slate-200 dark:border-slate-600">날짜</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200 dark:border-slate-600">상태</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[250px] border-r border-slate-200 dark:border-slate-600">품목 내역</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-64 border-r border-slate-200 dark:border-slate-600">Heat / Lot 번호</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-40 border-r border-slate-200 dark:border-slate-600">거래처</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-48 text-center">관리</th>
                               </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-700 text-sm">
+                          <tbody className="divide-y divide-slate-200 dark:divide-slate-700 text-sm">
                               {reportTransactions.map(tx => {
                                   const isExpanded = expandedTxIds.has(tx.id);
                                   const ITEM_LIMIT = 5;
@@ -529,11 +529,11 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                   const remainingItems = tx.items.length - ITEM_LIMIT;
 
                                   return (
-                                  <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group">
-                                      <td className="p-4 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap align-top">
+                                  <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors group bg-white dark:bg-slate-800">
+                                      <td className="p-4 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap align-top border-r border-slate-100 dark:border-slate-700">
                                           {new Date(tx.date).toLocaleDateString()}
                                       </td>
-                                      <td className="p-4 align-top">
+                                      <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
                                           {tx.metadata?.isAiAnalyzed ? (
                                               <span className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 dark:border-blue-800">
                                                   <Sparkles size={10} /> AI Analyzed
@@ -544,7 +544,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                               </span>
                                           )}
                                       </td>
-                                      <td className="p-4 align-top">
+                                      <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
                                           <div className="flex flex-col gap-1">
                                               {visibleItems.map((i, idx) => {
                                                   const mat = materials.find(m => m.id === i.materialId);
@@ -575,14 +575,14 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                               )}
                                           </div>
                                       </td>
-                                      <td className="p-4 align-top">
+                                      <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
                                           <HeatNumberList numbers={tx.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
                                       </td>
-                                      <td className="p-4 align-top text-slate-600 dark:text-slate-300">
+                                      <td className="p-4 align-top text-slate-600 dark:text-slate-300 border-r border-slate-100 dark:border-slate-700">
                                           <HighlightText text={getSupplierName(tx.supplierId)} term={searchTerm} />
                                       </td>
-                                      <td className="p-4 align-top text-right">
-                                          <div className="flex items-center justify-end gap-2">
+                                      <td className="p-4 align-top text-center">
+                                          <div className="flex items-center justify-center gap-2">
                                                <button
                                                   disabled={analyzingId === tx.id}
                                                   onClick={() => handleRunAiAnalysis(tx)}

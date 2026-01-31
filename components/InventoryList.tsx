@@ -610,9 +610,9 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         className={`overflow-auto custom-scrollbar scroll-container max-h-[calc(100vh-280px)] outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-2xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
                     >
                         <table className="w-full text-left border-collapse flex-1 table-fixed min-w-[1000px]">
-                            <thead className="bg-slate-50/90 dark:bg-slate-700/90 backdrop-blur-md sticky top-0 z-20 border-b border-slate-200 dark:border-slate-600">
+                            <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
                                 <tr>
-                                    <th className="p-4 w-12 text-center whitespace-nowrap rounded-tl-xl border-r border-slate-200 dark:border-slate-600">
+                                    <th className="p-4 w-12 text-center whitespace-nowrap border-r border-slate-200 dark:border-slate-600">
                                         <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
                                             {selectedIds.size > 0 && selectedIds.size === filteredMaterials.length ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                                         </button>
@@ -746,7 +746,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                         </th>
                                     )}
 
-                                    <th className="p-4 w-24 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider rounded-tr-xl">관리</th>
+                                    <th className="p-4 w-24 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">관리</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
