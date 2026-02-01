@@ -20,3 +20,4 @@ export * from "./use-quiz";
 export * from "./use-share-card";
 export * from "./use-debounce";
 export * from "./use-undo-relation";
+export * from "./use-widget-collapse";
