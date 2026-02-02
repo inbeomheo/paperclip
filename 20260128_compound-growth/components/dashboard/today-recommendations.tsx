@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Sparkles, Lightbulb, Brain, Clock, MessageCircle, ArrowRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useConcepts, useDueFlashcards } from "@/hooks";
 import { formatDistanceToNow } from "date-fns";
@@ -34,15 +33,6 @@ export function TodayRecommendations() {
     if (!concepts) return [];
     return concepts
       .filter((c) => c.status === "seedling")
-      .slice(0, 3);
-  }, [concepts]);
-
-  // 소크라테스 질문이 필요한 개념
-  const needsSocratesConcepts = useMemo(() => {
-    if (!concepts) return [];
-    // 개념 중 소크라테스 로그가 없는 것
-    return concepts
-      .filter((c) => c.status !== "evergreen")
       .slice(0, 3);
   }, [concepts]);
 

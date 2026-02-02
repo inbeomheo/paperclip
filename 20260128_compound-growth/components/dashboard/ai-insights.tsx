@@ -36,9 +36,6 @@ export function AIInsights({ embedded = false }: AIInsightsProps) {
   const [enabled, setEnabled] = useState(false);
   const { data, isLoading, error, refetch, isFetching } = useLearningInsights(enabled);
 
-  const Wrapper = embedded ? "div" : Card;
-  const wrapperProps = embedded ? {} : { className: "dark:bg-gray-800 dark:border-gray-700" };
-
   if (!enabled) {
     if (embedded) {
       return (

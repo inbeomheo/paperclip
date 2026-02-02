@@ -160,10 +160,10 @@ export default function DashboardPage() {
 
       <DomainChart />
 
-      {/* 키보드 단축키 힌트 */}
+      {/* 키보드 단축키 힌트 - 빠른 캡처 버튼 위에 배치 */}
       <button
         onClick={() => setShowHelp(true)}
-        className="fixed bottom-6 right-6 p-3 bg-white dark:bg-gray-800 rounded-full shadow-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors z-40"
+        className="fixed bottom-20 right-6 p-3 bg-white dark:bg-gray-800 rounded-full shadow-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors z-40"
         title="키보드 단축키 (?)"
       >
         <Keyboard className="h-5 w-5 text-gray-600 dark:text-gray-300" />

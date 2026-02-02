@@ -18,7 +18,6 @@ interface CollapsibleCardProps {
 }
 
 export function CollapsibleCard({
-  id,
   title,
   icon,
   children,

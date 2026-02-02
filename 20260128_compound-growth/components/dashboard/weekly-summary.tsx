@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { TrendingUp, TrendingDown, Minus, Target, BookOpen, GitBranch, Brain, Flame } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useConcepts, useRelations, useDailyNotes, useDueFlashcards } from "@/hooks";
-import { subDays, isAfter, startOfWeek, endOfWeek, format } from "date-fns";
+import { subDays, isAfter, startOfWeek, format } from "date-fns";
 import { ko } from "date-fns/locale";
 
 interface WeeklyMetric {

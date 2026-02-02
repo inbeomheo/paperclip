@@ -115,7 +115,7 @@ export function TodayQuiz() {
                       <span className="text-xs text-gray-400">1/{session.totalQuestions}</span>
                     </div>
                     <p className="text-sm font-medium dark:text-white">
-                      {session.questions[0].front}
+                      {session.questions[0].question}
                     </p>
 
                     {/* 정답 보기 토글 */}
@@ -135,7 +135,7 @@ export function TodayQuiz() {
                           exit={{ opacity: 0 }}
                           className="text-xs text-gray-600 dark:text-gray-300 pl-2 border-l-2 border-purple-300"
                         >
-                          {session.questions[0].back}
+                          {session.questions[0].answer}
                         </motion.p>
                       )}
                     </AnimatePresence>

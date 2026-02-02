@@ -28,7 +28,7 @@ const DIFFICULTY_LABELS = {
   advanced: "고급",
 };
 
-export function AIPanel({ conceptId, conceptTitle }: AIPanelProps) {
+export function AIPanel({ conceptId }: AIPanelProps) {
   const router = useRouter();
   const [showSummary, setShowSummary] = useState(false);
   const [showConnections, setShowConnections] = useState(false);

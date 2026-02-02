@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Keyboard } from "lucide-react";
 
@@ -21,26 +22,52 @@ const SHORTCUTS = [
 ];
 
 export function KeyboardHelpModal({ isOpen, onClose }: KeyboardHelpModalProps) {
+  const [mounted, setMounted] = useState(false);
+
+  // 클라이언트 마운트 확인
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // ESC 키로 닫기
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
+  }, [isOpen, onClose]);
+
+  // 서버 렌더링 중에는 null 반환
+  if (!mounted) return null;
+
   return (
     <AnimatePresence>
       {isOpen && (
-        <>
+        <div className="fixed inset-0 z-[9999]" role="dialog" aria-modal="true">
           {/* 백드롭 */}
           <motion.div
+            key="keyboard-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-50"
+            className="absolute inset-0 bg-black/50"
             onClick={onClose}
           />
 
           {/* 모달 */}
           <motion.div
+            key="keyboard-modal"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md px-4"
           >
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
               <div className="flex items-center justify-between mb-4">
@@ -73,11 +100,11 @@ export function KeyboardHelpModal({ isOpen, onClose }: KeyboardHelpModalProps) {
               </div>
 
               <p className="mt-4 text-xs text-gray-400 text-center">
-                아무 키나 누르면 닫힙니다
+                ESC를 눌러 닫기
               </p>
             </div>
           </motion.div>
-        </>
+        </div>
       )}
     </AnimatePresence>
   );
