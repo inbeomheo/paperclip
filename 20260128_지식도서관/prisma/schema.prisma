@@ -1,0 +1,280 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Concept {
+  id            String       @id @default(cuid())
+  zettelId      String?      @unique // Zettelkasten ID (예: 202602021234a)
+  title         String
+  description   String?
+  definitionL5  String?      // 파인만 한 문장 정의
+  type          String       @default("concept") // concept, pattern
+  status        String       @default("seedling") // seedling, growing, evergreen
+  domain        String?
+  isPinned      Boolean      @default(false)  // 즐겨찾기/핀
+  pinnedAt      DateTime?    // 핀 순서용
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  relationsFrom  Relation[]      @relation("FromConcept")
+  relationsTo    Relation[]      @relation("ToConcept")
+  tags           ConceptTag[]
+  reviewHistory  ReviewHistory[]
+  attachments    Attachment[]
+  history        ConceptHistory[]
+  blocks         Block[]         // 블록 레벨 링킹용
+
+  @@index([status])
+  @@index([domain])
+  @@index([createdAt])
+  @@index([isPinned])
+  @@index([zettelId])
+}
+
+// 블록 레벨 링킹 (Roam/Logseq 스타일)
+model Block {
+  id          String   @id @default(cuid())
+  conceptId   String
+  content     String   // 블록 내용
+  order       Int      @default(0) // 순서
+  parentId    String?  // 부모 블록 (계층 구조)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  concept     Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  parent      Block?   @relation("BlockHierarchy", fields: [parentId], references: [id])
+  children    Block[]  @relation("BlockHierarchy")
+  references  BlockRef[] @relation("SourceBlock")
+  referencedBy BlockRef[] @relation("TargetBlock")
+
+  @@index([conceptId])
+  @@index([parentId])
+}
+
+// 블록 간 참조 (양방향 링크)
+model BlockRef {
+  id          String   @id @default(cuid())
+  sourceId    String   // 참조하는 블록
+  targetId    String   // 참조되는 블록
+  createdAt   DateTime @default(now())
+
+  source      Block    @relation("SourceBlock", fields: [sourceId], references: [id], onDelete: Cascade)
+  target      Block    @relation("TargetBlock", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, targetId])
+  @@index([sourceId])
+  @@index([targetId])
+}
+
+// 캘린더 이벤트 (학습 일정)
+model CalendarEvent {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime?
+  allDay      Boolean   @default(false)
+  conceptId   String?   // 연결된 개념 (선택)
+  color       String    @default("#3b82f6")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([startDate])
+  @@index([conceptId])
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  color     String       @default("#6366f1") // 기본 색상
+  createdAt DateTime     @default(now())
+
+  concepts  ConceptTag[]
+}
+
+model ConceptTag {
+  conceptId String
+  tagId     String
+  createdAt DateTime @default(now())
+
+  concept   Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([conceptId, tagId])
+}
+
+model Relation {
+  id           String   @id @default(cuid())
+  fromId       String
+  toId         String
+  relationType String   // is-a, has-part, causes, analogous-to
+  label        String?
+  createdAt    DateTime @default(now())
+
+  from         Concept  @relation("FromConcept", fields: [fromId], references: [id], onDelete: Cascade)
+  to           Concept  @relation("ToConcept", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId, relationType])
+  @@index([fromId])
+  @@index([toId])
+}
+
+model DailyNote {
+  id               String   @id @default(cuid())
+  date             DateTime @unique
+  curiosity        String?  // 오늘의 호기심
+  execution        String?  // 실행한 것
+  feedback         String?  // 받은 피드백
+  insightL5        String?  // 5살에게 설명할 인사이트
+  flywheelProgress String?  // JSON string: {curiosity, learning, building, sharing, feedback, compounding}
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([date])
+}
+
+// 간격 반복 복습 기록 (SM2 + FSRS 호환)
+model ReviewHistory {
+  id           String   @id @default(cuid())
+  conceptId    String
+  reviewedAt   DateTime @default(now())
+  quality      Int      // 0-5: 0=완전히 모름, 5=완벽히 기억 (SM2)
+  easeFactor   Float    @default(2.5) // 난이도 계수 (1.3 이상, SM2)
+  interval     Int      @default(1)   // 다음 복습까지 일수
+  repetition   Int      @default(0)   // 연속 성공 횟수
+  nextReviewAt DateTime // 다음 복습 예정일
+
+  // FSRS 필드 (선택적, null이면 SM2 사용)
+  stability    Float?   // FSRS: 안정성 (기억 유지 시간, 일 단위)
+  difficulty   Float?   // FSRS: 난이도 (0-10)
+  state        Int?     // FSRS: 카드 상태 (0=New, 1=Learning, 2=Review, 3=Relearning)
+  lapses       Int?     // FSRS: 망각 횟수
+  rating       Int?     // FSRS: 평가 등급 (1-4)
+
+  concept      Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
+  @@index([conceptId])
+  @@index([nextReviewAt])
+}
+
+// 개념 템플릿
+model Template {
+  id             String   @id @default(cuid())
+  name           String
+  description    String?
+  descriptionTpl String?  // 설명 템플릿 (마크다운)
+  definitionL5   String?  // 5살 설명 기본값
+  type           String   @default("concept") // concept, pattern
+  domain         String?
+  isDefault      Boolean  @default(false) // 시스템 기본 템플릿
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isDefault])
+}
+
+// 파일 첨부
+model Attachment {
+  id          String   @id @default(cuid())
+  conceptId   String
+  filename    String
+  originalName String
+  mimeType    String
+  size        Int      // bytes
+  path        String   // 저장 경로
+  createdAt   DateTime @default(now())
+
+  concept     Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
+  @@index([conceptId])
+}
+
+// 캔버스 레이아웃 저장
+model CanvasLayout {
+  id         String   @id @default(cuid())
+  name       String   @default("default")
+  positions  String   // JSON: { conceptId: { x, y } }
+  viewport   String?  // JSON: { x, y, zoom }
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([name])
+}
+
+// 개념 버전 히스토리
+model ConceptHistory {
+  id           String   @id @default(cuid())
+  conceptId    String
+  version      Int
+  title        String
+  description  String?
+  definitionL5 String?
+  status       String?
+  type         String?
+  domain       String?
+  changedAt    DateTime @default(now())
+  changeType   String   @default("update") // create, update
+
+  concept      Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
+  @@index([conceptId])
+  @@index([changedAt])
+}
+
+// ============================================================
+// 향후 협업 기능을 위한 스키마 (현재 미사용)
+// 인증 시스템 연동 시 주석 해제
+// ============================================================
+
+// model User {
+//   id        String   @id @default(cuid())
+//   email     String   @unique
+//   name      String?
+//   avatarUrl String?
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+//
+//   workspaces WorkspaceMember[]
+// }
+
+// model Workspace {
+//   id          String   @id @default(cuid())
+//   name        String
+//   description String?
+//   isPersonal  Boolean  @default(true)
+//   createdAt   DateTime @default(now())
+//   updatedAt   DateTime @updatedAt
+//
+//   members  WorkspaceMember[]
+// }
+
+// model WorkspaceMember {
+//   userId      String
+//   workspaceId String
+//   role        String   @default("member") // owner, admin, member, viewer
+//   joinedAt    DateTime @default(now())
+//
+//   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+//   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+//
+//   @@id([userId, workspaceId])
+// }
+
+// 주간 학습 플랜
+model WeeklyPlan {
+  id           String   @id @default(cuid())
+  weekStart    DateTime
+  conceptIds   String   // JSON array of concept IDs
+  completedIds String   @default("[]") // JSON array of completed concept IDs
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([weekStart])
+  @@index([weekStart])
+}
