@@ -1,0 +1,229 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Concept {
+  id            String   @id @default(cuid())
+  title         String
+  description   String?
+  definitionL5  String?  // 파인만 5살 설명
+  type          String   @default("concept")
+  status        String   @default("seedling")
+  domain        String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  relationsFrom  Relation[]    @relation("FromConcept")
+  relationsTo    Relation[]    @relation("ToConcept")
+  socratesLogs   SocratesLog[]
+  flashcards     Flashcard[]
+  tags           ConceptTag[]
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  color     String?      // 태그 색상 (hex)
+  createdAt DateTime     @default(now())
+  concepts  ConceptTag[]
+
+  @@index([name])
+}
+
+model ConceptTag {
+  conceptId String
+  tagId     String
+  createdAt DateTime @default(now())
+
+  concept Concept @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([conceptId, tagId])
+}
+
+model Relation {
+  id           String   @id @default(cuid())
+  fromId       String
+  toId         String
+  relationType String   // is-a, has-part, causes, analogous-to
+  label        String?
+  createdAt    DateTime @default(now())
+
+  from Concept @relation("FromConcept", fields: [fromId], references: [id], onDelete: Cascade)
+  to   Concept @relation("ToConcept", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId, relationType])
+}
+
+model DailyNote {
+  id               String   @id @default(cuid())
+  date             DateTime @unique @db.Date
+  curiosity        String?
+  execution        String?
+  feedback         String?
+  insightL5        String?
+  flywheelProgress Json?    // {curiosity, learning, building, sharing, feedback, compounding}
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model SocratesLog {
+  id            String   @id @default(cuid())
+  conceptId     String
+  whatAnswer    String?
+  howAnswer     String?
+  whyAnswer     String?
+  whatIfAnswer  String?
+  soWhatAnswer  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  concept Concept @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+}
+
+model Flashcard {
+  id           String   @id @default(cuid())
+  conceptId    String?
+  front        String   // 질문/앞면
+  back         String   // 답변/뒷면
+
+  // SM-2 알고리즘 필드
+  easeFactor   Float    @default(2.5)  // 난이도 계수 (1.3 ~ 2.5)
+  interval     Int      @default(0)    // 다음 복습까지 일수
+  repetitions  Int      @default(0)    // 연속 정답 횟수
+  nextReview   DateTime @default(now()) // 다음 복습 날짜
+  lastReview   DateTime?               // 마지막 복습 날짜
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  concept Concept? @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+}
+
+model DailyLog {
+  id                 String   @id @default(cuid())
+  logDate            DateTime @unique @db.Date
+  conceptsCreated    Int      @default(0)
+  conceptsReviewed   Int      @default(0)
+  relationsCreated   Int      @default(0)
+  notes              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([logDate])
+}
+
+model Retrospective {
+  id           String   @id @default(cuid())
+  type         String   // "weekly" or "monthly"
+  periodStart  DateTime @db.Date // 기간 시작일
+  periodEnd    DateTime @db.Date // 기간 종료일
+
+  // 회고 내용
+  wins         String?  // 이번 기간의 성과
+  challenges   String?  // 어려웠던 점
+  learnings    String?  // 배운 것
+  improvements String?  // 개선할 점
+  nextGoals    String?  // 다음 기간 목표
+  gratitude    String?  // 감사한 것
+
+  // 통계 스냅샷
+  stats        Json?    // {conceptCount, noteCount, flashcardReviews, avgFlywheelProgress}
+
+  // 기분/에너지 (1-5)
+  mood         Int?     @default(3)
+  energy       Int?     @default(3)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([type, periodStart])
+  @@index([type, periodStart])
+}
+
+model LearningPath {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  domain      String?  // 특정 도메인에 집중
+  isAutoGen   Boolean  @default(false) // AI 자동 생성 여부
+
+  // 경로 설정
+  conceptIds  Json     // 순서대로 배열 ["id1", "id2", ...]
+
+  // 진행 상태
+  currentIdx  Int      @default(0)  // 현재 학습 중인 인덱스
+  completed   Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([domain])
+}
+
+model Template {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // "concept" | "daily" | "socrates"
+  isDefault   Boolean  @default(false)
+
+  // 템플릿 내용 (JSON 형식)
+  content     Json     // 각 필드별 기본값
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([name, type])
+  @@index([type])
+}
+
+model Badge {
+  id        String   @id @default(cuid())
+  type      String   // 배지 타입 ID (streak-7, concepts-100 등)
+  earnedAt  DateTime @default(now())
+
+  @@unique([type])  // 각 배지는 한 번만 획득
+  @@index([type])
+}
+
+model UserStats {
+  id              String    @id @default("singleton")  // 싱글톤 패턴
+  currentStreak   Int       @default(0)
+  longestStreak   Int       @default(0)
+  lastActiveDate  DateTime? @db.Date
+  totalActiveDays Int       @default(0)
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// RAG 임베딩 저장
+model Embedding {
+  id         String   @id @default(cuid())
+  conceptId  String   @unique
+  vector     Json     // 임베딩 벡터 (1536 차원)
+  content    String   // 임베딩된 텍스트 원본
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([conceptId])
+}
+
+// 공유 링크
+model SharedLink {
+  id         String    @id @default(cuid())
+  token      String    @unique @default(cuid())
+  conceptId  String?   // 특정 개념 공유
+  isPublic   Boolean   @default(true)
+  expiresAt  DateTime?
+  viewCount  Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  @@index([token])
+}
