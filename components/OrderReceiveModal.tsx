@@ -431,7 +431,7 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
                         <button 
                             type="button"
                             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setAttachedImage(null); }}
-                            className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full shadow hover:bg-red-600 transition-colors z-[100] cursor-pointer"
+                            className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full shadow hover:bg-red-600 transition-colors z-70 cursor-pointer"
                         >
                             <X size={12} />
                         </button>
@@ -441,10 +441,10 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
                     <div className="relative group w-24 h-24 bg-slate-50 border border-slate-200 rounded-lg flex flex-col items-center justify-center text-slate-500 shadow-sm animate-fade-in">
                         <FileText size={32} className="text-red-500 mb-1" />
                         <span className="text-[10px] font-medium">성적서 PDF</span>
-                        <button 
+                        <button
                             type="button"
                             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setAttachedDocument(null); }}
-                            className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full shadow hover:bg-red-600 transition-colors z-[100] cursor-pointer"
+                            className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full shadow hover:bg-red-600 transition-colors z-70 cursor-pointer"
                         >
                             <X size={12} />
                         </button>

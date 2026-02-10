@@ -48,7 +48,7 @@ const SmartStatusBar: React.FC<SmartStatusBarProps> = memo(({
                 {current > 0 ? (
                     <div
                         style={{ width: `${currentPct}%` }}
-                        className="bg-[#34C759] flex items-center justify-center border-r border-white/20 h-full transition-all duration-500 shrink-0"
+                        className="bg-semantic-success flex items-center justify-center border-r border-white/20 h-full transition-all duration-500 shrink-0"
                         title={`재고(Current): ${current.toLocaleString()}`}
                     >
                         <span className="text-[10px] text-white font-bold truncate px-1 drop-shadow-md">{current}</span>
@@ -64,7 +64,7 @@ const SmartStatusBar: React.FC<SmartStatusBarProps> = memo(({
                 {pending > 0 && (
                     <div
                         style={{ width: `${pendingPct}%` }}
-                        className="bg-[#007AFF] flex items-center justify-center h-full transition-all duration-500 shrink-0"
+                        className="bg-brand-500 flex items-center justify-center h-full transition-all duration-500 shrink-0"
                         title={`입고대기(Pending): ${pending.toLocaleString()}`}
                     >
                         <span className="text-[10px] text-white font-bold truncate px-1 drop-shadow-md">{pending}</span>

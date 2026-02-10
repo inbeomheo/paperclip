@@ -44,6 +44,7 @@ export default defineConfig(({ mode }) => {
               'vendor-charts': ['recharts'],
               'vendor-ui': ['lucide-react'],
               'vendor-google': ['@google/genai'],
+              'vendor-motion': ['motion', 'motion/react'],
             }
           }
         },

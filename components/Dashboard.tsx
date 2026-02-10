@@ -3,10 +3,12 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../types';
 import {
     Truck, Download, ChevronRight, CalendarRange, ArrowUpRight, ArrowDownLeft,
-    AlertCircle, Clock, PackageX, CheckCircle2
+    AlertCircle, Clock, PackageX, CheckCircle2, ShoppingCart, Package, History
 } from 'lucide-react';
 import Skeleton from './Skeleton';
-import { getDaysAgo, getMonthStart, getSevenDaysAgo } from '../utils';
+import { getDaysAgo, getMonthStart, getSevenDaysAgo, CARD } from '../utils';
+import { useCountUp } from '../hooks/useCountUp';
+import AIInsightCard from './AIInsightCard';
 
 interface DashboardProps {
     materials: Material[];
@@ -209,6 +211,11 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
     // 개별 통계 추출 (가독성을 위해)
     const { analysis, supplierStats, volumeStats, delayedSuppliers, inactiveItemsCount, volumeAnalysis } = allStats;
 
+    const animatedProgressRate = useCountUp(Math.round(analysis.progressRate));
+    const animatedBOM = useCountUp(volumeAnalysis.totalBOM);
+    const animatedOrdered = useCountUp(volumeAnalysis.totalOrdered);
+    const animatedReceived = useCountUp(volumeAnalysis.totalReceived);
+
     // 성능 최적화: 데이터 로드 즉시 렌더링 (인위적 200ms 지연 제거)
     useEffect(() => {
         // 데이터가 있으면 즉시 렌더링, 없어도 짧은 지연 후 렌더링
@@ -247,143 +254,175 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
     if (!isReady) return <div className="p-6"><Skeleton className="h-64 w-full mb-6" /><div className="grid grid-cols-4 gap-4"><Skeleton className="h-32" /><Skeleton className="h-32" /><Skeleton className="h-32" /><Skeleton className="h-32" /></div></div>;
 
     return (
-        <div className="p-4 md:p-8 space-y-6 pb-24 max-w-[1600px] mx-auto animate-fade-in font-sans bg-slate-50 dark:bg-slate-900 min-h-screen transition-colors duration-300">
-
-            {/* 1. Top Banner: Project Status */}
-            <div className="bg-white/90 dark:bg-[#1C1C1E]/90 backdrop-blur-xl rounded-[32px] p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 relative overflow-hidden">
-                <div className="inline-block bg-black/5 dark:bg-white/10 text-slate-800 dark:text-slate-200 text-[10px] font-bold px-3 py-1 rounded-full mb-4 tracking-wider">PROJECT STATUS</div>
-                <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
-                    <div>
-                        <h1 className="text-4xl font-black text-slate-800 dark:text-slate-100 mb-2 tracking-tight">
-                            자재 투입 공정률 <span className="text-orange-500">{Math.round(analysis.progressRate)}%</span>
-                        </h1>
-                        <p className="text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
-                            전체 계약 물량 <strong className="text-slate-700 dark:text-slate-200">{analysis.totalContractQty.toLocaleString()}</strong>개 중
-                            현재까지 <strong className="text-slate-700 dark:text-slate-200">{analysis.totalUsedQty.toLocaleString()}</strong>개가 현장에 투입되었습니다.
-                        </p>
-                    </div>
-                    <div className="text-right">
-                        <div className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase mb-1">남은 물량</div>
-                        <div className="text-3xl font-black text-slate-800 dark:text-slate-100 flex items-center justify-end gap-2">
-                            {analysis.remainingTotal.toLocaleString()}
-                            <span className="text-emerald-500 text-xl font-bold">{Math.round(analysis.progressRate)}%</span>
-                        </div>
-                        <div className="text-xs text-slate-400 dark:text-slate-500 font-medium mt-1">소진율</div>
-                    </div>
-                </div>
-                <div className="relative pt-4 pb-2">
-                    <div className="h-4 w-full bg-[#E5E5EA] dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-[#FF9500] rounded-full transition-all duration-1000 ease-out shadow-lg shadow-orange-500/30" style={{ width: `${Math.min(analysis.progressRate, 100)}%` }}></div>
-                    </div>
-                    <div className="flex justify-between text-xs font-bold text-slate-400 dark:text-slate-500 mt-3">
-                        <span>0% (착공)</span>
-                        <span>50%</span>
-                        <span>100% (준공)</span>
-                    </div>
-                </div>
-            </div>
-
-            {/* 1.5 Volume Status Section (물량 현황) */}
-            <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl rounded-[32px] p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5">
-                <div className="flex items-center justify-between mb-6">
-                    <div>
-                        <div className="inline-block bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-2 tracking-wider">VOLUME STATUS</div>
-                        <h2 className="text-xl font-black text-slate-800 dark:text-slate-100">물량 현황</h2>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">계약(BOM) 대비 발주/입고 현황 (초과분 별도 표시)</p>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {/* 전체물량 (BOM) */}
-                    <div className="bg-[#F5F5F7] dark:bg-[#2C2C2E] rounded-2xl p-5 border border-slate-200/50 dark:border-slate-700">
-                        <div className="flex items-center justify-between mb-3">
-                            <span className="text-sm font-bold text-slate-600 dark:text-slate-300">전체물량 (BOM)</span>
-                            <span className="text-xs font-bold text-slate-400 bg-slate-200 dark:bg-slate-600 px-2 py-0.5 rounded-full">100%</span>
-                        </div>
-                        <div className="text-3xl font-black text-slate-800 dark:text-slate-100 mb-3">
-                            {volumeAnalysis.totalBOM.toLocaleString()}
-                            <span className="text-sm font-medium text-slate-400 dark:text-slate-500 ml-1">EA</span>
-                        </div>
-                        <div className="h-3 w-full bg-[#E5E5EA] dark:bg-slate-600 rounded-full overflow-hidden">
-                            <div className="h-full bg-slate-500 dark:bg-slate-400 rounded-full" style={{ width: '100%' }}></div>
-                        </div>
-                        <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">계약 물량 기준</p>
-                    </div>
-
-                    {/* 발주물량 (초과 제외) */}
-                    <div className="bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl p-5 border border-blue-100 dark:border-blue-800/30 ring-1 ring-blue-500/10">
-                        <div className="flex items-center justify-between mb-3">
-                            <span className="text-sm font-bold text-blue-700 dark:text-blue-300">발주물량</span>
-                            <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-200 dark:bg-blue-800/50 px-2 py-0.5 rounded-full">
-                                {Math.round(volumeAnalysis.orderRate)}%
-                            </span>
-                        </div>
-                        <div className="text-3xl font-black text-blue-800 dark:text-blue-200 mb-3">
-                            {volumeAnalysis.totalOrdered.toLocaleString()}
-                            <span className="text-sm font-medium text-blue-400 dark:text-blue-500 ml-1">EA</span>
-                        </div>
-                        <div className="h-3 w-full bg-blue-200 dark:bg-blue-800/50 rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-blue-500 rounded-full transition-all duration-700"
-                                style={{ width: `${Math.min(volumeAnalysis.orderRate, 100)}%` }}
-                            ></div>
-                        </div>
-                        <p className="text-xs text-blue-400 dark:text-blue-500 mt-2">
-                            {volumeAnalysis.totalBOM.toLocaleString()} 중 발주 (초과 제외)
-                        </p>
-                    </div>
-
-                    {/* 입고물량 (초과 제외) */}
-                    <div className="bg-green-50/50 dark:bg-green-900/10 rounded-2xl p-5 border border-green-100 dark:border-green-800/30 ring-1 ring-green-500/10">
-                        <div className="flex items-center justify-between mb-3">
-                            <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">입고물량</span>
-                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-200 dark:bg-emerald-800/50 px-2 py-0.5 rounded-full">
-                                {Math.round(volumeAnalysis.receiveRate)}%
-                            </span>
-                        </div>
-                        <div className="text-3xl font-black text-emerald-800 dark:text-emerald-200 mb-3">
-                            {volumeAnalysis.totalReceived.toLocaleString()}
-                            <span className="text-sm font-medium text-emerald-400 dark:text-emerald-500 ml-1">EA</span>
-                        </div>
-                        <div className="h-3 w-full bg-emerald-200 dark:bg-emerald-800/50 rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-[#34C759] rounded-full transition-all duration-700"
-                                style={{ width: `${Math.min(volumeAnalysis.receiveRate, 100)}%` }}
-                            ></div>
-                        </div>
-                        <p className="text-xs text-emerald-400 dark:text-emerald-500 mt-2">
-                            {volumeAnalysis.totalBOM.toLocaleString()} 중 입고 (초과 제외)
-                        </p>
-                    </div>
-
-                    {/* 초과물량 */}
-                    <div className="bg-orange-50/50 dark:bg-orange-900/10 rounded-2xl p-5 border border-orange-100 dark:border-orange-800/30 ring-1 ring-orange-500/10">
-                        <div className="flex items-center justify-between mb-3">
-                            <span className="text-sm font-bold text-amber-700 dark:text-amber-300">초과물량</span>
-                            <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-200 dark:bg-amber-800/50 px-2 py-0.5 rounded-full">
-                                +{Math.round(volumeAnalysis.excessRate)}%
-                            </span>
-                        </div>
-                        <div className="text-3xl font-black text-amber-800 dark:text-amber-200 mb-3">
-                            {volumeAnalysis.excessReceived.toLocaleString()}
-                            <span className="text-sm font-medium text-amber-400 dark:text-amber-500 ml-1">EA</span>
-                        </div>
-                        <div className="h-3 w-full bg-amber-200 dark:bg-amber-800/50 rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-amber-500 rounded-full transition-all duration-700"
-                                style={{ width: `${Math.min(volumeAnalysis.excessRate * 2, 100)}%` }}
-                            ></div>
-                        </div>
-                        <p className="text-xs text-amber-500 dark:text-amber-400 mt-2">BOM 초과 입고분</p>
-                    </div>
-                </div>
-            </div>
-
-            {/* 2. New KPI Grid */}
+        <div className="p-4 md:p-8 pb-24 max-w-[1600px] mx-auto animate-fade-in font-sans bg-slate-50 dark:bg-slate-900 min-h-screen transition-colors duration-300">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
 
-                {/* Card 1: Transaction Volume Table (Spans 2 columns on large screens) */}
-                <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl p-6 rounded-[32px] shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 md:col-span-2 flex flex-col">
+                {/* 1. Project Status (col-span-3 on lg) */}
+                <div className="lg:col-span-3 md:col-span-2 bg-white/90 dark:bg-dark-surface/90 backdrop-blur-xl rounded-hero p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 relative overflow-hidden">
+                    {/* Decorative gradient orb */}
+                    <div className="absolute -top-20 -right-20 w-64 h-64 bg-gradient-to-bl from-brand-500/5 via-brand-400/3 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+                    <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-gradient-to-tr from-semantic-warning/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+                    <div className="inline-block bg-black/5 dark:bg-white/10 text-slate-800 dark:text-slate-200 text-[10px] font-bold px-3 py-1 rounded-full mb-4 tracking-wider">PROJECT STATUS</div>
+                    <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
+                        <div>
+                            <h1 className="text-4xl font-black text-slate-800 dark:text-slate-100 mb-2 tracking-tight">
+                                자재 투입 공정률 <span className="text-orange-500">{animatedProgressRate}%</span>
+                            </h1>
+                            <p className="text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+                                전체 계약 물량 <strong className="text-slate-700 dark:text-slate-200">{analysis.totalContractQty.toLocaleString()}</strong>개 중
+                                현재까지 <strong className="text-slate-700 dark:text-slate-200">{analysis.totalUsedQty.toLocaleString()}</strong>개가 현장에 투입되었습니다.
+                            </p>
+                        </div>
+                        <div className="text-right">
+                            <div className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase mb-1">남은 물량</div>
+                            <div className="text-3xl font-black text-slate-800 dark:text-slate-100 flex items-center justify-end gap-2">
+                                {analysis.remainingTotal.toLocaleString()}
+                                <span className="text-emerald-500 text-xl font-bold">{animatedProgressRate}%</span>
+                            </div>
+                            <div className="text-xs text-slate-400 dark:text-slate-500 font-medium mt-1">소진율</div>
+                        </div>
+                    </div>
+                    <div className="relative pt-4 pb-2">
+                        <div className="h-4 w-full bg-surface-muted dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div className="h-full bg-semantic-warning rounded-full transition-all duration-1000 ease-out shadow-lg shadow-orange-500/30" style={{ width: `${Math.min(analysis.progressRate, 100)}%` }}></div>
+                        </div>
+                        <div className="flex justify-between text-xs font-bold text-slate-400 dark:text-slate-500 mt-3">
+                            <span>0% (착공)</span>
+                            <span>50%</span>
+                            <span>100% (준공)</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Quick Actions */}
+                <div className={`${CARD.hero} p-6 flex flex-col justify-between`}>
+                    <div>
+                        <div className="inline-block bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold px-3 py-1 rounded-full mb-3 tracking-wider">QUICK ACTIONS</div>
+                        <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100 mb-4">빠른 작업</h3>
+                    </div>
+                    <div className="space-y-2">
+                        <button onClick={() => onNavigate('orders')} className="w-full flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors text-left">
+                            <div className="p-2 bg-blue-500 rounded-lg text-white"><ShoppingCart size={16} /></div>
+                            <div>
+                                <div className="text-sm font-bold text-slate-700 dark:text-slate-200">발주 관리</div>
+                                <div className="text-xs text-slate-400 dark:text-slate-500">발주 현황 보기</div>
+                            </div>
+                        </button>
+                        <button onClick={() => onNavigate('inventory')} className="w-full flex items-center gap-3 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors text-left">
+                            <div className="p-2 bg-emerald-500 rounded-lg text-white"><Package size={16} /></div>
+                            <div>
+                                <div className="text-sm font-bold text-slate-700 dark:text-slate-200">재고 현황</div>
+                                <div className="text-xs text-slate-400 dark:text-slate-500">{materials.length}개 품목</div>
+                            </div>
+                        </button>
+                        <button onClick={() => onNavigate('history')} className="w-full flex items-center gap-3 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-xl hover:bg-orange-100 dark:hover:bg-orange-900/40 transition-colors text-left">
+                            <div className="p-2 bg-orange-500 rounded-lg text-white"><History size={16} /></div>
+                            <div>
+                                <div className="text-sm font-bold text-slate-700 dark:text-slate-200">입출고 이력</div>
+                                <div className="text-xs text-slate-400 dark:text-slate-500">전체 기록 조회</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                {/* Volume Status Section (물량 현황) - full width */}
+                <div className={`${CARD.hero} p-8 lg:col-span-4 md:col-span-2`}>
+                    <div className="flex items-center justify-between mb-6">
+                        <div>
+                            <div className="inline-block bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-2 tracking-wider">VOLUME STATUS</div>
+                            <h2 className="text-xl font-black text-slate-800 dark:text-slate-100">물량 현황</h2>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">계약(BOM) 대비 발주/입고 현황 (초과분 별도 표시)</p>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {/* 전체물량 (BOM) */}
+                        <div className="bg-surface-light dark:bg-dark-elevated rounded-2xl p-5 border border-slate-200/50 dark:border-slate-700">
+                            <div className="flex items-center justify-between mb-3">
+                                <span className="text-sm font-bold text-slate-600 dark:text-slate-300">전체물량 (BOM)</span>
+                                <span className="text-xs font-bold text-slate-400 bg-slate-200 dark:bg-slate-600 px-2 py-0.5 rounded-full">100%</span>
+                            </div>
+                            <div className="text-3xl font-black text-slate-800 dark:text-slate-100 mb-3">
+                                {animatedBOM.toLocaleString()}
+                                <span className="text-sm font-medium text-slate-400 dark:text-slate-500 ml-1">EA</span>
+                            </div>
+                            <div className="h-3 w-full bg-surface-muted dark:bg-slate-600 rounded-full overflow-hidden">
+                                <div className="h-full bg-slate-500 dark:bg-slate-400 rounded-full" style={{ width: '100%' }}></div>
+                            </div>
+                            <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">계약 물량 기준</p>
+                        </div>
+
+                        {/* 발주물량 (초과 제외) */}
+                        <div className="bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl p-5 border border-blue-100 dark:border-blue-800/30 ring-1 ring-blue-500/10">
+                            <div className="flex items-center justify-between mb-3">
+                                <span className="text-sm font-bold text-blue-700 dark:text-blue-300">발주물량</span>
+                                <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-200 dark:bg-blue-800/50 px-2 py-0.5 rounded-full">
+                                    {Math.round(volumeAnalysis.orderRate)}%
+                                </span>
+                            </div>
+                            <div className="text-3xl font-black text-blue-800 dark:text-blue-200 mb-3">
+                                {animatedOrdered.toLocaleString()}
+                                <span className="text-sm font-medium text-blue-400 dark:text-blue-500 ml-1">EA</span>
+                            </div>
+                            <div className="h-3 w-full bg-blue-200 dark:bg-blue-800/50 rounded-full overflow-hidden">
+                                <div
+                                    className="h-full bg-blue-500 rounded-full transition-all duration-700"
+                                    style={{ width: `${Math.min(volumeAnalysis.orderRate, 100)}%` }}
+                                ></div>
+                            </div>
+                            <p className="text-xs text-blue-400 dark:text-blue-500 mt-2">
+                                {volumeAnalysis.totalBOM.toLocaleString()} 중 발주 (초과 제외)
+                            </p>
+                        </div>
+
+                        {/* 입고물량 (초과 제외) */}
+                        <div className="bg-green-50/50 dark:bg-green-900/10 rounded-2xl p-5 border border-green-100 dark:border-green-800/30 ring-1 ring-green-500/10">
+                            <div className="flex items-center justify-between mb-3">
+                                <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">입고물량</span>
+                                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-200 dark:bg-emerald-800/50 px-2 py-0.5 rounded-full">
+                                    {Math.round(volumeAnalysis.receiveRate)}%
+                                </span>
+                            </div>
+                            <div className="text-3xl font-black text-emerald-800 dark:text-emerald-200 mb-3">
+                                {animatedReceived.toLocaleString()}
+                                <span className="text-sm font-medium text-emerald-400 dark:text-emerald-500 ml-1">EA</span>
+                            </div>
+                            <div className="h-3 w-full bg-emerald-200 dark:bg-emerald-800/50 rounded-full overflow-hidden">
+                                <div
+                                    className="h-full bg-semantic-success rounded-full transition-all duration-700"
+                                    style={{ width: `${Math.min(volumeAnalysis.receiveRate, 100)}%` }}
+                                ></div>
+                            </div>
+                            <p className="text-xs text-emerald-400 dark:text-emerald-500 mt-2">
+                                {volumeAnalysis.totalBOM.toLocaleString()} 중 입고 (초과 제외)
+                            </p>
+                        </div>
+
+                        {/* 초과물량 */}
+                        <div className="bg-orange-50/50 dark:bg-orange-900/10 rounded-2xl p-5 border border-orange-100 dark:border-orange-800/30 ring-1 ring-orange-500/10">
+                            <div className="flex items-center justify-between mb-3">
+                                <span className="text-sm font-bold text-amber-700 dark:text-amber-300">초과물량</span>
+                                <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-200 dark:bg-amber-800/50 px-2 py-0.5 rounded-full">
+                                    +{Math.round(volumeAnalysis.excessRate)}%
+                                </span>
+                            </div>
+                            <div className="text-3xl font-black text-amber-800 dark:text-amber-200 mb-3">
+                                {volumeAnalysis.excessReceived.toLocaleString()}
+                                <span className="text-sm font-medium text-amber-400 dark:text-amber-500 ml-1">EA</span>
+                            </div>
+                            <div className="h-3 w-full bg-amber-200 dark:bg-amber-800/50 rounded-full overflow-hidden">
+                                <div
+                                    className="h-full bg-amber-500 rounded-full transition-all duration-700"
+                                    style={{ width: `${Math.min(volumeAnalysis.excessRate * 2, 100)}%` }}
+                                ></div>
+                            </div>
+                            <p className="text-xs text-amber-500 dark:text-amber-400 mt-2">BOM 초과 입고분</p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Transaction Volume Table (col-span-3 on lg) */}
+                <div className={`${CARD.hero} p-6 lg:col-span-3 md:col-span-2 flex flex-col`}>
                     <div className="flex items-center gap-3 mb-4">
                         <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-xl text-slate-600 dark:text-slate-400">
                             <CalendarRange size={20} />
@@ -418,8 +457,8 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                     </div>
                 </div>
 
-                {/* Card 2: Delayed Suppliers */}
-                <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl p-6 rounded-[32px] shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 flex flex-col">
+                {/* Delayed Suppliers */}
+                <div className={`${CARD.hero} p-6 flex flex-col`}>
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                             <div className="p-2 bg-red-50 rounded-xl text-red-500">
@@ -430,7 +469,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         {delayedSuppliers.length > 0 && <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{delayedSuppliers.length}곳</span>}
                     </div>
 
-                    <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 max-h-[140px]">
+                    <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 max-h-[200px]">
                         {delayedSuppliers.length === 0 ? (
                             <div className="h-full flex flex-col items-center justify-center text-emerald-500/50">
                                 <CheckCircle2 size={40} className="mb-2" />
@@ -452,32 +491,8 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                     </div>
                 </div>
 
-                {/* Card 3: Inactive Items */}
-                <div
-                    onClick={() => onNavigate('inventory')}
-                    className="bg-[#1C1C1E] p-6 rounded-[32px] shadow-card border border-slate-700 flex flex-col justify-between group cursor-pointer hover:bg-[#2C2C2E] transition-all text-white ring-1 ring-black/10"
-                >
-                    <div className="flex items-start justify-between">
-                        <div>
-                            <div className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">미입고/미발주 품목</div>
-                            <h3 className="text-lg font-medium text-slate-200">아직 거래 없는 자재</h3>
-                        </div>
-                        <div className="p-2 bg-slate-700 rounded-xl text-slate-300 group-hover:text-white transition-colors">
-                            <PackageX size={20} />
-                        </div>
-                    </div>
-                    <div className="mt-4 flex items-end justify-between">
-                        <div className="text-4xl font-black">{inactiveItemsCount} <span className="text-base font-medium text-slate-500">Items</span></div>
-                        <div className="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center group-hover:bg-brand-500 transition-colors">
-                            <ChevronRight size={16} />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-                {/* 3. Category List (Existing) */}
-                <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl rounded-[32px] p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 min-h-[500px]">
+                {/* Category List */}
+                <div className={`${CARD.hero} p-8 min-h-[500px] lg:col-span-2 md:col-span-2`}>
                     <div className="flex justify-between items-center mb-10">
                         <div>
                             <h2 className="text-xl font-black text-slate-800 dark:text-slate-100">공종별 물량 한도 현황</h2>
@@ -490,7 +505,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                             <div key={idx} className="group">
                                 <div className="flex justify-between items-end mb-2">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-1.5 h-6 bg-[#34C759] rounded-full"></div>
+                                        <div className="w-1.5 h-6 bg-semantic-success rounded-full"></div>
                                         <h3 className="font-bold text-lg text-slate-700 dark:text-slate-200">
                                             {cat.name} <span className="text-sm font-normal text-slate-400 dark:text-slate-500 ml-1">({getEnglishCategoryName(cat.name)})</span>
                                         </h3>
@@ -502,8 +517,8 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                         </div>
                                     </div>
                                 </div>
-                                <div className="relative h-6 bg-[#E5E5EA] dark:bg-slate-700 rounded-full overflow-hidden">
-                                    <div className={`h-full ${cat.rate > 100 ? 'bg-[#FF3B30]' : 'bg-[#34C759]'} opacity-90 rounded-r-lg transition-all duration-1000`} style={{ width: `${Math.min(cat.rate, 100)}%` }}></div>
+                                <div className="relative h-6 bg-surface-muted dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div className={`h-full ${cat.rate > 100 ? 'bg-semantic-danger' : 'bg-semantic-success'} opacity-90 rounded-r-lg transition-all duration-1000`} style={{ width: `${Math.min(cat.rate, 100)}%` }}></div>
                                 </div>
                                 <div className="flex justify-between items-center mt-2 text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
                                     <span>{cat.used.toLocaleString()} <span className="font-normal text-slate-400 dark:text-slate-500">/ {cat.contract.toLocaleString()}</span></span>
@@ -514,8 +529,8 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                     </div>
                 </div>
 
-                {/* 4. Supplier Delivery Status (Existing) */}
-                <div className="bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl rounded-[32px] p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 min-h-[500px] flex flex-col">
+                {/* Supplier Delivery Status */}
+                <div className={`${CARD.hero} p-8 min-h-[500px] flex flex-col lg:col-span-2 md:col-span-2`}>
                     <div className="flex justify-between items-center mb-6">
                         <div>
                             <h2 className="text-xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-2">
@@ -538,7 +553,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                 </div>
                             ) : (
                                 <table className="w-full text-left border-collapse">
-                                    <thead className="bg-[#F5F5F7]/80 dark:bg-slate-700/50 backdrop-blur-md sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    <thead className="bg-surface-light/80 dark:bg-slate-700/50 backdrop-blur-md sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                         <tr>
                                             <th className="p-3 rounded-l-lg">거래처명</th>
                                             <th className="p-3 text-center">총 발주 (Total)</th>
@@ -551,8 +566,8 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                             <tr key={supplier.id} className="group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                                                 <td className="p-3 font-bold text-slate-700 dark:text-slate-200">{supplier.name}</td>
                                                 <td className="p-3 text-center"><span className="font-black text-slate-900 dark:text-slate-100 text-base">{supplier.total.toLocaleString()}</span></td>
-                                                <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full border text-xs font-bold ${supplier.received > 0 ? 'bg-[#34C759]/10 text-[#34C759] border-[#34C759]/20' : 'bg-slate-50 text-slate-300 border-slate-100'}`}>{supplier.received.toLocaleString()}</span></td>
-                                                <td className="p-3 text-center">{supplier.pending > 0 ? (<span className="font-bold text-[#007AFF] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 flex items-center justify-center gap-1 mx-auto w-fit">{supplier.pending.toLocaleString()} <ChevronRight size={10} /></span>) : (<span className="text-slate-300 text-xs">-</span>)}</td>
+                                                <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full border text-xs font-bold ${supplier.received > 0 ? 'bg-semantic-success/10 text-semantic-success border-semantic-success/20' : 'bg-slate-50 text-slate-300 border-slate-100'}`}>{supplier.received.toLocaleString()}</span></td>
+                                                <td className="p-3 text-center">{supplier.pending > 0 ? (<span className="font-bold text-brand-500 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 flex items-center justify-center gap-1 mx-auto w-fit">{supplier.pending.toLocaleString()} <ChevronRight size={10} /></span>) : (<span className="text-slate-300 text-xs">-</span>)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -561,6 +576,35 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         </div>
                     </div>
                 </div>
+
+                {/* Inactive Items - horizontal banner */}
+                <div onClick={() => onNavigate('inventory')}
+                    className="bg-dark-surface lg:col-span-4 md:col-span-2 p-5 rounded-2xl shadow-card border border-slate-700 flex items-center justify-between group cursor-pointer hover:bg-dark-elevated transition-all text-white ring-1 ring-black/10">
+                    <div className="flex items-center gap-4">
+                        <div className="p-2 bg-slate-700 rounded-xl text-slate-300 group-hover:text-white transition-colors">
+                            <PackageX size={20} />
+                        </div>
+                        <div>
+                            <div className="text-slate-400 text-xs font-bold uppercase tracking-wider">미입고/미발주 품목</div>
+                            <h3 className="text-lg font-medium text-slate-200">아직 거래 없는 자재</h3>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <div className="text-3xl font-black">{inactiveItemsCount} <span className="text-base font-medium text-slate-500">Items</span></div>
+                        <div className="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center group-hover:bg-brand-500 transition-colors">
+                            <ChevronRight size={16} />
+                        </div>
+                    </div>
+                </div>
+
+                {/* AI Insight Card */}
+                <AIInsightCard
+                    materials={materials}
+                    transactions={transactions}
+                    suppliers={suppliers}
+                    onNavigate={onNavigate}
+                />
+
             </div>
         </div>
     );

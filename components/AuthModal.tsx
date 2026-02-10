@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { X, Lock, ShieldCheck, AlertCircle, LogIn } from 'lucide-react';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import AnimatedModal from './ui/AnimatedModal';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -12,11 +12,6 @@ interface AuthModalProps {
 const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAdminSuccess }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-
-  // ESC 키로 모달 닫기
-  useEscapeKey(isOpen, onClose);
-
-  if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,9 +28,8 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAdminSuccess }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl animate-scale-in overflow-hidden">
-        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+    <AnimatedModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-sm">
+        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-card">
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
             <ShieldCheck size={20} className="text-blue-600" />
             관리자 인증
@@ -83,8 +77,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onAdminSuccess }
                 관리자 권한이 있어야 데이터를 수정할 수 있습니다.
             </p>
         </div>
-      </div>
-    </div>
+    </AnimatedModal>
   );
 };
 

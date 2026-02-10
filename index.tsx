@@ -1,5 +1,7 @@
+import './index.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { Toaster } from 'react-hot-toast';
 import App from './App';
 import MobileApp from './components/mobile/MobileApp';
 import { ModalProvider } from './contexts/ModalContext';
@@ -17,6 +19,7 @@ root.render(
   <React.StrictMode>
     <ModalProvider>
       {isMobileRoute ? <MobileApp /> : <App />}
+      <Toaster position="top-center" toastOptions={{ className: 'backdrop-blur-xl' }} />
     </ModalProvider>
   </React.StrictMode>
 );

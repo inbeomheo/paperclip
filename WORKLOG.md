@@ -1,5 +1,72 @@
 # WORKLOG - 개발 기록
 
+## 2026-02-10: 디자인 시스템 전면 업그레이드 (v2.0.0)
+
+### Phase 1: 기반 시스템
+
+#### 1. animate-shake keyframe 추가
+**파일**: `index.html` (keyframes 영역)
+**문제**: 4개 모달에서 `animate-shake` 사용하지만 keyframe 미정의
+**해결**: shake keyframe + animation 추가
+
+#### 2. 다크모드 5단계 레이어드 다크니스
+**파일**: `index.html` (tailwind config), `AppLayout.tsx`, `Dashboard.tsx`, `InventoryList.tsx` 등 6개 파일
+**문제**: `dark:bg-black`, `dark:bg-[#1C1C1E]`, `dark:bg-[#2C2C2E]` 산발적 사용
+**해결**: Apple HIG 기반 5단계 토큰 (`dark-base/surface/elevated/overlay/float`)
+
+#### 3. 하드코딩 색상 토큰화
+**파일**: `Dashboard.tsx`, `SmartStatusBar.tsx`, `ConfirmationModal.tsx` 등
+**문제**: 30+ 곳에서 HEX 코드 직접 사용
+**해결**: `semantic-success/warning/danger`, `brand-500`, `surface-light/muted` 토큰으로 교체
+
+#### 4. z-index 7단계 체계화
+**파일**: 20+ 모달/컴포넌트 파일
+**문제**: z-[60]~z-[9999] 무질서하게 분포
+**해결**: Content(z-10) → Navigation(z-30) → Dropdown(z-50) → Floating(z-60) → Modal(z-70) → Priority(z-80) → Command(z-90)
+
+#### 5. 디자인 토큰 시스템
+**신규 파일**: `utils/designTokens.ts`
+**내용**: CARD(hero/base/elevated), MODAL(overlay/content/priorityOverlay), BTN(primary/danger/secondary/ghost), GLASS(heavy/standard/subtle)
+
+### Phase 2: 시각 업그레이드
+
+#### 6. Bento Grid 대시보드
+**파일**: `Dashboard.tsx`
+**변경**: 균일 그리드 → 크기 차등 Bento Grid, Quick Actions 카드 신규 추가
+
+#### 7. 마이크로 인터랙션
+**신규 파일**: `hooks/useCountUp.ts`, `utils/toast.ts`
+**내용**: requestAnimationFrame 카운터 애니메이션, react-hot-toast 래퍼, pulse-success/slide-down keyframe
+
+#### 8. Crystal Interface
+**파일**: `index.html` (CSS), `AppLayout.tsx`
+**내용**: `.glass-heavy` 클래스, 사이드바 상단 하이라이트, `backdrop-saturate-[180%]`
+
+#### 9. AI 인사이트 대시보드 (로컬 분석)
+**신규 파일**: `services/insightService.ts`, `components/AIInsightCard.tsx`
+**내용**: 재고 소진 예측, 발주 추천, 이상 패턴 감지, SlowMover 감지 (Gemini API 미사용)
+
+### Phase 3: 인프라
+
+#### 10. Motion 라이브러리 도입
+**신규 파일**: `components/ui/AnimatedModal.tsx`, `components/ui/AnimatedList.tsx`
+**패키지**: `motion` (framer-motion 후속)
+**마이그레이션**: ConfirmationModal, MaterialModal, AuthModal, GuideModal → AnimatedModal 래퍼
+
+#### 11. TanStack Table 도입
+**신규 파일**: `components/inventory/hooks/useInventoryTable.ts`
+**패키지**: `@tanstack/react-table`
+**내용**: 선택/컬럼 가시성/페이지네이션/컬럼 리사이징을 TanStack으로 통합
+
+#### 12. Tailwind CDN → npm v3 전환
+**신규 파일**: `tailwind.config.ts`, `postcss.config.js`, `index.css`
+**변경**: CDN 스크립트 + 인라인 config + `<style>` 전부 제거 → npm 빌드 체인으로 이전
+
+### 검증 중 발견/수정한 버그
+- `InventoryList.tsx:223` — `useInventoryKeyboard`에 prop명 불일치 (`currentPageData` → `paginatedMaterials`)
+
+---
+
 ## 2026-01-31: 전체 코드베이스 버그 수정 (11개)
 
 ### 1. 일괄 업로드 자재 매칭 오류 (High)

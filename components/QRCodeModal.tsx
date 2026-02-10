@@ -80,7 +80,7 @@ const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, material }) 
   return (
     <>
       {/* 1. On-Screen Modal */}
-      <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4 backdrop-blur-sm print:hidden">
+      <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm print:hidden">
         <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in relative flex flex-col max-h-[90vh]">
             {/* Header */}
             <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0">

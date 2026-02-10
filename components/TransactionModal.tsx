@@ -474,7 +474,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
       
       <div className="bg-white dark:bg-slate-800 w-full max-w-lg h-full shadow-2xl flex flex-col animate-slide-in-right relative z-50 pointer-events-auto border-l border-slate-200 dark:border-slate-700">
         {showPhotoWarning && (
-            <div className="absolute inset-0 z-[60] bg-white dark:bg-slate-800 flex flex-col items-center justify-center p-6 animate-fade-in text-center">
+            <div className="absolute inset-0 z-50 bg-white dark:bg-slate-800 flex flex-col items-center justify-center p-6 animate-fade-in text-center">
                 <div className="bg-orange-100 dark:bg-orange-900/30 p-4 rounded-full mb-4">
                     <Camera size={32} className="text-orange-600 dark:text-orange-400" />
                 </div>

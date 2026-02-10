@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { AlertTriangle, Lock, Loader2 } from 'lucide-react';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import AnimatedModal from './ui/AnimatedModal';
 
 interface ConfirmationModalProps {
   isOpen: boolean;
@@ -30,9 +30,6 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   const [error, setError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // ESC 키로 모달 닫기
-  useEscapeKey(isOpen, onClose);
-
   useEffect(() => {
     if (isOpen) {
       setInput('');
@@ -45,8 +42,6 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       }
     }
   }, [isOpen, verificationCode]);
-
-  if (!isOpen) return null;
 
   const handleConfirm = () => {
     if (verificationCode) {
@@ -65,14 +60,13 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 z-[100] flex items-center justify-center p-4 backdrop-blur-md animate-fade-in">
-      <div className="bg-white/90 dark:bg-[#1C1C1E]/90 backdrop-blur-xl rounded-[24px] w-full max-w-sm shadow-2xl ring-1 ring-black/5 dark:ring-white/10 animate-scale-in overflow-hidden">
+    <AnimatedModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-sm" priority>
         <div className="p-6 text-center">
           <div className="w-12 h-12 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
             {verificationCode ? (
-              <Lock size={24} className="text-[#FF3B30] dark:text-[#FF453A]" />
+              <Lock size={24} className="text-semantic-danger dark:text-[#FF453A]" />
             ) : (
-              <AlertTriangle size={24} className="text-[#FF3B30] dark:text-[#FF453A]" />
+              <AlertTriangle size={24} className="text-semantic-danger dark:text-[#FF453A]" />
             )}
           </div>
           <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">{title}</h3>
@@ -111,15 +105,14 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             <button
               onClick={handleConfirm}
               disabled={isLoading}
-              className="flex-1 py-3 bg-[#FF3B30] text-white rounded-xl font-bold hover:bg-[#D70015] shadow-lg shadow-red-500/30 transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="flex-1 py-3 bg-semantic-danger text-white rounded-xl font-bold hover:bg-red-700 shadow-lg shadow-red-500/30 transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isLoading && <Loader2 size={18} className="animate-spin" />}
               {isLoading ? '처리 중...' : confirmText}
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </AnimatedModal>
   );
 };
 

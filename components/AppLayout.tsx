@@ -15,7 +15,7 @@ const MobileRedirectModal = ({ isOpen, onClose, onRedirect }: { isOpen: boolean;
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
       <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm shadow-2xl animate-scale-in overflow-hidden">
         <div className="p-6 text-center">
           <div className="w-16 h-16 bg-brand-100 dark:bg-brand-900/50 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -128,7 +128,7 @@ const ApiKeyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
             <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-md shadow-2xl animate-scale-in overflow-hidden">
                 <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900">
                     <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
@@ -242,7 +242,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   };
 
   return (
-    <div className="flex h-screen bg-[#F5F5F7] dark:bg-black text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-300 selection:bg-brand-500/30">
+    <div className="flex h-screen bg-surface-light dark:bg-dark-base text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-300 selection:bg-brand-500/30">
       {/* Mobile Redirect Modal */}
       <MobileRedirectModal
         isOpen={isMobileModalOpen}
@@ -251,12 +251,15 @@ const AppLayout: React.FC<AppLayoutProps> = ({
       />
 
       {/* Sidebar (Desktop) - Apple Style Glassmorphism */}
-      <aside className={`hidden md:flex flex-col flex-shrink-0 transition-all duration-300 z-50 
-        bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-xl border-r border-slate-200/50 dark:border-white/10
+      <aside className={`hidden md:flex flex-col flex-shrink-0 transition-all duration-300 z-50 relative
+        bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xl backdrop-saturate-[180%] border-r border-slate-200/50 dark:border-white/10
         ${isSidebarOpen ? 'w-[280px]' : 'w-[88px]'}`}>
         
+        {/* Top highlight gradient */}
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent"></div>
+
         <div className="h-16 flex items-center justify-between px-6 mb-2">
-          <div 
+          <div
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className={`font-bold text-xl tracking-tight flex items-center gap-3 cursor-pointer select-none text-slate-900 dark:text-white ${!isSidebarOpen && 'justify-center w-full'}`}
             title={isSidebarOpen ? "메뉴 최소화" : "메뉴 확장"}
@@ -309,9 +312,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 bg-[#F5F5F7] dark:bg-black overflow-hidden relative">
+      <div className="flex-1 flex flex-col min-w-0 bg-surface-light dark:bg-dark-base overflow-hidden relative">
         {/* Mobile Header - Apple Style */}
-        <header className="md:hidden h-14 bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-md border-b border-slate-200/50 dark:border-white/10 flex items-center justify-between px-4 z-20 shrink-0 sticky top-0">
+        <header className="md:hidden h-14 bg-white/80 dark:bg-dark-surface/80 backdrop-blur-md border-b border-slate-200/50 dark:border-white/10 flex items-center justify-between px-4 z-20 shrink-0 sticky top-0">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-gradient-to-br from-brand-500 to-brand-600 rounded-lg flex items-center justify-center font-bold text-white shadow-sm">P</div>
             <span className="font-bold text-lg text-slate-900 dark:text-white tracking-tight">PipeMaster</span>
@@ -346,7 +349,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         </main>
 
         {/* Mobile Bottom Navigation - Apple Style */}
-        <nav className="md:hidden bg-white/90 dark:bg-[#1C1C1E]/90 backdrop-blur-xl border-t border-slate-200/50 dark:border-white/10 pb-safe fixed bottom-0 left-0 right-0 z-30 flex justify-around items-center h-16 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.05)]">
+        <nav className="md:hidden bg-white/90 dark:bg-dark-surface/90 backdrop-blur-xl backdrop-saturate-[180%] border-t border-slate-200/50 dark:border-white/10 pb-safe fixed bottom-0 left-0 right-0 z-30 flex justify-around items-center h-16 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.05)]">
             <button onClick={() => setActiveTab('dashboard')} className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${activeTab === 'dashboard' ? 'text-brand-600' : 'text-slate-400'}`}>
                 <LayoutDashboard size={20} strokeWidth={activeTab === 'dashboard' ? 2.5 : 2} />
                 <span className="text-[10px] font-medium">홈</span>

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Material, MaterialCategory, Supplier } from '../types';
 import { X, Save, Package, Ruler, Hash, MapPin, Truck, StickyNote, AlertCircle } from 'lucide-react';
-import { useEscapeKey } from '../hooks/useEscapeKey';
+import AnimatedModal from './ui/AnimatedModal';
 
 interface MaterialModalProps {
   isOpen: boolean;
@@ -27,9 +27,6 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
   });
   const [error, setError] = useState<string | null>(null);
 
-  // ESC 키로 모달 닫기
-  useEscapeKey(isOpen, onClose);
-
   // Modal open 시 초기화
   useEffect(() => {
       if (isOpen) {
@@ -48,8 +45,6 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
           setError(null);
       }
   }, [isOpen]);
-
-  if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,10 +89,10 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
+    <AnimatedModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-lg">
+      <div className="flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0 rounded-t-2xl">
+        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0 rounded-t-card">
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
             <Package className="text-brand-600" size={20} />
             신규 자재 등록
@@ -257,11 +252,11 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t border-slate-100 flex justify-end gap-3 bg-slate-50 rounded-b-2xl shrink-0">
+        <div className="p-5 border-t border-slate-100 flex justify-end gap-3 bg-slate-50 rounded-b-card shrink-0">
             <button onClick={onClose} className="px-4 py-2.5 text-slate-600 hover:bg-slate-200 rounded-lg font-medium transition-colors text-sm">
                 취소
             </button>
-            <button 
+            <button
                 onClick={handleSubmit}
                 className="bg-brand-600 text-white px-6 py-2.5 rounded-lg hover:bg-brand-700 font-medium shadow-sm flex items-center gap-2 transition-colors text-sm"
             >
@@ -270,7 +265,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
             </button>
         </div>
       </div>
-    </div>
+    </AnimatedModal>
   );
 };
 

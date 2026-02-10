@@ -455,7 +455,7 @@ const TransactionReceiptModal: React.FC<TransactionReceiptModalProps> = ({ isOpe
   return (
     <>
         {/* 1. On-Screen Modal (Preview) */}
-        <div className="fixed inset-0 bg-black/50 z-[80] flex items-center justify-center p-4 backdrop-blur-sm print:hidden">
+        <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm print:hidden">
             <div className="bg-white rounded-2xl w-full max-w-4xl shadow-2xl flex flex-col max-h-[90vh]">
                 {/* Header */}
                 <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0 rounded-t-2xl">

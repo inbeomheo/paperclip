@@ -144,7 +144,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-start justify-center pt-[15vh] p-4">
+    <div className="fixed inset-0 z-90 flex items-start justify-center pt-[15vh] p-4">
       <div className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onClick={onClose} />
       
       <div className="relative w-full max-w-xl bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col animate-scale-in ring-1 ring-slate-900/5">

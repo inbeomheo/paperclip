@@ -1,5 +1,5 @@
 // 앱 버전 정보 및 업데이트 내역
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '2.0.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,26 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: '2.0.0',
+    date: '2026-02-10',
+    title: '디자인 시스템 전면 업그레이드',
+    type: 'feature',
+    changes: [
+      '다크모드 5단계 계층 시스템 적용 (Apple HIG 기반)',
+      '디자인 토큰 체계 구축 (색상, 카드, 모달, 버튼 일관성 통일)',
+      'z-index 7단계 체계화 (모달 겹침 문제 해결)',
+      '대시보드 Bento Grid 레이아웃 (Quick Actions 카드 추가)',
+      'AI 인사이트 카드 (재고 부족 예측, 발주 추천, 이상 패턴 감지)',
+      '숫자 카운터 애니메이션 (대시보드 핵심 수치)',
+      '토스트 알림 시스템 도입',
+      'Crystal Interface 글래스모피즘 강화',
+      'Motion 라이브러리 도입 (모달 spring 애니메이션)',
+      'TanStack Table 도입 (테이블 상태 관리 현대화)',
+      'Tailwind CSS CDN → npm 빌드 전환 (성능 및 안정성 향상)',
+      '하드코딩 색상 30+ 곳 시맨틱 토큰으로 교체',
+    ]
+  },
   {
     version: '1.5.0',
     date: '2026-01-31',

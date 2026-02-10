@@ -112,7 +112,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
       {/* Image Viewer Modal Overlay */}
       {viewImage && (
-        <div className="fixed inset-0 z-[60] bg-black/95 flex flex-col items-center justify-center p-4" onClick={() => setViewImage(null)}>
+        <div className="fixed inset-0 z-70 bg-black/95 flex flex-col items-center justify-center p-4" onClick={() => setViewImage(null)}>
             <div 
                 ref={imageContainerRef}
                 className="relative w-full h-full flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing"
