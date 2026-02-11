@@ -66,6 +66,12 @@ export default {
           muted: '#E5E5EA',
         },
       },
+      zIndex: {
+        60: '60',
+        70: '70',
+        80: '80',
+        90: '90',
+      },
       borderRadius: {
         card: '24px',
         hero: '32px',

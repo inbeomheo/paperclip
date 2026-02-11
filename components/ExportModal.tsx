@@ -259,7 +259,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                         {selectedColumns.length === currentColumns.length ? '전체 해제' : '전체 선택'}
                     </button>
                 </div>
-                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto custom-scrollbar p-1">
+                <div className="grid grid-cols-2 gap-2 p-1">
                     {currentColumns.map(col => (
                         <label key={col.key} className="flex items-center gap-2 p-2 rounded-lg border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors">
                             <input
