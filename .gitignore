@@ -1,71 +1,32 @@
-# Dependencies
-node_modules/
-__pycache__/
-*.py[cod]
-*$py.class
-.Python
-*.so
-.eggs/
-*.egg-info/
-*.egg
-.installed.cfg
-
-# Environment
-.env
-.env.local
-.env.*.local
-*.env
-venv/
-.venv/
-ENV/
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-*~
-.DS_Store
-
-# Build outputs
-dist/
-build/
-*.egg-info/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-htmlcov/
-.coverage
-coverage.xml
-*.cover
-
-# Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.cache/
-frontend/coverage/
-
-# Backend
-backend/.pytest_cache/
-backend/htmlcov/
-backend/.coverage
-
 # Logs
+logs
 *.log
-logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# Supabase
-supabase/.branches/
-supabase/.temp/
+node_modules
+dist
+dist-ssr
+*.local
 
-# Git worktree
-worktree/
-
-# OS
-Thumbs.db
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
 .DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# Temporary
-*.tmp
-*.temp
-.cache/
+# Test outputs
+test-results/
+playwright-report/
+
+# AI Agent configs
+.claude/
+PipeMaster_Backup*.json
