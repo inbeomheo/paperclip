@@ -39,6 +39,7 @@ export interface PieDataItem {
     name: string;
     value: number;
     color: string;
+    [key: string]: string | number;
 }
 
 export interface AttachmentState {

@@ -55,9 +55,9 @@ const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
         setRevertingId(inboundTxId);
         try {
             await onRevertInbound(inboundTxId);
-        } catch (e: any) {
+        } catch (e: unknown) {
             console.error("Revert failed", e);
-            alert(`취소 실패: ${e.message}`);
+            alert(`취소 실패: ${e instanceof Error ? e.message : String(e)}`);
         } finally {
             setRevertingId(null);
         }
@@ -79,9 +79,9 @@ const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
         try {
             await onRevertInbound(inboundTx.id);
             onEditInbound(inboundTx);
-        } catch (e: any) {
+        } catch (e: unknown) {
             console.error("Edit failed", e);
-            alert(`수정 준비 중 오류 발생: ${e.message}`);
+            alert(`수정 준비 중 오류 발생: ${e instanceof Error ? e.message : String(e)}`);
         } finally {
             setEditingInboundId(null);
         }

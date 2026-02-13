@@ -1,10 +1,17 @@
 import React, { useState, useMemo } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../../types';
 import {
-  Search, X, Truck, Clock, CheckCircle, XCircle,
+  X, Truck, Clock, CheckCircle, XCircle,
   Calendar, ChevronRight, Package, AlertTriangle
 } from 'lucide-react';
-import { getMaterialInfo, getSupplierName as getSupplierNameHelper, getSevenDaysAgo, getDaysDiff } from '../../utils';
+import { getMaterialInfo, getSupplierName as getSupplierNameHelper, getDaysDiff } from '../../utils';
+import MobileSearchBar from './MobileSearchBar';
+import {
+  getActiveOrderCount,
+  getCompletedOrderCount,
+  getCancelledOrderCount,
+  getDelayedOrderCount,
+} from '../../selectors/inventorySelectors';
 
 interface MobileOrdersProps {
   materials: Material[];
@@ -69,21 +76,13 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
     });
   }, [orders, activeTab, searchTerm, materials, suppliers]);
 
-  // Stats - 공통 헬퍼 사용
-  const stats = useMemo(() => {
-    const active = orders.filter(o => o.status !== 'COMPLETED' && o.status !== 'CANCELLED').length;
-    const completed = orders.filter(o => o.status === 'COMPLETED').length;
-    const cancelled = orders.filter(o => o.status === 'CANCELLED').length;
-
-    // Delayed (over 7 days) - dateHelpers 사용
-    const sevenDaysAgo = getSevenDaysAgo();
-    const delayed = orders.filter(o =>
-      (o.status === 'PENDING' || o.status === 'PARTIAL' || !o.status) &&
-      new Date(o.date) < sevenDaysAgo
-    ).length;
-
-    return { active, completed, cancelled, delayed };
-  }, [orders]);
+  // Stats (shared selectors 사용)
+  const stats = useMemo(() => ({
+    active: getActiveOrderCount(orders),
+    completed: getCompletedOrderCount(orders),
+    cancelled: getCancelledOrderCount(orders),
+    delayed: getDelayedOrderCount(orders),
+  }), [orders]);
 
   // 공통 헬퍼 래핑
   const getMaterialInfoLocal = (id: string) => getMaterialInfo(id, materials);
@@ -157,24 +156,11 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
 
       {/* Search */}
       <div className="p-3 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="품목, 거래처 검색..."
-            className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1"
-            >
-              <X size={16} />
-            </button>
-          )}
-        </div>
+        <MobileSearchBar
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="품목, 거래처 검색..."
+        />
       </div>
 
       {/* Orders List */}

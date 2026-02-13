@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../../types';
 import {
-  Search, Filter, X, Calendar, ArrowDownLeft, ArrowUpRight,
+  Filter, X, Calendar, ArrowDownLeft, ArrowUpRight,
   Truck, ArrowRightLeft, RotateCcw, Package, ChevronDown, Image as ImageIcon
 } from 'lucide-react';
+import MobileSearchBar from './MobileSearchBar';
 
 interface MobileHistoryProps {
   materials: Material[];
@@ -114,24 +115,11 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
       {/* Search & Filter */}
       <div className="sticky top-0 z-30 bg-slate-50 dark:bg-slate-900 p-3 space-y-2 border-b border-slate-200 dark:border-slate-700">
         {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="품목, 현장, 메모 검색..."
-            className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1"
-            >
-              <X size={16} />
-            </button>
-          )}
-        </div>
+        <MobileSearchBar
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="품목, 현장, 메모 검색..."
+        />
 
         {/* Type Filter Pills */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">

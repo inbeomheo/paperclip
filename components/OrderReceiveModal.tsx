@@ -181,9 +181,9 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
             const url = await onFileUpload(file);
             if (fileType === 'image') setAttachedImage(url);
             else setAttachedDocument(url);
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Upload failed", error);
-            alert(error.message || "파일 업로드 실패");
+            alert(error instanceof Error ? error.message : "파일 업로드 실패");
         } finally {
             setIsUploading(false);
             if (e.target) e.target.value = '';
@@ -206,9 +206,9 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
       setIsSaving(true);
       await onConfirm(order, receivedItems, note, attachedImage || undefined, attachedDocument || undefined);
       onClose();
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      alert(`처리 오류: ${e.message || "오류가 발생했습니다."}`);
+      alert(`처리 오류: ${e instanceof Error ? e.message : "오류가 발생했습니다."}`);
     } finally {
       setIsSaving(false);
     }

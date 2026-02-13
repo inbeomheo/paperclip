@@ -45,19 +45,11 @@ const MobileApp: React.FC = () => {
       quantity
     }];
 
-    await addTransaction(
+    await addTransaction({
       type,
       items,
-      note || `모바일 ${type}`,
-      null, // imageUrl
-      undefined, // projectName
-      undefined, // targetLocation
-      undefined, // supplierId
-      undefined, // expectedDate
-      undefined, // customDate
-      null, // documentUrl
-      undefined // attachmentUrls
-    );
+      note: note || `모바일 ${type}`,
+    });
   }, [addTransaction]);
 
   // Navigate handler for MobileHome

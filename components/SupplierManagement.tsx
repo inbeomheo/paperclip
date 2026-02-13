@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Supplier } from '../types';
 import { Users, Plus, Edit2, Trash2, Phone, Mail, MapPin, Search, Save, X, Building2, FileText, User, LayoutGrid, List } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
+import HighlightText from './ui/HighlightText';
 
 interface SupplierManagementProps {
   suppliers: Supplier[];
@@ -89,20 +90,6 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
         setDeleteModalOpen(false);
         setDeleteTargetId(null);
     }
-  };
-
-  // Helper for highlighting text
-  const HighlightText = ({ text, term }: { text: string, term: string }) => {
-      if (!term.trim()) return <>{text}</>;
-      const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-      const parts = text.split(regex);
-      return (
-          <>
-              {parts.map((part, i) => 
-                  regex.test(part) ? <span key={i} className="bg-yellow-300 text-black px-0.5 rounded-[1px]">{part}</span> : part
-              )}
-          </>
-      );
   };
 
   return (

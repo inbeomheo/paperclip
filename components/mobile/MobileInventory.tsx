@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { Material, MaterialCategory, Supplier, Transaction, TransactionType } from '../../types';
 import {
-  Search, Filter, X, ChevronDown, Package, MapPin,
+  Filter, X, ChevronDown, Package, MapPin,
   AlertCircle, Clock, ChevronRight, ArrowUpDown
 } from 'lucide-react';
 import { naturalSort, getSupplierName as getSupplierNameHelper, getStockStatus as getStockStatusHelper } from '../../utils';
 import { getCategoryStyle } from '../inventory/constants';
+import MobileSearchBar from './MobileSearchBar';
 
 interface MobileInventoryProps {
   materials: Material[];
@@ -144,24 +145,11 @@ const MobileInventory: React.FC<MobileInventoryProps> = ({
       {/* Search & Filter Bar */}
       <div className="sticky top-0 z-30 bg-slate-50 dark:bg-slate-900 p-3 space-y-2 border-b border-slate-200 dark:border-slate-700">
         {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="품목명, 규격 검색..."
-            className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1"
-            >
-              <X size={16} />
-            </button>
-          )}
-        </div>
+        <MobileSearchBar
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="품목명, 규격 검색..."
+        />
 
         {/* Filter & Sort Row */}
         <div className="flex items-center gap-2">

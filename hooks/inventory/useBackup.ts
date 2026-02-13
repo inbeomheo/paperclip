@@ -3,7 +3,7 @@
  * useInventoryData에서 분리된 백업 관련 로직
  */
 
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Material, Transaction, Supplier, BackupData } from '../../types';
 import * as SupabaseService from '../../services/supabase';
 import { STORAGE_KEYS } from './constants';
@@ -26,7 +26,7 @@ interface UseBackupReturn {
   restoreFromLocalSnapshot: (key: string) => boolean;
   performAutoBackup: () => void;
   uploadCloudBackup: () => Promise<void>;
-  fetchCloudBackups: () => Promise<unknown[]>;
+  fetchCloudBackups: () => Promise<{ name: string; created_at: string; metadata?: { size?: number } }[]>;
   restoreCloudBackup: (path: string) => Promise<void>;
 }
 
@@ -39,6 +39,17 @@ export function useBackup({
   setTransactions,
   setSuppliers,
 }: UseBackupProps): UseBackupReturn {
+
+  // Refs로 최신 데이터를 참조하여 interval 재생성 방지
+  const materialsRef = useRef(materials);
+  const transactionsRef = useRef(transactions);
+  const suppliersRef = useRef(suppliers);
+
+  useEffect(() => {
+    materialsRef.current = materials;
+    transactionsRef.current = transactions;
+    suppliersRef.current = suppliers;
+  });
 
   const generateBackupData = useCallback((): BackupData => {
     return {
@@ -101,9 +112,9 @@ export function useBackup({
     const backupData: BackupData = {
       version: '1.0',
       timestamp: now.toISOString(),
-      materials,
-      transactions,
-      suppliers,
+      materials: materialsRef.current,
+      transactions: transactionsRef.current,
+      suppliers: suppliersRef.current,
     };
 
     try {
@@ -127,7 +138,7 @@ export function useBackup({
     } catch (e) {
       console.error('[Auto Backup] Failed to save snapshot', e);
     }
-  }, [materials, transactions, suppliers]);
+  }, []); // 의존성 없음 - refs에서 최신 데이터 읽음
 
   const uploadCloudBackup = useCallback(async () => {
     if (!isCloudConnected) throw new Error('클라우드에 연결되어 있지 않습니다.');
@@ -135,9 +146,9 @@ export function useBackup({
     await SupabaseService.uploadBackupToCloud(data);
   }, [isCloudConnected, generateBackupData]);
 
-  const fetchCloudBackups = useCallback(async () => {
+  const fetchCloudBackups = useCallback(async (): Promise<{ name: string; created_at: string; metadata?: { size?: number } }[]> => {
     if (!isCloudConnected) return [];
-    return await SupabaseService.getCloudBackupsList();
+    return await SupabaseService.getCloudBackupsList() as { name: string; created_at: string; metadata?: { size?: number } }[];
   }, [isCloudConnected]);
 
   const restoreCloudBackup = useCallback(async (path: string) => {
@@ -145,6 +156,23 @@ export function useBackup({
     const data = await SupabaseService.downloadCloudBackup(path);
     await restoreFromBackup(data);
   }, [isCloudConnected, restoreFromBackup]);
+
+  // --- Auto Backup Interval (매분 체크, 22시 이후 자동 백업) ---
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date();
+      if (now.getHours() >= 22) {
+        performAutoBackup();
+      }
+    }, 60000); // 1분
+
+    // 마운트 시 이미 22시 이후이면 즉시 실행
+    if (new Date().getHours() >= 22) {
+      performAutoBackup();
+    }
+
+    return () => clearInterval(interval);
+  }, [performAutoBackup]);
 
   return {
     generateBackupData,

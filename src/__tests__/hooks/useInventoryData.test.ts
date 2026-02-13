@@ -199,11 +199,11 @@ describe('useInventoryData', () => {
       });
 
       await act(async () => {
-        await result.current.addTransaction(
-          TransactionType.INBOUND,
-          [{ materialId: 'mat-1', quantity: 50 }],
-          '테스트 입고'
-        );
+        await result.current.addTransaction({
+          type: TransactionType.INBOUND,
+          items: [{ materialId: 'mat-1', quantity: 50 }],
+          note: '테스트 입고',
+        });
       });
 
       await waitFor(() => {
@@ -235,13 +235,12 @@ describe('useInventoryData', () => {
       });
 
       await act(async () => {
-        await result.current.addTransaction(
-          TransactionType.OUTBOUND,
-          [{ materialId: 'mat-1', quantity: 30 }],
-          '테스트 출고',
-          null,
-          '프로젝트A'
-        );
+        await result.current.addTransaction({
+          type: TransactionType.OUTBOUND,
+          items: [{ materialId: 'mat-1', quantity: 30 }],
+          note: '테스트 출고',
+          projectName: '프로젝트A',
+        });
       });
 
       await waitFor(() => {
@@ -272,16 +271,13 @@ describe('useInventoryData', () => {
       });
 
       await act(async () => {
-        await result.current.addTransaction(
-          TransactionType.ORDER,
-          [{ materialId: 'mat-1', quantity: 200 }],
-          '테스트 발주',
-          null,
-          undefined,
-          undefined,
-          'supplier-1',
-          '2026-02-01'
-        );
+        await result.current.addTransaction({
+          type: TransactionType.ORDER,
+          items: [{ materialId: 'mat-1', quantity: 200 }],
+          note: '테스트 발주',
+          supplierId: 'supplier-1',
+          expectedDate: '2026-02-01',
+        });
       });
 
       await waitFor(() => {
@@ -313,11 +309,11 @@ describe('useInventoryData', () => {
       });
 
       await act(async () => {
-        await result.current.addTransaction(
-          TransactionType.RETURN,
-          [{ materialId: 'mat-1', quantity: 20 }],
-          '반납 테스트'
-        );
+        await result.current.addTransaction({
+          type: TransactionType.RETURN,
+          items: [{ materialId: 'mat-1', quantity: 20 }],
+          note: '반납 테스트',
+        });
       });
 
       await waitFor(() => {

@@ -8,7 +8,7 @@ import { useEscapeKey } from '../hooks/useEscapeKey';
 interface CloudConnectModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConnect: (config: any) => void;
+  onConnect: (config: { url: string; apiKey: string }) => void;
   onDisconnect: () => void;
   isConnected: boolean;
 }
@@ -155,7 +155,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
               setUrl('');
               setApiKey('');
               onClose();
-          } catch (e: any) {
+          } catch (e: unknown) {
               console.error("Disconnect failed, forcing cleanup:", e);
               localStorage.removeItem('supabaseUrl');
               localStorage.removeItem('supabaseKey');

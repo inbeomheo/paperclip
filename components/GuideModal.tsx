@@ -1,7 +1,8 @@
 
 import React, { useState } from 'react';
-import { X, BookOpen, Package, ShoppingCart, ArrowRightLeft, Cloud, FileSpreadsheet, QrCode, Sparkles, CheckCircle2, AlertCircle, LayoutDashboard, History, Settings, Search, Activity, HelpCircle } from 'lucide-react';
-import AnimatedModal from './ui/AnimatedModal';
+import { ArrowRightLeft, Cloud, FileSpreadsheet, QrCode, Sparkles, LayoutDashboard, Activity, HelpCircle } from 'lucide-react';
+import { useEscapeKey } from '../hooks/useEscapeKey';
+import ModalShell from './ui/ModalShell';
 
 interface GuideModalProps {
   isOpen: boolean;
@@ -13,7 +14,10 @@ type GuideTab = 'basics' | 'status' | 'ai' | 'cloud';
 const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState<GuideTab>('basics');
 
-  const TabButton = ({ id, label, icon: Icon }: { id: GuideTab; label: string; icon: any }) => (
+  // ESC 키로 모달 닫기
+  useEscapeKey(isOpen, onClose);
+
+  const TabButton = ({ id, label, icon: Icon }: { id: GuideTab; label: string; icon: React.ComponentType<{ size?: number; className?: string }> }) => (
     <button
       onClick={() => setActiveTab(id)}
       className={`flex items-center gap-2 px-4 py-3 text-sm font-bold transition-all border-b-2 flex-shrink-0 ${
@@ -27,20 +31,27 @@ const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
     </button>
   );
 
-  return (
-    <AnimatedModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-3xl">
-      <div className="flex flex-col max-h-[85vh]">
-        {/* Header */}
-        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0 rounded-t-card">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-            <HelpCircle className="text-brand-600" size={24} />
-            PipeMaster 도움말
-          </h2>
-          <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors text-slate-500 dark:text-slate-400">
-            <X size={20} />
-          </button>
-        </div>
+  const footerContent = (
+    <div className="text-center">
+      <button
+        onClick={onClose}
+        className="px-8 py-2.5 bg-slate-800 dark:bg-slate-600 text-white rounded-lg font-bold hover:bg-slate-900 dark:hover:bg-slate-500 transition-colors shadow-sm text-sm"
+      >
+        확인
+      </button>
+    </div>
+  );
 
+  return (
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="PipeMaster 도움말"
+      titleIcon={<HelpCircle className="text-brand-600" size={24} />}
+      maxWidth="max-w-3xl"
+      maxHeight="max-h-[85vh]"
+      footer={footerContent}
+    >
         {/* Tabs */}
         <div className="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto no-scrollbar shrink-0">
           <TabButton id="basics" label="기본 사용법" icon={LayoutDashboard} />
@@ -187,18 +198,7 @@ const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
           )}
 
         </div>
-
-        {/* Footer */}
-        <div className="p-4 bg-slate-50 dark:bg-slate-700 border-t border-slate-100 dark:border-slate-600 text-center shrink-0 rounded-b-card">
-          <button
-            onClick={onClose}
-            className="px-8 py-2.5 bg-slate-800 dark:bg-slate-600 text-white rounded-lg font-bold hover:bg-slate-900 dark:hover:bg-slate-500 transition-colors shadow-sm text-sm"
-          >
-            확인
-          </button>
-        </div>
-      </div>
-    </AnimatedModal>
+    </ModalShell>
   );
 };
 

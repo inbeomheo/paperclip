@@ -8,6 +8,9 @@ import {
 } from 'lucide-react';
 import { analyzeTestReport } from '../services/geminiService';
 import { withRetry, getErrorMessage } from '../utils';
+import HighlightText from './ui/HighlightText';
+import { useMaterialMap } from '../hooks/useMaterialMap';
+import { useSupplierMap } from '../hooks/useSupplierMap';
 
 interface DocumentManagementProps {
   transactions: Transaction[];
@@ -19,20 +22,6 @@ interface DocumentManagementProps {
 
 type ViewMode = 'library' | 'quick-reg' | 'unregistered';
 type DisplayType = 'grid' | 'table';
-
-// Helper Component for Highlighting
-const HighlightText = ({ text, term }: { text: string, term: string }) => {
-    if (!term.trim()) return <>{text}</>;
-    const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-    const parts = text.split(regex);
-    return (
-        <>
-            {parts.map((part, i) => 
-                regex.test(part) ? <span key={i} className="bg-yellow-300 text-black px-0.5 rounded-[1px]">{part}</span> : part
-            )}
-        </>
-    );
-};
 
 // Expandable Heat Number List Component
 const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm: string }) => {
@@ -75,13 +64,16 @@ const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm
     );
 };
 
-const DocumentManagement: React.FC<DocumentManagementProps> = ({ 
-  transactions, 
-  materials, 
-  suppliers, 
+const DocumentManagement: React.FC<DocumentManagementProps> = ({
+  transactions,
+  materials,
+  suppliers,
   onUpdateTransaction,
-  onFileUpload 
+  onFileUpload
 }) => {
+  const materialMap = useMaterialMap(materials);
+  const supplierMap = useSupplierMap(suppliers);
+
   const [viewMode, setViewMode] = useState<ViewMode>('library');
   const [displayType, setDisplayType] = useState<DisplayType>('table');
   const [searchTerm, setSearchTerm] = useState('');
@@ -100,8 +92,8 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const getMaterialName = (id: string) => materials.find(m => m.id === id)?.name || 'Unknown';
-  const getSupplierName = (id?: string) => suppliers.find(s => s.id === id)?.name || '-';
+  const getMaterialName = (id: string) => materialMap.get(id)?.name || 'Unknown';
+  const getSupplierName = (id?: string) => (id ? supplierMap.get(id)?.name : undefined) || '-';
 
   const toggleItemExpand = (id: string) => {
       setExpandedTxIds(prev => {
@@ -120,7 +112,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
         const heatTerm = heatSearchTerm.toLowerCase();
         
         const matMatch = t.items.some(i => {
-            const m = materials.find(mat => mat.id === i.materialId);
+            const m = materialMap.get(i.materialId);
             if (!m) return false;
             return m.name.toLowerCase().includes(term) || m.spec.toLowerCase().includes(term);
         });
@@ -186,12 +178,13 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
               reader.onerror = () => reject(new Error("READER_ERROR"));
               reader.readAsDataURL(blob);
           });
-      } catch (e: any) {
+      } catch (e: unknown) {
           console.error("File download/convert error:", e);
-          if (e.message === "ACCESS_DENIED") throw e;
-          if (e.message === "FILE_TOO_LARGE") throw e;
-          if (e.name === 'TypeError' && (e.message === 'Failed to fetch' || e.message.includes('NetworkError'))) throw new Error("CORS_ERROR");
-          throw new Error(`DOWNLOAD_FAILED: ${e.message}`);
+          const err = e instanceof Error ? e : new Error(String(e));
+          if (err.message === "ACCESS_DENIED") throw err;
+          if (err.message === "FILE_TOO_LARGE") throw err;
+          if (err.name === 'TypeError' && (err.message === 'Failed to fetch' || err.message.includes('NetworkError'))) throw new Error("CORS_ERROR");
+          throw new Error(`DOWNLOAD_FAILED: ${err.message}`);
       }
   };
 
@@ -234,12 +227,12 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
               metadata: {
                   ...(tx.metadata || {}),
                   heatNumbers: result.heatNumbers,
-                  isAiAnalyzed: true
+                  isAIAnalyzed: true
               }
           });
-      } catch (e: any) {
+      } catch (e: unknown) {
           console.error("AI Analysis Failed:", e);
-          const userMessage = getErrorMessage(e, 'ai');
+          const userMessage = getErrorMessage(e instanceof Error ? e : String(e), 'ai');
           alert(userMessage);
       } finally {
           setAnalyzingId(null);
@@ -424,7 +417,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                 <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                     {new Date(tx.date).toLocaleDateString()}
                                 </div>
-                                {tx.metadata?.isAiAnalyzed && (
+                                {tx.metadata?.isAIAnalyzed && (
                                     <span className="text-[9px] text-blue-600 dark:text-blue-400 font-black flex items-center gap-0.5"><Sparkles size={8}/> AI ANALYZED</span>
                                 )}
                             </div>
@@ -441,7 +434,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                          <div className="font-bold text-slate-800 dark:text-slate-100 leading-tight text-sm">
                             <ul className="list-disc pl-4 space-y-1">
                                 {visibleItems.map((i, idx) => {
-                                    const mat = materials.find(m => m.id === i.materialId);
+                                    const mat = materialMap.get(i.materialId);
                                     return <li key={idx} className="truncate"><HighlightText text={mat ? `${mat.name} (${mat.spec})` : 'Unknown'} term={searchTerm} /></li>;
                                 })}
                             </ul>
@@ -476,12 +469,12 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                          <button
                             disabled={analyzingId === tx.id}
                             onClick={() => handleRunAiAnalysis(tx)}
-                            className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${tx.metadata?.isAiAnalyzed ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-600' : 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
+                            className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${tx.metadata?.isAIAnalyzed ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-600' : 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
                          >
                             {analyzingId === tx.id ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                             {analyzingId === tx.id
                                 ? (retryCount > 0 ? `재시도 ${retryCount}/3...` : '분석 중...')
-                                : (tx.metadata?.isAiAnalyzed ? '재분석' : 'AI 분석')}
+                                : (tx.metadata?.isAIAnalyzed ? '재분석' : 'AI 분석')}
                          </button>
 
                          <div className="flex gap-1">
@@ -534,7 +527,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                           {new Date(tx.date).toLocaleDateString()}
                                       </td>
                                       <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
-                                          {tx.metadata?.isAiAnalyzed ? (
+                                          {tx.metadata?.isAIAnalyzed ? (
                                               <span className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 dark:border-blue-800">
                                                   <Sparkles size={10} /> AI Analyzed
                                               </span>
@@ -547,7 +540,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                       <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
                                           <div className="flex flex-col gap-1">
                                               {visibleItems.map((i, idx) => {
-                                                  const mat = materials.find(m => m.id === i.materialId);
+                                                  const mat = materialMap.get(i.materialId);
                                                   const name = mat ? mat.name : 'Unknown';
                                                   const spec = mat ? mat.spec : '';
                                                   const isMatch = searchTerm && (name.toLowerCase().includes(searchTerm.toLowerCase()) || spec.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -586,10 +579,10 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                                <button
                                                   disabled={analyzingId === tx.id}
                                                   onClick={() => handleRunAiAnalysis(tx)}
-                                                  className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAiAnalyzed ? 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800' : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
+                                                  className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAIAnalyzed ? 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800' : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
                                                   title={analyzingId === tx.id
                                                       ? (retryCount > 0 ? `재시도 중 (${retryCount}/3)` : '분석 중...')
-                                                      : (tx.metadata?.isAiAnalyzed ? 'AI 재분석' : 'AI 분석 실행')}
+                                                      : (tx.metadata?.isAIAnalyzed ? 'AI 재분석' : 'AI 분석 실행')}
                                                >
                                                   {analyzingId === tx.id ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
                                                </button>
@@ -693,7 +686,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                 <div className="flex-1 min-w-0">
                                     <h4 className="font-bold text-slate-800 dark:text-slate-100 truncate mb-1">
                                         {tx.items.map(i => {
-                                            const mat = materials.find(m => m.id === i.materialId);
+                                            const mat = materialMap.get(i.materialId);
                                             return mat ? `${mat.name} (${mat.spec})` : 'Unknown';
                                         }).join(', ')}
                                     </h4>

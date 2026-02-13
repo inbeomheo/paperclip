@@ -1,8 +1,11 @@
 
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Material, Transaction, Supplier, TransactionType, TransactionItem, MaterialCategory, TransactionStatus, BackupData, TransactionMetadata } from '../types';
+import { useState, useEffect, useCallback } from 'react';
+import { Material, Transaction, Supplier, TransactionType, TransactionItem, TransactionStatus, TransactionMetadata, TransactionCreateParams } from '../types';
 import * as SupabaseService from '../services/supabase';
 import { logger } from '../utils/logger';
+import { useDebouncedLocalStorage } from './useDebouncedLocalStorage';
+import { useBackup } from './inventory/useBackup';
+import { useImportData } from './inventory/useImportData';
 
 const STORAGE_KEYS = {
   MATERIALS: 'pipeMaster_materials',
@@ -67,80 +70,39 @@ export const useInventoryData = () => {
     };
   }, []);
 
-  // --- Persistence for Local Mode (통합) ---
-  useEffect(() => {
-    if (!isCloudConnected) {
-      // 단일 useEffect로 통합하여 중복 저장 방지
-      localStorage.setItem(STORAGE_KEYS.MATERIALS, JSON.stringify(materials));
-      localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
-      localStorage.setItem(STORAGE_KEYS.SUPPLIERS, JSON.stringify(suppliers));
-    }
-  }, [materials, transactions, suppliers, isCloudConnected]);
+  // --- Persistence for Local Mode (debounced to batch rapid state changes) ---
+  useDebouncedLocalStorage(STORAGE_KEYS.MATERIALS, materials, !isCloudConnected, 500);
+  useDebouncedLocalStorage(STORAGE_KEYS.TRANSACTIONS, transactions, !isCloudConnected, 500);
+  useDebouncedLocalStorage(STORAGE_KEYS.SUPPLIERS, suppliers, !isCloudConnected, 500);
 
-  // --- Auto Backup Logic (Runs every minute to check time) ---
-  const performAutoBackup = useCallback(() => {
-      const now = new Date();
-      const dateKey = now.toISOString().split('T')[0]; // YYYY-MM-DD
-      const backupKey = `${STORAGE_KEYS.AUTO_BACKUP_PREFIX}${dateKey}`;
-      
-      // Check if backup already exists for today
-      if (localStorage.getItem(backupKey)) return;
+  // --- Backup Logic (extracted to useBackup hook, includes auto backup interval) ---
+  const {
+    generateBackupData,
+    restoreFromBackup,
+    getLocalBackups,
+    restoreFromLocalSnapshot,
+    uploadCloudBackup,
+    fetchCloudBackups,
+    restoreCloudBackup,
+  } = useBackup({
+    isCloudConnected,
+    materials,
+    transactions,
+    suppliers,
+    setMaterials,
+    setTransactions,
+    setSuppliers,
+  });
 
-      const backupData: BackupData = {
-          version: '1.0',
-          timestamp: now.toISOString(),
-          materials,
-          transactions,
-          suppliers
-      };
-
-      try {
-          // Clean up old backups (Keep last 7 days)
-          for (let i = 0; i < localStorage.length; i++) {
-              const key = localStorage.key(i);
-              if (key && key.startsWith(STORAGE_KEYS.AUTO_BACKUP_PREFIX)) {
-                  const keyDateStr = key.replace(STORAGE_KEYS.AUTO_BACKUP_PREFIX, '');
-                  const keyDate = new Date(keyDateStr);
-                  const diffTime = Math.abs(now.getTime() - keyDate.getTime());
-                  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-                  
-                  if (diffDays > 7) {
-                      localStorage.removeItem(key);
-                  }
-              }
-          }
-
-          localStorage.setItem(backupKey, JSON.stringify(backupData));
-          logger.log(`[Auto Backup] Successfully saved snapshot for ${dateKey}`);
-      } catch (e) {
-          console.error("[Auto Backup] Failed to save snapshot", e);
-      }
-  }, [materials, transactions, suppliers]);
-
-  // Auto Backup ref (인터벌 재설정 방지)
-  const performAutoBackupRef = useRef(performAutoBackup);
-  useEffect(() => {
-      performAutoBackupRef.current = performAutoBackup;
-  }, [performAutoBackup]);
-
-  useEffect(() => {
-      // Check every minute
-      const interval = setInterval(() => {
-          const now = new Date();
-          // If it is past 10 PM (22:00), try to backup
-          if (now.getHours() >= 22) {
-              performAutoBackupRef.current();
-          }
-      }, 60000); // 1 minute
-
-      // Run once on mount if it's already past 10PM
-      if (new Date().getHours() >= 22) {
-          performAutoBackupRef.current();
-      }
-
-      return () => clearInterval(interval);
-  }, []); // 의존성 제거 - ref 사용으로 항상 최신 함수 참조
-
+  // --- Import Logic (extracted to useImportData hook) ---
+  const { importData } = useImportData({
+    materials,
+    suppliers,
+    isCloudConnected,
+    setMaterials,
+    setTransactions,
+    setSuppliers,
+  });
 
   // --- Actions ---
 
@@ -167,19 +129,20 @@ export const useInventoryData = () => {
       };
   };
 
-  const addTransaction = useCallback(async (
-    type: TransactionType,
-    items: TransactionItem[],
-    note: string,
-    imageUrl?: string | null,
-    projectName?: string,
-    targetLocation?: string,
-    supplierId?: string,
-    expectedDate?: string,
-    customDate?: string,
-    documentUrl?: string | null,
-    attachmentUrls?: string[] // NEW: Array of images
-  ) => {
+  const addTransaction = useCallback(async (params: TransactionCreateParams) => {
+    const {
+      type,
+      items,
+      note,
+      imageUrl,
+      projectName,
+      targetLocation,
+      supplierId,
+      expectedDate,
+      customDate,
+      documentUrl,
+      attachmentUrls,
+    } = params;
     // Determine images to save
     let imagesToProcess = attachmentUrls || [];
     if (imageUrl && !imagesToProcess.includes(imageUrl)) {
@@ -560,148 +523,6 @@ export const useInventoryData = () => {
       }
   }, [isCloudConnected]);
 
-  const importData = useCallback(async (data: Record<string, unknown>[], mode: 'transaction' | 'material' | 'supplier', isUpdateMode: boolean) => {
-      // Reuse logic from previous implementation
-      if (mode === 'supplier') {
-          const newSuppliers: Supplier[] = data.map((row, idx) => ({
-              id: `sup-imp-${Date.now()}-${idx}`,
-              name: row.supplierName,
-              contactPerson: row.supplierContact,
-              phone: row.supplierPhone,
-              email: row.supplierEmail,
-              address: row.supplierAddress,
-              registrationNumber: row.supplierRegNum
-          }));
-          
-          if (isCloudConnected) {
-              await SupabaseService.saveBatchData([], [], newSuppliers);
-          } else {
-              setSuppliers(prev => [...prev, ...newSuppliers]);
-          }
-          return;
-      }
-
-      const newMaterials: Material[] = [];
-      const newTransactions: Transaction[] = [];
-      const updatedMaterialsMap: Record<string, Partial<Material>> = {};
-
-      data.forEach((row, idx) => {
-          if (row.isNewMaterial) {
-              const matId = `mat-imp-${Date.now()}-${idx}`;
-              const mat: Material = {
-                  id: matId,
-                  name: row.originalName,
-                  spec: row.originalSpec,
-                  category: row.newCategory || MaterialCategory.OTHER,
-                  unit: row.newUnit || 'ea',
-                  minStockLevel: row.minStock || 0,
-                  maxStockLevel: row.maxStock || 0,
-                  quantity: mode === 'material' ? row.quantity : 0, 
-                  location: row.targetLocation || '',
-                  note: mode === 'material' ? row.note : '',
-                  defaultSupplierId: row.defaultSupplierId
-              };
-              newMaterials.push(mat);
-              row.materialId = matId;
-          } else if (isUpdateMode && row.materialId) {
-              const updates: Partial<Material> = {};
-              if (mode === 'material') {
-                  updates.quantity = row.quantity; 
-                  if (row.targetLocation) updates.location = row.targetLocation;
-                  if (row.note) updates.note = row.note;
-                  if (row.defaultSupplierId) updates.defaultSupplierId = row.defaultSupplierId;
-                  if (row.minStock) updates.minStockLevel = row.minStock;
-                  if (row.maxStock) updates.maxStockLevel = row.maxStock;
-              }
-              if (Object.keys(updates).length > 0) {
-                  updatedMaterialsMap[row.materialId] = updates;
-              }
-          }
-      });
-
-      if (mode === 'transaction') {
-          const groups: Record<string, {
-              date: string; 
-              type: TransactionType; 
-              note: string; 
-              items: TransactionItem[];
-              targetLocation?: string;
-              supplierId?: string;
-          }> = {};
-
-          data.forEach(row => {
-              if (row.quantity <= 0) return;
-              
-              const key = `${row.date}-${row.type}-${row.note}-${row.targetLocation}-${row.defaultSupplierId}`;
-              if (!groups[key]) {
-                  groups[key] = {
-                      date: row.date,
-                      type: row.type,
-                      note: row.note,
-                      items: [],
-                      targetLocation: row.targetLocation,
-                      supplierId: row.defaultSupplierId
-                  };
-              }
-              groups[key].items.push({
-                  materialId: row.materialId,
-                  quantity: row.quantity
-              });
-          });
-
-          Object.values(groups).forEach((g, idx) => {
-              // 엑셀 날짜(YYYY-MM-DD)에 현재 시간(HH:mm:ss)을 합성하여 9:00 고정 현상 방지
-              const [y, m, d] = g.date.split('-').map(Number);
-              const now = new Date();
-              const txDate = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds());
-
-              newTransactions.push({
-                  id: `tx-imp-${Date.now()}-${idx}`,
-                  date: txDate.toISOString(),
-                  type: g.type,
-                  items: g.items,
-                  note: g.note || '일괄 가져오기',
-                  targetLocation: g.targetLocation,
-                  supplierId: g.supplierId,
-                  status: g.type === TransactionType.ORDER ? 'PENDING' : undefined
-              });
-          });
-      }
-
-      if (isCloudConnected) {
-          if (newMaterials.length > 0) await SupabaseService.saveBatchData(newMaterials, []);
-          if (newTransactions.length > 0) await SupabaseService.saveBatchData([], newTransactions);
-          for (const [id, updates] of Object.entries(updatedMaterialsMap)) {
-              const mat = materials.find(m => m.id === id);
-              if (mat) await SupabaseService.saveMaterialToCloud({ ...mat, ...updates });
-          }
-      } else {
-          setMaterials(prev => {
-              let next = [...prev, ...newMaterials];
-              if (Object.keys(updatedMaterialsMap).length > 0) {
-                  next = next.map(m => updatedMaterialsMap[m.id] ? { ...m, ...updatedMaterialsMap[m.id] } : m);
-              }
-              if (mode === 'transaction') {
-                  newTransactions.forEach(tx => {
-                      if (tx.type !== TransactionType.ORDER) {
-                          tx.items.forEach(item => {
-                              const matIndex = next.findIndex(m => m.id === item.materialId);
-                              if (matIndex > -1) {
-                                  let qty = next[matIndex].quantity;
-                                  if (tx.type === TransactionType.INBOUND || tx.type === TransactionType.RETURN) qty += item.quantity;
-                                  else if (tx.type === TransactionType.OUTBOUND) qty -= item.quantity;
-                                  next[matIndex] = { ...next[matIndex], quantity: qty };
-                              }
-                          });
-                      }
-                  });
-              }
-              return next;
-          });
-          setTransactions(prev => [...prev, ...newTransactions]);
-      }
-  }, [isCloudConnected, materials]);
-
   const uploadImage = useCallback(async (file: File): Promise<string> => {
       if (isCloudConnected) {
           return await SupabaseService.uploadFileToCloud(file);
@@ -754,78 +575,6 @@ export const useInventoryData = () => {
       }
       return Object.keys(stockMap).length;
   }, [isCloudConnected, transactions, materials]);
-
-  // --- Full Backup/Restore Logic ---
-  const generateBackupData = useCallback((): BackupData => {
-      return {
-          version: '1.0',
-          timestamp: new Date().toISOString(),
-          materials,
-          transactions,
-          suppliers
-      };
-  }, [materials, transactions, suppliers]);
-
-  const restoreFromBackup = useCallback(async (data: BackupData) => {
-      if (isCloudConnected) {
-          // Cloud Restore: Clear everything and re-insert
-          await SupabaseService.saveBatchData(data.materials, data.transactions, data.suppliers);
-      } else {
-          // Local Restore
-          setMaterials(data.materials);
-          setTransactions(data.transactions);
-          setSuppliers(data.suppliers);
-      }
-  }, [isCloudConnected]);
-
-  const getLocalBackups = useCallback(() => {
-      const backups: { key: string, date: string, size: number }[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith(STORAGE_KEYS.AUTO_BACKUP_PREFIX)) {
-              const item = localStorage.getItem(key);
-              backups.push({
-                  key: key,
-                  date: key.replace(STORAGE_KEYS.AUTO_BACKUP_PREFIX, ''),
-                  size: item ? item.length : 0
-              });
-          }
-      }
-      return backups.sort((a, b) => b.key.localeCompare(a.key)); // Newest first
-  }, []);
-
-  const restoreFromLocalSnapshot = useCallback((key: string) => {
-      const dataStr = localStorage.getItem(key);
-      if (dataStr) {
-          try {
-              const data = JSON.parse(dataStr) as BackupData;
-              restoreFromBackup(data);
-              return true;
-          } catch (e) {
-              console.error("Backup file corrupted", e);
-              return false;
-          }
-      }
-      return false;
-  }, [restoreFromBackup]);
-
-  // --- Cloud Backup Specifics ---
-  const uploadCloudBackup = useCallback(async (): Promise<void> => {
-      if (!isCloudConnected) throw new Error("클라우드에 연결되어 있지 않습니다.");
-      const data = generateBackupData();
-      await SupabaseService.uploadBackupToCloud(data);
-  }, [isCloudConnected, generateBackupData]);
-
-  const fetchCloudBackups = useCallback(async () => {
-      if (!isCloudConnected) return [];
-      return await SupabaseService.getCloudBackupsList();
-  }, [isCloudConnected]);
-
-  const restoreCloudBackup = useCallback(async (path: string) => {
-      if (!isCloudConnected) throw new Error("클라우드에 연결되어 있지 않습니다.");
-      const data = await SupabaseService.downloadCloudBackup(path);
-      await restoreFromBackup(data);
-  }, [isCloudConnected, restoreFromBackup]);
 
   return {
     materials,

@@ -12,19 +12,7 @@ import { getSevenDaysAgo, getDaysDiff } from '../../utils';
 export { naturalSort, getMaterialName, getMaterialSpec, getSupplierName } from '../../utils';
 
 /**
- * File to Base64 conversion
- */
-export const fileToBase64 = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = error => reject(error);
-    });
-};
-
-/**
- * Calculate order statistics - 공통 dateHelpers 사용
+ * Calculate order statistics
  */
 export const calculateOrderStats = (transactions: Transaction[]): OrderStats => {
     const orders = transactions.filter(t => t.type === TransactionType.ORDER);

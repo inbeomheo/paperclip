@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Material, MaterialCategory, Supplier } from '../types';
 import { X, Save, Package, Ruler, Hash, MapPin, Truck, StickyNote, AlertCircle } from 'lucide-react';
 import AnimatedModal from './ui/AnimatedModal';
+import { validateMaterial } from '../utils/validation';
 
 interface MaterialModalProps {
   isOpen: boolean;
@@ -48,8 +49,18 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name) return;
-    
+
+    // Required field validation
+    const { isValid, errors: validationErrors } = validateMaterial({
+      name: formData.name,
+      spec: formData.spec,
+      unit: formData.unit,
+    });
+    if (!isValid) {
+      setError(validationErrors.join(', '));
+      return;
+    }
+
     // Validation
     const min = Number(formData.minStockLevel);
     const max = Number(formData.maxStockLevel);

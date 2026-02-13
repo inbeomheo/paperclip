@@ -4,6 +4,18 @@ import { Transaction, TransactionType, Material, TransactionItem, Supplier } fro
 import { Truck, CheckCircle, XCircle, Calendar, Clock, PieChart as PieChartIcon, AlertCircle, PackageCheck, ArrowRight, Loader2, Search, LayoutGrid, List, Ban, AlertTriangle, Trash2, ChevronDown, ChevronUp, RotateCcw, CalendarClock, Filter, X, ArrowDownWideNarrow, ArrowUpNarrowWide, Layers, Printer, FileText, Image as ImageIcon, ExternalLink, RefreshCw, Camera, ZoomIn, ZoomOut, Download, Edit2, CheckCircle2, MoreVertical, Check, ArrowUpRight, CheckSquare, Square, PenTool } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import TransactionReceiptModal from './TransactionReceiptModal';
+import OrderHistoryModal from './orders/OrderHistoryModal';
+import { fileToBase64 } from '../utils/file';
+import {
+    naturalSort,
+    calculateOrderStats,
+    getDayDiffBadge,
+    getStatusBadgeClass,
+    getStatusText,
+    getStatusColorClass,
+} from './orders/utils';
+import { useMaterialMap } from '../hooks/useMaterialMap';
+import { useSupplierMap } from '../hooks/useSupplierMap';
 
 interface OrderManagementProps {
   transactions: Transaction[];
@@ -16,7 +28,7 @@ interface OrderManagementProps {
   onUpdateTransaction?: (id: string, updates: Partial<Transaction>) => void;
   onFileUpload?: (file: File) => Promise<string>;
   onRevertInbound?: (inboundTxId: string) => Promise<void> | void;
-  onOpenReceiveModal: (order: Transaction, initialData?: any) => void; // New Prop
+  onOpenReceiveModal: (order: Transaction, initialData?: { quantities: Record<string, number>; note: string; imageUrl?: string | null; documentUrl?: string | null }) => void; // New Prop
 }
 
 type OrderTab = 'active' | 'completed' | 'cancelled' | 'all';
@@ -38,19 +50,10 @@ type ModalState =
   | { type: 'editOrder'; orderId: string; quantities: Record<string, number> }
   | { type: 'editInbound'; inboundId: string };
 
-const fileToBase64 = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = error => reject(error);
-  });
-};
-
-// Natural Sort for Specs (e.g. 25A < 100A)
-const naturalSort = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }).compare;
-
 const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materials, suppliers, onReceive, onCancel, onDelete, onRestore, onUpdateTransaction, onFileUpload, onRevertInbound, onOpenReceiveModal }) => {
+  const materialMap = useMaterialMap(materials);
+  const supplierMap = useSupplierMap(suppliers);
+
   const [activeTab, setActiveTab] = useState<OrderTab>('active');
   
   // Loading states for actions
@@ -82,7 +85,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   const [isUploading, setIsUploading] = useState(false);
 
   // 입고 취소 진행 중 상태 (로딩 표시용)
-  const [revertingId, setRevertingId] = useState<string | null>(null); 
+  const [revertingId, setRevertingId] = useState<string | null>(null);
 
   // Image Viewer State
   const [zoomScale, setZoomScale] = useState(1);
@@ -134,48 +137,11 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   }, [modal]);
 
   // 1. Statistics Calculation
-  const orderStats = useMemo(() => {
-    const orders = transactions.filter(t => t.type === TransactionType.ORDER);
-    const total = orders.length;
-    const completed = orders.filter(t => t.status === 'COMPLETED').length;
-    const pending = orders.filter(t => t.status === 'PENDING' || !t.status).length;
-    const partial = orders.filter(t => t.status === 'PARTIAL').length;
-    const cancelled = orders.filter(t => t.status === 'CANCELLED').length;
-    
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const delayed = orders.filter(t => 
-        (t.status === 'PENDING' || t.status === 'PARTIAL' || !t.status) && 
-        new Date(t.date) < sevenDaysAgo
-    ).length;
-    
-    const active = pending + partial;
-    const validTotal = total - cancelled;
-    const completionRate = validTotal > 0 ? Math.round((completed / validTotal) * 100) : 0;
+  const orderStats = useMemo(() => calculateOrderStats(transactions), [transactions]);
 
-    const pieData = [
-      { name: '완료', value: completed, color: '#10b981' },
-      { name: '진행 중', value: active, color: '#3b82f6' },
-      { name: '취소', value: cancelled, color: '#cbd5e1' }
-    ].filter(d => d.value > 0);
-
-    return { total, completed, pending, partial, cancelled, active, delayed, completionRate, pieData };
-  }, [transactions]);
-
-  const getMaterialName = (id: string) => {
-    const m = materials.find(mat => mat.id === id);
-    return m ? `${m.name}` : 'Unknown';
-  };
-  
-  const getMaterialSpec = (id: string) => {
-    const m = materials.find(mat => mat.id === id);
-    return m ? m.spec : '';
-  };
-
-  const getSupplierName = (id?: string) => {
-      if(!id) return null;
-      return suppliers.find(s => s.id === id)?.name;
-  }
+  const getMaterialName = (id: string) => { const m = materialMap.get(id); return m ? m.name : 'Unknown'; };
+  const getMaterialSpec = (id: string) => { const m = materialMap.get(id); return m ? m.spec : ''; };
+  const getSupplierName = (id?: string): string | null => { if (!id) return null; return supplierMap.get(id)?.name || null; };
   
   const toggleOrderExpand = (id: string) => {
       setExpandedOrderIds(prev => {
@@ -264,9 +230,9 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       try {
           await onCancel(orderId);
           await new Promise(resolve => setTimeout(resolve, 50));
-      } catch (error: any) {
+      } catch (error: unknown) {
           console.error(`[OrderManagement] Cancel Error:`, error);
-          let errorMsg = error.message || JSON.stringify(error);
+          const errorMsg = error instanceof Error ? error.message : JSON.stringify(error);
           alert(`발주 취소 실패!\n\n${errorMsg}`);
       } finally {
           setCancellingId(null);
@@ -293,76 +259,34 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       setModal({ type: 'history', order });
   };
 
-  const handleRevertInbound = async (inboundTxId: string) => {
-      if (!onRevertInbound) {
-          alert('취소 기능이 활성화되지 않았습니다. (onRevertInbound prop missing)');
-          return;
-      }
-      if (revertingId) return;
-      
-      if (!window.confirm("정말 이 입고 내역을 취소하시겠습니까?\n\n- 해당 수량만큼 재고가 차감됩니다.\n- 발주 잔량이 다시 늘어납니다.")) {
-          return;
-      }
-
-      setRevertingId(inboundTxId);
-      try {
-          await onRevertInbound(inboundTxId);
-      } catch (e: any) {
-          console.error("Revert failed", e);
-          alert(`취소 실패: ${e.message}`);
-      } finally {
-          setRevertingId(null);
-      }
-  };
-
-  const handleEditInbound = async (inboundTx: Transaction) => {
-      if (!onRevertInbound || modal.type !== 'history') return;
-      if (modal.type === 'editInbound') return;
-
+  // Called by OrderHistoryModal after revert is already done
+  const handleEditInboundAfterRevert = (inboundTx: Transaction) => {
+      if (modal.type !== 'history') return;
       const historyOrder = modal.order;
 
-      if (!window.confirm("입고 내역을 수정하시겠습니까?\n\n수정을 위해 현재 입고 기록을 '취소(삭제)'하고,\n입력했던 내용으로 입고 창을 다시 엽니다.")) {
-          return;
-      }
+      // 1. Capture Data
+      const quantities: Record<string, number> = {};
+      inboundTx.items.forEach(i => quantities[i.materialId] = i.quantity);
+      const initialData = {
+          quantities,
+          note: inboundTx.note || '',
+          imageUrl: inboundTx.imageUrl,
+          documentUrl: inboundTx.documentUrl
+      };
 
-      setModal({ type: 'editInbound', inboundId: inboundTx.id });
+      // 2. Prepare Simulated Fresh Order Object (since prop updates might lag slightly)
+      const revertedItems = historyOrder.items.map(orderItem => {
+          const inboundItem = inboundTx.items.find(i => i.materialId === orderItem.materialId);
+          if (inboundItem) {
+              return { ...orderItem, receivedQuantity: Math.max(0, (orderItem.receivedQuantity || 0) - inboundItem.quantity) };
+          }
+          return orderItem;
+      });
 
-      try {
-          // 1. Capture Data
-          const quantities: Record<string, number> = {};
-          inboundTx.items.forEach(i => quantities[i.materialId] = i.quantity);
-          const initialData = {
-              quantities,
-              note: inboundTx.note || '',
-              imageUrl: inboundTx.imageUrl,
-              documentUrl: inboundTx.documentUrl
-          };
+      const simulatedOrder = { ...historyOrder, items: revertedItems, status: 'PARTIAL' as const };
 
-          // 2. Revert
-          await onRevertInbound(inboundTx.id);
-
-          // 3. Prepare Simulated Fresh Order Object (since prop updates might lag slightly)
-          // We need to 'undo' the receive effect on the current `historyOrder` object locally to pass to modal
-          const revertedItems = historyOrder.items.map(orderItem => {
-              const inboundItem = inboundTx.items.find(i => i.materialId === orderItem.materialId);
-              if (inboundItem) {
-                  return { ...orderItem, receivedQuantity: Math.max(0, (orderItem.receivedQuantity || 0) - inboundItem.quantity) };
-              }
-              return orderItem;
-          });
-
-          const simulatedOrder = { ...historyOrder, items: revertedItems, status: 'PARTIAL' as const }; // Status logic is complex, partial is safe enough to allow receive
-
-          // 4. Open Modal via Prop
-          onOpenReceiveModal(simulatedOrder, initialData);
-
-      } catch (e: any) {
-          console.error("Edit failed", e);
-          alert(`수정 준비 중 오류 발생: ${e.message}`);
-      } finally {
-          setModal({ type: 'none' });
-          // Don't close history modal yet, user might want to see it
-      }
+      // 3. Open Modal via Prop
+      onOpenReceiveModal(simulatedOrder, initialData);
   };
 
   // 발주 수량 수정 핸들러
@@ -425,15 +349,6 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
 
     onUpdateTransaction(order.id, { items: updatedItems });
     setModal({ type: 'none' });
-  };
-
-  const getDayDiffBadge = (dateStr: string) => {
-      const diff = Date.now() - new Date(dateStr).getTime();
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      
-      if (days === 0) return <span className="text-[10px] bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded font-bold border border-blue-100 dark:border-blue-800 whitespace-nowrap">Today</span>;
-      if (days > 7) return <span className="text-[10px] bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 px-1.5 py-0.5 rounded font-bold border border-red-100 dark:border-red-800 flex items-center gap-0.5 whitespace-nowrap"><AlertCircle size={10}/> D+{days}</span>;
-      return <span className="text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded font-bold border border-slate-200 dark:border-slate-600 whitespace-nowrap">D+{days}</span>;
   };
 
   // ... (Attachment & Zoom Logic omitted as not relevant to change, but kept structure) ...
@@ -576,8 +491,8 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                 const isExpanded = expandedOrderIds.has(order.id);
                 // ... (Sorting logic) ...
                 const sortedItems = [...order.items].sort((a, b) => {
-                    const matA = materials.find(m => m.id === a.materialId);
-                    const matB = materials.find(m => m.id === b.materialId);
+                    const matA = materialMap.get(a.materialId);
+                    const matB = materialMap.get(b.materialId);
                     if (!matA || !matB) return 0;
                     
                     const catDiff = matA.category.localeCompare(matB.category);
@@ -599,29 +514,15 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                 const visibleItems = isExpanded ? displayItems : displayItems.slice(0, 3);
                 const remainingCount = displayItems.length - 3;
 
-                let statusBadgeClass = 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600';
-                let statusText = '취소됨';
-                let statusColorClass = 'border-slate-300 dark:border-slate-600';
-
-                if (order.status === 'PENDING' || !order.status) {
-                    statusColorClass = 'border-blue-400 dark:border-blue-500';
-                    statusText = '입고 대기';
-                    statusBadgeClass = 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800';
-                } else if (order.status === 'PARTIAL') {
-                    statusColorClass = 'border-orange-400 dark:border-orange-500';
-                    statusText = '입고 진행';
-                    statusBadgeClass = 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800';
-                } else if (order.status === 'COMPLETED') {
-                    statusColorClass = 'border-emerald-400 dark:border-emerald-500';
-                    statusText = '완료됨';
-                    statusBadgeClass = 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800';
-                }
+                const statusBadgeCls = getStatusBadgeClass(order.status);
+                const statusTxt = getStatusText(order.status);
+                const statusColorCls = getStatusColorClass(order.status);
 
                 return (
-                <div key={order.id} onClick={(e) => toggleOrderExpand(order.id)} className={`bg-white dark:bg-slate-800 rounded-xl shadow-card hover:shadow-float transition-all flex flex-col group relative overflow-hidden cursor-pointer md:cursor-default border-t-4 ${statusColorClass}`}>
+                <div key={order.id} onClick={(e) => toggleOrderExpand(order.id)} className={`bg-white dark:bg-slate-800 rounded-xl shadow-card hover:shadow-float transition-all flex flex-col group relative overflow-hidden cursor-pointer md:cursor-default border-t-4 ${statusColorCls}`}>
                     <div className="p-4 md:p-5 border-b border-slate-200 dark:border-slate-700 relative z-10">
                         <div className="flex items-center justify-between mb-2">
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${statusBadgeClass}`}>{statusText}</span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${statusBadgeCls}`}>{statusTxt}</span>
                             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                                 {!(modal.type === 'editOrder' && modal.orderId === order.id) && onUpdateTransaction && order.status !== 'CANCELLED' && (
                                     <button onClick={(e) => startEditOrder(e, order)} className="p-1 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors" title="수량 수정"><PenTool size={14} /></button>
@@ -719,8 +620,8 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                 const isExpanded = expandedOrderIds.has(order.id);
                                 
                                 const sortedItems = [...order.items].sort((a, b) => {
-                                    const matA = materials.find(m => m.id === a.materialId);
-                                    const matB = materials.find(m => m.id === b.materialId);
+                                    const matA = materialMap.get(a.materialId);
+                                    const matB = materialMap.get(b.materialId);
                                     if (!matA || !matB) return 0;
                                     
                                     const catDiff = matA.category.localeCompare(matB.category);
@@ -748,12 +649,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                     <tr key={order.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group align-top">
                                         <td className="p-4 border-r border-slate-100 dark:border-slate-700">
                                             <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-1">{new Date(order.date).toLocaleDateString()}</div>
-                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
-                                                order.status === 'COMPLETED' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' :
-                                                order.status === 'PARTIAL' ? 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800' :
-                                                order.status === 'CANCELLED' ? 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600' :
-                                                'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800'
-                                            }`}>
+                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${getStatusBadgeClass(order.status)}`}>
                                                 {order.status === 'COMPLETED' ? '완료' : order.status === 'PARTIAL' ? '진행' : order.status === 'CANCELLED' ? '취소' : '대기'}
                                             </span>
                                             {order.expectedDate && <div className="text-[10px] text-blue-500 dark:text-blue-400 mt-1 flex items-center gap-0.5"><CalendarClock size={10}/> {new Date(order.expectedDate).toLocaleDateString()}</div>}
@@ -890,100 +786,15 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
 
       {/* History & Correction Modal */}
       {modal.type === 'history' && (
-          <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-              <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-scale-in">
-                  <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
-                      <div>
-                          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                              <RotateCcw size={20} className="text-orange-500 dark:text-orange-400" />
-                              입고 이력 관리
-                          </h2>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                              입고 내역을 취소하거나 수정할 수 있습니다.
-                          </p>
-                      </div>
-                      <button onClick={() => setModal({ type: 'none' })} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors text-slate-500 dark:text-slate-400">
-                          <X size={20} />
-                      </button>
-                  </div>
-
-                  <div className="p-4 overflow-y-auto flex-1 bg-slate-50/50 dark:bg-slate-800/50">
-                      {(() => {
-                          const historyOrder = modal.order;
-                          const linkedInbounds = transactions.filter(t => t.relatedTransactionId === historyOrder.id && t.type === TransactionType.INBOUND && !t.deletedAt).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-                          if (linkedInbounds.length === 0) {
-                              return <div className="text-center text-slate-400 dark:text-slate-500 py-10">처리된 입고 내역이 없습니다.</div>;
-                          }
-
-                          return (
-                              <div className="space-y-3">
-                                  {linkedInbounds.map(inbound => (
-                                      <div key={inbound.id} className="bg-white dark:bg-slate-700 p-4 rounded-xl border border-slate-200 dark:border-slate-600 shadow-sm flex flex-col gap-3">
-                                          <div className="flex justify-between items-start">
-                                              <div className="flex flex-col">
-                                                  <div className="flex items-center gap-2 mb-1">
-                                                      <span className="text-xs font-bold bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 px-2 py-0.5 rounded border border-green-200 dark:border-green-800">입고 완료</span>
-                                                      <span className="text-xs text-slate-500 dark:text-slate-400">{new Date(inbound.date).toLocaleString()}</span>
-                                                  </div>
-                                                  <div className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                                      총 {inbound.items.reduce((acc, i) => acc + i.quantity, 0)}개 품목 입고됨
-                                                  </div>
-                                              </div>
-                                              <div className="flex gap-2">
-                                                  {/* Edit Button */}
-                                                  <button
-                                                      onClick={(e) => {
-                                                          e.stopPropagation();
-                                                          handleEditInbound(inbound);
-                                                      }}
-                                                      disabled={!!revertingId || modal.type === 'editInbound'}
-                                                      className="text-xs bg-slate-100 dark:bg-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg font-bold border border-slate-200 dark:border-slate-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 active:scale-95 transition-all flex items-center gap-1"
-                                                  >
-                                                      <PenTool size={12}/>
-                                                      수정
-                                                  </button>
-
-                                                  {/* Revert Button */}
-                                                  <button
-                                                      onClick={(e) => {
-                                                          e.stopPropagation();
-                                                          handleRevertInbound(inbound.id);
-                                                      }}
-                                                      disabled={!!revertingId || modal.type === 'editInbound'}
-                                                      className="text-xs bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 px-3 py-1.5 rounded-lg font-bold border border-red-100 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/40 active:scale-95 transition-all flex items-center gap-1"
-                                                  >
-                                                      {revertingId === inbound.id ? <Loader2 size={12} className="animate-spin"/> : <RotateCcw size={12}/>}
-                                                      취소
-                                                  </button>
-                                              </div>
-                                          </div>
-
-                                          <div className="bg-slate-50 dark:bg-slate-600/50 rounded-lg p-2 text-xs text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-500">
-                                              <ul className="space-y-1">
-                                                  {inbound.items.map((item, idx) => (
-                                                      <li key={idx} className="flex justify-between">
-                                                          <span>- {getMaterialName(item.materialId)}</span>
-                                                          <span className="font-bold">{item.quantity} {materials.find(m=>m.id===item.materialId)?.unit}</span>
-                                                      </li>
-                                                  ))}
-                                              </ul>
-                                          </div>
-                                      </div>
-                                  ))}
-                              </div>
-                          );
-                      })()}
-                  </div>
-
-                  <div className="p-4 bg-orange-50 dark:bg-orange-900/20 border-t border-orange-100 dark:border-orange-800 text-[11px] text-orange-700 dark:text-orange-400 flex items-start gap-2">
-                      <AlertTriangle size={14} className="shrink-0 mt-0.5" />
-                      <div>
-                          <strong>주의:</strong> 입고 내역을 취소하거나 수정하면 해당 수량만큼 재고가 즉시 차감되며, 발주서의 '잔여 수량'이 다시 늘어납니다.
-                      </div>
-                  </div>
-              </div>
-          </div>
+          <OrderHistoryModal
+              historyOrder={modal.order}
+              transactions={transactions}
+              materials={materials}
+              onClose={() => setModal({ type: 'none' })}
+              onRevertInbound={onRevertInbound}
+              onEditInbound={handleEditInboundAfterRevert}
+              getMaterialName={getMaterialName}
+          />
       )}
 
       {modal.type === 'receipt' && <TransactionReceiptModal isOpen={true} onClose={() => setModal({ type: 'none' })} transaction={modal.order} materials={materials} suppliers={suppliers} onDelete={onDelete} />}

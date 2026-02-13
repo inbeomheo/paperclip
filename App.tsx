@@ -1,31 +1,35 @@
 
-import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useCallback, useEffect, Suspense } from 'react';
 import { Download, Upload, BookOpen, Save, Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
 // ExcelJS는 동적 import로 변경 (번들 최적화)
 
-import Dashboard from './components/Dashboard';
-import InventoryList from './components/InventoryList';
-import OrderManagement from './components/OrderManagement';
-import TransactionHistory from './components/TransactionHistory';
-import SupplierManagement from './components/SupplierManagement';
-import DocumentManagement from './components/DocumentManagement'; 
+// Tab content components - React.lazy code splitting
+const Dashboard = React.lazy(() => import('./components/Dashboard'));
+const InventoryList = React.lazy(() => import('./components/InventoryList'));
+const OrderManagement = React.lazy(() => import('./components/OrderManagement'));
+const TransactionHistory = React.lazy(() => import('./components/TransactionHistory'));
+const SupplierManagement = React.lazy(() => import('./components/SupplierManagement'));
+const DocumentManagement = React.lazy(() => import('./components/DocumentManagement'));
+const Manual = React.lazy(() => import('./components/Manual'));
+const QuantityStatus = React.lazy(() => import('./components/QuantityStatus'));
+const UpdateLog = React.lazy(() => import('./components/UpdateLog'));
+
+// Modal components - static imports (need instant display)
 import TransactionModal from './components/TransactionModal';
 import MaterialModal from './components/MaterialModal';
 import ImportModal from './components/ImportModal';
-import ExportModal, { ExportOptions } from './components/ExportModal';
+import ExportModal from './components/ExportModal';
+import type { ExportOptions } from './components/ExportModal';
 import CloudConnectModal from './components/CloudConnectModal';
 import TrashBinModal from './components/TrashBinModal';
 import GuideModal from './components/GuideModal';
 import MaterialHistoryModal from './components/MaterialHistoryModal';
 import CommandPalette from './components/CommandPalette';
 import AppLayout from './components/AppLayout';
-import Manual from './components/Manual';
 import BackupModal from './components/BackupModal';
 import OrderReceiveModal from './components/OrderReceiveModal';
-import QuantityStatus from './components/QuantityStatus';
-import UpdateLog from './components/UpdateLog';
 
 import { useInventoryData } from './hooks/useInventoryData';
 import { Material, Transaction, TransactionType } from './types';
@@ -45,7 +49,8 @@ export default function App() {
     restoreItem, permanentDelete,
     batchUpdateMaterials, importData, uploadImage, recalculateAllStocks,
     revertInboundTransaction,
-    generateBackupData, restoreFromBackup, getLocalBackups, restoreFromLocalSnapshot
+    generateBackupData, restoreFromBackup, getLocalBackups, restoreFromLocalSnapshot,
+    uploadCloudBackup, fetchCloudBackups, restoreCloudBackup
   } = useInventoryData();
 
   // --- UI State ---
@@ -66,16 +71,23 @@ export default function App() {
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
+  const [cachedLocalBackups, setCachedLocalBackups] = useState<{ key: string; date: string; size: number }[]>([]);
   const [isKeyboardShortcutsOpen, setIsKeyboardShortcutsOpen] = useState(false);
 
   // Order Receive Modal State (Lifted from OrderManagement)
   const [selectedOrderForReceive, setSelectedOrderForReceive] = useState<Transaction | null>(null);
-  const [receiveModalInitialData, setReceiveModalInitialData] = useState<any>(null);
+  const [receiveModalInitialData, setReceiveModalInitialData] = useState<{ quantities: Record<string, number>; note: string; imageUrl?: string | null; documentUrl?: string | null } | null>(null);
 
   const [selectedMaterialHistory, setSelectedMaterialHistory] = useState<Material | null>(null);
 
   // Ref for search input focus
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Open backup modal (fetch backups only on open, not every render)
+  const openBackupModal = useCallback(() => {
+    setCachedLocalBackups(getLocalBackups());
+    setIsBackupModalOpen(true);
+  }, [getLocalBackups]);
 
   // Tab mapping for number keys
   const tabMap: Record<string, typeof activeTab> = {
@@ -101,6 +113,8 @@ export default function App() {
       isBackupModalOpen, isKeyboardShortcutsOpen, selectedOrderForReceive, selectedMaterialHistory]);
 
   // --- Keyboard Shortcuts ---
+  const searchFocusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Check if focus is on input/textarea (disable shortcuts)
@@ -144,10 +158,14 @@ export default function App() {
       if (e.key === '/') {
         e.preventDefault();
         setActiveTab('inventory');
-        // Focus will be handled by InventoryList component via ref
-        setTimeout(() => {
+        // Clear previous timeout to avoid stale focus attempts
+        if (searchFocusTimeoutRef.current) {
+          clearTimeout(searchFocusTimeoutRef.current);
+        }
+        searchFocusTimeoutRef.current = setTimeout(() => {
           const searchInput = document.querySelector('input[placeholder*="검색"]') as HTMLInputElement;
           searchInput?.focus();
+          searchFocusTimeoutRef.current = null;
         }, 100);
         return;
       }
@@ -161,7 +179,12 @@ export default function App() {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (searchFocusTimeoutRef.current) {
+        clearTimeout(searchFocusTimeoutRef.current);
+      }
+    };
   }, []); // 빈 의존성 - ref 사용으로 항상 최신 상태 참조
 
   // --- Data Filtering ---
@@ -212,12 +235,12 @@ export default function App() {
                   setSelectedOrderForReceive(simulatedOrder);
                   setReceiveModalInitialData(initialData);
 
-              } catch (e: any) {
+              } catch (e: unknown) {
                   console.error("Edit failed", e);
-                  alert(`수정 준비 중 오류 발생: ${e.message}`);
+                  alert(`수정 준비 중 오류 발생: ${e instanceof Error ? e.message : String(e)}`);
               }
           }
-      } 
+      }
       // 2. Standard Transactions (Outbound, Transfer, Manual Inbound, Return)
       else {
           if (confirm("작업 내역을 수정하시겠습니까?\n\n수정을 위해 현재 기록을 '삭제'하고,\n입력했던 내용으로 수정 창을 엽니다.")) {
@@ -227,9 +250,9 @@ export default function App() {
                   // Open modal with existing data
                   setTxModalEditData(tx);
                   setIsTxModalOpen(true);
-              } catch (e: any) {
+              } catch (e: unknown) {
                   console.error("Edit failed", e);
-                  alert(`오류 발생: ${e.message}`);
+                  alert(`오류 발생: ${e instanceof Error ? e.message : String(e)}`);
               }
           }
       }
@@ -239,7 +262,7 @@ export default function App() {
   const handleExport = async (options: ExportOptions) => {
     const { type, startDate, endDate, filename, selectedColumns, expandItems, format = 'csv' } = options;
     
-    const escapeCsv = (str: any) => {
+    const escapeCsv = (str: unknown) => {
       if (str === null || str === undefined) return '';
       const stringValue = String(str);
       if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
@@ -275,7 +298,7 @@ export default function App() {
           });
       });
 
-      const inventoryMap: Record<string, { label: string, getValue: (m: Material) => any }> = {
+      const inventoryMap: Record<string, { label: string, getValue: (m: Material) => string | number | undefined }> = {
         'Name': { label: '품목명', getValue: m => m.name },
         'Category': { label: '카테고리', getValue: m => m.category },
         'Spec': { label: '규격', getValue: m => m.spec },
@@ -301,7 +324,7 @@ export default function App() {
     } 
     // --- Type 2: Project Usage ---
     else if (type === 'project') {
-        const projectStats: Record<string, any[]> = {}; // Key: "ProjectName-MaterialId"
+        const projectStats: Record<string, (string | number)[]> = {}; // Key: "ProjectName-MaterialId"
         
         let filteredTransactions = activeTransactions.filter(t => t.type === TransactionType.OUTBOUND && t.projectName);
         
@@ -328,7 +351,7 @@ export default function App() {
                         '' // LastDate
                     ];
                 }
-                projectStats[key][4] += item.quantity; // Add Qty
+                (projectStats[key][4] as number) += item.quantity; // Add Qty
                 
                 // Update Last Date
                 if (!projectStats[key][6] || tx.date > projectStats[key][6]) {
@@ -377,7 +400,7 @@ export default function App() {
           
           rows = [];
           filteredTransactions.forEach(t => {
-              const commonData: any = {
+              const commonData: Record<string, string> = {
                   'Date': new Date(t.date).toLocaleString(),
                   'Type': t.type,
                   'Status': t.status || (t.type === '발주' ? 'PENDING' : 'COMPLETED'),
@@ -388,7 +411,7 @@ export default function App() {
 
               t.items.forEach(item => {
                   const m = activeMaterials.find(mat => mat.id === item.materialId);
-                  const rowData: any = {
+                  const rowData: Record<string, string | number> = {
                       ...commonData,
                       'ItemName': m?.name || 'Unknown',
                       'ItemSpec': m?.spec || '',
@@ -402,7 +425,7 @@ export default function App() {
       } else {
           // Compact View (Standard)
           // Simplified implementation for brevity as Expanded is preferred for analysis
-          const historyMap: Record<string, { label: string, getValue: (t: Transaction) => any }> = {
+          const historyMap: Record<string, { label: string, getValue: (t: Transaction) => string | number }> = {
             'Date': { label: '날짜', getValue: t => new Date(t.date).toLocaleString() },
             'Type': { label: '구분', getValue: t => t.type },
             'Status': { label: '상태', getValue: t => t.status || (t.type === '발주' ? 'PENDING' : 'COMPLETED') },
@@ -511,7 +534,7 @@ export default function App() {
                     <span className="font-bold text-slate-800 capitalize">{activeTab}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button onClick={() => setIsBackupModalOpen(true)} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="백업/복구"><Save size={18} /></button>
+                    <button onClick={openBackupModal} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="백업/복구"><Save size={18} /></button>
                     <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
                     <button onClick={() => setIsImportModalOpen(true)} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="가져오기"><Download size={18} /></button>
                     <button onClick={() => setIsExportModalOpen(true)} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="내보내기"><Upload size={18} /></button>
@@ -547,6 +570,7 @@ export default function App() {
         )}
 
         <div className="h-full">
+          <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div></div>}>
             {activeTab === 'dashboard' && <Dashboard materials={activeMaterials} transactions={activeTransactions} suppliers={activeSuppliers} onNavigate={setActiveTab} />}
             {activeTab === 'inventory' && (
                 <InventoryList 
@@ -624,6 +648,7 @@ export default function App() {
             )}
             {activeTab === 'manual' && <Manual />}
             {activeTab === 'updates' && <UpdateLog />}
+          </Suspense>
         </div>
 
         {/* Modals */}
@@ -676,8 +701,12 @@ export default function App() {
             onClose={() => setIsBackupModalOpen(false)}
             onExport={generateBackupData}
             onImport={restoreFromBackup}
-            localBackups={getLocalBackups()}
+            localBackups={cachedLocalBackups}
             onRestoreLocal={restoreFromLocalSnapshot}
+            isCloudConnected={isCloudConnected}
+            uploadCloudBackup={uploadCloudBackup}
+            fetchCloudBackups={fetchCloudBackups}
+            restoreCloudBackup={restoreCloudBackup}
         />
 
         <CloudConnectModal 
@@ -717,7 +746,7 @@ export default function App() {
             onClose={() => setIsCommandPaletteOpen(false)}
             materials={activeMaterials}
             suppliers={activeSuppliers}
-            onNavigate={(tab) => setActiveTab(tab as any)}
+            onNavigate={(tab) => setActiveTab(tab)}
             onAction={(type) => { setIsCommandPaletteOpen(false); setTxModalInitialData({ type, materials: [] }); setTxModalEditData(null); setIsTxModalOpen(true); }}
             onSelectMaterial={(m) => { setIsCommandPaletteOpen(false); setSelectedMaterialHistory(m); }}
         />

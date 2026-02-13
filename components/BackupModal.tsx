@@ -2,8 +2,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Save, Upload, Clock, Download, AlertTriangle, FileJson, RefreshCw, X, CheckCircle2, Info, HardDrive, Cloud, CloudUpload, CloudDownload } from 'lucide-react';
 import { BackupData } from '../types';
-import { useInventoryData } from '../hooks/useInventoryData';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+
+interface CloudBackupFile {
+  name: string;
+  created_at: string;
+  metadata?: { size?: number };
+}
 
 interface BackupModalProps {
   isOpen: boolean;
@@ -12,14 +17,17 @@ interface BackupModalProps {
   onImport: (data: BackupData) => Promise<void>;
   localBackups: { key: string, date: string, size: number }[];
   onRestoreLocal: (key: string) => boolean;
+  isCloudConnected: boolean;
+  uploadCloudBackup: () => Promise<void>;
+  fetchCloudBackups: () => Promise<CloudBackupFile[]>;
+  restoreCloudBackup: (path: string) => Promise<void>;
 }
 
-const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, onImport, localBackups, onRestoreLocal }) => {
+const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, onImport, localBackups, onRestoreLocal, isCloudConnected, uploadCloudBackup, fetchCloudBackups, restoreCloudBackup }) => {
   const [activeTab, setActiveTab] = useState<'manual' | 'auto' | 'cloud'>('manual');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const { isCloudConnected, uploadCloudBackup, fetchCloudBackups, restoreCloudBackup } = useInventoryData();
-  const [cloudBackups, setCloudBackups] = useState<any[]>([]);
+  const [cloudBackups, setCloudBackups] = useState<CloudBackupFile[]>([]);
   const [isLoadingCloud, setIsLoadingCloud] = useState(false);
 
   // ESC 키로 모달 닫기
@@ -110,8 +118,8 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
           await uploadCloudBackup();
           await loadCloudBackups();
           alert("클라우드에 백업이 저장되었습니다.");
-      } catch (e: any) {
-          alert("백업 실패: " + e.message);
+      } catch (e: unknown) {
+          alert("백업 실패: " + (e instanceof Error ? e.message : String(e)));
       } finally {
           setIsProcessing(false);
       }
@@ -124,8 +132,8 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
               await restoreCloudBackup(name);
               alert("복원이 완료되었습니다.");
               onClose();
-          } catch (e: any) {
-              alert("복원 실패: " + e.message);
+          } catch (e: unknown) {
+              alert("복원 실패: " + (e instanceof Error ? e.message : String(e)));
           } finally {
               setIsProcessing(false);
           }

@@ -22,7 +22,7 @@ export interface TransactionMetadata {
   heatNumbers?: string[];
   materialGrade?: string;
   manufacturer?: string;
-  isAiAnalyzed?: boolean;
+  isAIAnalyzed?: boolean;
   additionalImages?: string[];
 }
 

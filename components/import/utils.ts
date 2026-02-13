@@ -4,6 +4,7 @@
 
 import { Material, TransactionType, MaterialCategory, Supplier } from '../../types';
 import { ImportRow, ImportMode, ColumnMapIndex } from './types';
+import { validateMaterial } from '../../utils/validation';
 
 // 공통 헬퍼에서 import
 import { naturalSort } from '../../utils';
@@ -39,9 +40,15 @@ export const validateRow = (row: ImportRow, materials: Material[], mode: ImportM
     // 3. Material/Transaction Common Validation
     if (mode !== 'supplier') {
         if (row.isNewMaterial) {
-            if (!row.originalName || !row.originalName.trim()) {
-                errors.push('자재명 필수 (신규)');
-            } else {
+            const matValidation = validateMaterial({
+                name: row.originalName,
+                spec: row.originalSpec,
+                unit: row.newUnit,
+            });
+            if (!matValidation.isValid) {
+                errors.push(...matValidation.errors);
+            }
+            if (row.originalName?.trim()) {
                 // 중복 자재 검사
                 const isDuplicate = materials.some(
                     m => cleanString(m.name) === cleanString(row.originalName) &&
@@ -244,4 +251,145 @@ export const getTemplateLabel = (mode: ImportMode): string => {
         case 'transaction': return '통합 작업 내역 템플릿 다운로드';
         default: return '템플릿 다운로드';
     }
+};
+
+/**
+ * Process parsed CSV/Excel lines into ImportRow array
+ * Pure data transformation - no React state dependencies
+ */
+export const processLinesToRows = (
+    lines: string[],
+    importMode: ImportMode,
+    materials: Material[],
+    suppliers: Supplier[]
+): ImportRow[] => {
+    const rows: ImportRow[] = [];
+
+    if (lines.length === 0) return rows;
+
+    // Header Detection
+    const firstLineCols = parseCSVLine(lines[0]);
+    const mapIndex = getColumnMapping(firstLineCols);
+
+    const hasHeader = (importMode === 'supplier' ? mapIndex.supName > -1 : mapIndex.name > -1);
+    const startRow = hasHeader ? 1 : 0;
+
+    const todayStr = getTodayString();
+
+    for (let i = startRow; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i]);
+        // Pad columns
+        while (cols.length <= 25) cols.push('');
+
+        const row: ImportRow = {
+            id: `row-${Date.now()}-${i}`,
+            date: '',
+            type: TransactionType.OUTBOUND,
+            materialId: '',
+            quantity: 0,
+            note: '',
+            targetLocation: '',
+            originalName: '',
+            originalSpec: '',
+            status: 'valid',
+            message: '',
+            isNewMaterial: false,
+        };
+
+        if (importMode === 'supplier') {
+            const sName = cols[mapIndex.supName] || cols[0] || '';
+            const sReg = cols[mapIndex.supReg] || '';
+            const sContact = cols[mapIndex.supContact] || '';
+            const sPhone = cols[mapIndex.supPhone] || '';
+            const sEmail = cols[mapIndex.supEmail] || '';
+            const sAddr = cols[mapIndex.supAddr] || '';
+
+            if (!sName) continue;
+
+            row.supplierName = sName;
+            row.supplierRegNum = sReg;
+            row.supplierContact = sContact;
+            row.supplierPhone = sPhone;
+            row.supplierEmail = sEmail;
+            row.supplierAddress = sAddr;
+
+        } else {
+            let dateStr = normalizeDate(cols[mapIndex.date]);
+            const typeStr = cols[mapIndex.type] || '';
+            const name = cols[mapIndex.name] || '';
+            const spec = cols[mapIndex.spec] || '';
+            const qtyStr = cols[mapIndex.qty] || '0';
+            const note = cols[mapIndex.note] || '';
+            const targetLoc = cols[mapIndex.loc] || '';
+
+            // Optional fields
+            const csvCat = cols[mapIndex.cat];
+            const csvUnit = cols[mapIndex.unit];
+            const minStock = parseInt(cols[mapIndex.min]?.replace(/[^0-9]/g, '')) || 0;
+            const maxStock = parseInt(cols[mapIndex.max]?.replace(/[^0-9]/g, '')) || 0;
+
+            // Supplier matching for material/transaction mode
+            let defaultSupplierId = '';
+            const csvSupplierName = cols[mapIndex.matSup];
+
+            if ((importMode === 'material' || importMode === 'transaction') && csvSupplierName) {
+                const matchedSup = suppliers.find(s => cleanString(s.name) === cleanString(csvSupplierName));
+                if (matchedSup) {
+                    defaultSupplierId = matchedSup.id;
+                }
+            }
+
+            // Skip empty rows
+            if (!name && !qtyStr) continue;
+
+            // Auto-fill Logic based on Mode
+            let type = TransactionType.OUTBOUND;
+            if (importMode === 'material') {
+                if (!dateStr) dateStr = todayStr;
+                type = TransactionType.INBOUND;
+            } else {
+                type = parseTransactionType(typeStr);
+            }
+
+            // Try match material
+            let materialId = '';
+            let isNewMaterial = false;
+
+            const matched = materials.find(m => cleanString(m.name) === cleanString(name) && cleanString(m.spec) === cleanString(spec));
+            if (matched) {
+                materialId = matched.id;
+            } else {
+                const looseMatch = materials.find(m => cleanString(m.name) === cleanString(name));
+                if (looseMatch) {
+                    materialId = looseMatch.id;
+                } else {
+                    isNewMaterial = true;
+                }
+            }
+
+            const quantity = parseInt(qtyStr.replace(/[^0-9-]/g, ''));
+
+            // Determine category from CSV or default
+            const newCategory = parseCategory(csvCat);
+
+            row.date = dateStr;
+            row.type = type;
+            row.materialId = materialId;
+            row.quantity = isNaN(quantity) ? 0 : quantity;
+            row.note = note;
+            row.targetLocation = targetLoc;
+            row.originalName = name;
+            row.originalSpec = spec;
+            row.isNewMaterial = isNewMaterial;
+            row.newCategory = newCategory;
+            row.newUnit = csvUnit || 'ea';
+            row.minStock = minStock;
+            row.maxStock = maxStock;
+            row.defaultSupplierId = defaultSupplierId;
+        }
+
+        rows.push(validateRow(row, materials, importMode));
+    }
+
+    return rows;
 };

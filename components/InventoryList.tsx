@@ -378,7 +378,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
             try {
                 const count = await onRecalculateStock();
                 alert(`총 ${count}개 자재의 재고가 재계산되었습니다.`);
-            } catch (e: any) {
+            } catch (e: unknown) {
                 console.error("Recalculation failed", e);
                 alert("재계산 중 오류가 발생했습니다.");
             } finally {

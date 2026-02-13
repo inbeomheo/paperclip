@@ -11,7 +11,7 @@ const DEFAULT_SUPABASE_KEY = "";
 // ----------------------
 
 // Helper to strip Supabase system fields that shouldn't be upserted manually
-const stripSystemFields = <T extends Record<string, unknown>>(data: T | null | undefined): Omit<T, 'created_at' | 'user_id'> | null | undefined => {
+const stripSystemFields = <T extends object>(data: T | null | undefined): Omit<T, 'created_at' | 'user_id'> | null | undefined => {
   if (!data) return data;
   const { created_at, user_id, ...rest } = data as T & { created_at?: unknown; user_id?: unknown };
   return rest as Omit<T, 'created_at' | 'user_id'>;
@@ -274,7 +274,7 @@ export const saveBatchData = async (materials: Material[], transactions: Transac
   if (!supabase) throw new Error("Supabase not initialized");
 
   const BATCH_SIZE = 100;
-  const upsertInChunks = async <T extends Record<string, unknown>>(table: string, data: T[]) => {
+  const upsertInChunks = async <T extends object>(table: string, data: T[]) => {
       for (let i = 0; i < data.length; i += BATCH_SIZE) {
           const chunk = data.slice(i, i + BATCH_SIZE);
           const { error } = await supabase!.from(table).upsert(chunk.map(item => stripSystemFields(item)));
@@ -331,11 +331,11 @@ export const uploadFileToCloud = async (file: File): Promise<string> => {
 
   if (uploadError) {
     console.error("Upload Error Details:", uploadError);
-    if (uploadError.message.includes("Bucket not found") || (uploadError as any).statusCode === '404') {
+    if (uploadError.message.includes("Bucket not found") || (uploadError as unknown as { statusCode: string }).statusCode === '404') {
         throw new Error("파일 업로드 실패: 'images' 스토리지 버킷이 없습니다.\nSupabase 대시보드에서 'images' 버킷을 생성해주세요.");
     }
     // RLS Policy 오류 체크
-    if (uploadError.message.includes("row-level security policy") || (uploadError as any).statusCode === '42501') {
+    if (uploadError.message.includes("row-level security policy") || (uploadError as unknown as { statusCode: string }).statusCode === '42501') {
         throw new Error("파일 업로드 권한 오류.\n스토리지 버킷의 Policy를 Public으로 설정해주세요.");
     }
     throw new Error(`파일 업로드 실패: ${uploadError.message}`);

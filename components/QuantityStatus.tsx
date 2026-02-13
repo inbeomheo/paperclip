@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { Material, Transaction, TransactionType, MaterialCategory } from '../types';
+import { Material, Transaction, MaterialCategory } from '../types';
 import { BarChart3, Search, Download, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
+import { getTransactionSumsByMaterial } from '../selectors/inventorySelectors';
 
 interface QuantityStatusProps {
   materials: Material[];
   transactions: Transaction[];
-  onUpdateMaterial: (material: Material) => void;
+  onUpdateMaterial: (id: string, updates: Partial<Material>) => void;
 }
 
 type SortField = 'name' | 'maxStockLevel' | 'initial' | 'ordered' | 'received' | 'used' | 'stock' | 'progress';
@@ -17,30 +18,11 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
   const [sortField, setSortField] = useState<SortField>('name');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
-  // Calculate transaction sums by material
-  const transactionSums = useMemo(() => {
-    const sums: Record<string, { ordered: number; received: number; used: number }> = {};
-
-    transactions.forEach(tx => {
-      if (tx.deletedAt) return;
-
-      tx.items.forEach(item => {
-        if (!sums[item.materialId]) {
-          sums[item.materialId] = { ordered: 0, received: 0, used: 0 };
-        }
-
-        if (tx.type === TransactionType.ORDER) {
-          sums[item.materialId].ordered += item.quantity;
-        } else if (tx.type === TransactionType.INBOUND) {
-          sums[item.materialId].received += item.quantity;
-        } else if (tx.type === TransactionType.OUTBOUND) {
-          sums[item.materialId].used += item.quantity;
-        }
-      });
-    });
-
-    return sums;
-  }, [transactions]);
+  // Calculate transaction sums by material (shared selector 사용)
+  const transactionSums = useMemo(
+    () => getTransactionSumsByMaterial(transactions),
+    [transactions]
+  );
 
   // Combine materials with transaction data
   const materialData = useMemo(() => {
@@ -86,8 +68,8 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
 
     // Sort
     result.sort((a, b) => {
-      let aVal: any = a[sortField];
-      let bVal: any = b[sortField];
+      let aVal: string | number | null = a[sortField] as string | number | null;
+      let bVal: string | number | null = b[sortField] as string | number | null;
 
       if (sortField === 'progress') {
         aVal = a.progress ?? -1;
@@ -96,11 +78,11 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
 
       if (typeof aVal === 'string') {
         aVal = aVal.toLowerCase();
-        bVal = bVal?.toLowerCase() ?? '';
+        bVal = typeof bVal === 'string' ? bVal.toLowerCase() : '';
       }
 
-      if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
-      if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+      if (aVal != null && bVal != null && aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+      if (aVal != null && bVal != null && aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
       return 0;
     });
 

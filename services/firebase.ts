@@ -107,7 +107,7 @@ export const subscribeToAuthChange = (callback: (user: User | null) => void) => 
 
 // -------------------------------------
 
-export const initFirebase = async (config: any = DEFAULT_CONFIG) => {
+export const initFirebase = async (config: Record<string, string> = DEFAULT_CONFIG) => {
   try {
     // 설정값이 없거나 apiKey가 비어있으면 초기화하지 않고 false 반환 (로컬 모드 유지)
     if (!config || !config.apiKey) {
@@ -165,14 +165,14 @@ export const isFirebaseInitialized = () => !!app;
 
 // 데이터 정제 (undefined 값 제거)
 const sanitizeData = <T>(data: T): T => {
-  const removeUndefined = (obj: any): any => {
+  const removeUndefined = (obj: unknown): unknown => {
     if (Array.isArray(obj)) {
       return obj.map(removeUndefined);
     }
     if (obj !== null && typeof obj === 'object') {
-      const newObj: any = {};
-      Object.keys(obj).forEach(key => {
-        const value = obj[key];
+      const newObj: Record<string, unknown> = {};
+      Object.keys(obj as Record<string, unknown>).forEach(key => {
+        const value = (obj as Record<string, unknown>)[key];
         if (value !== undefined) {
           newObj[key] = removeUndefined(value);
         }
@@ -181,14 +181,14 @@ const sanitizeData = <T>(data: T): T => {
     }
     return obj;
   };
-  return removeUndefined(data);
+  return removeUndefined(data) as T;
 };
 
 // --- Data Sync ---
 
 export const subscribeToMaterials = (
     callback: (data: Material[]) => void, 
-    onError?: (error: any) => void
+    onError?: (error: unknown) => void
 ) => {
   if (!db) return () => {};
   const q = query(collection(db, 'materials'));
@@ -202,7 +202,7 @@ export const subscribeToMaterials = (
 
 export const subscribeToTransactions = (
     callback: (data: Transaction[]) => void,
-    onError?: (error: any) => void
+    onError?: (error: unknown) => void
 ) => {
   if (!db) return () => {};
   const q = query(collection(db, 'transactions'), orderBy('date', 'desc'));
@@ -216,7 +216,7 @@ export const subscribeToTransactions = (
 
 export const subscribeToSuppliers = (
     callback: (data: Supplier[]) => void,
-    onError?: (error: any) => void
+    onError?: (error: unknown) => void
 ) => {
   if (!db) return () => {};
   const q = query(collection(db, 'suppliers'));
@@ -363,18 +363,19 @@ export const uploadFileToCloud = async (file: File, path: string = 'images'): Pr
     const snapshot = await uploadBytes(storageRef, file);
     const downloadURL = await getDownloadURL(snapshot.ref);
     return downloadURL;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error uploading file:", error);
-    
+
     // Storage Permission Error Handling
-    if (error.code === 'storage/unauthorized') {
+    const firebaseError = error as { code?: string; message?: string };
+    if (firebaseError.code === 'storage/unauthorized') {
         throw new Error("파일 업로드 권한이 없습니다.\n\nFirebase Console > Storage > Rules 탭에서\nallow read, write: if true;\n로 규칙을 수정하거나,\n로그인 상태를 확인해주세요.");
-    } else if (error.code === 'storage/retry-limit-exceeded') {
+    } else if (firebaseError.code === 'storage/retry-limit-exceeded') {
         throw new Error("업로드 시간이 초과되었습니다. 인터넷 연결을 확인해주세요.");
-    } else if (error.code === 'storage/canceled') {
+    } else if (firebaseError.code === 'storage/canceled') {
         throw new Error("업로드가 취소되었습니다.");
     }
-    
-    throw new Error(`파일 업로드 오류: ${error.message}`);
+
+    throw new Error(`파일 업로드 오류: ${error instanceof Error ? error.message : String(error)}`);
   }
 };
