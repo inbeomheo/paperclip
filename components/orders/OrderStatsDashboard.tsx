@@ -75,7 +75,7 @@ const OrderStatsDashboard: React.FC<OrderStatsDashboardProps> = ({
             color: 'slate',
             title: '취소됨',
             count: orderStats.cancelled,
-            subtitle: 'Cancelled'
+            subtitle: '취소'
         },
         {
             type: 'all' as const,
@@ -83,7 +83,7 @@ const OrderStatsDashboard: React.FC<OrderStatsDashboardProps> = ({
             color: 'slate-800',
             title: '총 누적',
             count: orderStats.total,
-            subtitle: 'Total'
+            subtitle: '누적 합계'
         }
     ];
 

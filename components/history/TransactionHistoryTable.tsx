@@ -1,7 +1,7 @@
 import React from 'react';
 import { Transaction, Material, TransactionType } from '../../types';
 import { CheckSquare, Square, ChevronDown, Edit2, CheckCircle2, X, HardHat, MapPin, Users, Camera, FileText, MoreHorizontal, ImageIcon } from 'lucide-react';
-import { formatDate, formatTime, getTypeColor, getTypeIcon } from './utils';
+import { formatDate, formatTime, getTypeColor, getTypeIcon, getTypeLabel } from './utils';
 import { SortConfig } from './types';
 
 interface TransactionHistoryTableProps {
@@ -55,7 +55,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
 }) => {
     const getMaterialName = (id: string) => {
         const m = materialMap.get(id);
-        return m ? m.name : 'Unknown';
+        return m ? m.name : '미등록';
     };
     const getMaterialSpec = (id: string) => {
         const m = materialMap.get(id);
@@ -111,7 +111,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
                                 </td>
                                 <td className="p-4 align-middle border-r border-slate-100 dark:border-slate-700">
                                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shadow-sm ${getTypeColor(tx.type)}`}>
-                                        {getTypeIcon(tx.type)} {tx.type}
+                                        {getTypeIcon(tx.type)} {getTypeLabel(tx.type)}
                                     </span>
                                 </td>
                                 <td className="p-4 align-top py-4 border-r border-slate-100 dark:border-slate-700">

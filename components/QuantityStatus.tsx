@@ -162,7 +162,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
   };
 
   return (
-    <div className="p-4 md:p-6 bg-slate-50 dark:bg-slate-900 min-h-full">
+    <div className="p-2 md:p-4 bg-slate-50 dark:bg-slate-900 pb-20 lg:pb-4">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
@@ -170,7 +170,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
             <BarChart3 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-800 dark:text-white">물량 현황</h1>
+            <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">물량 현황</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               자재별 계획/발주/입고/사용 현황
             </p>
@@ -197,7 +197,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-lg border text-sm
-              bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500"
+              bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
           />
         </div>
 
@@ -205,7 +205,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as MaterialCategory | 'ALL')}
           className="px-4 py-2 rounded-lg border text-sm
-            bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+            bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
         >
           <option value="ALL">전체 카테고리</option>
           {Object.values(MaterialCategory).map(cat => (
@@ -229,7 +229,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
               {item.warn && <AlertTriangle size={12} className="text-red-500" />}
               {item.label}
             </div>
-            <div className={`text-lg font-bold ${item.warn ? 'text-red-500' : 'text-slate-800 dark:text-white'}`}>
+            <div className={`text-lg font-bold ${item.warn ? 'text-red-500' : 'text-slate-800 dark:text-slate-100'}`}>
               {item.value.toLocaleString()}
             </div>
           </div>
@@ -238,9 +238,9 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
 
       {/* Table */}
       <div className="rounded-xl overflow-hidden shadow-sm bg-white dark:bg-slate-800">
-        <div className="overflow-x-auto">
+        <div className="overflow-auto max-h-[calc(100vh-384px)]">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-900">
+            <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-10">
               <tr>
                 {[
                   { key: 'name', label: '품목명', width: 'w-40' },
@@ -280,7 +280,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
                     key={m.id}
                     className="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
                   >
-                    <td className="px-4 py-3 font-medium text-slate-800 dark:text-white">
+                    <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">
                       {m.name}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
@@ -321,7 +321,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Footer Info */}
-      <div className="mt-4 text-xs text-slate-400 dark:text-slate-500">
+      <div className="mt-2 text-xs text-slate-400 dark:text-slate-500">
         총 {filteredData.length}개 항목
       </div>
     </div>

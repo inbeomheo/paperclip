@@ -139,7 +139,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   // 1. Statistics Calculation
   const orderStats = useMemo(() => calculateOrderStats(transactions), [transactions]);
 
-  const getMaterialName = (id: string) => { const m = materialMap.get(id); return m ? m.name : 'Unknown'; };
+  const getMaterialName = (id: string) => { const m = materialMap.get(id); return m ? m.name : '미등록'; };
   const getMaterialSpec = (id: string) => { const m = materialMap.get(id); return m ? m.spec : ''; };
   const getSupplierName = (id?: string): string | null => { if (!id) return null; return supplierMap.get(id)?.name || null; };
   
@@ -355,7 +355,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   // ... Assuming attachment logic is handled if needed ...
 
   return (
-    <div className="space-y-4 md:space-y-6 pb-20 animate-fade-in">
+    <div className="p-2 md:p-4 space-y-4 md:space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
       {/* ... (Dashboard, Toolbar code same as before) ... */}
       {/* 1. Dashboard Section */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
@@ -369,9 +369,9 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                      } else if (type === 'completed') {
                          icon = <CheckCircle size={64} className="text-emerald-600"/>; color = 'emerald'; title = '완료됨'; count = orderStats.completed; subtitle = `이행률 ${orderStats.completionRate}%`;
                      } else if (type === 'cancelled') {
-                         icon = <XCircle size={64} className="text-slate-500"/>; color = 'slate'; title = '취소됨'; count = orderStats.cancelled; subtitle = 'Cancelled';
+                         icon = <XCircle size={64} className="text-slate-500"/>; color = 'slate'; title = '취소됨'; count = orderStats.cancelled; subtitle = '취소';
                      } else {
-                         icon = <Truck size={64} className="text-white"/>; color = 'slate-800'; title = '총 누적'; count = orderStats.total; subtitle = 'Total';
+                         icon = <Truck size={64} className="text-white"/>; color = 'slate-800'; title = '총 누적'; count = orderStats.total; subtitle = '누적 합계';
                      }
 
                      return (
@@ -602,7 +602,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
         ) : (
             // Table View
             <div className="bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-auto max-h-[calc(100vh-460px)]">
                     <table className="w-full text-left border-collapse">
                         {/* ... Table Header ... */}
                         <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">

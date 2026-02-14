@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../../types';
+import { getTypeLabel } from '../history/utils';
 import {
   Filter, X, Calendar, ArrowDownLeft, ArrowUpRight,
   Truck, ArrowRightLeft, RotateCcw, Package, ChevronDown, Image as ImageIcon
@@ -87,7 +88,7 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
 
   const getMaterialInfo = (id: string) => {
     const m = materials.find(mat => mat.id === id);
-    return m ? { name: m.name, spec: m.spec, unit: m.unit } : { name: 'Unknown', spec: '', unit: '' };
+    return m ? { name: m.name, spec: m.spec, unit: m.unit } : { name: '미등록', spec: '', unit: '' };
   };
 
   const getSupplierName = (id?: string) => {
@@ -178,7 +179,7 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${typeStyle.bg} ${typeStyle.text}`}>
-                            {tx.type}
+                            {getTypeLabel(tx.type)}
                           </span>
                           {tx.imageUrl && <ImageIcon size={12} className="text-slate-400" />}
                         </div>

@@ -127,14 +127,14 @@ const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
                     <div className="flex items-center gap-3">
                         <div className="w-4 h-4 bg-emerald-500 rounded shrink-0"></div>
                         <div>
-                            <strong className="text-sm text-slate-800 dark:text-white">초록색 (Stock)</strong>
+                            <strong className="text-sm text-slate-800 dark:text-white">초록색 (재고)</strong>
                             <p className="text-xs text-slate-500 dark:text-slate-400">현재 창고에 보유 중인 실제 재고입니다. (부족 시 빨간색 경고)</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="w-4 h-4 bg-blue-500 rounded shrink-0"></div>
                         <div>
-                            <strong className="text-sm text-slate-800 dark:text-white">파란색 (Pending)</strong>
+                            <strong className="text-sm text-slate-800 dark:text-white">파란색 (대기)</strong>
                             <p className="text-xs text-slate-500 dark:text-slate-400">발주는 했으나 아직 입고되지 않은 대기 수량입니다.</p>
                         </div>
                     </div>

@@ -27,7 +27,7 @@ export const naturalSort = new Intl.Collator('ko', {
  * 자재 ID로 자재명 조회
  */
 export const getMaterialName = (id: string, materials: Material[]): string => {
-    return materials.find(m => m.id === id)?.name || 'Unknown';
+    return materials.find(m => m.id === id)?.name || '미등록';
 };
 
 /**
@@ -43,7 +43,7 @@ export const getMaterialSpec = (id: string, materials: Material[]): string => {
 export const getMaterialInfo = (id: string, materials: Material[]): { name: string; spec: string; unit: string } => {
     const material = materials.find(m => m.id === id);
     return {
-        name: material?.name || 'Unknown',
+        name: material?.name || '미등록',
         spec: material?.spec || '',
         unit: material?.unit || '',
     };

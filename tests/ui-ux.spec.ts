@@ -57,7 +57,7 @@ test.describe('UI/UX 테스트', () => {
     await expect(page.getByRole('button', { name: 'AI 설정' })).toBeVisible();
 
     // 3. 클라우드 설정 버튼 확인
-    await expect(page.getByRole('button', { name: /Off|On/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /끔|연결됨/ })).toBeVisible();
 
     // 4. 휴지통 버튼 확인
     await expect(page.getByRole('button', { name: '휴지통' })).toBeVisible();
@@ -93,15 +93,15 @@ test.describe('키보드 단축키 테스트', () => {
 
     // 1. 숫자 2 키 누르기 (자재 현황)
     await page.keyboard.press('2');
-    await expect(page.locator('main').getByText('Inventory')).toBeVisible();
+    await expect(page.locator('main').getByText('자재 현황')).toBeVisible();
 
     // 2. 숫자 3 키 누르기 (발주 관리)
     await page.keyboard.press('3');
-    await expect(page.locator('main').getByText('Orders')).toBeVisible();
+    await expect(page.locator('main').getByText('발주 관리')).toBeVisible();
 
     // 3. 숫자 1 키 누르기 (대시보드)
     await page.keyboard.press('1');
-    await expect(page.locator('main').getByText('Dashboard')).toBeVisible();
+    await expect(page.locator('main').getByText('대시보드')).toBeVisible();
   });
 
   test('/ 키로 검색창에 포커스된다', async ({ page }) => {
@@ -136,7 +136,7 @@ test.describe('발주 관리 페이지 테스트', () => {
 
   test('발주 관리 페이지가 정상 로드된다', async ({ page }) => {
     // 1. 브레드크럼 확인
-    await expect(page.locator('main').getByText('Orders')).toBeVisible();
+    await expect(page.locator('main').getByText('발주 관리')).toBeVisible();
 
     // 2. 상태 카드들 확인 (first()로 중복 해결)
     await expect(page.locator('main').getByRole('button', { name: /진행 중/ }).first()).toBeVisible();
@@ -159,7 +159,7 @@ test.describe('발주 관리 페이지 테스트', () => {
     await page.getByRole('button', { name: '전체' }).first().click();
 
     // 페이지가 정상 유지되는지 확인
-    await expect(page.getByText('Orders')).toBeVisible();
+    await expect(page.getByText('발주 관리')).toBeVisible();
   });
 
   test('빈 발주 상태에서 적절한 메시지가 표시된다', async ({ page }) => {
@@ -185,7 +185,7 @@ test.describe('입출고 이력 페이지 테스트', () => {
     await expect(page.getByRole('heading', { name: '입출고 이력' })).toBeVisible();
 
     // 2. 브레드크럼 확인
-    await expect(page.getByText('History')).toBeVisible();
+    await expect(page.getByText('입출고 이력')).toBeVisible();
   });
 
   test('달력 보기 버튼이 표시된다', async ({ page }) => {
@@ -212,16 +212,16 @@ test.describe('대시보드 테스트', () => {
   });
 
   test('대시보드가 정상 로드된다', async ({ page }) => {
-    // 1. PROJECT STATUS 확인
-    await expect(page.getByText('PROJECT STATUS')).toBeVisible();
+    // 1. 프로젝트 현황 확인
+    await expect(page.getByText('프로젝트 현황')).toBeVisible();
 
     // 2. 자재 투입 공정률 헤딩 확인
     await expect(page.getByRole('heading', { name: /자재 투입 공정률/ })).toBeVisible();
   });
 
   test('물량 현황 섹션이 표시된다', async ({ page }) => {
-    // VOLUME STATUS 확인
-    await expect(page.getByText('VOLUME STATUS')).toBeVisible();
+    // 물량 현황 확인
+    await expect(page.getByText('물량 현황').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: '물량 현황' })).toBeVisible();
   });
 
@@ -236,7 +236,7 @@ test.describe('대시보드 테스트', () => {
     await expect(page.getByRole('heading', { name: '입/출고 작업 현황' })).toBeVisible();
     await expect(page.getByText('주간 (7일)')).toBeVisible();
     await expect(page.getByText('월간')).toBeVisible();
-    await expect(page.getByText('전체 (TOTAL)')).toBeVisible();
+    await expect(page.getByText('전체', { exact: true }).first()).toBeVisible();
   });
 
   test('거래처별 입고 현황 섹션이 표시된다', async ({ page }) => {

@@ -4,6 +4,7 @@ import { Material, Transaction, Supplier } from '../types';
 import { X, Trash2, RotateCcw, Package, History, Users, AlertTriangle } from 'lucide-react';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import ModalShell from './ui/ModalShell';
+import { getTypeLabel } from './history/utils';
 
 interface TrashBinModalProps {
   isOpen: boolean;
@@ -101,7 +102,7 @@ const TrashBinModal: React.FC<TrashBinModalProps> = ({
                     {activeTab === 'transaction' && (() => { const t = item as Transaction; return (
                         <div>
                             <div className="flex items-center gap-2 mb-1">
-                                <span className="text-xs font-bold bg-slate-100 dark:bg-slate-600 px-2 py-0.5 rounded text-slate-700 dark:text-slate-200">{t.type}</span>
+                                <span className="text-xs font-bold bg-slate-100 dark:bg-slate-600 px-2 py-0.5 rounded text-slate-700 dark:text-slate-200">{getTypeLabel(t.type)}</span>
                                 <span className="text-xs text-slate-500 dark:text-slate-400">{new Date(t.date).toLocaleDateString()}</span>
                             </div>
                             <p className="text-sm text-slate-700 dark:text-slate-200 truncate">
@@ -116,7 +117,7 @@ const TrashBinModal: React.FC<TrashBinModalProps> = ({
                         </div>
                     ); })()}
                     <p className="text-[10px] text-red-400 mt-1">
-                        삭제일: {item.deletedAt ? new Date(item.deletedAt).toLocaleString() : 'Unknown'}
+                        삭제일: {item.deletedAt ? new Date(item.deletedAt).toLocaleString() : '알 수 없음'}
                     </p>
                   </div>
 

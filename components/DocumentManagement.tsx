@@ -92,7 +92,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const getMaterialName = (id: string) => materialMap.get(id)?.name || 'Unknown';
+  const getMaterialName = (id: string) => materialMap.get(id)?.name || '미등록';
   const getSupplierName = (id?: string) => (id ? supplierMap.get(id)?.name : undefined) || '-';
 
   const toggleItemExpand = (id: string) => {
@@ -310,10 +310,10 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   };
 
   return (
-    <div className="p-4 md:p-8 space-y-6 pb-24 animate-fade-in max-w-[1600px] mx-auto min-h-screen">
+    <div className="p-2 md:p-4 space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
 
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 sticky top-0 z-20">
+      <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700">
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
           <div>
             <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-3">
@@ -435,7 +435,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                             <ul className="list-disc pl-4 space-y-1">
                                 {visibleItems.map((i, idx) => {
                                     const mat = materialMap.get(i.materialId);
-                                    return <li key={idx} className="truncate"><HighlightText text={mat ? `${mat.name} (${mat.spec})` : 'Unknown'} term={searchTerm} /></li>;
+                                    return <li key={idx} className="truncate"><HighlightText text={mat ? `${mat.name} (${mat.spec})` : '미등록'} term={searchTerm} /></li>;
                                 })}
                             </ul>
                             {tx.items.length > ITEM_LIMIT && (
@@ -502,7 +502,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
           ) : (
               // TABLE VIEW
               <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-                  <div className="overflow-x-auto">
+                  <div className="overflow-auto max-h-[calc(100vh-330px)]">
                       <table className="w-full text-left border-collapse">
                           <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
                               <tr>
@@ -541,7 +541,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                           <div className="flex flex-col gap-1">
                                               {visibleItems.map((i, idx) => {
                                                   const mat = materialMap.get(i.materialId);
-                                                  const name = mat ? mat.name : 'Unknown';
+                                                  const name = mat ? mat.name : '미등록';
                                                   const spec = mat ? mat.spec : '';
                                                   const isMatch = searchTerm && (name.toLowerCase().includes(searchTerm.toLowerCase()) || spec.toLowerCase().includes(searchTerm.toLowerCase()));
 
@@ -687,7 +687,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                     <h4 className="font-bold text-slate-800 dark:text-slate-100 truncate mb-1">
                                         {tx.items.map(i => {
                                             const mat = materialMap.get(i.materialId);
-                                            return mat ? `${mat.name} (${mat.spec})` : 'Unknown';
+                                            return mat ? `${mat.name} (${mat.spec})` : '미등록';
                                         }).join(', ')}
                                     </h4>
                                     <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">

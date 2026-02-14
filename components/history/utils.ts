@@ -22,8 +22,23 @@ export const formatTime = (dateStr: string): string => {
     return new Date(dateStr).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
 };
 
-export const getTypeColor = (type: TransactionType): string => {
-    switch (type) {
+// 영문 enum 키("ORDER","INBOUND"...)를 enum 값("발주","입고"...)으로 정규화
+const enumKeyMap: Record<string, TransactionType> = {
+    INBOUND: TransactionType.INBOUND,
+    OUTBOUND: TransactionType.OUTBOUND,
+    ORDER: TransactionType.ORDER,
+    TRANSFER: TransactionType.TRANSFER,
+    RETURN: TransactionType.RETURN,
+};
+
+export const normalizeType = (type: string): TransactionType => {
+    if (Object.values(TransactionType).includes(type as TransactionType)) return type as TransactionType;
+    return enumKeyMap[type] ?? (type as TransactionType);
+};
+
+export const getTypeColor = (type: TransactionType | string): string => {
+    const t = normalizeType(type as string);
+    switch (t) {
         case TransactionType.INBOUND: return 'text-green-600 bg-green-50 border-green-200 dark:text-green-400 dark:bg-green-900/20 dark:border-green-700';
         case TransactionType.OUTBOUND: return 'text-orange-600 bg-orange-50 border-orange-200 dark:text-orange-400 dark:bg-orange-900/20 dark:border-orange-700';
         case TransactionType.ORDER: return 'text-blue-600 bg-blue-50 border-blue-200 dark:text-blue-400 dark:bg-blue-900/20 dark:border-blue-700';
@@ -33,8 +48,21 @@ export const getTypeColor = (type: TransactionType): string => {
     }
 };
 
-export const getTypeIcon = (type: TransactionType): React.ReactElement => {
-    switch (type) {
+export const getTypeLabel = (type: TransactionType | string): string => {
+    const t = normalizeType(type as string);
+    switch (t) {
+        case TransactionType.INBOUND: return '입고';
+        case TransactionType.OUTBOUND: return '출고';
+        case TransactionType.ORDER: return '발주';
+        case TransactionType.TRANSFER: return '이동';
+        case TransactionType.RETURN: return '반납';
+        default: return String(type);
+    }
+};
+
+export const getTypeIcon = (type: TransactionType | string): React.ReactElement => {
+    const t = normalizeType(type as string);
+    switch (t) {
         case TransactionType.INBOUND: return React.createElement(ArrowUpRight, { size: 14 });
         case TransactionType.OUTBOUND: return React.createElement(ArrowDownLeft, { size: 14 });
         case TransactionType.ORDER: return React.createElement(ShoppingCart, { size: 14 });

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../../types';
+import { getTypeLabel } from '../history/utils';
 import {
   ArrowDownLeft, ArrowUpRight, AlertCircle, Clock,
   ChevronRight, Package, TrendingUp, Truck
@@ -254,7 +255,7 @@ const MobileHome: React.FC<MobileHomeProps> = ({
                           ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
                           : 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300'
                       }`}>
-                        {tx.type}
+                        {getTypeLabel(tx.type)}
                       </span>
                       <span className="text-xs text-slate-400">{formatDate(tx.date)}</span>
                     </div>

@@ -56,7 +56,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
             const isWeek = txDate >= oneWeekAgo;
             const isMonth = txDate >= startOfMonth;
             const sId = tx.supplierId;
-            const sName = sId ? (supplierNameMap.get(sId) || 'Unknown') : '미지정 거래처';
+            const sName = sId ? (supplierNameMap.get(sId) || '미등록') : '미지정 거래처';
 
             // 거래처 통계 초기화
             if (sId && !supplierStatsMap[sId]) {
@@ -228,17 +228,9 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
         }
     }, [materials.length, transactions.length]);
 
-    const getEnglishCategoryName = (koreanName: string) => {
-        switch (koreanName) {
-            case '파이프': return 'Piping';
-            case '이음관 (피팅)': return 'Fitting';
-            case '밸브': return 'Valve';
-            default: return 'Material';
-        }
-    };
 
     const handleDownloadSupplierStats = () => {
-        const header = ["거래처명", "총 발주 수량 (Total)", "기입고 수량 (Received)", "입고 예정/잔여 (Pending)"];
+        const header = ["거래처명", "총 발주 수량", "기입고 수량", "입고 예정/잔여"];
         const rows = supplierStats.map(s => [s.name, String(s.total), String(s.received), String(s.pending)]);
         const csvContent = "\uFEFF" + [header, ...rows].map(e => e.join(",")).join("\n");
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -254,15 +246,15 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
     if (!isReady) return <div className="p-6"><Skeleton className="h-64 w-full mb-6" /><div className="grid grid-cols-4 gap-4"><Skeleton className="h-32" /><Skeleton className="h-32" /><Skeleton className="h-32" /><Skeleton className="h-32" /></div></div>;
 
     return (
-        <div className="p-4 md:p-8 pb-24 max-w-[1600px] mx-auto animate-fade-in font-sans bg-slate-50 dark:bg-slate-900 min-h-screen transition-colors duration-300">
+        <div className="p-2 md:p-4 pb-20 lg:pb-4 animate-fade-in font-sans bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
 
                 {/* 1. Project Status (col-span-3 on lg) */}
-                <div className="lg:col-span-3 md:col-span-2 bg-white/90 dark:bg-dark-surface/90 backdrop-blur-xl rounded-hero p-8 shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5 relative overflow-hidden">
+                <div className="lg:col-span-3 md:col-span-2 bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl rounded-hero p-8 shadow-card border border-white/20 dark:border-slate-700/50 ring-1 ring-black/5 relative overflow-hidden">
                     {/* Decorative gradient orb */}
                     <div className="absolute -top-20 -right-20 w-64 h-64 bg-gradient-to-bl from-brand-500/5 via-brand-400/3 to-transparent rounded-full blur-3xl pointer-events-none"></div>
                     <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-gradient-to-tr from-semantic-warning/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
-                    <div className="inline-block bg-black/5 dark:bg-white/10 text-slate-800 dark:text-slate-200 text-[10px] font-bold px-3 py-1 rounded-full mb-4 tracking-wider">PROJECT STATUS</div>
+                    <div className="inline-block bg-black/5 dark:bg-white/10 text-slate-800 dark:text-slate-200 text-[10px] font-bold px-3 py-1 rounded-full mb-4 tracking-wider">프로젝트 현황</div>
                     <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-6">
                         <div>
                             <h1 className="text-4xl font-black text-slate-800 dark:text-slate-100 mb-2 tracking-tight">
@@ -283,7 +275,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         </div>
                     </div>
                     <div className="relative pt-4 pb-2">
-                        <div className="h-4 w-full bg-surface-muted dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div className="h-4 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div className="h-full bg-semantic-warning rounded-full transition-all duration-1000 ease-out shadow-lg shadow-orange-500/30" style={{ width: `${Math.min(analysis.progressRate, 100)}%` }}></div>
                         </div>
                         <div className="flex justify-between text-xs font-bold text-slate-400 dark:text-slate-500 mt-3">
@@ -297,7 +289,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                 {/* Quick Actions */}
                 <div className={`${CARD.hero} p-6 flex flex-col justify-between`}>
                     <div>
-                        <div className="inline-block bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold px-3 py-1 rounded-full mb-3 tracking-wider">QUICK ACTIONS</div>
+                        <div className="inline-block bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold px-3 py-1 rounded-full mb-3 tracking-wider">빠른 작업</div>
                         <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100 mb-4">빠른 작업</h3>
                     </div>
                     <div className="space-y-2">
@@ -329,7 +321,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                 <div className={`${CARD.hero} p-8 lg:col-span-4 md:col-span-2`}>
                     <div className="flex items-center justify-between mb-6">
                         <div>
-                            <div className="inline-block bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-2 tracking-wider">VOLUME STATUS</div>
+                            <div className="inline-block bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-2 tracking-wider">물량 현황</div>
                             <h2 className="text-xl font-black text-slate-800 dark:text-slate-100">물량 현황</h2>
                             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">계약(BOM) 대비 발주/입고 현황 (초과분 별도 표시)</p>
                         </div>
@@ -337,7 +329,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         {/* 전체물량 (BOM) */}
-                        <div className="bg-surface-light dark:bg-dark-elevated rounded-2xl p-5 border border-slate-200/50 dark:border-slate-700">
+                        <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/50 dark:border-slate-700">
                             <div className="flex items-center justify-between mb-3">
                                 <span className="text-sm font-bold text-slate-600 dark:text-slate-300">전체물량 (BOM)</span>
                                 <span className="text-xs font-bold text-slate-400 bg-slate-200 dark:bg-slate-600 px-2 py-0.5 rounded-full">100%</span>
@@ -346,7 +338,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                 {animatedBOM.toLocaleString()}
                                 <span className="text-sm font-medium text-slate-400 dark:text-slate-500 ml-1">EA</span>
                             </div>
-                            <div className="h-3 w-full bg-surface-muted dark:bg-slate-600 rounded-full overflow-hidden">
+                            <div className="h-3 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                 <div className="h-full bg-slate-500 dark:bg-slate-400 rounded-full" style={{ width: '100%' }}></div>
                             </div>
                             <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">계약 물량 기준</p>
@@ -436,7 +428,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                     <th className="text-left py-2 font-medium">구분</th>
                                     <th className="text-center py-2 text-slate-500">주간 (7일)</th>
                                     <th className="text-center py-2 text-slate-600">월간</th>
-                                    <th className="text-right py-2 text-slate-800">전체 (Total)</th>
+                                    <th className="text-right py-2 text-slate-800">전체</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
@@ -507,7 +499,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                     <div className="flex items-center gap-3">
                                         <div className="w-1.5 h-6 bg-semantic-success rounded-full"></div>
                                         <h3 className="font-bold text-lg text-slate-700 dark:text-slate-200">
-                                            {cat.name} <span className="text-sm font-normal text-slate-400 dark:text-slate-500 ml-1">({getEnglishCategoryName(cat.name)})</span>
+                                            {cat.name}
                                         </h3>
                                     </div>
                                     <div className="text-right">
@@ -517,7 +509,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                         </div>
                                     </div>
                                 </div>
-                                <div className="relative h-6 bg-surface-muted dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div className="relative h-6 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                     <div className={`h-full ${cat.rate > 100 ? 'bg-semantic-danger' : 'bg-semantic-success'} opacity-90 rounded-r-lg transition-all duration-1000`} style={{ width: `${Math.min(cat.rate, 100)}%` }}></div>
                                 </div>
                                 <div className="flex justify-between items-center mt-2 text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
@@ -553,10 +545,10 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                 </div>
                             ) : (
                                 <table className="w-full text-left border-collapse">
-                                    <thead className="bg-surface-light/80 dark:bg-slate-700/50 backdrop-blur-md sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur-md sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                         <tr>
                                             <th className="p-3 rounded-l-lg">거래처명</th>
-                                            <th className="p-3 text-center">총 발주 (Total)</th>
+                                            <th className="p-3 text-center">총 발주</th>
                                             <th className="p-3 text-center">입고 완료</th>
                                             <th className="p-3 rounded-r-lg text-center">잔여/예정</th>
                                         </tr>
@@ -590,7 +582,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         </div>
                     </div>
                     <div className="flex items-center gap-4">
-                        <div className="text-3xl font-black">{inactiveItemsCount} <span className="text-base font-medium text-slate-500">Items</span></div>
+                        <div className="text-3xl font-black">{inactiveItemsCount} <span className="text-base font-medium text-slate-500">품목</span></div>
                         <div className="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center group-hover:bg-brand-500 transition-colors">
                             <ChevronRight size={16} />
                         </div>

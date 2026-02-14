@@ -555,7 +555,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                             <div className="flex gap-2">
                                                                 <input
                                                                     type="number"
-                                                                    placeholder="최소(Min)"
+                                                                    placeholder="최소"
                                                                     title="최소 안전 재고"
                                                                     value={row.minStock || ''}
                                                                     onChange={(e) => handleRowChange(idx, 'minStock', parseInt(e.target.value))}
@@ -564,7 +564,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                 />
                                                                 <input
                                                                     type="number"
-                                                                    placeholder="최대(Max)"
+                                                                    placeholder="최대"
                                                                     title="목표 재고"
                                                                     value={row.maxStock || ''}
                                                                     onChange={(e) => handleRowChange(idx, 'maxStock', parseInt(e.target.value))}

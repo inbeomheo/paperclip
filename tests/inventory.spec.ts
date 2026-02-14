@@ -12,7 +12,7 @@ test.describe('자재 관리 테스트', () => {
 
   test('자재 현황 페이지가 정상 로드된다', async ({ page }) => {
     // 1. 브레드크럼 확인
-    await expect(page.getByText('Inventory')).toBeVisible();
+    await expect(page.getByText('자재 현황')).toBeVisible();
 
     // 2. 검색창 확인
     await expect(page.getByPlaceholder('자재명, 규격, 비고 검색...')).toBeVisible();
@@ -46,7 +46,7 @@ test.describe('자재 관리 테스트', () => {
     await page.getByRole('button', { name: '전체' }).click();
 
     // 필터링이 에러 없이 동작하는지 확인
-    await expect(page.getByText('Inventory')).toBeVisible();
+    await expect(page.getByText('자재 현황')).toBeVisible();
   });
 
   test('뷰 전환이 동작한다', async ({ page }) => {
@@ -57,7 +57,7 @@ test.describe('자재 관리 테스트', () => {
     await page.getByRole('button', { name: '리스트 뷰' }).click();
 
     // 뷰 전환이 에러 없이 완료되는지 확인
-    await expect(page.getByText('Inventory')).toBeVisible();
+    await expect(page.getByText('자재 현황')).toBeVisible();
   });
 
   test('빈 데이터 상태에서 적절한 메시지가 표시된다', async ({ page }) => {

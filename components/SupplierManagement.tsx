@@ -93,9 +93,9 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
   };
 
   return (
-    <div className="p-2 md:p-4 h-full flex flex-col space-y-4 pb-24">
+    <div className="p-2 md:p-4 flex flex-col space-y-4 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-4 sticky top-0 z-20">
+      <div className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-4">
         <div className="flex items-center gap-2 w-full md:w-auto">
           <div className="bg-blue-50 dark:bg-blue-900/30 p-2 rounded-lg text-blue-600 dark:text-blue-400">
             <Users size={24} />
@@ -200,7 +200,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
             ) : (
                 // Table View
                 <div className="bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
-                    <div className="overflow-x-auto">
+                    <div className="overflow-auto max-h-[calc(100vh-220px)]">
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
                                 <tr>

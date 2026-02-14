@@ -66,7 +66,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
     const max = Number(formData.maxStockLevel);
     
     if (min > max) {
-        setError('최소 재고(Min)는 목표 재고(Max)보다 클 수 없습니다.');
+        setError('최소 재고는 목표 재고보다 클 수 없습니다.');
         return;
     }
 
@@ -176,7 +176,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                   />
                </div>
                <div className="col-span-1">
-                  <label className="block text-sm font-medium text-slate-700 mb-1">최소 재고(Min)</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">최소 재고</label>
                   <input
                     type="number"
                     min="0"
@@ -187,7 +187,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                   />
                </div>
                <div className="col-span-1">
-                  <label className="block text-sm font-medium text-slate-700 mb-1">목표 수량(Max)</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">목표 수량</label>
                   <input
                     type="number"
                     min="0"

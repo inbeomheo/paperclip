@@ -14,6 +14,21 @@ const STORAGE_KEYS = {
   AUTO_BACKUP_PREFIX: 'pipeMaster_backup_',
 };
 
+// 기존 데이터의 영문 enum 키("ORDER","INBOUND")를 enum 값("발주","입고")으로 정규화
+const ENUM_KEY_MAP: Record<string, TransactionType> = {
+  INBOUND: TransactionType.INBOUND,
+  OUTBOUND: TransactionType.OUTBOUND,
+  ORDER: TransactionType.ORDER,
+  TRANSFER: TransactionType.TRANSFER,
+  RETURN: TransactionType.RETURN,
+};
+
+const normalizeTransactions = (txs: Transaction[]): Transaction[] =>
+  txs.map(tx => {
+    const mapped = ENUM_KEY_MAP[tx.type as string];
+    return mapped && mapped !== tx.type ? { ...tx, type: mapped } : tx;
+  });
+
 export const useInventoryData = () => {
   const [materials, setMaterials] = useState<Material[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -39,7 +54,7 @@ export const useInventoryData = () => {
     const loadLocalData = () => {
       try {
         setMaterials(JSON.parse(localStorage.getItem(STORAGE_KEYS.MATERIALS) || '[]'));
-        setTransactions(JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]'));
+        setTransactions(normalizeTransactions(JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]')));
         setSuppliers(JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPPLIERS) || '[]'));
         setIsCloudConnected(false);
       } catch (e) {

@@ -218,31 +218,47 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     setIsMobileModalOpen(false);
   };
 
+  const getScrollContainer = () => mainRef.current?.querySelector('.overflow-y-auto') as HTMLElement | null;
+
   useEffect(() => {
     const handleScroll = () => {
-      if (mainRef.current) {
-        setShowScrollTop(mainRef.current.scrollTop > 300);
+      const el = getScrollContainer();
+      if (el) {
+        setShowScrollTop(el.scrollTop > 300);
       }
     };
 
-    const mainElement = mainRef.current;
-    if (mainElement) {
-      mainElement.addEventListener('scroll', handleScroll);
-    }
+    // Use MutationObserver to attach scroll listener after content renders
+    const attachListener = () => {
+      const el = getScrollContainer();
+      if (el) {
+        el.addEventListener('scroll', handleScroll);
+        return () => el.removeEventListener('scroll', handleScroll);
+      }
+      return undefined;
+    };
+
+    let cleanup = attachListener();
+
+    // Re-attach when children change (tab switch)
+    const observer = new MutationObserver(() => {
+      cleanup?.();
+      cleanup = attachListener();
+    });
+    if (mainRef.current) observer.observe(mainRef.current, { childList: true, subtree: true });
 
     return () => {
-      if (mainElement) {
-        mainElement.removeEventListener('scroll', handleScroll);
-      }
+      cleanup?.();
+      observer.disconnect();
     };
   }, []);
 
   const scrollToTop = () => {
-    mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    getScrollContainer()?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div className="flex h-screen bg-surface-light dark:bg-dark-base text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-300 selection:bg-brand-500/30">
+    <div className="flex h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-300 selection:bg-brand-500/30">
       {/* Mobile Redirect Modal */}
       <MobileRedirectModal
         isOpen={isMobileModalOpen}
@@ -252,7 +268,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 
       {/* Sidebar (Desktop) - Apple Style Glassmorphism */}
       <aside className={`hidden md:flex flex-col flex-shrink-0 transition-all duration-300 z-50 relative
-        bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xl backdrop-saturate-[180%] border-r border-slate-200/50 dark:border-white/10
+        bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl backdrop-saturate-[180%] border-r border-slate-200/50 dark:border-slate-700/50
         ${isSidebarOpen ? 'w-[280px]' : 'w-[88px]'}`}>
         
         {/* Top highlight gradient */}
@@ -286,7 +302,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
           <NavItem icon={<Rocket size={22}/>} label="업데이트 내역" active={activeTab === 'updates'} onClick={() => setActiveTab('updates')} collapsed={!isSidebarOpen} />
         </nav>
 
-        <div className="p-4 border-t border-slate-200/50 dark:border-white/10 space-y-2 bg-slate-50/50 dark:bg-transparent backdrop-blur-sm">
+        <div className="p-4 border-t border-slate-200/50 dark:border-slate-700/50 space-y-2 bg-slate-50/50 dark:bg-transparent backdrop-blur-sm">
             <button onClick={onOpenNewTransaction} className={`w-full flex items-center gap-3 p-3.5 rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95 ${isSidebarOpen ? 'bg-gradient-to-r from-brand-500 to-brand-600 text-white' : 'justify-center bg-brand-500 text-white'}`} title="새 작업 등록">
                 <Plus size={22} strokeWidth={2.5} />
                 {isSidebarOpen && <span className="font-bold text-[15px]">새 작업 등록</span>}
@@ -300,7 +316,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             <div className="flex gap-2">
               <button onClick={onOpenCloud} className={`flex-1 flex items-center gap-2 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition-colors ${isCloudConnected ? 'text-green-500 dark:text-green-400' : 'text-slate-500 dark:text-slate-400'} ${!isSidebarOpen && 'justify-center'}`} title="클라우드 설정">
                   <Cloud size={20} />
-                  {isSidebarOpen && <div className="flex flex-col items-start leading-none"><span className="font-medium text-sm">{isCloudConnected ? 'On' : 'Off'}</span></div>}
+                  {isSidebarOpen && <div className="flex flex-col items-start leading-none"><span className="font-medium text-sm">{isCloudConnected ? '연결됨' : '끔'}</span></div>}
               </button>
 
               <button onClick={onOpenTrash} className={`flex-1 flex items-center gap-2 p-3 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-slate-500 hover:text-red-500 ${!isSidebarOpen && 'justify-center'}`} title="휴지통">
@@ -312,9 +328,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 bg-surface-light dark:bg-dark-base overflow-hidden relative">
+      <div className="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-slate-900 overflow-hidden relative">
         {/* Mobile Header - Apple Style */}
-        <header className="md:hidden h-14 bg-white/80 dark:bg-dark-surface/80 backdrop-blur-md border-b border-slate-200/50 dark:border-white/10 flex items-center justify-between px-4 z-20 shrink-0 sticky top-0">
+        <header className="md:hidden h-14 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-700/50 flex items-center justify-between px-4 z-20 shrink-0 sticky top-0">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-gradient-to-br from-brand-500 to-brand-600 rounded-lg flex items-center justify-center font-bold text-white shadow-sm">P</div>
             <span className="font-bold text-lg text-slate-900 dark:text-white tracking-tight">PipeMaster</span>
@@ -335,7 +351,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         </header>
 
         {/* Content Body */}
-        <main ref={mainRef} className="flex-1 overflow-y-auto overflow-x-hidden relative scroll-smooth">
+        <main ref={mainRef} className="flex-1 flex flex-col overflow-hidden relative">
            {children}
 
            {/* Scroll To Top Button */}
@@ -349,7 +365,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         </main>
 
         {/* Mobile Bottom Navigation - Apple Style */}
-        <nav className="md:hidden bg-white/90 dark:bg-dark-surface/90 backdrop-blur-xl backdrop-saturate-[180%] border-t border-slate-200/50 dark:border-white/10 pb-safe fixed bottom-0 left-0 right-0 z-30 flex justify-around items-center h-16 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.05)]">
+        <nav className="md:hidden bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl backdrop-saturate-[180%] border-t border-slate-200/50 dark:border-slate-700/50 pb-safe fixed bottom-0 left-0 right-0 z-30 flex justify-around items-center h-16 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.05)]">
             <button onClick={() => setActiveTab('dashboard')} className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${activeTab === 'dashboard' ? 'text-brand-600' : 'text-slate-400'}`}>
                 <LayoutDashboard size={20} strokeWidth={activeTab === 'dashboard' ? 2.5 : 2} />
                 <span className="text-[10px] font-medium">홈</span>

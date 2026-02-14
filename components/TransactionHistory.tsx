@@ -15,7 +15,7 @@ import {
     TransactionHistoryProps,
     DeleteModalState,
 } from './history';
-import { getTypeColor, formatDate } from './history/utils';
+import { getTypeColor, getTypeLabel, formatDate } from './history/utils';
 
 const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, materials, suppliers, onUpdateTransaction, onDeleteTransaction, onDeleteTransactions, onFileUpload, onAddTransaction, onEditTransaction }) => {
     const materialMap = useMaterialMap(materials);
@@ -221,10 +221,10 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
     );
 
     return (
-        <div className="flex flex-col space-y-4 pb-20 md:pb-0 h-full relative" ref={listTopRef}>
+        <div className="p-2 md:p-4 flex flex-col space-y-4 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 relative" ref={listTopRef}>
 
             {/* Top Controls & Calendar */}
-            <div className="flex flex-col gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 sticky top-0 md:static z-20">
+            <div className="flex flex-col gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 z-20">
                 <div className="flex justify-between items-center">
                     <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                         <History className="text-slate-500 dark:text-slate-400" size={20} />
@@ -277,7 +277,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
             </div>
 
             {/* --- Desktop Table View --- */}
-            <div className="hidden md:block bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 overflow-visible min-h-[400px] flex flex-col">
+            <div className="hidden md:flex flex-col bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 max-h-[calc(100vh-270px)]">
+                <div className="overflow-auto flex-1 min-h-0">
                 <TransactionHistoryTable
                     paginatedTransactions={filters.paginatedTransactions}
                     materialMap={materialMap}
@@ -301,8 +302,9 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                     toggleActionMenu={toggleActionMenu}
                     onUpdateTransaction={onUpdateTransaction}
                 />
+                </div>
                 {/* Desktop Pagination */}
-                {filters.filteredTransactions.length > 0 && <PaginationControls className="mt-auto" />}
+                {filters.filteredTransactions.length > 0 && <PaginationControls className="border-t border-slate-200 dark:border-slate-700 shrink-0" />}
             </div>
 
             {/* --- Mobile List View --- */}
@@ -316,7 +318,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                             <div className="flex justify-between items-start pl-2">
                                 <div className="flex flex-col gap-1">
                                     <span className="text-xs font-bold text-slate-400 dark:text-slate-500 flex items-center gap-1">{formatDate(tx.date)} {new Date(tx.date).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
-                                    <div className="flex items-center gap-2"><span className={`text-xs font-bold px-2 py-0.5 rounded border ${getTypeColor(tx.type)}`}>{tx.type}</span></div>
+                                    <div className="flex items-center gap-2"><span className={`text-xs font-bold px-2 py-0.5 rounded border ${getTypeColor(tx.type)}`}>{getTypeLabel(tx.type)}</span></div>
                                 </div>
 
                                 <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>

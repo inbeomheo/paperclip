@@ -82,7 +82,7 @@ export const useTransactionFilters = ({
 
     const getMaterialName = (id: string) => {
         const m = materialMap.get(id);
-        return m ? m.name : 'Unknown';
+        return m ? m.name : '미등록';
     };
 
     const getSupplierName = (id?: string) => {

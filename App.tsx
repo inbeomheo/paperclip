@@ -351,7 +351,7 @@ export default function App() {
                     const mat = activeMaterials.find(m => m.id === item.materialId);
                     projectStats[key] = [
                         tx.projectName, // Project
-                        mat?.name || 'Unknown', // ItemName
+                        mat?.name || '미등록', // ItemName
                         mat?.spec || '', // ItemSpec
                         mat?.category || '', // Category
                         0, // TotalUsed
@@ -421,7 +421,7 @@ export default function App() {
                   const m = activeMaterials.find(mat => mat.id === item.materialId);
                   const rowData: Record<string, string | number> = {
                       ...commonData,
-                      'ItemName': m?.name || 'Unknown',
+                      'ItemName': m?.name || '미등록',
                       'ItemSpec': m?.spec || '',
                       'Quantity': item.quantity,
                       'Unit': m?.unit || ''
@@ -440,7 +440,7 @@ export default function App() {
             'Target': { label: '현장/거래처/위치', getValue: t => t.projectName || t.targetLocation || (t.supplierId ? activeSuppliers.find(s => s.id === t.supplierId)?.name : '') || '' },
             'Items': { label: '품목 내역', getValue: t => t.items.map(i => {
                 const m = activeMaterials.find(mat => mat.id === i.materialId);
-                return `${m?.name || 'Unknown'}(${i.quantity})`;
+                return `${m?.name || '미등록'}(${i.quantity})`;
             }).join('; ') },
             'Note': { label: '메모', getValue: t => t.note || '' },
             'HeatNo': { label: 'Heat No.', getValue: t => t.metadata?.heatNumbers?.join(', ') || '' }
@@ -535,11 +535,11 @@ export default function App() {
     >
         {/* Top Bar (Desktop) */}
         {activeTab !== 'manual' && (
-            <div className="hidden md:flex justify-between items-center p-4 md:p-6 pb-0 max-w-[1600px] mx-auto w-full">
+            <div className="hidden md:flex justify-between items-center p-4 md:p-6 pb-0 w-full shrink-0">
                 <div className="flex items-center gap-2 text-slate-400 text-sm">
-                    <span className="font-medium hover:text-slate-600 cursor-pointer" onClick={() => setActiveTab('dashboard')}>Home</span>
+                    <span className="font-medium hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer" onClick={() => setActiveTab('dashboard')}>홈</span>
                     <span>/</span>
-                    <span className="font-bold text-slate-800 capitalize">{activeTab}</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-100">{{ dashboard: '대시보드', inventory: '자재 현황', orders: '발주 관리', quantity: '물량 현황', history: '입출고 이력', documents: '성적서 관리', suppliers: '거래처 관리', manual: '사용 매뉴얼', updates: '업데이트 내역' }[activeTab] || activeTab}</span>
                 </div>
                 <div className="flex items-center gap-3">
                     <button onClick={openBackupModal} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="백업/복구"><Save size={18} /></button>
@@ -577,7 +577,7 @@ export default function App() {
             </div>
         )}
 
-        <div className="h-full">
+        <div className="flex-1 min-h-0 overflow-y-auto scroll-smooth">
           <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div></div>}>
             {activeTab === 'dashboard' && <Dashboard materials={activeMaterials} transactions={activeTransactions} suppliers={activeSuppliers} onNavigate={setActiveTab} />}
             {activeTab === 'inventory' && (

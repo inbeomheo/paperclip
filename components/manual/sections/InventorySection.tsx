@@ -185,7 +185,7 @@ const InventorySection: React.FC = () => (
         <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800/50">
           <div className="flex items-center gap-2 mb-2">
             <Upload size={16} className="text-green-600 dark:text-green-400" />
-            <strong className="text-green-800 dark:text-green-200 text-sm">가져오기 (Import)</strong>
+            <strong className="text-green-800 dark:text-green-200 text-sm">가져오기</strong>
           </div>
           <ol className="text-xs text-green-700 dark:text-green-300 space-y-1 list-decimal list-inside">
             <li>"가져오기" 버튼 클릭</li>
@@ -198,7 +198,7 @@ const InventorySection: React.FC = () => (
         <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800/50">
           <div className="flex items-center gap-2 mb-2">
             <Download size={16} className="text-blue-600 dark:text-blue-400" />
-            <strong className="text-blue-800 dark:text-blue-200 text-sm">내보내기 (Export)</strong>
+            <strong className="text-blue-800 dark:text-blue-200 text-sm">내보내기</strong>
           </div>
           <ol className="text-xs text-blue-700 dark:text-blue-300 space-y-1 list-decimal list-inside">
             <li>"내보내기" 버튼 클릭</li>

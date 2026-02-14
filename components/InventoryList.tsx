@@ -393,14 +393,14 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     const activeItem = useMemo(() => materials.find(m => m.id === activeActionMenuId), [materials, activeActionMenuId]);
 
     return (
-        <div className="p-2 md:p-4 flex flex-col space-y-3 md:space-y-4 relative pb-32 lg:pb-24 bg-slate-50 dark:bg-slate-900 min-h-screen">
+        <div className="p-2 md:p-4 flex flex-col space-y-3 md:space-y-4 relative pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
 
             {/* 1. Header Toolbar (Redesigned) */}
-            <div className="relative sticky top-4 z-30 px-2 md:px-0" ref={listTopRef}>
-                <div className="bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xl rounded-[24px] shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5">
+            <div className="relative z-30 px-2 md:px-0" ref={listTopRef}>
+                <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-[24px] shadow-card border border-white/20 dark:border-slate-700/50 ring-1 ring-black/5">
 
                     {/* Row 1: Search & Controls */}
-                    <div className="p-3 md:p-4 border-b border-slate-100/50 dark:border-white/10 flex flex-col md:flex-row gap-3 items-center justify-between">
+                    <div className="p-3 md:p-4 border-b border-slate-100/50 dark:border-slate-700/50 flex flex-col md:flex-row gap-3 items-center justify-between">
                         {/* Search Input */}
                         <div className="relative flex-1 w-full md:max-w-xl flex items-center gap-2" ref={searchContainerRef}>
                             <div className="relative flex-1">
@@ -663,7 +663,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
             </div>
 
             {/* 3. Main Content List with Split View Support */}
-            <div className={`flex-1 min-h-[400px] flex gap-4 ${viewMode === 'table' ? '' : ''}`}>
+            <div className={`flex-1 min-h-[300px] flex gap-4 ${viewMode === 'table' ? '' : ''}`}>
                 {/* Left: List Panel */}
                 <div className={`${isSplitViewEnabled && detailMaterial && viewMode === 'table' ? 'flex-1 min-w-0' : 'w-full'} ${viewMode === 'table' ? 'bg-white dark:bg-slate-800 md:rounded-2xl md:shadow-card md:border md:border-slate-200/60 md:dark:border-slate-700/60 overflow-hidden' : ''} transition-all duration-300`}>
 
@@ -674,7 +674,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         onKeyDown={handleTableKeyDown}
                         onFocus={() => setIsTableFocused(true)}
                         onBlur={() => setIsTableFocused(false)}
-                        className={`overflow-auto custom-scrollbar scroll-container max-h-[calc(100vh-280px)] outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-2xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
+                        className={`overflow-auto custom-scrollbar scroll-container max-h-[calc(100vh-370px)] outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-2xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
                     >
                         <table className="w-full text-left border-collapse flex-1 table-fixed min-w-[1000px]">
                             <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">

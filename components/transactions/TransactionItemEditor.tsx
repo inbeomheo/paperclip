@@ -85,7 +85,7 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
                 <div className="flex-1">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="font-medium text-slate-800 dark:text-white">
-                      {material?.name || 'Unknown'}
+                      {material?.name || '미등록'}
                     </span>
                     <span className="text-slate-500 dark:text-slate-400 text-xs">
                       {material?.spec}

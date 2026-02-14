@@ -65,7 +65,7 @@ const SmartStatusBar: React.FC<SmartStatusBarProps> = memo(({
                     <div
                         style={{ width: `${pendingPct}%` }}
                         className="bg-brand-500 flex items-center justify-center h-full transition-all duration-500 shrink-0"
-                        title={`입고대기(Pending): ${pending.toLocaleString()}`}
+                        title={`입고대기: ${pending.toLocaleString()}`}
                     >
                         <span className="text-[10px] text-white font-bold truncate px-1 drop-shadow-md">{pending}</span>
                     </div>

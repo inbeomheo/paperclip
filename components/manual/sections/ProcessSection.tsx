@@ -149,15 +149,15 @@ const ProcessSection: React.FC = () => (
        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
          <div className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg text-center">
            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">발주</div>
-           <div className="text-xs text-slate-500 dark:text-slate-400">ORDER</div>
+           <div className="text-xs text-slate-500 dark:text-slate-400">거래처에 주문</div>
          </div>
          <div className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg text-center">
            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">입고</div>
-           <div className="text-xs text-slate-500 dark:text-slate-400">INBOUND</div>
+           <div className="text-xs text-slate-500 dark:text-slate-400">자재 수령</div>
          </div>
          <div className="p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg text-center">
            <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">출고</div>
-           <div className="text-xs text-slate-500 dark:text-slate-400">OUTBOUND</div>
+           <div className="text-xs text-slate-500 dark:text-slate-400">현장 투입</div>
          </div>
        </div>
      </SubSection>

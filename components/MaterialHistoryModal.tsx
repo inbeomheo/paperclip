@@ -3,6 +3,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../types';
 import { X, History, ArrowDownLeft, ArrowUpRight, ShoppingCart, ArrowRightLeft, Calendar, Trash2, Filter, ChevronDown, RotateCcw, Clock, Image as ImageIcon, MapPin, HardHat, Users, ArrowRight, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { getTypeLabel } from './history/utils';
 
 interface MaterialHistoryModalProps {
   isOpen: boolean;
@@ -324,7 +325,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
                                         <div className="flex flex-col gap-1">
                                             <div className="flex items-center gap-2">
                                                 <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${impact.colorClass}`}>
-                                                    {tx.type}
+                                                    {getTypeLabel(tx.type)}
                                                 </span>
                                                 <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
                                                     {date.toLocaleDateString()}
