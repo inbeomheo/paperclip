@@ -162,11 +162,19 @@ export default function App() {
         if (searchFocusTimeoutRef.current) {
           clearTimeout(searchFocusTimeoutRef.current);
         }
-        searchFocusTimeoutRef.current = setTimeout(() => {
+        // React.lazy 로딩 대기를 위한 폴링 (최대 1초)
+        let attempts = 0;
+        const tryFocus = () => {
           const searchInput = document.querySelector('input[placeholder*="검색"]') as HTMLInputElement;
-          searchInput?.focus();
-          searchFocusTimeoutRef.current = null;
-        }, 100);
+          if (searchInput) {
+            searchInput.focus();
+            searchFocusTimeoutRef.current = null;
+          } else if (attempts < 10) {
+            attempts++;
+            searchFocusTimeoutRef.current = setTimeout(tryFocus, 100);
+          }
+        };
+        searchFocusTimeoutRef.current = setTimeout(tryFocus, 100);
         return;
       }
 
