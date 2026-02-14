@@ -84,9 +84,12 @@ const TrashBinModal: React.FC<TrashBinModalProps> = ({
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4 bg-slate-50 dark:bg-slate-800">
           {items.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-slate-400">
-              <Trash2 size={48} className="mb-3 opacity-20" />
-              <p>휴지통이 비어있습니다.</p>
+            <div className="h-full flex flex-col items-center justify-center py-12">
+              <div className="p-4 bg-slate-100 dark:bg-slate-700/50 rounded-full mb-4">
+                <Trash2 size={32} className="text-slate-300 dark:text-slate-500" />
+              </div>
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">휴지통이 비어있습니다.</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">삭제된 항목이 여기에 표시됩니다.</p>
             </div>
           ) : (
             <div className="space-y-3">

@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Material, Transaction, MaterialCategory } from '../types';
-import { BarChart3, Search, Download, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
+import { BarChart3, Search, Download, ChevronDown, ChevronUp, AlertTriangle, PackageSearch } from 'lucide-react';
 import { getTransactionSumsByMaterial } from '../selectors/inventorySelectors';
+import InventoryPagination from './inventory/InventoryPagination';
 
 interface QuantityStatusProps {
   materials: Material[];
@@ -17,6 +18,8 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
   const [categoryFilter, setCategoryFilter] = useState<MaterialCategory | 'ALL'>('ALL');
   const [sortField, setSortField] = useState<SortField>('name');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(20);
 
   // Calculate transaction sums by material (shared selector 사용)
   const transactionSums = useMemo(
@@ -88,6 +91,13 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
 
     return result;
   }, [materialData, searchTerm, categoryFilter, sortField, sortDirection]);
+
+  // Reset page when filters change
+  const resetPage = () => setCurrentPage(1);
+
+  // Pagination
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
+  const paginatedData = filteredData.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   // Calculate totals
   const totals = useMemo(() => {
@@ -195,7 +205,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
             type="text"
             placeholder="품목명, 규격 검색..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => { setSearchTerm(e.target.value); resetPage(); }}
             className="w-full pl-10 pr-4 py-2 rounded-lg border text-sm
               bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
           />
@@ -203,7 +213,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
 
         <select
           value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value as MaterialCategory | 'ALL')}
+          onChange={(e) => { setCategoryFilter(e.target.value as MaterialCategory | 'ALL'); resetPage(); }}
           className="px-4 py-2 rounded-lg border text-sm
             bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
         >
@@ -270,12 +280,27 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
             <tbody>
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">
-                    표시할 데이터가 없습니다
+                  <td colSpan={9} className="px-4 py-16 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="p-4 bg-slate-100 dark:bg-slate-700/50 rounded-full">
+                        <PackageSearch size={32} className="text-slate-300 dark:text-slate-500" />
+                      </div>
+                      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                        {searchTerm || categoryFilter !== 'ALL' ? '검색 결과가 없습니다' : '등록된 자재가 없습니다'}
+                      </p>
+                      {(searchTerm || categoryFilter !== 'ALL') && (
+                        <button
+                          onClick={() => { setSearchTerm(''); setCategoryFilter('ALL'); resetPage(); }}
+                          className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                        >
+                          필터 초기화
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ) : (
-                filteredData.map(m => (
+                paginatedData.map(m => (
                   <tr
                     key={m.id}
                     className="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
@@ -320,10 +345,19 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
         </div>
       </div>
 
-      {/* Footer Info */}
-      <div className="mt-2 text-xs text-slate-400 dark:text-slate-500">
-        총 {filteredData.length}개 항목
-      </div>
+      {/* Pagination */}
+      {filteredData.length > 0 && (
+        <div className="mt-2">
+          <InventoryPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filteredData.length}
+            itemsPerPage={itemsPerPage}
+            onPageChange={(page) => setCurrentPage(page)}
+            onItemsPerPageChange={(count) => { setItemsPerPage(count); resetPage(); }}
+          />
+        </div>
+      )}
     </div>
   );
 };

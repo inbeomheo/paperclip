@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Transaction, TransactionType } from '../types';
-import { History, Search, Printer, Camera, CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Trash2, FileText, MoreHorizontal, PenTool, ImageIcon } from 'lucide-react';
+import { History, Search, Printer, Camera, CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Trash2, FileText, MoreHorizontal, PenTool, ImageIcon, ClipboardList } from 'lucide-react';
 import TransactionReceiptModal from './TransactionReceiptModal';
 import CalendarView from './CalendarView';
 import ConfirmationModal from './ConfirmationModal';
@@ -276,6 +276,29 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                 <ActiveFilterIndicator />
             </div>
 
+            {/* --- Empty State --- */}
+            {filters.filteredTransactions.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                    <div className="p-4 bg-slate-100 dark:bg-slate-700/50 rounded-full mb-4">
+                        <ClipboardList size={36} className="text-slate-300 dark:text-slate-500" />
+                    </div>
+                    <h3 className="text-lg font-medium text-slate-600 dark:text-slate-300">입출고 이력이 없습니다</h3>
+                    <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
+                        {filters.searchTerm || filters.filterType !== 'ALL' || filters.selectedDate
+                            ? '검색 조건을 변경해보세요.'
+                            : '새 작업을 등록하면 여기에 표시됩니다.'}
+                    </p>
+                    {(filters.searchTerm || filters.filterType !== 'ALL' || filters.selectedDate) && (
+                        <button
+                            onClick={filters.resetFilters}
+                            className="mt-3 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                        >
+                            필터 초기화
+                        </button>
+                    )}
+                </div>
+            ) : (
+            <>
             {/* --- Desktop Table View --- */}
             <div className="hidden md:flex flex-col bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 max-h-[calc(100vh-270px)]">
                 <div className="overflow-auto flex-1 min-h-0">
@@ -345,6 +368,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                 <div className="md:hidden bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700">
                     <PaginationControls />
                 </div>
+            )}
+            </>
             )}
 
             <input type="file" ref={attachment.fileInputRef} className="hidden" multiple accept="image/*,application/pdf" onChange={attachment.handleFileUpload} />

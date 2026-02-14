@@ -166,9 +166,12 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
       {/* Orders List */}
       <div className="flex-1 overflow-y-auto scroll-container">
         {filteredOrders.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-slate-400">
-            <Truck size={48} className="mb-3 opacity-50" />
-            <p className="text-sm font-medium">발주 내역이 없습니다</p>
+          <div className="flex flex-col items-center justify-center py-12">
+            <div className="p-4 bg-slate-100 dark:bg-slate-700/50 rounded-full mb-4">
+              <Truck size={32} className="text-slate-300 dark:text-slate-500" />
+            </div>
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">발주 내역이 없습니다</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">새로운 발주를 등록해보세요.</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-700">

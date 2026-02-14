@@ -668,9 +668,12 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
 
                 <div className="divide-y divide-slate-50 dark:divide-slate-700">
                     {currentDisplayList.length === 0 ? (
-                        <div className="py-20 text-center text-slate-400 dark:text-slate-500">
-                            <Clock size={40} className="mx-auto mb-3 opacity-20" />
-                            <p>표시할 입고 내역이 없습니다.</p>
+                        <div className="py-20 text-center">
+                            <div className="inline-flex p-4 bg-slate-100 dark:bg-slate-700/50 rounded-full mb-4">
+                                <Clock size={32} className="text-slate-300 dark:text-slate-500" />
+                            </div>
+                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">표시할 입고 내역이 없습니다.</p>
+                            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">입고 처리 시 성적서가 여기에 표시됩니다.</p>
                         </div>
                     ) : (
                         currentDisplayList.map(tx => (

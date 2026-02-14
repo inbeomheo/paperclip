@@ -453,7 +453,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                 <div className={`${CARD.hero} p-6 flex flex-col`}>
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-red-50 rounded-xl text-red-500">
+                            <div className="p-2 bg-red-50 dark:bg-red-900/30 rounded-xl text-red-500 dark:text-red-400">
                                 <Clock size={20} />
                             </div>
                             <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">입고 지연</h3>
@@ -474,7 +474,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                         <span className="font-bold text-slate-700 dark:text-slate-200 text-sm truncate max-w-[120px]" title={s.name}>{s.name}</span>
                                         <div className="flex items-center gap-2">
                                             <span className="text-[10px] text-slate-400 dark:text-slate-500">({s.orderCount}건)</span>
-                                            <span className="bg-red-100 text-red-600 text-xs font-black px-2 py-1 rounded-lg border border-red-200">D+{s.maxDays}</span>
+                                            <span className="bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 text-xs font-black px-2 py-1 rounded-lg border border-red-200 dark:border-red-800">D+{s.maxDays}</span>
                                         </div>
                                     </li>
                                 ))}
@@ -559,7 +559,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                                 <td className="p-3 font-bold text-slate-700 dark:text-slate-200">{supplier.name}</td>
                                                 <td className="p-3 text-center"><span className="font-black text-slate-900 dark:text-slate-100 text-base">{supplier.total.toLocaleString()}</span></td>
                                                 <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full border text-xs font-bold ${supplier.received > 0 ? 'bg-semantic-success/10 text-semantic-success border-semantic-success/20' : 'bg-slate-50 text-slate-300 border-slate-100'}`}>{supplier.received.toLocaleString()}</span></td>
-                                                <td className="p-3 text-center">{supplier.pending > 0 ? (<span className="font-bold text-brand-500 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 flex items-center justify-center gap-1 mx-auto w-fit">{supplier.pending.toLocaleString()} <ChevronRight size={10} /></span>) : (<span className="text-slate-300 text-xs">-</span>)}</td>
+                                                <td className="p-3 text-center">{supplier.pending > 0 ? (<span className="font-bold text-brand-500 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full border border-blue-100 dark:border-blue-800 flex items-center justify-center gap-1 mx-auto w-fit">{supplier.pending.toLocaleString()} <ChevronRight size={10} /></span>) : (<span className="text-slate-300 text-xs">-</span>)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
