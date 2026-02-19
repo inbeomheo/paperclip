@@ -55,8 +55,21 @@ const ReportCenter: React.FC<Props> = ({ materials, transactions, suppliers }) =
   };
 
   const handleExportExcel = async () => {
-    const { showToast } = await import('../../utils/toast');
-    showToast.warning('Excel 내보내기 기능은 준비 중입니다.');
+    try {
+      const { generateExcelReport, downloadExcel } = await import('../../services/excelReportService');
+      const data = await generateExcelReport({
+        title: 'PipeMaster Report',
+        period: `${filters.startDate} ~ ${filters.endDate}`,
+        summary,
+        inventoryRows,
+        purchaseRows,
+        costRows,
+      });
+      downloadExcel(data, `report-${filters.startDate}-${filters.endDate}.xlsx`);
+    } catch {
+      const { showToast } = await import('../../utils/toast');
+      showToast.error('Excel 생성에 실패했습니다.');
+    }
   };
 
   return (
