@@ -58,7 +58,7 @@ const MobileRedirectModal = ({ isOpen, onClose, onRedirect }: { isOpen: boolean;
 interface AppLayoutProps {
   children: React.ReactNode;
   activeTab: string;
-  setActiveTab: (tab: 'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates' | 'reports') => void;
+  setActiveTab: (tab: 'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates' | 'reports' | 'audit') => void;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (isOpen: boolean) => void;
   onOpenNewTransaction: () => void;
@@ -280,6 +280,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
           <NavItem icon={<FileText size={22}/>} label="성적서 관리" active={activeTab === 'documents'} onClick={() => setActiveTab('documents')} collapsed={!isSidebarOpen} />
           <NavItem icon={<Users size={22}/>} label="거래처 관리" active={activeTab === 'suppliers'} onClick={() => setActiveTab('suppliers')} collapsed={!isSidebarOpen} />
           <NavItem icon={<FileBarChart size={22}/>} label="보고서" active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} collapsed={!isSidebarOpen} />
+          <NavItem icon={<History size={22}/>} label="변경 이력" active={activeTab === 'audit'} onClick={() => setActiveTab('audit')} collapsed={!isSidebarOpen} />
           <div className="pt-4 pb-2">
             <div className={`h-px bg-slate-200 dark:bg-white/10 mx-2 mb-4 ${!isSidebarOpen && 'mx-0'}`} />
           </div>

@@ -8,6 +8,7 @@ import InventoryReport from './InventoryReport';
 import PurchaseReport from './PurchaseReport';
 import CostReport from './CostReport';
 import { generateReportPDF, downloadPDF } from '../../services/reportService';
+import AnalyticsDashboard from './AnalyticsDashboard';
 
 interface Props {
   materials: Material[];
@@ -15,14 +16,15 @@ interface Props {
   suppliers: Supplier[];
 }
 
-const SUB_TABS: { key: ReportSubTab; label: string }[] = [
+const SUB_TABS: { key: ReportSubTab | 'analytics'; label: string }[] = [
   { key: 'inventory', label: '재고 현황' },
   { key: 'purchase', label: '발주 분석' },
   { key: 'cost', label: '비용 추이' },
+  { key: 'analytics', label: '분석' },
 ];
 
 const ReportCenter: React.FC<Props> = ({ materials, transactions, suppliers }) => {
-  const [subTab, setSubTab] = useState<ReportSubTab>('inventory');
+  const [subTab, setSubTab] = useState<ReportSubTab | 'analytics'>('inventory');
 
   const now = new Date();
   const firstDay = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
@@ -84,6 +86,7 @@ const ReportCenter: React.FC<Props> = ({ materials, transactions, suppliers }) =
       {subTab === 'inventory' && <InventoryReport summary={summary} rows={inventoryRows} />}
       {subTab === 'purchase' && <PurchaseReport rows={purchaseRows} />}
       {subTab === 'cost' && <CostReport rows={costRows} totalCost={summary.totalCost} />}
+      {subTab === 'analytics' && <AnalyticsDashboard inventoryRows={inventoryRows} purchaseRows={purchaseRows} />}
     </div>
   );
 };

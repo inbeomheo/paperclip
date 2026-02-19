@@ -24,6 +24,9 @@ import AppLayout from './components/AppLayout';
 import Manual from './components/Manual';
 import BackupModal from './components/BackupModal';
 import ReportCenter from './components/reports/ReportCenter';
+import AuditLog from './components/audit/AuditLog';
+import QuickScanTransaction from './components/scanner/QuickScanTransaction';
+import AnalyticsDashboard from './components/reports/AnalyticsDashboard';
 import OrderReceiveModal from './components/OrderReceiveModal';
 import QuantityStatus from './components/QuantityStatus';
 import UpdateLog from './components/UpdateLog';
@@ -50,7 +53,8 @@ export default function App() {
   } = useInventoryData();
 
   // --- UI State ---
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates' | 'reports'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates' | 'reports' | 'audit'>('dashboard');
+  const [isQrScanOpen, setIsQrScanOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   
   // Modals State
@@ -629,7 +633,25 @@ export default function App() {
             {activeTab === 'reports' && (
               <ReportCenter materials={activeMaterials} transactions={activeTransactions} suppliers={activeSuppliers} />
             )}
+            {activeTab === 'audit' && <AuditLog />}
         </div>
+
+        {/* QR Quick Scan Modal */}
+        {isQrScanOpen && (
+          <QuickScanTransaction
+            materials={activeMaterials}
+            onTransaction={(materialId, type, quantity) => {
+              addTransaction({
+                type: type as any,
+                items: [{ materialId, quantity }],
+                date: new Date().toISOString().split('T')[0],
+                note: 'QR 빠른 입출고',
+                status: 'COMPLETED' as any,
+              });
+            }}
+            onClose={() => setIsQrScanOpen(false)}
+          />
+        )}
 
         {/* Modals */}
         <TransactionModal 
