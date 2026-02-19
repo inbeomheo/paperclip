@@ -48,13 +48,13 @@ export {
 } from './backup';
 
 // 보고서 타입
-export type {
-  ReportFilters,
-  InventoryReportRow,
-  PurchaseReportRow,
-  CostReportRow,
-  ReportSummary,
-  ReportSubTab,
+export {
+  type ReportFilters,
+  type InventoryReportRow,
+  type PurchaseReportRow,
+  type CostReportRow,
+  type ReportSummary,
+  type ReportSubTab,
 } from './report';
 
 // 감사 로그 타입
