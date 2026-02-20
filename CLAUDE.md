@@ -31,16 +31,12 @@ npm test -- useInventoryData          # 파일명 패턴 매칭
 
 **Playwright E2E 테스트:**
 ```bash
-# 로컬 (수동 서버 실행 필요)
 npm run dev &
 npx playwright test                         # 전체 테스트
 npx playwright test tests/navigation.spec.ts  # 단일 파일
 npx playwright test --headed                # 브라우저 표시 모드
 npx playwright test --project=chromium      # Desktop만
 npx playwright test --project=mobile        # Mobile만
-
-# CI 환경 (자동으로 preview 서버 실행)
-npm run build && npx playwright test
 ```
 
 ## 아키텍처
@@ -49,24 +45,28 @@ npm run build && npx playwright test
 ```
 index.tsx
     ↓ (ModalProvider 래핑)
-App.tsx (전역 상태/라우팅)
+App.tsx (전역 상태/라우팅/키보드 단축키)
     ↓
 useInventoryData 훅 (materials, transactions, suppliers 상태 관리)
-    ↓
-services/supabase.ts (클라우드 모드) 또는 localStorage (로컬 모드)
+    ├→ localStorage (로컬 모드)
+    └→ services/supabase.ts (클라우드 모드)
+         ├→ Firebase (이미지 저장소)
+         └→ Gemini API (AI 분석)
 ```
 
 ### 핵심 파일
 | 파일 | 역할 |
 |------|------|
-| `types/` | 모듈화된 타입 정의 (`Material`, `Transaction`, `Supplier`, `TransactionType` enum) |
-| `hooks/useInventoryData.ts` | 핵심 데이터 관리 (CRUD, 재고 계산, 백업, Undo 스택, 850줄) |
-| `contexts/ModalContext.tsx` | 전역 모달 상태 관리 |
+| `hooks/useInventoryData.ts` | 핵심 데이터 관리 (CRUD, 재고 계산, Undo 스택) |
+| `hooks/inventory/useBackup.ts` | 로컬 + 클라우드 백업 |
+| `hooks/inventory/useImportData.ts` | CSV/Excel 임포트 |
+| `hooks/app/` | 앱 모달 상태, 탭 네비게이션, 키보드 단축키 |
+| `contexts/ModalContext.tsx` | 전역 모달 상태 관리 (12개+ 모달 통합) |
+| `selectors/inventorySelectors.ts` | 파생 데이터 계산 중앙화 (발주 필터, 통계) |
 | `services/supabase.ts` | Supabase 실시간 구독 및 DB 연동 |
 | `services/firebase.ts` | Firebase Storage 이미지 업로드 |
 | `services/geminiService.ts` | Google Gemini API (성적서 AI 분석) |
-| `App.tsx` | 전역 상태, 라우팅, 키보드 단축키 처리 (725줄) |
-| `components/InventoryList.tsx` | 자재 관리 UI (테이블/그리드 뷰, Split View, 1,737줄) |
+| `services/export/` | Excel/PDF 내보내기 |
 
 ### 모듈화된 컴포넌트
 
@@ -75,21 +75,22 @@ services/supabase.ts (클라우드 모드) 또는 localStorage (로컬 모드)
 ```
 components/
 ├── inventory/          # InventoryList 분해
-│   ├── types.ts, constants.ts
-│   ├── hooks/
-│   │   ├── useInventoryFilters.ts   # 검색, 정렬, 필터, 페이지네이션
-│   │   ├── useInventorySelection.ts # 다중 선택, 전체 선택
-│   │   ├── useInventoryColumns.ts   # 컬럼 가시성, 리사이징
-│   │   ├── useInventoryEditing.ts   # 인라인 편집 모드
-│   │   └── useInventoryKeyboard.ts  # 키보드 네비게이션
+│   ├── hooks/          # 6개 훅 (필터, 선택, 컬럼, 편집, 키보드, 테이블)
 │   └── InventoryGrid, InventoryPagination, InventoryFloatingBar
-├── import/             # ImportModal 분해
-│   ├── types.ts, utils.ts
-│   └── ImportDropZone
+├── history/            # TransactionHistory 분해
+│   ├── hooks/          # useAttachmentManager, useTransactionFilters
+│   └── TransactionHistoryTable, AttachmentGalleryModal
+├── transactions/       # TransactionModal 분해
+│   ├── hooks/          # useTransactionFormState, useTransactionAttachments
+│   └── TransactionItemEditor, AttachmentPreview
 ├── orders/             # OrderManagement 분해
-│   ├── types.ts, utils.ts
 │   └── OrderStatsDashboard, OrderHistoryModal
-└── mobile/             # 모바일 전용 뷰 (/m 경로)
+├── manual/             # Manual 분해
+│   ├── sections/       # 9개 섹션 컴포넌트
+│   └── ManualPrimitives
+├── mobile/             # 모바일 전용 뷰 (/m 경로)
+├── import/             # ImportModal 분해
+└── ui/                 # 재사용 UI (EmptyState, HighlightText, command, dialog)
 ```
 
 ### 공통 유틸리티 (`utils/`)
@@ -100,6 +101,10 @@ utils/
 ├── dateHelpers.ts     # getSevenDaysAgo, getDaysDiff, formatDateKorean, isDateDelayed
 ├── retryHelpers.ts    # withRetry (지수 백오프), getErrorMessage (사용자 친화적 에러)
 ├── typeGuards.ts      # 타입 가드 함수
+├── date.ts            # 로컬 날짜 키 변환 (ISO 8601)
+├── file.ts            # 파일 → Base64 변환
+├── validation.ts      # 자재/필드 검증
+├── exceljsLoader.ts   # ExcelJS CDN 동적 로드 (번들 최적화)
 └── index.ts           # 통합 export
 ```
 
@@ -121,7 +126,8 @@ TransactionType.RETURN   // 반납 (재고 +)
 - `vendor-charts`: Recharts
 - `vendor-ui`: Lucide icons
 - `vendor-google`: @google/genai
-- ExcelJS: 동적 import로 분리
+- `vendor-motion`: motion
+- ExcelJS: CDN 동적 로드 (`utils/exceljsLoader.ts`)
 
 ### 타입 구조 (`types/` 디렉토리)
 
@@ -131,8 +137,9 @@ types/
 ├── common.ts         # TransactionType, MaterialCategory enum
 ├── material.ts       # Material, MaterialCreate, MaterialUpdate
 ├── supplier.ts       # Supplier 관련 타입
-├── transaction.ts    # Transaction, TypedTransaction 타입
-└── backup.ts         # BackupData, LocalBackupInfo
+├── transaction.ts    # BaseTransaction + Discriminated Union (5가지 거래 타입)
+├── backup.ts         # BackupData, LocalBackupInfo
+└── app.ts            # 앱 전역 타입
 ```
 
 ## 규칙
@@ -157,7 +164,10 @@ types/
 
 ### 스타일
 - Tailwind CSS (Apple-style 디자인 시스템)
-- 다크모드: `dark:` 접두사 사용
+- 다크모드: `dark:` 접두사, 배경 `bg-slate-50 dark:bg-slate-900` 기준
+- 페이지 래퍼 패딩: `p-4 md:p-6` 통일
+- 다크모드 행 선택색: `dark:bg-brand-500/25` (가시성 확보)
+- 텍스트 드래그 선택: `dark:selection:bg-brand-500/50 dark:selection:text-white`
 - 모바일 최적화: 터치 영역 44px 이상
 
 ## 환경 변수
@@ -177,12 +187,13 @@ src/__tests__/
 ├── hooks/                # useInventoryData 훅 테스트
 └── mocks/                # MSW 모의 응답
 
-tests/                    # Playwright E2E 테스트 (50개 테스트 케이스)
+tests/                    # Playwright E2E 테스트
 ├── navigation.spec.ts    # 사이드바 탭 전환
 ├── inventory.spec.ts     # 자재 관리 (로드, 필터링, 뷰 전환)
 ├── new-task.spec.ts      # 새 작업 등록 (입고/출고/발주)
 ├── suppliers.spec.ts     # 거래처 관리
 ├── ui-ux.spec.ts         # 다크모드, 키보드 단축키
+├── smoke.spec.ts         # 스모크 테스트
 ├── pagination-check.spec.ts  # 페이지네이션 UI
 └── screenshots/          # 테스트 스크린샷
 
@@ -202,6 +213,12 @@ specs/                    # 테스트 계획 문서
 - `playwright-test-planner.agent.md` - 테스트 계획
 
 ## 패턴 및 컨벤션
+
+### Selectors 패턴 (파생 데이터 중앙화)
+```typescript
+import { getActiveOrders, getDelayedOrders } from '../selectors/inventorySelectors';
+// 여러 컴포넌트에서 중복되는 계산을 selectors/에서 통합 관리
+```
 
 ### AI API 호출 시 재시도
 ```typescript
