@@ -336,7 +336,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             <span className="font-bold text-lg text-slate-900 dark:text-white tracking-tight">PipeMaster</span>
           </div>
           <div className="flex items-center gap-1">
-             <button onClick={() => setIsApiKeyModalOpen(true)} className="p-2 text-slate-300 hover:text-blue-400">
+             <button onClick={() => setIsApiKeyModalOpen(true)} className="p-2 text-slate-300 hover:text-blue-400" title="AI 설정">
                 <Sparkles size={20} />
              </button>
              <button 
@@ -346,7 +346,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
              >
                 <Cloud size={20} fill={isCloudConnected ? "currentColor" : "none"} />
              </button>
-             <button onClick={onOpenGuide} className="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"><BookOpen size={20} /></button>
+             <button onClick={onOpenGuide} className="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white" title="사용 매뉴얼"><BookOpen size={20} /></button>
           </div>
         </header>
 

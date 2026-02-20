@@ -853,7 +853,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                     if (isSplitViewEnabled) {
                                                         setDetailMaterialId(item.id);
                                                     } else {
-                                                        toggleSelection(item.id);
+                                                        onViewHistory && onViewHistory(item);
                                                     }
                                                 }}
                                                 onDoubleClick={() => onViewHistory && onViewHistory(item)}

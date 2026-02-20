@@ -1,8 +1,7 @@
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { Transaction, TransactionType, Material, TransactionItem, Supplier } from '../types';
-import { Truck, CheckCircle, XCircle, Calendar, Clock, PieChart as PieChartIcon, AlertCircle, PackageCheck, ArrowRight, Loader2, Search, LayoutGrid, List, Ban, AlertTriangle, Trash2, ChevronDown, ChevronUp, RotateCcw, CalendarClock, Filter, X, ArrowDownWideNarrow, ArrowUpNarrowWide, Layers, Printer, FileText, Image as ImageIcon, ExternalLink, RefreshCw, Camera, ZoomIn, ZoomOut, Download, Edit2, CheckCircle2, MoreVertical, Check, ArrowUpRight, CheckSquare, Square, PenTool } from 'lucide-react';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { Truck, CheckCircle, XCircle, Calendar, Clock, AlertCircle, PackageCheck, ArrowRight, Loader2, Search, LayoutGrid, List, Ban, AlertTriangle, Trash2, ChevronDown, ChevronUp, RotateCcw, CalendarClock, Filter, X, ArrowDownWideNarrow, ArrowUpNarrowWide, Layers, Printer, FileText, Image as ImageIcon, ExternalLink, RefreshCw, Camera, ZoomIn, ZoomOut, Download, Edit2, CheckCircle2, MoreVertical, Check, ArrowUpRight, CheckSquare, Square, PenTool } from 'lucide-react';
 import TransactionReceiptModal from './TransactionReceiptModal';
 import OrderHistoryModal from './orders/OrderHistoryModal';
 import { fileToBase64 } from '../utils/file';
@@ -76,9 +75,6 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   // 통합 모달 상태 (분산된 모달 상태 통합)
   const [modal, setModal] = useState<ModalState>({ type: 'none' });
 
-  // Chart state
-  const [isChartReady, setIsChartReady] = useState(false);
-  const chartContainerRef = useRef<HTMLDivElement>(null);
 
   // 파일 업로드 관련 (모달과 독립적)
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -95,33 +91,6 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
-    setIsChartReady(false);
-    
-    let animationFrameId: number;
-    let timeoutId: ReturnType<typeof setTimeout>;
-
-    const checkDimensions = () => {
-        if (!chartContainerRef.current) return;
-        
-        const { clientWidth, clientHeight } = chartContainerRef.current;
-        if (clientWidth > 10 && clientHeight > 10) {
-            setIsChartReady(true);
-        } else {
-            animationFrameId = requestAnimationFrame(checkDimensions);
-        }
-    };
-
-    // Wait for animation to finish
-    timeoutId = setTimeout(() => {
-        checkDimensions();
-    }, 500);
-
-    return () => {
-        clearTimeout(timeoutId);
-        cancelAnimationFrame(animationFrameId);
-    };
-  }, [transactions, activeTab]); 
 
   // Reset filters when tab changes
   useEffect(() => {
@@ -358,9 +327,9 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
     <div className="p-4 md:p-6 space-y-4 md:space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
       {/* ... (Dashboard, Toolbar code same as before) ... */}
       {/* 1. Dashboard Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
+      <div className="grid grid-cols-1 gap-4 md:gap-6">
           {/* ... (Existing Dashboard Code) ... */}
-          <div className="lg:col-span-3">
+          <div>
              <div className="hidden md:grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                  {['active', 'completed', 'cancelled', 'all'].map(type => {
                      let icon, color, title, count, subtitle;
@@ -398,48 +367,10 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
              </div>
           </div>
 
-          <div className="hidden lg:flex bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex-col justify-center min-h-[160px] min-w-0">
-              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1 uppercase tracking-wider">
-                  <PieChartIcon size={14} /> 상태 분포
-              </h3>
-              <div ref={chartContainerRef} className="h-32 w-full relative min-w-0" style={{ minHeight: '128px' }}>
-                  {isChartReady && orderStats.pieData.length > 0 ? (
-                      <ResponsiveContainer width="100%" height="100%" debounce={50}>
-                          <PieChart>
-                              <Pie
-                                data={orderStats.pieData}
-                                cx="50%"
-                                cy="50%"
-                                innerRadius={35}
-                                outerRadius={55}
-                                paddingAngle={5}
-                                dataKey="value"
-                              >
-                                {orderStats.pieData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
-                                ))}
-                              </Pie>
-                              <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)', fontSize: '12px' }} />
-                              <Legend verticalAlign="middle" align="right" layout="vertical" iconSize={8} wrapperStyle={{ fontSize: '10px' }} />
-                          </PieChart>
-                      </ResponsiveContainer>
-                  ) : (
-                      <div className="absolute inset-0 flex items-center justify-center text-slate-300 dark:text-slate-600 text-xs">
-                         {orderStats.total === 0 ? '데이터 없음' : <Loader2 className="animate-spin" size={20} />}
-                      </div>
-                  )}
-              </div>
-          </div>
       </div>
 
       {/* 2. Toolbar & Tabs */}
       <div className="sticky top-[60px] md:static z-20 bg-slate-50 dark:bg-slate-900 py-2 md:py-0 space-y-3">
-          <div className="hidden md:flex p-1 bg-slate-200/50 dark:bg-slate-700/50 rounded-xl overflow-x-auto no-scrollbar">
-              <button onClick={() => setActiveTab('active')} className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'active' ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'}`}><Clock size={16} /> 진행 중 ({orderStats.active})</button>
-              <button onClick={() => setActiveTab('completed')} className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'completed' ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'}`}><CheckCircle size={16} /> 완료됨 ({orderStats.completed})</button>
-              <button onClick={() => setActiveTab('cancelled')} className={`flex-1 min-w-[100px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'cancelled' ? 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'}`}><Ban size={16} /> 취소됨 ({orderStats.cancelled})</button>
-              <button onClick={() => setActiveTab('all')} className={`flex-1 min-w-[80px] py-2 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'all' ? 'bg-slate-800 dark:bg-slate-600 text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'}`}><Layers size={16} /> 전체</button>
-          </div>
 
           <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
               <div className="flex items-center gap-2 w-full md:w-auto">

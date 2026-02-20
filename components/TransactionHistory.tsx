@@ -273,6 +273,28 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                         </button>
                     )}
                 </div>
+                {/* Type Filter Tabs */}
+                <div className="flex gap-1 p-1 bg-slate-100 dark:bg-slate-700/50 rounded-lg overflow-x-auto no-scrollbar">
+                    {([
+                        { value: 'ALL' as const, label: '전체' },
+                        { value: TransactionType.ORDER, label: '발주' },
+                        { value: TransactionType.INBOUND, label: '입고' },
+                        { value: TransactionType.OUTBOUND, label: '출고' },
+                    ] as const).map(tab => (
+                        <button
+                            key={tab.value}
+                            onClick={() => filters.setFilterType(tab.value)}
+                            className={`flex-1 min-w-[60px] py-1.5 px-3 rounded-md text-sm font-bold transition-all ${
+                                filters.filterType === tab.value
+                                    ? 'bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-sm'
+                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
+                            }`}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+
                 <ActiveFilterIndicator />
             </div>
 

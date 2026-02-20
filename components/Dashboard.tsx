@@ -266,9 +266,11 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                             </p>
                         </div>
                         <div className="text-right">
-                            <div className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase mb-1">남은 물량</div>
-                            <div className="text-3xl font-black text-slate-800 dark:text-slate-100 flex items-center justify-end gap-2">
-                                {analysis.remainingTotal.toLocaleString()}
+                            <div className={`text-xs font-bold uppercase mb-1 ${analysis.remainingTotal < 0 ? 'text-red-500 dark:text-red-400' : 'text-slate-400 dark:text-slate-500'}`}>
+                                {analysis.remainingTotal < 0 ? '초과 투입' : '남은 물량'}
+                            </div>
+                            <div className={`text-3xl font-black flex items-center justify-end gap-2 ${analysis.remainingTotal < 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}>
+                                {analysis.remainingTotal < 0 ? `+${Math.abs(analysis.remainingTotal).toLocaleString()}` : analysis.remainingTotal.toLocaleString()}
                                 <span className="text-emerald-500 text-xl font-bold">{animatedProgressRate}%</span>
                             </div>
                             <div className="text-xs text-slate-400 dark:text-slate-500 font-medium mt-1">소진율</div>

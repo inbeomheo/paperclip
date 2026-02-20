@@ -529,11 +529,11 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                       <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
                                           {tx.metadata?.isAIAnalyzed ? (
                                               <span className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 dark:border-blue-800">
-                                                  <Sparkles size={10} /> AI Analyzed
+                                                  <Sparkles size={10} /> AI 분석됨
                                               </span>
                                           ) : (
                                               <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-2 py-1 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-600">
-                                                  Not Analyzed
+                                                  미분석
                                               </span>
                                           )}
                                       </td>
