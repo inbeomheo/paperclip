@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Site {
+  id        String   @id @default(cuid())
+  name      String
+  location  String?
+  startDate DateTime?
+  endDate   DateTime?
+  memo      String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  siteCompanies SiteCompany[]
+  deployments   Deployment[]
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  contact   String?
+  rep       String?
+  memo      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  siteCompanies SiteCompany[]
+  deployments   Deployment[]
+}
+
+model TradeType {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  siteCompanies SiteCompany[]
+  deployments   Deployment[]
+}
+
+model WorkerType {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  deployments Deployment[]
+}
+
+model SiteCompany {
+  id          String    @id @default(cuid())
+  site        Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  siteId      String
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId   String
+  tradeType   TradeType @relation(fields: [tradeTypeId], references: [id])
+  tradeTypeId String
+
+  @@unique([siteId, companyId, tradeTypeId])
+}
+
+model Deployment {
+  id           String     @id @default(cuid())
+  date         DateTime
+  site         Site       @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  siteId       String
+  company      Company    @relation(fields: [companyId], references: [id])
+  companyId    String
+  tradeType    TradeType  @relation(fields: [tradeTypeId], references: [id])
+  tradeTypeId  String
+  workerType   WorkerType @relation(fields: [workerTypeId], references: [id])
+  workerTypeId String
+  headcount    Int
+  memo         String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([date, siteId, companyId, tradeTypeId, workerTypeId])
+  @@index([date])
+  @@index([siteId, date])
+}
