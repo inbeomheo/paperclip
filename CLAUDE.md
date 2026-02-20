@@ -86,7 +86,7 @@ components/
 ├── orders/             # OrderManagement 분해
 │   └── OrderStatsDashboard, OrderHistoryModal
 ├── manual/             # Manual 분해
-│   ├── sections/       # 9개 섹션 컴포넌트
+│   ├── sections/       # 11개 섹션 컴포넌트 (앱 사이드바 탭 순서 기준)
 │   └── ManualPrimitives
 ├── mobile/             # 모바일 전용 뷰 (/m 경로)
 ├── import/             # ImportModal 분해

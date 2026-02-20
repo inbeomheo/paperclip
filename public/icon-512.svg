@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="64" fill="#FDF1E2"/>
-  <g transform="translate(96, 96) scale(13.33)">
-    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" stroke="#ec782f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <polyline points="3.27 6.96 12 12.01 20.73 6.96" stroke="#ec782f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="12" y1="22.08" x2="12" y2="12" stroke="#ec782f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="64" fill="url(#bg)"/>
+  <path fill-rule="evenodd" d="M133 416 V96 H288 C363 96 395 133 395 187 C395 240 363 277 288 277 H213 V416 Z M213 155 H277 C315 155 336 171 336 187 C336 203 315 219 277 219 H213 Z" fill="white"/>
 </svg>
