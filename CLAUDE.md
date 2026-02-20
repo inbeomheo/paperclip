@@ -188,6 +188,7 @@ src/__tests__/
 └── mocks/                # MSW 모의 응답
 
 tests/                    # Playwright E2E 테스트
+├── fixtures/seedData.ts  # 시드 기반 대량 데이터 생성기 (200자재, 30거래처, 500거래)
 ├── navigation.spec.ts    # 사이드바 탭 전환
 ├── inventory.spec.ts     # 자재 관리 (로드, 필터링, 뷰 전환)
 ├── new-task.spec.ts      # 새 작업 등록 (입고/출고/발주)
@@ -195,6 +196,7 @@ tests/                    # Playwright E2E 테스트
 ├── ui-ux.spec.ts         # 다크모드, 키보드 단축키
 ├── smoke.spec.ts         # 스모크 테스트
 ├── pagination-check.spec.ts  # 페이지네이션 UI
+├── large-data-*.spec.ts  # 대량 데이터 E2E 29건 (탭별 7개 파일)
 └── screenshots/          # 테스트 스크린샷
 
 specs/                    # 테스트 계획 문서
@@ -204,6 +206,16 @@ specs/                    # 테스트 계획 문서
 - MSW (@2.12.7)로 API 모킹
 - Desktop Chrome (1920x1080) + Mobile (375x667) E2E 테스트
 - CI: GitHub Actions 자동 실행 (PR/push to main)
+- 대량 데이터 테스트: `--workers=4` 권장 (8 workers 시 dev 서버 타임아웃 발생)
+
+### Playwright E2E 작성 시 주의사항
+
+- **사이드바 탭 클릭**: `clickSidebarTab(page, '탭명')` 사용 — `aside nav` 스코핑으로 대시보드 카드 버튼과 구분
+- **Tailwind 클래스 셀렉터 금지**: `dark:bg-slate-700/50` 등은 이스케이핑 문제로 Playwright에서 동작 안 함 → `getByRole`, `getByText` 사용
+- **숨겨진 `<option>` 주의**: `getByText('파이프')` 등이 `<select>` 내부 `<option>`과 매칭될 수 있음 → `locator('main td, main div').filter({ hasText: /패턴/ })` 사용
+- **localStorage 키**: `pipeMaster_materials`, `pipeMaster_transactions`, `pipeMaster_suppliers`
+- **페이지네이션**: 자재 현황 10건/페이지, 입출고 이력 20건/페이지
+- **시드 데이터**: `tests/fixtures/seedData.ts` — 결정적 랜덤으로 항상 동일한 데이터 생성
 
 ## GitHub Agents
 
