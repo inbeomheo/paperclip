@@ -64,7 +64,7 @@ export const getDayDiffBadge = (dateStr: string): React.ReactNode => {
         ]);
     }
     return React.createElement('span', {
-        className: "text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded font-bold border border-slate-200 dark:border-slate-600 whitespace-nowrap"
+        className: "text-[10px] bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded font-bold border border-slate-200 dark:border-white/[0.3] whitespace-nowrap"
     }, `D+${days}`);
 };
 
@@ -78,7 +78,7 @@ export const getStatusBadgeClass = (status?: string): string => {
         case 'PARTIAL':
             return 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800';
         case 'CANCELLED':
-            return 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600';
+            return 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400 border-slate-300 dark:border-white/[0.3]';
         case 'PENDING':
         default:
             return 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800';
@@ -112,7 +112,7 @@ export const getStatusColorClass = (status?: string): string => {
         case 'PARTIAL':
             return 'border-orange-400 dark:border-orange-500';
         case 'CANCELLED':
-            return 'border-slate-300 dark:border-slate-600';
+            return 'border-slate-300 dark:border-white/[0.3]';
         case 'PENDING':
         default:
             return 'border-blue-400 dark:border-blue-500';

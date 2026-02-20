@@ -355,7 +355,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   // ... Assuming attachment logic is handled if needed ...
 
   return (
-    <div className="p-2 md:p-4 space-y-4 md:space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
+    <div className="p-4 md:p-6 space-y-4 md:space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
       {/* ... (Dashboard, Toolbar code same as before) ... */}
       {/* 1. Dashboard Section */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
@@ -601,7 +601,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
             </div>
         ) : (
             // Table View
-            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 overflow-hidden">
+            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
                 <div className="overflow-auto max-h-[calc(100vh-460px)]">
                     <table className="w-full text-left border-collapse">
                         {/* ... Table Header ... */}

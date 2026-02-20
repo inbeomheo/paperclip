@@ -258,7 +258,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   };
 
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-300 selection:bg-brand-500/30">
+    <div className="flex h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-300 selection:bg-brand-500/30 selection:text-slate-900 dark:selection:bg-brand-500/50 dark:selection:text-white">
       {/* Mobile Redirect Modal */}
       <MobileRedirectModal
         isOpen={isMobileModalOpen}

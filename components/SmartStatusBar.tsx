@@ -35,7 +35,7 @@ const SmartStatusBar: React.FC<SmartStatusBarProps> = memo(({
 
     return (
         <div className="w-full flex flex-col gap-1 mt-1">
-            <div className="relative w-full h-5 bg-slate-100/50 dark:bg-slate-700/50 rounded-full overflow-hidden flex ring-1 ring-black/5 dark:ring-white/10">
+            <div className="relative w-full h-5 bg-slate-100/50 dark:bg-white/[0.03] rounded-full overflow-hidden flex ring-1 ring-black/5 dark:ring-white/[0.3]">
                 {usage > 0 && (
                     <div
                         style={{ width: `${usedPct}%` }}

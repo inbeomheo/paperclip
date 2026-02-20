@@ -55,14 +55,14 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ isOpen,
 
   return (
     <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl animate-scale-in overflow-hidden">
+      <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl w-full max-w-lg shadow-2xl animate-scale-in overflow-hidden">
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900">
+        <div className="p-5 border-b border-slate-100 dark:border-white/[0.3] flex justify-between items-center bg-slate-50 dark:bg-[#0a0a0a]">
           <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <Keyboard size={20} className="text-brand-600" />
             키보드 단축키
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors text-slate-500">
+          <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-white/[0.08] rounded-full transition-colors text-slate-500">
             <X size={20} />
           </button>
         </div>
@@ -76,12 +76,12 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ isOpen,
               </h3>
               <div className="space-y-2">
                 {section.items.map((item, idx) => (
-                  <div key={idx} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+                  <div key={idx} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors">
                     <span className="text-sm text-slate-700 dark:text-slate-300">{item.desc}</span>
                     <div className="flex items-center gap-1">
                       {item.keys.map((key, kidx) => (
                         <React.Fragment key={kidx}>
-                          <kbd className="px-2 py-1 text-xs font-mono bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-600 shadow-sm min-w-[24px] text-center">
+                          <kbd className="px-2 py-1 text-xs font-mono bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 rounded border border-slate-200 dark:border-white/[0.3] shadow-sm min-w-[24px] text-center">
                             {key}
                           </kbd>
                           {kidx < item.keys.length - 1 && (
@@ -98,7 +98,7 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ isOpen,
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+        <div className="p-4 border-t border-slate-100 dark:border-white/[0.3] bg-slate-50 dark:bg-[#0a0a0a]">
           <p className="text-xs text-slate-500 dark:text-slate-400 text-center">
             입력창에 포커스가 있을 때는 단축키가 비활성화됩니다
           </p>

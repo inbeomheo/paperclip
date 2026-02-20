@@ -25,9 +25,9 @@ const MobileLayout: React.FC<MobileLayoutProps> = ({
   ];
 
   return (
-    <div className="flex flex-col h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="flex flex-col h-screen bg-slate-50 dark:bg-[#0a0a0a]">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3 safe-area-top">
+      <header className="sticky top-0 z-40 bg-white dark:bg-white/[0.04] border-b border-slate-200 dark:border-white/[0.3] px-4 py-3 safe-area-top">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center text-white font-bold shadow-md">
@@ -35,7 +35,7 @@ const MobileLayout: React.FC<MobileLayoutProps> = ({
             </div>
             <span className="font-bold text-slate-800 dark:text-white text-lg">PipeMaster</span>
           </div>
-          <span className="text-xs text-slate-400 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-full">
+          <span className="text-xs text-slate-400 bg-slate-100 dark:bg-white/[0.06] px-2 py-1 rounded-full">
             조회 모드
           </span>
         </div>
@@ -47,7 +47,7 @@ const MobileLayout: React.FC<MobileLayoutProps> = ({
       </main>
 
       {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 safe-area-bottom z-50">
+      <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-white/[0.04] border-t border-slate-200 dark:border-white/[0.3] safe-area-bottom z-50">
         <div className="flex justify-around items-center h-16">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -67,7 +67,7 @@ const MobileLayout: React.FC<MobileLayoutProps> = ({
                   <div className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all ${
                     isActive
                       ? 'bg-brand-500 text-white scale-110'
-                      : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+                      : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400'
                   }`}>
                     <Icon size={24} />
                   </div>

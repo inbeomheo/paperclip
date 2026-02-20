@@ -35,7 +35,7 @@ export interface OrderStats {
     pieData: PieDataItem[];
 }
 
-export interface PieDataItem {
+export interface PieDataItem extends Record<string, unknown> {
     name: string;
     value: number;
     color: string;

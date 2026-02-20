@@ -98,11 +98,11 @@ const OrderStatsDashboard: React.FC<OrderStatsDashboardProps> = ({
                             className={`p-4 rounded-xl shadow-sm border relative overflow-hidden group text-left transition-all min-w-0 ${
                                 activeTab === type
                                     ? type === 'all'
-                                        ? 'bg-slate-800 dark:bg-slate-700 text-white ring-1 ring-slate-700 dark:ring-slate-600'
+                                        ? 'bg-slate-800 dark:bg-white/[0.06] text-white ring-1 ring-slate-700 dark:ring-slate-600'
                                         : `bg-${color}-50 dark:bg-${color}-900/20 border-${color}-200 dark:border-${color}-700 ring-1 ring-${color}-200 dark:ring-${color}-700`
                                     : type === 'all'
-                                        ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
-                                        : `bg-white dark:bg-slate-800 border-${color}-100 dark:border-${color}-800 hover:border-${color}-200 dark:hover:border-${color}-700`
+                                        ? 'bg-white/80 dark:bg-white/[0.04] border-slate-200/60 dark:border-white/[0.3]'
+                                        : `bg-white/80 dark:bg-white/[0.04] border-${color}-100 dark:border-${color}-800 hover:border-${color}-200 dark:hover:border-${color}-700`
                             }`}
                         >
                             <div className="absolute right-0 top-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -138,7 +138,7 @@ const OrderStatsDashboard: React.FC<OrderStatsDashboardProps> = ({
                 </div>
             </div>
 
-            <div className="hidden lg:flex bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex-col justify-center min-h-[160px] min-w-0">
+            <div className="hidden lg:flex bg-white/80 dark:bg-white/[0.04] p-4 rounded-xl shadow-sm border border-slate-200/60 dark:border-white/[0.3] flex-col justify-center min-h-[160px] min-w-0">
                 <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1 uppercase tracking-wider">
                     <PieChartIcon size={14} /> 상태 분포
                 </h3>

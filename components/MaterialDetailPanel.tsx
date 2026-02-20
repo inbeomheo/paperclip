@@ -29,7 +29,7 @@ const getCategoryStyle = (category: MaterialCategory) => {
     case MaterialCategory.FITTING: return 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300';
     case MaterialCategory.VALVE: return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
     case MaterialCategory.FLANGE: return 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300';
-    default: return 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300';
+    default: return 'bg-slate-100 text-slate-700 dark:bg-white/[0.06] dark:text-slate-300';
   }
 };
 
@@ -74,16 +74,16 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
   };
 
   return (
-    <div className="h-full flex flex-col bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700">
+    <div className="h-full flex flex-col bg-white dark:bg-white/[0.04] border-l border-slate-200 dark:border-white/[0.3]">
       {/* Header */}
-      <div className="p-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-center justify-between">
+      <div className="p-4 border-b border-slate-200 dark:border-white/[0.3] bg-slate-50 dark:bg-[#0a0a0a] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Package size={18} className="text-brand-500" />
           <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">자재 상세</span>
         </div>
         <button
           onClick={onClose}
-          className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors text-slate-500"
+          className="p-1.5 hover:bg-slate-200 dark:hover:bg-white/[0.08] rounded-lg transition-colors text-slate-500"
         >
           <X size={16} />
         </button>
@@ -109,7 +109,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
           </span>
 
           {material.note && (
-            <div className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg">
+            <div className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-white/[0.04] p-2 rounded-lg">
               <StickyNote size={12} className="shrink-0 mt-0.5" />
               <span>{material.note}</span>
             </div>
@@ -117,14 +117,14 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
         </div>
 
         {/* Stock Status */}
-        <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4 space-y-3">
+        <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             <BarChart3 size={14} />
             재고 현황
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className={`p-3 rounded-lg ${isCritical ? 'bg-red-50 dark:bg-red-900/30' : isLow ? 'bg-amber-50 dark:bg-amber-900/30' : 'bg-white dark:bg-slate-800'}`}>
+            <div className={`p-3 rounded-lg ${isCritical ? 'bg-red-50 dark:bg-red-900/30' : isLow ? 'bg-amber-50 dark:bg-amber-900/30' : 'bg-white dark:bg-white/[0.04]'}`}>
               <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase">현재 재고</div>
               <div className={`text-xl font-black ${isCritical ? 'text-red-600 dark:text-red-400' : isLow ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-100'}`}>
                 {material.quantity.toLocaleString()}
@@ -142,15 +142,15 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="p-2 bg-white dark:bg-slate-800 rounded-lg">
+            <div className="p-2 bg-white dark:bg-white/[0.04] rounded-lg">
               <div className="text-[10px] text-slate-400 uppercase">최소</div>
               <div className="text-sm font-bold text-slate-600 dark:text-slate-300">{minStock}</div>
             </div>
-            <div className="p-2 bg-white dark:bg-slate-800 rounded-lg">
+            <div className="p-2 bg-white dark:bg-white/[0.04] rounded-lg">
               <div className="text-[10px] text-slate-400 uppercase">최대</div>
               <div className="text-sm font-bold text-slate-600 dark:text-slate-300">{maxStock}</div>
             </div>
-            <div className="p-2 bg-white dark:bg-slate-800 rounded-lg">
+            <div className="p-2 bg-white dark:bg-white/[0.04] rounded-lg">
               <div className="text-[10px] text-slate-400 uppercase">계약</div>
               <div className="text-sm font-bold text-slate-600 dark:text-slate-300">{material.maxStockLevel || '-'}</div>
             </div>
@@ -158,14 +158,14 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
         </div>
 
         {/* Statistics */}
-        <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4 space-y-3">
+        <div className="bg-slate-50 dark:bg-white/[0.04] rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             <TrendingUp size={14} />
             누적 통계
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <div className="flex items-center gap-2 p-2 bg-white dark:bg-slate-800 rounded-lg">
+            <div className="flex items-center gap-2 p-2 bg-white dark:bg-white/[0.04] rounded-lg">
               <div className="p-1.5 bg-blue-100 dark:bg-blue-900/50 rounded">
                 <ShoppingCart size={12} className="text-blue-600 dark:text-blue-400" />
               </div>
@@ -175,7 +175,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 p-2 bg-white dark:bg-slate-800 rounded-lg">
+            <div className="flex items-center gap-2 p-2 bg-white dark:bg-white/[0.04] rounded-lg">
               <div className="p-1.5 bg-emerald-100 dark:bg-emerald-900/50 rounded">
                 <ArrowDownRight size={12} className="text-emerald-600 dark:text-emerald-400" />
               </div>
@@ -185,7 +185,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 p-2 bg-white dark:bg-slate-800 rounded-lg">
+            <div className="flex items-center gap-2 p-2 bg-white dark:bg-white/[0.04] rounded-lg">
               <div className="p-1.5 bg-orange-100 dark:bg-orange-900/50 rounded">
                 <ArrowUpRight size={12} className="text-orange-600 dark:text-orange-400" />
               </div>
@@ -195,7 +195,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 p-2 bg-white dark:bg-slate-800 rounded-lg">
+            <div className="flex items-center gap-2 p-2 bg-white dark:bg-white/[0.04] rounded-lg">
               <div className="p-1.5 bg-purple-100 dark:bg-purple-900/50 rounded">
                 <TrendingDown size={12} className="text-purple-600 dark:text-purple-400" />
               </div>
@@ -210,14 +210,14 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
         {/* Location & Supplier */}
         <div className="space-y-2">
           {material.location && (
-            <div className="flex items-center gap-2 p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
+            <div className="flex items-center gap-2 p-3 bg-slate-50 dark:bg-white/[0.04] rounded-lg">
               <Warehouse size={14} className="text-slate-400" />
               <span className="text-sm text-slate-600 dark:text-slate-300">{material.location}</span>
             </div>
           )}
 
           {supplier && (
-            <div className="flex items-center gap-2 p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
+            <div className="flex items-center gap-2 p-3 bg-slate-50 dark:bg-white/[0.04] rounded-lg">
               <Building2 size={14} className="text-slate-400" />
               <span className="text-sm text-slate-600 dark:text-slate-300">{supplier.name}</span>
             </div>
@@ -246,7 +246,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
               {recentTransactions.map((tx) => (
                 <div
                   key={tx.id}
-                  className="flex items-center justify-between p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg text-xs"
+                  className="flex items-center justify-between p-2 bg-slate-50 dark:bg-white/[0.04] rounded-lg text-xs"
                 >
                   <div className="flex items-center gap-2">
                     {getTransactionIcon(tx.type)}
@@ -269,7 +269,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
       </div>
 
       {/* Footer Actions */}
-      <div className="p-3 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+      <div className="p-3 border-t border-slate-200 dark:border-white/[0.3] bg-slate-50 dark:bg-[#0a0a0a]">
         <div className="flex gap-2">
           {onQuickAction && (
             <>
@@ -292,7 +292,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
           {onViewHistory && (
             <button
               onClick={onViewHistory}
-              className="flex-1 py-2 px-3 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors"
+              className="flex-1 py-2 px-3 bg-slate-200 dark:bg-white/[0.06] hover:bg-slate-300 dark:hover:bg-white/[0.1] text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors"
             >
               <History size={14} />
               이력

@@ -310,7 +310,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   };
 
   return (
-    <div className="p-2 md:p-4 space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
+    <div className="p-4 md:p-6 space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
 
       {/* Header */}
       <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700">
@@ -504,7 +504,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
               <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
                   <div className="overflow-auto max-h-[calc(100vh-330px)]">
                       <table className="w-full text-left border-collapse">
-                          <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
+                          <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-200/60 dark:border-slate-600">
                               <tr>
                                   <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-24 border-r border-slate-200 dark:border-slate-600">날짜</th>
                                   <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200 dark:border-slate-600">상태</th>
@@ -680,7 +680,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                             <div
                                 key={tx.id}
                                 onClick={() => toggleSelection(tx.id)}
-                                className={`p-4 md:px-6 md:py-5 flex items-center gap-4 cursor-pointer transition-colors group ${selectedTxIds.has(tx.id) ? 'bg-blue-50/30 dark:bg-blue-900/20' : 'hover:bg-slate-50 dark:hover:bg-slate-700'}`}
+                                className={`p-4 md:px-6 md:py-5 flex items-center gap-4 cursor-pointer transition-colors group ${selectedTxIds.has(tx.id) ? 'bg-brand-50/30 dark:bg-brand-500/25' : 'hover:bg-slate-50 dark:hover:bg-slate-700'}`}
                             >
                                 <div className={`transition-colors ${selectedTxIds.has(tx.id) ? 'text-blue-600 dark:text-blue-400' : 'text-slate-300 dark:text-slate-600 group-hover:text-slate-400 dark:group-hover:text-slate-500'}`}>
                                     {selectedTxIds.has(tx.id) ? <CheckSquare size={24} /> : <Square size={24} />}

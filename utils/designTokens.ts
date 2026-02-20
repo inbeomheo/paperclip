@@ -5,15 +5,15 @@
 
 // === 카드 스타일 ===
 export const CARD = {
-  hero: 'bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xl rounded-hero shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5',
-  base: 'bg-white/80 dark:bg-dark-surface/80 backdrop-blur-xl rounded-card shadow-card border border-white/20 dark:border-white/5 ring-1 ring-black/5',
-  elevated: 'bg-white dark:bg-dark-elevated rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700/60',
+  hero: 'bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl rounded-hero shadow-card border border-slate-200/60 dark:border-white/[0.3] ring-1 ring-black/5',
+  base: 'bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl rounded-card shadow-card border border-slate-200/60 dark:border-white/[0.3] ring-1 ring-black/5',
+  elevated: 'bg-white dark:bg-white/[0.06] rounded-2xl shadow-card border border-slate-200/60 dark:border-white/[0.3]',
 } as const;
 
 // === 모달 ===
 export const MODAL = {
   overlay: 'fixed inset-0 bg-black/40 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in',
-  content: 'bg-white/90 dark:bg-dark-surface/90 backdrop-blur-xl rounded-card shadow-2xl ring-1 ring-black/5 dark:ring-white/10 animate-scale-in',
+  content: 'bg-white/90 dark:bg-[#0a0a0a]/95 backdrop-blur-xl rounded-card shadow-2xl ring-1 ring-black/5 dark:ring-white/[0.3] animate-scale-in',
   priorityOverlay: 'fixed inset-0 bg-black/40 z-80 flex items-center justify-center p-4 backdrop-blur-md animate-fade-in',
 } as const;
 

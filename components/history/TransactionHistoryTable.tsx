@@ -99,7 +99,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
                         const imageCount = (tx.imageUrl ? 1 : 0) + (tx.metadata?.additionalImages?.length || 0);
 
                         return (
-                            <tr key={tx.id} className={`group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 ${isSelected ? 'bg-brand-50/30 dark:bg-brand-900/20' : ''}`} onClick={() => !isEditingNote && toggleSelection(tx.id)}>
+                            <tr key={tx.id} className={`group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 ${isSelected ? 'bg-brand-50/30 dark:bg-brand-500/25' : ''}`} onClick={() => !isEditingNote && toggleSelection(tx.id)}>
                                 <td className="p-4 text-center align-middle border-r border-slate-100 dark:border-slate-700" onClick={(e) => { e.stopPropagation(); !isEditingNote && toggleSelection(tx.id); }}>
                                     <button className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
                                         {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}

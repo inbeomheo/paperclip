@@ -393,7 +393,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     const activeItem = useMemo(() => materials.find(m => m.id === activeActionMenuId), [materials, activeActionMenuId]);
 
     return (
-        <div className="p-2 md:p-4 flex flex-col space-y-3 md:space-y-4 relative pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
+        <div className="p-4 md:p-6 flex flex-col space-y-3 md:space-y-4 relative pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
 
             {/* 1. Header Toolbar (Redesigned) */}
             <div className="relative z-30 px-2 md:px-0" ref={listTopRef}>
@@ -676,7 +676,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         onBlur={() => setIsTableFocused(false)}
                         className={`overflow-auto custom-scrollbar scroll-container max-h-[calc(100vh-370px)] outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-2xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
                     >
-                        <table className="w-full text-left border-collapse flex-1 table-fixed min-w-[1000px]">
+                        <table className="w-full text-left border-collapse flex-1 table-fixed">
                             <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
                                 <tr>
                                     <th className="p-4 w-12 text-center whitespace-nowrap border-r border-slate-200 dark:border-slate-600">
@@ -847,7 +847,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                     if (el) rowRefs.current.set(index, el);
                                                     else rowRefs.current.delete(index);
                                                 }}
-                                                className={`transition-colors duration-150 group hover:bg-brand-50/50 dark:hover:bg-brand-900/10 cursor-pointer ${isSelected ? 'bg-brand-50/50 dark:bg-brand-900/20' : ''} ${isCritical ? 'bg-red-50/30 dark:bg-red-900/20' : ''} ${isFocused ? 'ring-2 ring-inset ring-brand-500 bg-brand-50 dark:bg-brand-900/30' : ''} ${isDetailSelected && isSplitViewEnabled ? 'bg-brand-100 dark:bg-brand-900/40 ring-2 ring-brand-400' : ''}`}
+                                                className={`transition-colors duration-150 group hover:bg-brand-50/50 dark:hover:bg-brand-500/10 cursor-pointer ${isSelected ? 'bg-brand-50/50 dark:bg-brand-500/25' : ''} ${isCritical ? 'bg-red-50/30 dark:bg-red-900/20' : ''} ${isFocused ? 'ring-2 ring-inset ring-brand-500 bg-brand-50 dark:bg-brand-500/30' : ''} ${isDetailSelected && isSplitViewEnabled ? 'bg-brand-100 dark:bg-brand-500/35 ring-2 ring-brand-400' : ''}`}
                                                 onClick={() => {
                                                     if (isEditing) return;
                                                     if (isSplitViewEnabled) {
@@ -1004,7 +1004,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                     {isCritical && <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-red-500"></div>}
 
                                     {/* Selection Overlay */}
-                                    {isSelected && <div className="absolute inset-0 bg-brand-500/5 dark:bg-brand-500/10 z-0 pointer-events-none"></div>}
+                                    {isSelected && <div className="absolute inset-0 bg-brand-500/5 dark:bg-brand-500/25 z-0 pointer-events-none"></div>}
 
                                     <div className="relative z-10 pl-2">
                                         {/* Header */}

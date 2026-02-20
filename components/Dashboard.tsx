@@ -246,7 +246,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
     if (!isReady) return <div className="p-6"><Skeleton className="h-64 w-full mb-6" /><div className="grid grid-cols-4 gap-4"><Skeleton className="h-32" /><Skeleton className="h-32" /><Skeleton className="h-32" /><Skeleton className="h-32" /></div></div>;
 
     return (
-        <div className="p-2 md:p-4 pb-20 lg:pb-4 animate-fade-in font-sans bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+        <div className="p-4 md:p-6 pb-20 lg:pb-4 animate-fade-in font-sans bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
 
                 {/* 1. Project Status (col-span-3 on lg) */}

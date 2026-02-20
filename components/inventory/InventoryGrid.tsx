@@ -35,7 +35,7 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
     if (materials.length === 0) {
         return (
             <div className="col-span-full flex flex-col items-center justify-center py-20 text-center">
-                <div className="bg-slate-50 dark:bg-slate-700/50 p-6 rounded-full mb-4 shadow-sm">
+                <div className="bg-slate-50 dark:bg-white/[0.04] p-6 rounded-full mb-4 shadow-sm">
                     <Package size={48} className="text-slate-300 dark:text-slate-500" strokeWidth={1} />
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">
@@ -66,10 +66,10 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
                 return (
                     <div
                         key={item.id}
-                        className={`bg-white dark:bg-slate-800 rounded-[20px] shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1 ${
+                        className={`bg-white dark:bg-white/[0.04] rounded-[20px] shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1 ${
                             isCritical
                                 ? 'border-rose-200 dark:border-rose-700'
-                                : 'border-slate-200/60 dark:border-slate-700'
+                                : 'border-slate-200/60 dark:border-white/[0.3]'
                         } ${isSelected ? 'ring-2 ring-brand-500' : ''}`}
                         onClick={() => onToggleSelection(item.id)}
                         onContextMenu={(e) => {
@@ -81,7 +81,7 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
                             className={`p-4 border-b flex justify-between items-start ${
                                 isCritical
                                     ? 'bg-rose-50/30 dark:bg-rose-900/20 border-rose-200 dark:border-rose-700'
-                                    : 'bg-slate-50/50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-700'
+                                    : 'bg-slate-50/50 dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.3]'
                             }`}
                         >
                             <div className="flex-1 min-w-0 pr-2">
@@ -133,7 +133,7 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
                                 </button>
                                 <button
                                     onClick={(e) => onToggleActionMenu(e, item.id)}
-                                    className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-400 dark:text-slate-500"
+                                    className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.1] text-slate-400 dark:text-slate-500"
                                 >
                                     <MoreVertical size={18} />
                                 </button>
@@ -147,7 +147,7 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
                                 stats={stats}
                                 unit={item.unit}
                             />
-                            <div className="flex justify-between mt-2 text-xs items-center pt-2 border-t border-slate-100 dark:border-slate-700">
+                            <div className="flex justify-between mt-2 text-xs items-center pt-2 border-t border-slate-100 dark:border-white/[0.3]">
                                 <span className="text-slate-400 dark:text-slate-500 flex items-center gap-1">
                                     <Truck size={12} /> {getSupplierName(item.defaultSupplierId) || '거래처 미지정'}
                                 </span>

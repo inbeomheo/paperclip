@@ -172,7 +172,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
   };
 
   return (
-    <div className="p-2 md:p-4 bg-slate-50 dark:bg-slate-900 pb-20 lg:pb-4">
+    <div className="p-4 md:p-6 bg-slate-50 dark:bg-slate-900 pb-20 lg:pb-4">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">

@@ -221,7 +221,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
     );
 
     return (
-        <div className="p-2 md:p-4 flex flex-col space-y-4 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 relative" ref={listTopRef}>
+        <div className="p-4 md:p-6 flex flex-col space-y-4 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 relative" ref={listTopRef}>
 
             {/* Top Controls & Calendar */}
             <div className="flex flex-col gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 z-20">

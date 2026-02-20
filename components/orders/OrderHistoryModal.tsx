@@ -89,9 +89,9 @@ const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
 
     return (
         <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-            <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-scale-in">
+            <div className="bg-white dark:bg-white/[0.04] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-scale-in">
                 {/* Header */}
-                <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
+                <div className="p-5 border-b border-slate-100 dark:border-white/[0.3] flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] shrink-0">
                     <div>
                         <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                             <RotateCcw size={20} className="text-orange-500 dark:text-orange-400" />
@@ -103,14 +103,14 @@ const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors text-slate-500 dark:text-slate-400"
+                        className="p-2 hover:bg-slate-200 dark:hover:bg-white/[0.1] rounded-full transition-colors text-slate-500 dark:text-slate-400"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="p-4 overflow-y-auto flex-1 bg-slate-50/50 dark:bg-slate-800/50">
+                <div className="p-4 overflow-y-auto flex-1 bg-slate-50/50 dark:bg-white/[0.04]">
                     {linkedInbounds.length === 0 ? (
                         <div className="text-center text-slate-400 dark:text-slate-500 py-10">
                             처리된 입고 내역이 없습니다.
@@ -120,7 +120,7 @@ const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
                             {linkedInbounds.map(inbound => (
                                 <div
                                     key={inbound.id}
-                                    className="bg-white dark:bg-slate-700 p-4 rounded-xl border border-slate-200 dark:border-slate-600 shadow-sm flex flex-col gap-3"
+                                    className="bg-white dark:bg-white/[0.06] p-4 rounded-xl border border-slate-200 dark:border-white/[0.3] shadow-sm flex flex-col gap-3"
                                 >
                                     <div className="flex justify-between items-start">
                                         <div className="flex flex-col">

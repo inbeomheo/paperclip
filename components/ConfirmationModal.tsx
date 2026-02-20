@@ -85,9 +85,9 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                 onKeyDown={handleKeyDown}
                 disabled={isLoading}
                 placeholder="비밀번호 입력 (0000)"
-                className={`w-full px-4 py-3 border rounded-xl text-center outline-none focus:ring-2 transition-all bg-slate-50 dark:bg-slate-800/50 dark:text-white ${error
+                className={`w-full px-4 py-3 border rounded-xl text-center outline-none focus:ring-2 transition-all bg-slate-50 dark:bg-white/[0.04] dark:text-white ${error
                     ? 'border-red-300 dark:border-red-500/50 bg-red-50 dark:bg-red-900/20 focus:ring-red-500 text-red-600 dark:text-red-400 placeholder-red-300'
-                    : 'border-slate-200 dark:border-slate-700 focus:ring-blue-500'
+                    : 'border-slate-200 dark:border-white/[0.3] focus:ring-blue-500'
                   }`}
               />
               {error && <p className="text-xs text-red-500 dark:text-red-400 mt-2 font-medium">비밀번호가 일치하지 않습니다.</p>}
@@ -98,7 +98,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             <button
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 py-3 bg-slate-100 dark:bg-slate-700/50 text-slate-700 dark:text-slate-200 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 py-3 bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-white/[0.08] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {cancelText}
             </button>

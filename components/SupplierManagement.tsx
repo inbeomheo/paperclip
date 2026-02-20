@@ -93,7 +93,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
   };
 
   return (
-    <div className="p-2 md:p-4 flex flex-col space-y-4 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
+    <div className="p-4 md:p-6 flex flex-col space-y-4 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
       {/* Header */}
       <div className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-4">
         <div className="flex items-center gap-2 w-full md:w-auto">

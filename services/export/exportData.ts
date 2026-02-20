@@ -1,0 +1,317 @@
+import { TransactionType } from '../../types';
+import type { ExportContext, ExportFormat, ExportOptions } from './types';
+
+type ExportCellValue = string | number | null | undefined;
+type ExportRow = ExportCellValue[];
+
+interface ExportPreparedData {
+  headerLabels: string[];
+  rows: ExportRow[];
+}
+
+type ExportColumnMap = Record<string, string>;
+
+export const buildExportData = (
+  options: ExportOptions,
+  context: ExportContext
+): ExportPreparedData => {
+  const { type, startDate, endDate, selectedColumns, expandItems } = options;
+  const { materials: activeMaterials, transactions: activeTransactions, suppliers: activeSuppliers } = context;
+
+  const formatDate = (value: string) => new Date(value).toLocaleString();
+
+  const buildRows = (headerLabels: string[], rows: ExportRow[]): ExportPreparedData => ({
+    headerLabels,
+    rows
+  });
+
+  if (type === 'inventory') {
+    const statsMap = new Map<string, { in: number; out: number; pending: number }>();
+
+    activeTransactions.forEach((t) => {
+      if (t.status === 'CANCELLED') return;
+      t.items.forEach((item) => {
+        if (!statsMap.has(item.materialId)) {
+          statsMap.set(item.materialId, { in: 0, out: 0, pending: 0 });
+        }
+        const stat = statsMap.get(item.materialId)!;
+        if (t.type === TransactionType.INBOUND || t.type === TransactionType.RETURN) {
+          stat.in += item.quantity;
+        } else if (t.type === TransactionType.OUTBOUND) {
+          stat.out += item.quantity;
+        } else if (t.type === TransactionType.ORDER && t.status !== 'COMPLETED') {
+          const received = item.receivedQuantity || 0;
+          stat.pending += Math.max(0, item.quantity - received);
+        }
+      });
+    });
+
+    const inventoryMap: ExportColumnMap = {
+      Name: 'Name',
+      Category: 'Category',
+      Spec: 'Spec',
+      Unit: 'Unit',
+      Quantity: 'Quantity(Stock)',
+      TotalIn: 'Total In(In)',
+      TotalOut: 'Total Out(Out)',
+      TotalPending: 'Pending(Pending)',
+      MinStock: 'Min Stock',
+      MaxStock: 'Max Stock',
+      Location: 'Location',
+      Supplier: 'Supplier',
+      Note: 'Note'
+    };
+
+    const rows = activeMaterials.map((m) => [
+      m.name,
+      m.category,
+      m.spec,
+      m.unit,
+      m.quantity,
+      statsMap.get(m.id)?.in || 0,
+      statsMap.get(m.id)?.out || 0,
+      statsMap.get(m.id)?.pending || 0,
+      m.minStockLevel,
+      m.maxStockLevel,
+      m.location,
+      activeSuppliers.find((s) => s.id === m.defaultSupplierId)?.name || '',
+      m.note
+    ]);
+
+    const columnOrder = Object.keys(inventoryMap);
+    const columns = selectedColumns && selectedColumns.length > 0 ? selectedColumns : columnOrder;
+    const headerLabels = columns.map((col) => inventoryMap[col] || col);
+
+    const mappedRows = rows.map((row) => {
+      const material: Record<string, ExportCellValue> = {
+        Name: row[0],
+        Category: row[1],
+        Spec: row[2],
+        Unit: row[3],
+        Quantity: row[4],
+        TotalIn: row[5],
+        TotalOut: row[6],
+        TotalPending: row[7],
+        MinStock: row[8],
+        MaxStock: row[9],
+        Location: row[10],
+        Supplier: row[11],
+        Note: row[12]
+      };
+      return columns.map((col) => material[col]);
+    });
+
+    return buildRows(headerLabels, mappedRows);
+  }
+
+  if (type === 'project') {
+    const projectStats: Record<string, [string, string, string, string, number, string, string]> = {};
+    let filteredTransactions = activeTransactions.filter((t) => t.type === TransactionType.OUTBOUND && !!t.projectName);
+
+    if (startDate) filteredTransactions = filteredTransactions.filter((t) => t.date >= startDate);
+    if (endDate) {
+      const end = new Date(endDate);
+      end.setHours(23, 59, 59, 999);
+      filteredTransactions = filteredTransactions.filter((t) => new Date(t.date) <= end);
+    }
+
+    filteredTransactions.forEach((tx) => {
+      if (!tx.projectName) return;
+      tx.items.forEach((item) => {
+        const key = `${tx.projectName}-${item.materialId}`;
+        if (!projectStats[key]) {
+          const mat = activeMaterials.find((m) => m.id === item.materialId);
+          projectStats[key] = [
+            tx.projectName,
+            mat?.name || 'Unknown',
+            mat?.spec || '',
+            mat?.category || '',
+            0,
+            mat?.unit || '',
+            ''
+          ];
+        }
+
+        projectStats[key][4] += item.quantity;
+        if (!projectStats[key][6] || tx.date > projectStats[key][6]) {
+          projectStats[key][6] = tx.date.split('T')[0];
+        }
+      });
+    });
+
+    const projectMap: ExportColumnMap = {
+      Project: 'Project',
+      ItemName: 'ItemName',
+      ItemSpec: 'ItemSpec',
+      Category: 'Category',
+      TotalUsed: 'TotalUsed',
+      Unit: 'Unit',
+      LastDate: 'LastDate'
+    };
+
+    const columns = selectedColumns && selectedColumns.length > 0
+      ? selectedColumns
+      : Object.keys(projectMap);
+    const headerLabels = columns.map((col) => projectMap[col] || col);
+
+    const rows = Object.values(projectStats).map((rowArray) => {
+      const mapped = {
+        Project: rowArray[0],
+        ItemName: rowArray[1],
+        ItemSpec: rowArray[2],
+        Category: rowArray[3],
+        TotalUsed: rowArray[4],
+        Unit: rowArray[5],
+        LastDate: rowArray[6]
+      };
+      return columns.map((col) => mapped[col as keyof typeof mapped]);
+    });
+
+    return buildRows(headerLabels, rows);
+  }
+
+  let filteredTransactions = activeTransactions;
+  if (startDate) filteredTransactions = filteredTransactions.filter((t) => t.date >= startDate);
+  if (endDate) {
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+    filteredTransactions = filteredTransactions.filter((t) => new Date(t.date) <= end);
+  }
+
+  if (expandItems) {
+    const historyMap: ExportColumnMap = {
+      Date: 'Date',
+      Type: 'Type',
+      Status: 'Status',
+      ItemName: 'ItemName',
+      ItemSpec: 'ItemSpec',
+      Quantity: 'Quantity',
+      Unit: 'Unit',
+      Target: 'Target',
+      Note: 'Note',
+      HeatNo: 'Heat No.'
+    };
+
+    const columns = selectedColumns && selectedColumns.length > 0 ? selectedColumns : Object.keys(historyMap);
+    const headerLabels = columns.map((col) => historyMap[col] || col);
+
+    const rows: ExportRow[] = [];
+    filteredTransactions.forEach((t) => {
+      const commonData: Record<string, ExportCellValue> = {
+        Date: formatDate(t.date),
+        Type: t.type,
+        Status: t.status || (t.type === TransactionType.ORDER ? 'PENDING' : 'COMPLETED'),
+        Target: t.projectName || t.targetLocation || (t.supplierId ? activeSuppliers.find((s) => s.id === t.supplierId)?.name : '') || '',
+        Note: t.note || '',
+        HeatNo: t.metadata?.heatNumbers?.join(', ') || ''
+      };
+
+      t.items.forEach((item) => {
+        const m = activeMaterials.find((mat) => mat.id === item.materialId);
+        const rowData: Record<string, ExportCellValue> = {
+          ...commonData,
+          ItemName: m?.name || 'Unknown',
+          ItemSpec: m?.spec || '',
+          Quantity: item.quantity,
+          Unit: m?.unit || ''
+        };
+        rows.push(columns.map((col) => rowData[col]));
+      });
+    });
+
+    return buildRows(headerLabels, rows);
+  }
+
+  const historyMap: ExportColumnMap = {
+    Date: 'Date',
+    Type: 'Type',
+    Status: 'Status',
+    Target: 'Target',
+    Items: 'Items',
+    Note: 'Note',
+    HeatNo: 'Heat No.'
+  };
+
+  const columns = selectedColumns && selectedColumns.length > 0
+    ? selectedColumns
+    : Object.keys(historyMap).filter((k) => k !== 'ItemName' && k !== 'ItemSpec' && k !== 'Quantity' && k !== 'Unit');
+  const headerLabels = columns.map((col) => historyMap[col] || col);
+
+  const rows = filteredTransactions.map((t) => {
+    const commonData: Record<string, ExportCellValue> = {
+      Date: formatDate(t.date),
+      Type: t.type,
+      Status: t.status || (t.type === TransactionType.ORDER ? 'PENDING' : 'COMPLETED'),
+      Target: t.projectName || t.targetLocation || (t.supplierId ? activeSuppliers.find((s) => s.id === t.supplierId)?.name : '') || '',
+      Items: t.items.map((i) => {
+        const m = activeMaterials.find((mat) => mat.id === i.materialId);
+        return `${m?.name || 'Unknown'}(${i.quantity})`;
+      }).join('; '),
+      Note: t.note || '',
+      HeatNo: t.metadata?.heatNumbers?.join(', ') || ''
+    };
+    return columns.map((col) => commonData[col]);
+  });
+
+  return buildRows(headerLabels, rows);
+};
+
+export const escapeCsv = (value: ExportCellValue): string => {
+  if (value === null || value === undefined) return '';
+  const raw = String(value);
+  if (raw.includes(',') || raw.includes('"') || raw.includes('\n')) {
+    return `"${raw.replace(/"/g, '""')}"`;
+  }
+  return raw;
+};
+
+export const createCsvContent = (headerLabels: string[], rows: ExportRow[]): string => {
+  const escaped = rows.map((row) => row.map((cell) => escapeCsv(cell)));
+  return `\uFEFF${[headerLabels, ...escaped].map((r) => r.join(',')).join('\n')}\n`;
+};
+
+export const downloadExportFile = async (
+  options: ExportOptions,
+  payload: ExportPreparedData
+): Promise<void> => {
+  const format: ExportFormat = options.format || 'csv';
+  const filename = `${options.filename || 'export'}.${format}`;
+
+  if (format === 'xlsx') {
+    const ExcelJS = await import('exceljs');
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Sheet1');
+
+    worksheet.addRow(payload.headerLabels);
+    payload.rows.forEach((row) => worksheet.addRow(row));
+
+    worksheet.columns.forEach((column, colIndex) => {
+      const maxLength = Math.max(
+        payload.headerLabels[colIndex]?.length || 0,
+        ...payload.rows.map((row) => String(row[colIndex] || '').length)
+      );
+      column.width = Math.min(maxLength + 2, 50);
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const xlsxUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = xlsxUrl;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(xlsxUrl), 100);
+  } else {
+    const csvContent = createCsvContent(payload.headerLabels, payload.rows);
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+  }
+};

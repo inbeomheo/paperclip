@@ -78,7 +78,7 @@ const UpdateLog: React.FC = () => {
           return (
             <div
               key={entry.version}
-              className={`bg-white dark:bg-slate-800 rounded-xl border ${isLatest ? 'border-brand-200 dark:border-brand-800 ring-2 ring-brand-100 dark:ring-brand-900/30' : 'border-slate-200 dark:border-slate-700'} overflow-hidden shadow-sm hover:shadow-md transition-shadow`}
+              className={`bg-white dark:bg-white/[0.04] rounded-xl border ${isLatest ? 'border-brand-200 dark:border-brand-800 ring-2 ring-brand-100 dark:ring-brand-900/30' : 'border-slate-200 dark:border-white/[0.3]'} overflow-hidden shadow-sm hover:shadow-md transition-shadow`}
             >
               {/* Version Header */}
               <button
@@ -87,7 +87,7 @@ const UpdateLog: React.FC = () => {
               >
                 <div className="flex items-center gap-4">
                   {/* Version Badge */}
-                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg ${isLatest ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300'}`}>
+                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg ${isLatest ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300'}`}>
                     <Tag size={14} />
                     <span className="font-bold text-sm">v{entry.version}</span>
                   </div>
@@ -112,7 +112,7 @@ const UpdateLog: React.FC = () => {
                   </span>
 
                   {/* Expand Icon */}
-                  <div className={`p-1.5 rounded-lg transition-colors ${isExpanded ? 'bg-slate-100 dark:bg-slate-700' : ''}`}>
+                  <div className={`p-1.5 rounded-lg transition-colors ${isExpanded ? 'bg-slate-100 dark:bg-white/[0.06]' : ''}`}>
                     {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                   </div>
                 </div>

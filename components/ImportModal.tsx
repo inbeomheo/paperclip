@@ -175,16 +175,16 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
   const errorCount = previewData.filter(r => r.status === 'error').length;
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-6xl shadow-2xl flex flex-col h-[90vh] animate-scale-in">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in" data-testid="import-modal">
+      <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl w-full max-w-6xl shadow-2xl flex flex-col h-[90vh] animate-scale-in">
 
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 rounded-t-2xl shrink-0">
+        <div className="p-5 border-b border-slate-100 dark:border-white/[0.3] flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] rounded-t-2xl shrink-0">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Upload size={20} className="text-blue-600"/>
             데이터 일괄 업로드
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors">
+          <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-white/[0.1] rounded-full transition-colors">
             <X size={20} className="text-slate-500 dark:text-slate-400" />
           </button>
         </div>
@@ -197,11 +197,11 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                 
                 {/* Mode Selection */}
                 <div className="flex justify-center mb-6">
-                    <div className="bg-slate-100 dark:bg-slate-700 p-1 rounded-xl inline-flex flex-wrap justify-center gap-1">
+                    <div className="bg-slate-100 dark:bg-white/[0.06] p-1 rounded-xl inline-flex flex-wrap justify-center gap-1">
                         <button
                             onClick={() => setImportMode('transaction')}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                                importMode === 'transaction' ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                                importMode === 'transaction' ? 'bg-white dark:bg-white/[0.06] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                             }`}
                         >
                             통합 작업 내역 (발주/입출고 등)
@@ -209,7 +209,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         <button
                             onClick={() => setImportMode('material')}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                                importMode === 'material' ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                                importMode === 'material' ? 'bg-white dark:bg-white/[0.06] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                             }`}
                         >
                             자재 일괄 등록 (초기 재고)
@@ -217,7 +217,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         <button
                             onClick={() => setImportMode('supplier')}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1 ${
-                                importMode === 'supplier' ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                                importMode === 'supplier' ? 'bg-white dark:bg-white/[0.06] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                             }`}
                         >
                             <Users size={14} />
@@ -241,10 +241,10 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                     }}
                     onClick={() => fileInputRef.current?.click()}
                     className={`flex-1 flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-10 transition-all cursor-pointer ${
-                        isDragging ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-700'
+                        isDragging ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-slate-300 dark:border-white/[0.3] bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.08]'
                     }`}
                 >
-                    <div className={`p-4 rounded-full mb-4 ${isDragging ? 'bg-blue-200 dark:bg-blue-800' : 'bg-white dark:bg-slate-600'}`}>
+                    <div className={`p-4 rounded-full mb-4 ${isDragging ? 'bg-blue-200 dark:bg-blue-800' : 'bg-white dark:bg-white/[0.06]'}`}>
                         <FileSpreadsheet size={48} className={isDragging ? 'text-blue-600' : 'text-slate-400 dark:text-slate-300'} />
                     </div>
                     <h3 className="text-lg font-medium text-slate-700 dark:text-slate-200 mb-2">CSV 또는 Excel 파일을 드래그하거나 클릭하여 선택</h3>
@@ -290,11 +290,11 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                 <div className="flex justify-between items-center mb-4 shrink-0">
                     <div className="flex items-center gap-3">
                         <span className="font-bold text-slate-800 dark:text-white">{file.name}</span>
-                        <span className="text-xs bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded text-slate-500 dark:text-slate-400">
+                        <span className="text-xs bg-slate-100 dark:bg-white/[0.06] px-2 py-1 rounded text-slate-500 dark:text-slate-400">
                             {importMode === 'supplier' ? '거래처 모드' : importMode === 'material' ? '자재 등록 모드' : '통합 작업 내역 모드'}
                         </span>
                         <div className="flex gap-2 ml-2">
-                            <span className={`px-2 py-0.5 rounded text-xs font-bold ${validCount > 0 ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}>
+                            <span className={`px-2 py-0.5 rounded text-xs font-bold ${validCount > 0 ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400'}`}>
                                 정상 {validCount}건
                             </span>
                             {errorCount > 0 && (
@@ -309,16 +309,16 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-auto border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 relative shadow-inner">
+                <div className="flex-1 overflow-auto border border-slate-200 dark:border-white/[0.3] rounded-lg bg-white dark:bg-[#0a0a0a] relative shadow-inner">
                     {isProcessing && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 dark:bg-slate-800/90 z-20">
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 dark:bg-[#0a0a0a]/90 z-20">
                             <Loader2 className="animate-spin text-blue-500 mb-2" size={32} />
                             <span className="text-sm text-slate-500 dark:text-slate-400">데이터 분석 중...</span>
                         </div>
                     )}
 
                     <table className="w-full text-sm text-left border-collapse">
-                        <thead className="bg-slate-50 dark:bg-slate-700 sticky top-0 z-10 shadow-sm">
+                        <thead className="bg-slate-50 dark:bg-white/[0.06] sticky top-0 z-10 shadow-sm">
                             <tr>
                                 <th className="p-3 font-medium text-slate-600 dark:text-slate-300 text-center w-12">#</th>
                                 {importMode === 'supplier' ? (
@@ -345,11 +345,11 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                 <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-12"></th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                        <tbody className="divide-y divide-slate-100 dark:divide-white/[0.3]">
                             {previewData.map((row, idx) => {
                                 const isError = row.status === 'error';
                                 return (
-                                    <tr key={row.id || idx} className={`group transition-colors ${isError ? 'bg-red-50/30 dark:bg-red-900/20' : 'hover:bg-slate-50 dark:hover:bg-slate-700/50'}`}>
+                                    <tr key={row.id || idx} className={`group transition-colors ${isError ? 'bg-red-50/30 dark:bg-red-900/20' : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'}`}>
                                         <td className="p-2 text-center align-top pt-3">
                                             {isError ? (
                                                 <div className="group/tooltip relative inline-block">
@@ -371,7 +371,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                         value={row.supplierName}
                                                         onChange={(e) => handleRowChange(idx, 'supplierName', e.target.value)}
                                                         className={`w-full border rounded px-2 py-1 text-xs outline-none focus:ring-1 ${
-                                                            !row.supplierName ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700' : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white focus:border-blue-500'
+                                                            !row.supplierName ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700' : 'border-slate-200 dark:border-white/[0.3] bg-white dark:bg-white/[0.06] dark:text-white focus:border-blue-500'
                                                         }`}
                                                     />
                                                 </td>
@@ -380,7 +380,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                         type="text"
                                                         value={row.supplierRegNum}
                                                         onChange={(e) => handleRowChange(idx, 'supplierRegNum', e.target.value)}
-                                                        className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white"
+                                                        className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white"
                                                     />
                                                 </td>
                                                 <td className="p-2 align-top pt-3">
@@ -388,7 +388,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                         type="text"
                                                         value={row.supplierContact}
                                                         onChange={(e) => handleRowChange(idx, 'supplierContact', e.target.value)}
-                                                        className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white"
+                                                        className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white"
                                                     />
                                                 </td>
                                                 <td className="p-2 align-top pt-3">
@@ -396,7 +396,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                         type="text"
                                                         value={row.supplierPhone}
                                                         onChange={(e) => handleRowChange(idx, 'supplierPhone', e.target.value)}
-                                                        className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white"
+                                                        className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white"
                                                     />
                                                 </td>
                                                 <td className="p-2 align-top pt-3">
@@ -406,14 +406,14 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                             placeholder="이메일"
                                                             value={row.supplierEmail}
                                                             onChange={(e) => handleRowChange(idx, 'supplierEmail', e.target.value)}
-                                                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white dark:placeholder-slate-400"
+                                                            className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white dark:placeholder-slate-400"
                                                         />
                                                         <input
                                                             type="text"
                                                             placeholder="주소"
                                                             value={row.supplierAddress}
                                                             onChange={(e) => handleRowChange(idx, 'supplierAddress', e.target.value)}
-                                                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white dark:placeholder-slate-400"
+                                                            className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white dark:placeholder-slate-400"
                                                         />
                                                     </div>
                                                 </td>
@@ -428,7 +428,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                 value={row.date}
                                                                 onChange={(e) => handleRowChange(idx, 'date', e.target.value)}
                                                                 className={`w-full border rounded px-2 py-1 text-xs outline-none focus:ring-1 ${
-                                                                    !row.date || isNaN(new Date(row.date).getTime()) ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700' : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white focus:border-blue-500'
+                                                                    !row.date || isNaN(new Date(row.date).getTime()) ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700' : 'border-slate-200 dark:border-white/[0.3] bg-white dark:bg-white/[0.06] dark:text-white focus:border-blue-500'
                                                                 }`}
                                                             />
                                                         </td>
@@ -436,7 +436,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                             <select
                                                                 value={row.type}
                                                                 onChange={(e) => handleRowChange(idx, 'type', e.target.value)}
-                                                                className="w-full border border-slate-200 dark:border-slate-600 rounded px-1 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white"
+                                                                className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-1 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white"
                                                             >
                                                                 {Object.values(TransactionType).map(t => <option key={t} value={t}>{t}</option>)}
                                                             </select>
@@ -463,21 +463,21 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                         placeholder="품목명"
                                                                         value={row.originalName}
                                                                         onChange={(e) => handleRowChange(idx, 'originalName', e.target.value)}
-                                                                        className="w-full border border-blue-200 dark:border-blue-700 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white dark:placeholder-slate-400 font-medium"
+                                                                        className="w-full border border-blue-200 dark:border-blue-700 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white dark:placeholder-slate-400 font-medium"
                                                                     />
                                                                     <input
                                                                         type="text"
                                                                         placeholder="규격"
                                                                         value={row.originalSpec}
                                                                         onChange={(e) => handleRowChange(idx, 'originalSpec', e.target.value)}
-                                                                        className="w-full border border-blue-200 dark:border-blue-700 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white dark:placeholder-slate-400"
+                                                                        className="w-full border border-blue-200 dark:border-blue-700 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white dark:placeholder-slate-400"
                                                                     />
                                                                 </div>
                                                                 <div className="grid grid-cols-2 gap-2">
                                                                     <select
                                                                         value={row.newCategory}
                                                                         onChange={(e) => handleRowChange(idx, 'newCategory', e.target.value)}
-                                                                        className="w-full border border-blue-200 dark:border-blue-700 rounded px-1 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white"
+                                                                        className="w-full border border-blue-200 dark:border-blue-700 rounded px-1 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white"
                                                                     >
                                                                         {Object.values(MaterialCategory).map(c => (
                                                                             <option key={c} value={c}>{c}</option>
@@ -488,7 +488,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                         placeholder="단위 (ea)"
                                                                         value={row.newUnit}
                                                                         onChange={(e) => handleRowChange(idx, 'newUnit', e.target.value)}
-                                                                        className="w-full border border-blue-200 dark:border-blue-700 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white dark:placeholder-slate-400"
+                                                                        className="w-full border border-blue-200 dark:border-blue-700 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white dark:placeholder-slate-400"
                                                                     />
                                                                 </div>
                                                             </>
@@ -497,7 +497,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                 value={row.materialId}
                                                                 onChange={(e) => handleRowChange(idx, 'materialId', e.target.value)}
                                                                 className={`w-full border rounded px-2 py-2 text-xs outline-none focus:ring-1 ${
-                                                                    !row.materialId ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700 dark:text-white' : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white focus:border-blue-500'
+                                                                    !row.materialId ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700 dark:text-white' : 'border-slate-200 dark:border-white/[0.3] bg-white dark:bg-white/[0.06] dark:text-white focus:border-blue-500'
                                                                 }`}
                                                             >
                                                                 <option value="">(자재 선택 필수)</option>
@@ -526,7 +526,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                         onChange={(e) => handleRowChange(idx, 'quantity', parseInt(e.target.value))}
                                                         onWheel={(e) => e.currentTarget.blur()}
                                                         className={`w-full text-right border rounded px-2 py-1 text-xs outline-none focus:ring-1 ${
-                                                            row.quantity < 0 || isNaN(row.quantity) ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700' : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white focus:border-blue-500'
+                                                            row.quantity < 0 || isNaN(row.quantity) ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700' : 'border-slate-200 dark:border-white/[0.3] bg-white dark:bg-white/[0.06] dark:text-white focus:border-blue-500'
                                                         }`}
                                                     />
                                                 </td>
@@ -537,7 +537,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                             placeholder={importMode === 'material' ? "메모" : "메모 입력"}
                                                             value={row.note}
                                                             onChange={(e) => handleRowChange(idx, 'note', e.target.value)}
-                                                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white dark:placeholder-slate-400"
+                                                            className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-2 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white dark:placeholder-slate-400"
                                                         />
                                                         {(row.type === TransactionType.TRANSFER || importMode === 'material') && (
                                                             <input
@@ -546,7 +546,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                 value={row.targetLocation || ''}
                                                                 onChange={(e) => handleRowChange(idx, 'targetLocation', e.target.value)}
                                                                 className={`w-full border rounded px-2 py-1 text-xs outline-none focus:ring-1 ${
-                                                                    row.type === TransactionType.TRANSFER && !row.targetLocation ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700 placeholder-red-300 dark:placeholder-red-400' : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white dark:placeholder-slate-400 focus:border-purple-500'
+                                                                    row.type === TransactionType.TRANSFER && !row.targetLocation ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700 placeholder-red-300 dark:placeholder-red-400' : 'border-slate-200 dark:border-white/[0.3] bg-white dark:bg-white/[0.06] dark:text-white dark:placeholder-slate-400 focus:border-purple-500'
                                                                 }`}
                                                             />
                                                         )}
@@ -560,7 +560,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                     value={row.minStock || ''}
                                                                     onChange={(e) => handleRowChange(idx, 'minStock', parseInt(e.target.value))}
                                                                     onWheel={(e) => e.currentTarget.blur()}
-                                                                    className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 text-red-600 dark:text-red-400 bg-white dark:bg-slate-700 dark:placeholder-slate-400"
+                                                                    className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-2 py-1 text-xs outline-none focus:border-blue-500 text-red-600 dark:text-red-400 bg-white dark:bg-white/[0.06] dark:placeholder-slate-400"
                                                                 />
                                                                 <input
                                                                     type="number"
@@ -569,7 +569,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                     value={row.maxStock || ''}
                                                                     onChange={(e) => handleRowChange(idx, 'maxStock', parseInt(e.target.value))}
                                                                     onWheel={(e) => e.currentTarget.blur()}
-                                                                    className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:border-blue-500 text-green-600 dark:text-green-400 bg-white dark:bg-slate-700 dark:placeholder-slate-400"
+                                                                    className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-2 py-1 text-xs outline-none focus:border-blue-500 text-green-600 dark:text-green-400 bg-white dark:bg-white/[0.06] dark:placeholder-slate-400"
                                                                 />
                                                             </div>
                                                         )}
@@ -580,7 +580,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                 <select
                                                                     value={row.defaultSupplierId || ''}
                                                                     onChange={(e) => handleRowChange(idx, 'defaultSupplierId', e.target.value)}
-                                                                    className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 pl-6 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-700 dark:text-white"
+                                                                    className="w-full border border-slate-200 dark:border-white/[0.3] rounded px-2 py-1 pl-6 text-xs outline-none focus:border-blue-500 bg-white dark:bg-white/[0.06] dark:text-white"
                                                                 >
                                                                     <option value="">(거래처 미지정)</option>
                                                                     {suppliers.map(s => (
@@ -610,7 +610,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                 </div>
 
                 {/* Footer Info & Update Toggle */}
-                <div className="mt-4 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50 dark:bg-slate-700/50 p-3 rounded-lg border border-slate-100 dark:border-slate-600">
+                <div className="mt-4 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50 dark:bg-white/[0.03] p-3 rounded-lg border border-slate-100 dark:border-white/[0.3]">
                     <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                         <HelpCircle size={16} className="text-slate-400 dark:text-slate-500" />
                         <span>
@@ -624,7 +624,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
 
                     {/* Update Toggle Checkbox */}
                     {importMode !== 'transaction' && (
-                        <label className="flex items-center gap-2 cursor-pointer text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-600 border border-slate-200 dark:border-slate-500 px-3 py-1.5 rounded-lg shadow-sm hover:bg-slate-50 dark:hover:bg-slate-500 transition-colors">
+                        <label className="flex items-center gap-2 cursor-pointer text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-white/[0.06] border border-slate-200 dark:border-slate-500 px-3 py-1.5 rounded-lg shadow-sm hover:bg-slate-50 dark:hover:bg-white/[0.1] transition-colors">
                             <div className={`w-4 h-4 rounded border flex items-center justify-center ${isUpdateMode ? 'bg-blue-600 border-blue-600' : 'border-slate-300 dark:border-slate-500'}`}>
                                 {isUpdateMode && <CheckCircle2 size={12} className="text-white" />}
                             </div>
@@ -642,12 +642,13 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
           )}
         </div>
 
-        <div className="p-5 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-slate-700 rounded-b-2xl shrink-0">
-            <button onClick={onClose} className="px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg font-medium transition-colors text-sm">
+        <div className="p-5 border-t border-slate-100 dark:border-white/[0.3] flex justify-end gap-3 bg-slate-50 dark:bg-white/[0.06] rounded-b-2xl shrink-0">
+            <button onClick={onClose} data-testid="import-modal-close" className="px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.1] rounded-lg font-medium transition-colors text-sm">
                 취소
             </button>
             <button
                 onClick={handleImport}
+                data-testid="import-modal-confirm"
                 disabled={!file || validCount === 0 || errorCount > 0}
                 className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-medium shadow-sm flex items-center gap-2 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 title={errorCount > 0 ? "모든 오류를 해결해야 업로드할 수 있습니다" : ""}

@@ -29,7 +29,7 @@ const InventoryFloatingBar: React.FC<InventoryFloatingBarProps> = ({
 }) => {
     return (
         <div
-            className={`fixed z-60 bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 w-[90%] md:w-auto md:min-w-[400px] bg-dark-surface/90 dark:bg-dark-elevated/90 text-white p-2 pl-5 pr-2 shadow-float backdrop-blur-2xl rounded-full flex items-center justify-between border border-white/10 transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
+            className={`fixed z-60 bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 w-[90%] md:w-auto md:min-w-[400px] bg-[#1c1c1e]/90 dark:bg-white/[0.08] text-white p-2 pl-5 pr-2 shadow-float backdrop-blur-2xl rounded-full flex items-center justify-between border border-white/10 transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
                 isVisible
                     ? 'translate-y-0 opacity-100 scale-100'
                     : 'translate-y-32 opacity-0 scale-95 pointer-events-none'

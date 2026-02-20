@@ -57,7 +57,7 @@ export const getCategoryStyle = (category: MaterialCategory): string => {
         case MaterialCategory.HILTI:
             return `${categoryStyleBase} bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-400/10 dark:text-red-400 dark:ring-red-400/30`;
         case MaterialCategory.BOLT:
-            return `${categoryStyleBase} bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-700/50 dark:text-slate-300 dark:ring-slate-500/30`;
+            return `${categoryStyleBase} bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-white/[0.03] dark:text-slate-300 dark:ring-slate-500/30`;
         case MaterialCategory.DUAL_WORK:
             return `${categoryStyleBase} bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-400/10 dark:text-teal-400 dark:ring-teal-400/30`;
         case MaterialCategory.SUPPLIED:

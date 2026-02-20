@@ -37,8 +37,8 @@ const insightConfig: Record<InsightType, { icon: typeof AlertTriangle; color: st
   info: {
     icon: Info,
     color: 'text-slate-600 dark:text-slate-400',
-    bgColor: 'bg-slate-50 dark:bg-slate-800/50',
-    borderColor: 'border-slate-200 dark:border-slate-700',
+    bgColor: 'bg-slate-50 dark:bg-white/[0.04]',
+    borderColor: 'border-slate-200 dark:border-white/[0.3]',
   },
 };
 
