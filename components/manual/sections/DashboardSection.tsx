@@ -5,6 +5,8 @@ import {
   AlertTriangle,
   ShoppingCart,
   BarChart2,
+  Sparkles,
+  Zap,
 } from 'lucide-react';
 import { SectionContainer, SubSection, TipBox } from '../ManualPrimitives';
 
@@ -81,6 +83,39 @@ const DashboardSection: React.FC = () => (
               <strong>주의:</strong> 초과 사용 시 추가 비용이 발생할 수 있으므로 원인 파악이 필요합니다.
             </div>
           </div>
+        </div>
+      </div>
+    </SubSection>
+
+    <SubSection title="AI 인사이트 카드">
+      <div className="flex items-start gap-4 p-4 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-xl border border-purple-200 dark:border-purple-800/50 mb-4">
+        <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">
+          <Sparkles size={20} />
+        </div>
+        <div>
+          <h4 className="font-bold text-slate-800 dark:text-slate-100 mb-1">AI 인사이트</h4>
+          <p className="text-sm text-slate-600 dark:text-slate-300 mb-2">
+            데이터를 분석하여 <strong>재고 부족 예측</strong>, <strong>발주 추천</strong>, <strong>이상 패턴 감지</strong> 등
+            실시간 인사이트를 제공합니다.
+          </p>
+          <div className="text-xs text-purple-600 dark:text-purple-400">
+            충분한 데이터가 쌓이면 자동으로 활성화됩니다.
+          </div>
+        </div>
+      </div>
+    </SubSection>
+
+    <SubSection title="Quick Actions (빠른 실행)">
+      <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600 mb-4">
+        <div className="p-2 bg-brand-100 dark:bg-brand-900/30 rounded-lg text-brand-600 dark:text-brand-400">
+          <Zap size={20} />
+        </div>
+        <div>
+          <h4 className="font-bold text-slate-800 dark:text-slate-100 mb-1">Quick Actions 카드</h4>
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            대시보드 하단의 Quick Actions 카드에서 자주 사용하는 작업을 바로 실행할 수 있습니다.
+            새 발주 등록, 입고 처리, 출고 처리 등을 한 번의 클릭으로 시작하세요.
+          </p>
         </div>
       </div>
     </SubSection>

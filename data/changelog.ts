@@ -1,5 +1,5 @@
 // 앱 버전 정보 및 업데이트 내역
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.1.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,23 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: '2.1.0',
+    date: '2026-02-21',
+    title: '코드 리팩토링 및 UI/UX 통일',
+    type: 'improve',
+    changes: [
+      '6단계 코드 리팩토링 — 2,976줄 감소 및 번들 62% 경량화',
+      'UI 전체 영어→한국어 통일 (TransactionType 데이터 정규화)',
+      '다크모드 색상 체계 전면 통일 (선택색, 테이블 border)',
+      '전체 페이지 래퍼 패딩 통일 (p-4 md:p-6)',
+      '페이지네이션 UI 개선 및 빈 상태 표시 추가',
+      '텍스트 드래그 선택 시 다크모드 가시성 향상',
+      '검색(/) 키 포커스 React.lazy 로딩 대기 폴링 추가',
+      '모달 z-index 헤더 겹침 문제 수정',
+      '컴포넌트 모듈화 (TransactionHistory, TransactionModal, Manual 분해)',
+    ]
+  },
   {
     version: '2.0.0',
     date: '2026-02-10',

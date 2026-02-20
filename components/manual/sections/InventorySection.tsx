@@ -9,11 +9,14 @@ import {
   Database,
   Upload,
   Download,
+  Columns,
+  CheckSquare,
+  PanelLeftClose,
 } from 'lucide-react';
 import { SectionContainer, SubSection, StepGuide, FeatureCard, TipBox } from '../ManualPrimitives';
 
 const InventorySection: React.FC = () => (
-  <SectionContainer id="inventory" title="스마트 재고 관리" icon={Package}>
+  <SectionContainer id="inventory" title="자재 현황" icon={Package}>
     <SubSection title="재고 목록 화면 구성">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600">
@@ -86,6 +89,57 @@ const InventorySection: React.FC = () => (
         3색 바의 합계가 Max Stock(계획 물량)을 넘으면 초과 발주 상태입니다.
         비어있는 회색 부분은 아직 발주하지 않은 물량입니다.
       </TipBox>
+    </SubSection>
+
+    <SubSection title="Split View (분할 화면)">
+      <div className="flex items-start gap-3 mb-3">
+        <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
+          <PanelLeftClose size={18} />
+        </div>
+        <div>
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            xl 이상 화면에서 자동 활성화됩니다. <strong>좌측에 자재 리스트</strong>, <strong>우측에 상세 패널</strong>이 동시에 표시되어
+            리스트를 탐색하면서 바로 상세 정보를 확인할 수 있습니다.
+          </p>
+        </div>
+      </div>
+      <TipBox type="info">
+        자재를 클릭하면 우측 패널에 상세 정보가 표시됩니다. 별도의 모달을 열 필요 없이 빠르게 확인하세요.
+      </TipBox>
+    </SubSection>
+
+    <SubSection title="다중 선택 및 일괄 작업">
+      <div className="flex items-start gap-3 mb-3">
+        <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-600 dark:text-green-400">
+          <CheckSquare size={18} />
+        </div>
+        <div>
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            체크박스로 여러 자재를 선택한 후 하단 <strong>플로팅 바</strong>에서 일괄 작업을 수행할 수 있습니다.
+          </p>
+          <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+            <strong>단축키:</strong> Space로 선택, Ctrl+A로 전체 선택, ↑↓로 이동, Enter로 상세 보기
+          </div>
+        </div>
+      </div>
+    </SubSection>
+
+    <SubSection title="컬럼 커스터마이징">
+      <div className="flex items-start gap-3 mb-3">
+        <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">
+          <Columns size={18} />
+        </div>
+        <div>
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            테이블 헤더 영역의 <strong>컬럼 설정 버튼</strong>으로 표시할 열을 선택할 수 있습니다.
+            카테고리, 위치, 거래처 등 필요한 정보만 표시하세요.
+          </p>
+          <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+            열 너비도 드래그로 조절 가능하며, 설정은 자동 저장됩니다.
+            Shift+클릭으로 다중 열 정렬도 지원합니다.
+          </div>
+        </div>
+      </div>
     </SubSection>
 
     <SubSection title="자재 등록 방법">

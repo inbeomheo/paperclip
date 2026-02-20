@@ -42,13 +42,19 @@ const SettingsSection: React.FC = () => (
     </SubSection>
 
     <SubSection title="키보드 단축키" highlight>
+      <p className="text-sm text-slate-600 dark:text-slate-300 mb-3">
+        데스크톱에서 키보드로 빠르게 조작할 수 있습니다. <strong>?</strong> 키를 누르면 단축키 도움말이 표시됩니다.
+      </p>
       <div className="space-y-1">
-        <KeyboardShortcut keys={['Ctrl', 'K']} desc="새 작업 등록 모달 열기" />
-        <KeyboardShortcut keys={['Alt', 'K']} desc="커맨드 팔레트 (빠른 검색)" />
-        <KeyboardShortcut keys={['Ctrl', 'F']} desc="현재 페이지 내 검색" />
+        <KeyboardShortcut keys={['1', '~', '9']} desc="탭 전환 (사이드바 순서)" />
+        <KeyboardShortcut keys={['N']} desc="새 작업 등록" />
+        <KeyboardShortcut keys={['/']} desc="검색 포커스" />
+        <KeyboardShortcut keys={['?']} desc="단축키 도움말" />
         <KeyboardShortcut keys={['Esc']} desc="모달/팝업 닫기" />
-        <KeyboardShortcut keys={['Tab']} desc="다음 입력 필드로 이동" />
-        <KeyboardShortcut keys={['Enter']} desc="선택/확인" />
+        <KeyboardShortcut keys={['↑', '↓']} desc="리스트 항목 이동" />
+        <KeyboardShortcut keys={['Enter']} desc="선택한 항목 상세 보기" />
+        <KeyboardShortcut keys={['Space']} desc="항목 선택/해제" />
+        <KeyboardShortcut keys={['Ctrl', 'A']} desc="전체 선택" />
       </div>
     </SubSection>
 
@@ -87,28 +93,6 @@ const SettingsSection: React.FC = () => (
         &bull; 앱 아이콘으로 빠른 접근<br/>
         &bull; 푸시 알림 지원 (향후 업데이트)
       </TipBox>
-    </SubSection>
-
-    <SubSection title="거래처 관리">
-      <StepGuide steps={[
-        {
-          title: '거래처 관리 메뉴 접속',
-          desc: '좌측 사이드바에서 "거래처 관리"를 클릭합니다.',
-        },
-        {
-          title: '새 거래처 추가',
-          desc: '"+" 버튼 클릭 → 거래처명, 사업자등록번호, 담당자, 연락처, 주소 입력',
-          tip: '사업자등록번호는 세금계산서 발행에 필요합니다.'
-        },
-        {
-          title: '기본 거래처 지정',
-          desc: '자재 등록/편집 시 해당 거래처를 선택하면 발주 시 자동으로 설정됩니다.',
-        },
-        {
-          title: '엑셀 일괄 업로드',
-          desc: '"가져오기" 버튼으로 여러 거래처를 한 번에 등록할 수 있습니다.',
-        }
-      ]} />
     </SubSection>
 
     <SubSection title="데이터 초기화 (주의!)">

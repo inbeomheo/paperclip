@@ -4,10 +4,12 @@ import { NavItem } from './manual/ManualPrimitives';
 import { manualNavItems, heroTags } from './manual/manualNav';
 import GettingStartedSection from './manual/sections/GettingStartedSection';
 import DashboardSection from './manual/sections/DashboardSection';
-import QuantitySection from './manual/sections/QuantitySection';
 import InventorySection from './manual/sections/InventorySection';
-import ProcessSection from './manual/sections/ProcessSection';
-import AiSection from './manual/sections/AiSection';
+import OrdersSection from './manual/sections/OrdersSection';
+import QuantitySection from './manual/sections/QuantitySection';
+import HistorySection from './manual/sections/HistorySection';
+import DocumentsSection from './manual/sections/DocumentsSection';
+import SuppliersSection from './manual/sections/SuppliersSection';
 import CloudSection from './manual/sections/CloudSection';
 import SettingsSection from './manual/sections/SettingsSection';
 import FaqSection from './manual/sections/FaqSection';
@@ -37,7 +39,7 @@ const Manual: React.FC = () => {
           <div className="relative z-10 animate-fade-in">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-slate-700 shadow-sm text-brand-700 dark:text-brand-400 text-[10px] font-bold mb-4 border border-brand-200 dark:border-brand-700">
               <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
-              PipeMaster v2.0 Complete User Guide
+              PipeMaster v2.1 User Guide
             </div>
 
             <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-slate-100 mb-4 leading-tight tracking-tighter">
@@ -71,10 +73,12 @@ const Manual: React.FC = () => {
         <div className="px-6 md:px-12 pb-16">
           <GettingStartedSection />
           <DashboardSection />
-          <QuantitySection />
           <InventorySection />
-          <ProcessSection />
-          <AiSection />
+          <OrdersSection />
+          <QuantitySection />
+          <HistorySection />
+          <DocumentsSection />
+          <SuppliersSection />
           <CloudSection />
           <SettingsSection />
           <FaqSection />
@@ -83,7 +87,7 @@ const Manual: React.FC = () => {
           <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700 text-center">
             <div className="inline-flex items-center gap-2 text-slate-400 dark:text-slate-500 text-sm">
               <BookOpen size={16} />
-              <span>PipeMaster User Guide v2.0</span>
+              <span>PipeMaster User Guide v2.1</span>
             </div>
             <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
               문의사항은 관리자에게 연락해 주세요.

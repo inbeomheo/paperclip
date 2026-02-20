@@ -68,6 +68,21 @@ const GettingStartedSection: React.FC = () => (
       ]} />
     </SubSection>
 
+    <SubSection title="모바일 조회 모드 (/m)">
+      <p className="text-sm text-slate-600 dark:text-slate-300 mb-3">
+        URL 뒤에 <strong>/m</strong>을 붙이면 <strong>모바일 전용 간편 조회 모드</strong>로 접속됩니다.
+        현장에서 스마트폰으로 재고를 빠르게 확인할 때 사용하세요.
+      </p>
+      <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+        <li className="flex items-center gap-2"><CheckCircle size={16} className="text-brand-500 shrink-0"/> 자재 검색 및 재고 조회</li>
+        <li className="flex items-center gap-2"><CheckCircle size={16} className="text-brand-500 shrink-0"/> 터치 최적화 인터페이스</li>
+        <li className="flex items-center gap-2"><CheckCircle size={16} className="text-brand-500 shrink-0"/> 가볍고 빠른 로딩</li>
+      </ul>
+      <TipBox type="info">
+        조회 전용 모드이므로 데이터 수정은 불가합니다. 등록/수정은 데스크톱 또는 전체 모드를 사용하세요.
+      </TipBox>
+    </SubSection>
+
     <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white p-6 rounded-2xl shadow-xl">
       <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
         <CheckCircle size={20} />
