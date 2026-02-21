@@ -15,6 +15,7 @@ import {
 } from './orders/utils';
 import { useMaterialMap } from '../hooks/useMaterialMap';
 import { useSupplierMap } from '../hooks/useSupplierMap';
+import { CARD } from '../utils';
 
 interface OrderManagementProps {
   transactions: Transaction[];
@@ -406,7 +407,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       {/* ... (Orders List Rendering - No major changes, just ensure props are passed) ... */}
       {/* ... (Copy from previous file but ensure handlers use correct context) ... */}
       {filteredOrders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-2xl border-2 border-slate-200/60 dark:border-slate-700">
+        <div className={`flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 ${CARD.empty}`}>
           <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-full mb-4">
             <PackageCheck size={40} className="text-slate-300 dark:text-slate-600" />
           </div>
@@ -532,7 +533,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
             </div>
         ) : (
             // Table View
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
+            <div className={`bg-white dark:bg-slate-800 ${CARD.section} overflow-hidden`}>
                 <div className="overflow-auto max-h-[calc(100vh-460px)]">
                     <table className="w-full text-left border-collapse">
                         {/* ... Table Header ... */}

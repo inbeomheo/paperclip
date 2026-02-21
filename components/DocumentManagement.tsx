@@ -7,7 +7,7 @@ import {
   CheckCircle2, AlertCircle, Loader2, X, Trash2, ArrowRight, ListFilter, Sparkles, Tag, Building2, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { analyzeTestReport } from '../services/geminiService';
-import { withRetry, getErrorMessage } from '../utils';
+import { withRetry, getErrorMessage, CARD } from '../utils';
 import HighlightText from './ui/HighlightText';
 import { useMaterialMap } from '../hooks/useMaterialMap';
 import { useSupplierMap } from '../hooks/useSupplierMap';
@@ -313,7 +313,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
     <div className="p-4 md:p-6 space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
 
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700">
+      <div className={`bg-white dark:bg-slate-800 p-6 ${CARD.section}`}>
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
           <div>
             <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-3">
@@ -501,7 +501,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
               </div>
           ) : (
               // TABLE VIEW
-              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
+              <div className={`bg-white dark:bg-slate-800 ${CARD.section} overflow-hidden`}>
                   <div className="overflow-auto max-h-[calc(100vh-330px)]">
                       <table className="w-full text-left border-collapse">
                           <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-200/60 dark:border-slate-600">
@@ -645,7 +645,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                 )}
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden flex flex-col">
+            <div className={`bg-white dark:bg-slate-800 ${CARD.section} overflow-hidden flex flex-col`}>
                 <div className="p-5 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-700/50">
                     <div className="flex items-center gap-4">
                         <button onClick={toggleSelectAll} className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">

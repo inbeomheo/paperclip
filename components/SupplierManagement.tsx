@@ -4,6 +4,7 @@ import { Supplier } from '../types';
 import { Users, Plus, Edit2, Trash2, Phone, Mail, MapPin, Search, Save, X, Building2, FileText, User, LayoutGrid, List } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import HighlightText from './ui/HighlightText';
+import { CARD } from '../utils';
 
 interface SupplierManagementProps {
   suppliers: Supplier[];
@@ -95,7 +96,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
   return (
     <div className="p-4 md:p-6 flex flex-col space-y-4 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className={`bg-white dark:bg-slate-800 p-4 ${CARD.section} flex flex-col md:flex-row justify-between items-center gap-4`}>
         <div className="flex items-center gap-2 w-full md:w-auto">
           <div className="bg-blue-50 dark:bg-blue-900/30 p-2 rounded-lg text-blue-600 dark:text-blue-400">
             <Users size={24} />
@@ -136,7 +137,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
       {/* Content */}
       <div className="flex-1">
         {filteredSuppliers.length === 0 ? (
-          <div className="h-96 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 rounded-2xl border-2 border-slate-200/60 dark:border-slate-700 m-1">
+          <div className={`h-96 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 ${CARD.empty} m-1`}>
             <div className="bg-slate-50 dark:bg-slate-700 p-6 rounded-full mb-4">
                 <Users size={48} className="opacity-20" />
             </div>
@@ -151,7 +152,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
             {viewMode === 'grid' ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-20">
                     {filteredSuppliers.map(supplier => (
-                    <div key={supplier.id} className="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-700 hover:shadow-md hover:border-blue-100 dark:hover:border-blue-800 transition-all group flex flex-col cursor-pointer" onClick={(e) => handleEdit(e, supplier)}>
+                    <div key={supplier.id} className={`bg-white dark:bg-slate-800 p-5 ${CARD.sub} hover:shadow-md hover:border-blue-100 dark:hover:border-blue-800 transition-all group flex flex-col cursor-pointer`} onClick={(e) => handleEdit(e, supplier)}>
                         <div className="flex justify-between items-start mb-4">
                         <div className="flex items-start gap-3">
                             <div className="bg-slate-50 dark:bg-slate-700 p-2.5 rounded-lg text-slate-600 dark:text-slate-400">
@@ -199,7 +200,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                 </div>
             ) : (
                 // Table View
-                <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
+                <div className={`bg-white dark:bg-slate-800 ${CARD.section} overflow-hidden`}>
                     <div className="overflow-auto max-h-[calc(100vh-220px)]">
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">

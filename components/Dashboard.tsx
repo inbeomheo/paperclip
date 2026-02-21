@@ -250,7 +250,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
 
                 {/* 1. Project Status (col-span-3 on lg) */}
-                <div className="lg:col-span-3 md:col-span-2 bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl rounded-hero p-8 shadow-card border border-slate-200/60 dark:border-slate-700 ring-1 ring-black/5 relative overflow-hidden">
+                <div className={`lg:col-span-3 md:col-span-2 ${CARD.hero} p-8 relative overflow-hidden`}>
                     {/* Decorative gradient orb */}
                     <div className="absolute -top-20 -right-20 w-64 h-64 bg-gradient-to-bl from-brand-500/5 via-brand-400/3 to-transparent rounded-full blur-3xl pointer-events-none"></div>
                     <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-gradient-to-tr from-semantic-warning/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>

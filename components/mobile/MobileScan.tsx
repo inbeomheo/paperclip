@@ -4,6 +4,7 @@ import {
   Package, Plus, Minus, Check,
   AlertCircle, ArrowDownLeft, ArrowUpRight, Search, Loader2, ArrowLeftRight
 } from 'lucide-react';
+import { CARD } from '../../utils';
 
 interface MobileScanProps {
   materials: Material[];
@@ -108,7 +109,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
       {mode === 'result' && selectedMaterial && (
         <div className="flex-1 p-4 space-y-4">
           {/* Material Info */}
-          <div className="bg-white dark:bg-white/[0.04] rounded-2xl p-4 shadow-card border border-slate-200/60 dark:border-slate-700">
+          <div className={`bg-white dark:bg-white/[0.04] p-4 ${CARD.section}`}>
             <div className="flex items-start gap-3">
               <div className="w-12 h-12 bg-brand-100 dark:bg-brand-900/50 rounded-xl flex items-center justify-center">
                 <Package className="text-brand-500" size={24} />
@@ -131,7 +132,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
           </div>
 
           {/* Transaction Type Toggle */}
-          <div className="bg-white dark:bg-white/[0.04] rounded-2xl p-2 shadow-sm border border-slate-200/60 dark:border-slate-700 flex gap-2">
+          <div className="bg-white dark:bg-white/[0.04] ${CARD.sub} p-2 flex gap-2">
             <button
               onClick={() => setTransactionType(TransactionType.OUTBOUND)}
               className={`flex-1 py-3 rounded-xl flex items-center justify-center gap-2 font-medium transition-all ${
@@ -157,7 +158,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
           </div>
 
           {/* Quantity Input */}
-          <div className="bg-white dark:bg-white/[0.04] rounded-2xl p-4 shadow-card border border-slate-200/60 dark:border-slate-700">
+          <div className={`bg-white dark:bg-white/[0.04] p-4 ${CARD.section}`}>
             <label className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 block">수량</label>
             <div className="flex items-center justify-center gap-4">
               <button
@@ -183,7 +184,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
           </div>
 
           {/* Note */}
-          <div className="bg-white dark:bg-white/[0.04] rounded-2xl p-4 shadow-card border border-slate-200/60 dark:border-slate-700">
+          <div className={`bg-white dark:bg-white/[0.04] p-4 ${CARD.section}`}>
             <label className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-2 block">메모 (선택)</label>
             <input
               type="text"

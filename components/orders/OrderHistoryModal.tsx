@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { X, RotateCcw, AlertTriangle, Loader2, PenTool } from 'lucide-react';
 import { Transaction, TransactionType, Material } from '../../types';
+import { CARD } from '../../utils';
 
 interface OrderHistoryModalProps {
     historyOrder: Transaction;
@@ -120,7 +121,7 @@ const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
                             {linkedInbounds.map(inbound => (
                                 <div
                                     key={inbound.id}
-                                    className="bg-white dark:bg-white/[0.06] p-4 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm flex flex-col gap-3"
+                                    className={`bg-white dark:bg-white/[0.06] p-4 ${CARD.sub} flex flex-col gap-3`}
                                 >
                                     <div className="flex justify-between items-start">
                                         <div className="flex flex-col">

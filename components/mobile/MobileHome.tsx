@@ -5,7 +5,7 @@ import {
   ArrowDownLeft, ArrowUpRight, AlertCircle, Clock,
   ChevronRight, Package, TrendingUp, Truck
 } from 'lucide-react';
-import { getMaterialInfo, getSupplierName as getSupplierNameHelper, getSevenDaysAgo } from '../../utils';
+import { getMaterialInfo, getSupplierName as getSupplierNameHelper, getSevenDaysAgo, CARD } from '../../utils';
 
 interface MobileHomeProps {
   materials: Material[];
@@ -95,7 +95,7 @@ const MobileHome: React.FC<MobileHomeProps> = ({
   return (
     <div className="p-4 space-y-4">
       {/* Today Summary Card */}
-      <div className="bg-white dark:bg-white/[0.04] rounded-2xl p-4 shadow-card border border-slate-200/60 dark:border-slate-700">
+      <div className={`bg-white dark:bg-white/[0.04] p-4 ${CARD.section}`}>
         <h2 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3">
           오늘 작업 현황
         </h2>
@@ -191,7 +191,7 @@ const MobileHome: React.FC<MobileHomeProps> = ({
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="bg-white dark:bg-white/[0.04] rounded-xl p-3 shadow-sm border border-slate-200/60 dark:border-slate-700">
+        <div className={`bg-white dark:bg-white/[0.04] p-3 ${CARD.sub}`}>
           <div className="flex items-center gap-2 mb-1">
             <Package size={14} className="text-slate-400" />
             <span className="text-xs text-slate-500">총 품목</span>
@@ -200,7 +200,7 @@ const MobileHome: React.FC<MobileHomeProps> = ({
             {materials.filter(m => !m.deletedAt).length}
           </p>
         </div>
-        <div className="bg-white dark:bg-white/[0.04] rounded-xl p-3 shadow-sm border border-slate-200/60 dark:border-slate-700">
+        <div className={`bg-white dark:bg-white/[0.04] p-3 ${CARD.sub}`}>
           <div className="flex items-center gap-2 mb-1">
             <TrendingUp size={14} className="text-slate-400" />
             <span className="text-xs text-slate-500">총 재고</span>
@@ -212,7 +212,7 @@ const MobileHome: React.FC<MobileHomeProps> = ({
       </div>
 
       {/* Recent Transactions */}
-      <div className="bg-white dark:bg-white/[0.04] rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
+      <div className={`bg-white dark:bg-white/[0.04] ${CARD.section} overflow-hidden`}>
         <div className="p-4 border-b border-slate-200/60 dark:border-slate-700 flex items-center justify-between">
           <h3 className="font-medium text-slate-800 dark:text-white">최근 작업</h3>
           <button

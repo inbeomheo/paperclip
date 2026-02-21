@@ -94,7 +94,7 @@ const TrashBinModal: React.FC<TrashBinModalProps> = ({
           ) : (
             <div className="space-y-3">
               {items.map((item) => (
-                <div key={item.id} className="bg-white dark:bg-slate-700 p-4 rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-600 flex justify-between items-center group hover:border-red-200 dark:hover:border-red-700 transition-colors">
+                <div key={item.id} className="bg-white dark:bg-slate-700 p-4 rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex justify-between items-center group hover:border-red-200 dark:hover:border-red-700 transition-colors">
                   <div className="flex-1 min-w-0 pr-4">
                     {activeTab === 'material' && (() => { const m = item as Material; return (
                         <div>

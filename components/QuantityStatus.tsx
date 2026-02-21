@@ -3,6 +3,7 @@ import { Material, Transaction, MaterialCategory } from '../types';
 import { BarChart3, Search, Download, ChevronDown, ChevronUp, AlertTriangle, PackageSearch } from 'lucide-react';
 import { getTransactionSumsByMaterial } from '../selectors/inventorySelectors';
 import InventoryPagination from './inventory/InventoryPagination';
+import { CARD } from '../utils';
 
 interface QuantityStatusProps {
   materials: Material[];
@@ -198,7 +199,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-3 mb-4 p-4 rounded-2xl bg-white dark:bg-slate-800 shadow-card border border-slate-200/60 dark:border-slate-700">
+      <div className={`flex flex-col md:flex-row gap-3 mb-4 p-4 bg-white dark:bg-slate-800 ${CARD.section}`}>
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
           <input
@@ -234,7 +235,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
           { label: '사용', value: totals.used, warn: false },
           { label: '재고', value: totals.stock, warn: false },
         ].map(item => (
-          <div key={item.label} className={`p-3 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200/60 dark:border-slate-700 ${item.warn ? 'ring-2 ring-red-500/50' : ''}`}>
+          <div key={item.label} className={`p-3 bg-white dark:bg-slate-800 ${CARD.sub} ${item.warn ? 'ring-2 ring-red-500/50' : ''}`}>
             <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
               {item.warn && <AlertTriangle size={12} className="text-red-500" />}
               {item.label}
@@ -247,7 +248,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl overflow-hidden shadow-card border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <div className={`overflow-hidden bg-white dark:bg-slate-800 ${CARD.section}`}>
         <div className="overflow-auto max-h-[calc(100vh-384px)]">
           <table className="w-full text-sm">
             <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-10">

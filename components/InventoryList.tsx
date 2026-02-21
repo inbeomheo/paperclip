@@ -18,6 +18,7 @@ import { useInventoryKeyboard } from './inventory/hooks/useInventoryKeyboard';
 // Types and constants
 import { SortKey, ColumnId, DeleteModalState, MenuPosition, ViewMode } from './inventory/types';
 import { getCategoryStyle, DISPLAY_LIMIT, COLUMNS } from './inventory/constants';
+import { CARD } from '../utils';
 
 interface InventoryListProps {
     materials: Material[];
@@ -397,7 +398,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
             {/* 1. Header Toolbar (Redesigned) */}
             <div className="relative z-30 px-2 md:px-0" ref={listTopRef}>
-                <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 ring-1 ring-black/5">
+                <div className={`bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl ${CARD.section} ring-1 ring-black/5`}>
 
                     {/* Row 1: Search & Controls */}
                     <div className="p-3 md:p-4 border-b border-slate-200/60/50 dark:border-slate-700/50 flex flex-col md:flex-row gap-3 items-center justify-between">
@@ -1189,7 +1190,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                 {/* Right: Detail Panel (Split View) */}
                 {isSplitViewEnabled && detailMaterial && viewMode === 'table' && (
-                    <div className="hidden xl:block w-[400px] shrink-0 h-[calc(100vh-280px)] bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden animate-slide-left">
+                    <div className={`hidden xl:block w-[400px] shrink-0 h-[calc(100vh-280px)] bg-white dark:bg-slate-800 ${CARD.section} overflow-hidden animate-slide-left`}>
                         <MaterialDetailPanel
                             material={detailMaterial}
                             supplier={suppliers.find(s => s.id === detailMaterial.defaultSupplierId)}
