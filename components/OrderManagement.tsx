@@ -406,7 +406,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       {/* ... (Orders List Rendering - No major changes, just ensure props are passed) ... */}
       {/* ... (Copy from previous file but ensure handlers use correct context) ... */}
       {filteredOrders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
+        <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-200/60 dark:border-slate-700">
           <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-full mb-4">
             <PackageCheck size={40} className="text-slate-300 dark:text-slate-600" />
           </div>
@@ -472,7 +472,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                     
                     <div className={`p-4 flex-1 flex flex-col ${!isExpanded ? 'hidden md:flex' : 'flex'}`}>
                         {/* ... Items rendering ... */}
-                        <div className="space-y-1 bg-slate-50/50 dark:bg-slate-700/50 rounded-lg p-2 flex-1 border border-slate-200 dark:border-slate-600">
+                        <div className="space-y-1 bg-slate-50/50 dark:bg-slate-700/50 rounded-lg p-2 flex-1 border border-slate-200/60 dark:border-slate-600">
                             {displayItems.length === 0 && (
                                 <div className="text-center text-xs text-slate-400 dark:text-slate-500 py-4">표시할 품목이 없습니다.</div>
                             )}

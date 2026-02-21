@@ -35,7 +35,7 @@ export const SubSection = ({ title, children, highlight = false }: { title: stri
 export const FeatureCard = ({ title, desc, icon: Icon }: { title: string, desc: string, icon?: React.ComponentType<{ size?: number }> }) => (
   <div className="flex flex-col p-5 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-white dark:hover:bg-slate-700 hover:border-brand-300 dark:hover:border-brand-600 hover:shadow-md transition-all group h-full">
     <div className="flex items-center gap-3 mb-2">
-        {Icon && <div className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 group-hover:text-brand-600 dark:group-hover:text-brand-400 group-hover:bg-brand-50 dark:group-hover:bg-brand-900/30 transition-colors"><Icon size={18} /></div>}
+        {Icon && <div className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200/60 dark:border-slate-600 text-slate-500 dark:text-slate-400 group-hover:text-brand-600 dark:group-hover:text-brand-400 group-hover:bg-brand-50 dark:group-hover:bg-brand-900/30 transition-colors"><Icon size={18} /></div>}
         <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">{title}</h4>
     </div>
     <p className="text-slate-600 dark:text-slate-300 text-xs md:text-sm leading-relaxed">{desc}</p>
@@ -45,7 +45,7 @@ export const FeatureCard = ({ title, desc, icon: Icon }: { title: string, desc: 
 export const StepGuide = ({ steps }: { steps: { title: string, desc: string, tip?: string }[] }) => (
   <div className="space-y-3">
     {steps.map((step, i) => (
-      <div key={i} className="flex gap-4 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600">
+      <div key={i} className="flex gap-4 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200/60 dark:border-slate-600">
         <div className="shrink-0 w-8 h-8 bg-brand-500 text-white rounded-full flex items-center justify-center font-bold text-sm shadow-sm">
           {i + 1}
         </div>
@@ -78,7 +78,7 @@ export const KeyboardShortcut = ({ keys, desc }: { keys: string[], desc: string 
 );
 
 export const FAQItem = ({ q, a }: { q: string, a: string }) => (
-  <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600">
+  <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200/60 dark:border-slate-600">
     <div className="flex items-start gap-3 mb-2">
       <div className="shrink-0 p-1.5 bg-amber-100 dark:bg-amber-900/30 rounded-lg text-amber-600 dark:text-amber-400">
         <HelpCircle size={14} />

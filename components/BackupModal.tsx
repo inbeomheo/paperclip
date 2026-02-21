@@ -150,7 +150,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
       <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90vh] animate-scale-in overflow-hidden">
 
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 dark:border-white/[0.3] flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] shrink-0">
+        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] shrink-0">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Save className="text-blue-600" size={24} />
             데이터 백업 및 복구
@@ -161,7 +161,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-slate-200 dark:border-white/[0.3] overflow-x-auto no-scrollbar">
+        <div className="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto no-scrollbar">
             <button
                 onClick={() => setActiveTab('manual')}
                 className={`flex-1 py-3 text-sm font-bold flex items-center justify-center gap-2 transition-colors border-b-2 px-4 whitespace-nowrap ${activeTab === 'manual' ? 'border-blue-500 text-blue-600 bg-blue-50/50 dark:bg-blue-900/30' : 'border-transparent text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/[0.08]'}`}
@@ -208,7 +208,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
                         <div className="h-px bg-slate-200 dark:bg-white/[0.06] flex-1"></div>
                     </div>
 
-                    <div className="bg-slate-50 dark:bg-white/[0.06] p-4 rounded-xl border border-slate-200 dark:border-white/[0.3] flex flex-col items-center text-center">
+                    <div className="bg-slate-50 dark:bg-white/[0.06] p-4 rounded-xl border border-slate-200/60 dark:border-slate-700 flex flex-col items-center text-center">
                         <div className="w-12 h-12 bg-white dark:bg-white/[0.06] rounded-full flex items-center justify-center mb-3 shadow-sm text-slate-500 dark:text-slate-300">
                             <Upload size={24} />
                         </div>
@@ -237,7 +237,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
 
             {activeTab === 'auto' && (
                 <div className="space-y-4">
-                    <div className="bg-slate-50 dark:bg-white/[0.06] p-4 rounded-lg border border-slate-200 dark:border-white/[0.3] text-xs text-slate-600 dark:text-slate-300 space-y-2">
+                    <div className="bg-slate-50 dark:bg-white/[0.06] p-4 rounded-lg border border-slate-200/60 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-2">
                         <div className="flex items-start gap-2 font-bold text-slate-800 dark:text-white">
                             <HardDrive size={14} className="shrink-0 mt-0.5 text-blue-500"/>
                             <span>브라우저 내부 저장소 (Local Storage)</span>
@@ -252,7 +252,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
                     </div>
 
                     {localBackups.length === 0 ? (
-                        <div className="py-10 text-center text-slate-400 flex flex-col items-center border-2 border-dashed border-slate-100 dark:border-white/[0.3] rounded-xl">
+                        <div className="py-10 text-center text-slate-400 flex flex-col items-center border-2 border-dashed border-slate-100 dark:border-slate-700 rounded-xl">
                             <Clock size={32} className="mb-2 opacity-30"/>
                             <p className="text-sm font-medium">아직 자동 저장된 백업이 없습니다.</p>
                             <p className="text-xs mt-1 opacity-70">밤 10시 이후에 자동으로 생성됩니다.</p>
@@ -261,7 +261,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
                         <div className="space-y-2">
                             <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 pl-1">저장된 스냅샷 목록</h4>
                             {localBackups.map((backup) => (
-                                <div key={backup.key} className="flex items-center justify-between p-3 bg-white dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.3] rounded-xl hover:border-blue-300 dark:hover:border-blue-600 transition-colors group">
+                                <div key={backup.key} className="flex items-center justify-between p-3 bg-white dark:bg-white/[0.06] border border-slate-200/60 dark:border-slate-700 rounded-xl hover:border-blue-300 dark:hover:border-blue-600 transition-colors group">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-100 dark:border-blue-800">
                                             {new Date(backup.date).getDate()}
@@ -326,14 +326,14 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
                                 {isLoadingCloud ? (
                                     <div className="py-8 text-center text-slate-400"><RefreshCw size={24} className="mx-auto animate-spin mb-2"/>불러오는 중...</div>
                                 ) : cloudBackups.length === 0 ? (
-                                    <div className="py-8 text-center text-slate-400 border-2 border-dashed border-slate-100 dark:border-white/[0.3] rounded-xl">
+                                    <div className="py-8 text-center text-slate-400 border-2 border-dashed border-slate-100 dark:border-slate-700 rounded-xl">
                                         <Cloud size={32} className="mx-auto mb-2 opacity-30"/>
                                         <p className="text-sm">저장된 백업이 없습니다.</p>
                                     </div>
                                 ) : (
                                     <div className="space-y-2 max-h-[300px] overflow-y-auto custom-scrollbar">
                                         {cloudBackups.map((file) => (
-                                            <div key={file.name} className="flex items-center justify-between p-3 bg-white dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.3] rounded-xl hover:border-blue-300 dark:hover:border-blue-600 transition-colors">
+                                            <div key={file.name} className="flex items-center justify-between p-3 bg-white dark:bg-white/[0.06] border border-slate-200/60 dark:border-slate-700 rounded-xl hover:border-blue-300 dark:hover:border-blue-600 transition-colors">
                                                 <div className="flex items-center gap-3 overflow-hidden">
                                                     <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                                                         <FileJson size={16} />

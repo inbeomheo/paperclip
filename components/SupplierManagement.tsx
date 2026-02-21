@@ -112,13 +112,13 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
             <input
               type="text"
               placeholder="거래처명, 담당자 검색..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200/60 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm placeholder:text-slate-400 dark:placeholder:text-slate-500"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
-          <div className="flex items-center bg-slate-100 dark:bg-slate-700 rounded-lg p-1 border border-slate-200 dark:border-slate-600 shrink-0">
+          <div className="flex items-center bg-slate-100 dark:bg-slate-700 rounded-lg p-1 border border-slate-200/60 dark:border-slate-600 shrink-0">
                 <button onClick={() => setViewMode('table')} className={`p-1.5 rounded-md transition-all ${viewMode === 'table' ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`} title="리스트 뷰"><List size={18} /></button>
                 <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`} title="그리드 뷰"><LayoutGrid size={18} /></button>
           </div>
@@ -136,7 +136,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
       {/* Content */}
       <div className="flex-1">
         {filteredSuppliers.length === 0 ? (
-          <div className="h-96 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 border-dashed m-1">
+          <div className="h-96 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 border-dashed m-1">
             <div className="bg-slate-50 dark:bg-slate-700 p-6 rounded-full mb-4">
                 <Users size={48} className="opacity-20" />
             </div>

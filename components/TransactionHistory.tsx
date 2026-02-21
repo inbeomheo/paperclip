@@ -300,7 +300,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
 
             {/* --- Empty State --- */}
             {filters.filteredTransactions.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-xl border border-dashed border-slate-200/60 dark:border-slate-700">
                     <div className="p-4 bg-slate-100 dark:bg-slate-700/50 rounded-full mb-4">
                         <ClipboardList size={36} className="text-slate-300 dark:text-slate-500" />
                     </div>
@@ -423,7 +423,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
             {activeActionMenuId && activeTx && menuPosition && createPortal(
                 <>
                     <div className="fixed inset-0 z-50" onClick={() => setActiveActionMenuId(null)}></div>
-                    <div ref={actionMenuRef} className="fixed bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-50 w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5 dark:ring-white/5" style={{ top: menuPosition.top, right: menuPosition.right }} onClick={(e) => e.stopPropagation()}>
+                    <div ref={actionMenuRef} className="fixed bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200/60 dark:border-slate-700 z-50 w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5 dark:ring-white/5" style={{ top: menuPosition.top, right: menuPosition.right }} onClick={(e) => e.stopPropagation()}>
                         <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">작업</div>
                         <button onClick={() => { setSelectedReceiptTransaction(activeTx); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-3 transition-colors">
                             <Printer size={14} className="text-slate-500 dark:text-slate-400" /> 인쇄 (명세서/발주서)

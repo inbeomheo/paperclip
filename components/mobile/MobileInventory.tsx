@@ -158,7 +158,7 @@ const MobileInventory: React.FC<MobileInventoryProps> = ({
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
               activeFiltersCount > 0
                 ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700'
             }`}
           >
             <Filter size={16} />
@@ -175,7 +175,7 @@ const MobileInventory: React.FC<MobileInventoryProps> = ({
               key: prev.key === 'category' ? 'name' : prev.key === 'name' ? 'stock' : 'category',
               dir: 'asc'
             }))}
-            className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-600 dark:text-slate-300"
+            className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 rounded-lg text-sm text-slate-600 dark:text-slate-300"
           >
             <ArrowUpDown size={16} />
             {sortConfig.key === 'category' ? '카테고리' : sortConfig.key === 'name' ? '이름' : '재고'}

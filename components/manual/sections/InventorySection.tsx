@@ -19,7 +19,7 @@ const InventorySection: React.FC = () => (
   <SectionContainer id="inventory" title="자재 현황" icon={Package}>
     <SubSection title="재고 목록 화면 구성">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600">
+        <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200/60 dark:border-slate-600">
           <div className="flex items-center gap-2 mb-2">
             <List size={16} className="text-brand-500" />
             <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">리스트 뷰</span>
@@ -28,7 +28,7 @@ const InventorySection: React.FC = () => (
             자재를 세로 목록으로 표시. 한 화면에 많은 항목을 볼 수 있어 빠른 탐색에 유용합니다.
           </p>
         </div>
-        <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600">
+        <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200/60 dark:border-slate-600">
           <div className="flex items-center gap-2 mb-2">
             <Grid size={16} className="text-brand-500" />
             <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">카드 뷰</span>

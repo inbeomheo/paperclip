@@ -78,7 +78,7 @@ const UpdateLog: React.FC = () => {
           return (
             <div
               key={entry.version}
-              className={`bg-white dark:bg-white/[0.04] rounded-xl border ${isLatest ? 'border-brand-200 dark:border-brand-800 ring-2 ring-brand-100 dark:ring-brand-900/30' : 'border-slate-200 dark:border-white/[0.3]'} overflow-hidden shadow-sm hover:shadow-md transition-shadow`}
+              className={`bg-white dark:bg-white/[0.04] rounded-xl border ${isLatest ? 'border-brand-200 dark:border-brand-800 ring-2 ring-brand-100 dark:ring-brand-900/30' : 'border-slate-200 dark:border-slate-700'} overflow-hidden shadow-sm hover:shadow-md transition-shadow`}
             >
               {/* Version Header */}
               <button

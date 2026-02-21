@@ -131,7 +131,7 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
               className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                 typeFilter === opt.value
                   ? 'bg-brand-500 text-white'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700'
               }`}
             >
               {opt.label}

@@ -69,15 +69,15 @@ const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
               <div className="bg-slate-50 dark:bg-slate-700 p-4 rounded-xl border border-slate-100 dark:border-slate-600">
                 <h3 className="font-bold text-slate-800 dark:text-white mb-3 flex items-center gap-2"><ArrowRightLeft size={18}/> 업무 흐름 (Process)</h3>
                 <div className="flex flex-col md:flex-row gap-4 text-sm">
-                    <div className="flex-1 bg-white dark:bg-slate-600 p-3 rounded-lg border border-slate-200 dark:border-slate-500">
+                    <div className="flex-1 bg-white dark:bg-slate-600 p-3 rounded-lg border border-slate-200/60 dark:border-slate-500">
                         <span className="text-blue-600 dark:text-blue-400 font-bold block mb-1">1. 발주 (Order)</span>
                         <p className="text-slate-600 dark:text-slate-300 text-xs">자재가 필요할 때 등록합니다. 재고는 늘지 않고 '입고 대기' 상태가 됩니다.</p>
                     </div>
-                    <div className="flex-1 bg-white dark:bg-slate-600 p-3 rounded-lg border border-slate-200 dark:border-slate-500">
+                    <div className="flex-1 bg-white dark:bg-slate-600 p-3 rounded-lg border border-slate-200/60 dark:border-slate-500">
                         <span className="text-emerald-600 dark:text-emerald-400 font-bold block mb-1">2. 입고 (Inbound)</span>
                         <p className="text-slate-600 dark:text-slate-300 text-xs">물건이 도착하면 입고 처리합니다. 이때 <span className="underline">실제 재고가 증가</span>합니다.</p>
                     </div>
-                    <div className="flex-1 bg-white dark:bg-slate-600 p-3 rounded-lg border border-slate-200 dark:border-slate-500">
+                    <div className="flex-1 bg-white dark:bg-slate-600 p-3 rounded-lg border border-slate-200/60 dark:border-slate-500">
                         <span className="text-orange-600 dark:text-orange-400 font-bold block mb-1">3. 출고 (Outbound)</span>
                         <p className="text-slate-600 dark:text-slate-300 text-xs">현장으로 자재를 내보냅니다. 재고가 감소하고 '사용량'으로 잡힙니다.</p>
                     </div>
@@ -106,11 +106,11 @@ const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
           {/* TAB 2: Status Bar */}
           {activeTab === 'status' && (
             <div className="space-y-6 animate-fade-in">
-              <div className="bg-white dark:bg-slate-700 p-6 rounded-xl border border-slate-200 dark:border-slate-600 shadow-sm">
+              <div className="bg-white dark:bg-slate-700 p-6 rounded-xl border border-slate-200/60 dark:border-slate-600 shadow-sm">
                 <h3 className="font-bold text-slate-800 dark:text-white mb-4 text-center">스마트 상태 바 (Smart Status Bar)</h3>
 
                 {/* Visual Bar Example */}
-                <div className="w-full h-8 bg-slate-100 dark:bg-slate-600 rounded-lg overflow-hidden flex border border-slate-200 dark:border-slate-500 mb-6">
+                <div className="w-full h-8 bg-slate-100 dark:bg-slate-600 rounded-lg overflow-hidden flex border border-slate-200/60 dark:border-slate-500 mb-6">
                   <div className="bg-orange-400 w-[30%] flex items-center justify-center text-white text-xs font-bold border-r border-white/20">사용 30</div>
                   <div className="bg-emerald-500 w-[40%] flex items-center justify-center text-white text-xs font-bold border-r border-white/20">재고 40</div>
                   <div className="bg-blue-500 w-[20%] flex items-center justify-center text-white text-xs font-bold">대기 20</div>
@@ -165,7 +165,7 @@ const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
                       4. 추출된 번호 자동 저장 및 검색 가능
                   </div>
               </div>
-              <div className="bg-slate-50 dark:bg-slate-700 p-4 rounded-xl text-xs text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600">
+              <div className="bg-slate-50 dark:bg-slate-700 p-4 rounded-xl text-xs text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-600">
                   <strong className="block mb-1 text-slate-800 dark:text-white">⚠️ 주의사항</strong>
                   AI 분석 기능을 사용하려면 Google Gemini API Key가 필요합니다. 왼쪽 하단 메뉴의 <strong>[AI 설정]</strong>에서 키를 입력해주세요.
               </div>

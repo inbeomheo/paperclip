@@ -61,7 +61,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="overflow-hidden p-0 shadow-2xl sm:max-w-xl [&>button]:hidden border-slate-200 dark:border-white/[0.3] bg-white dark:bg-[#0a0a0a] top-[40%]">
+      <DialogContent className="overflow-hidden p-0 shadow-2xl sm:max-w-xl [&>button]:hidden border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0a0a0a] top-[40%]">
         <DialogTitle className="sr-only">Command Palette</DialogTitle>
         <DialogDescription className="sr-only">자재, 거래처, 메뉴를 검색하고 빠른 작업을 실행합니다.</DialogDescription>
         <Command
@@ -190,7 +190,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
           </CommandList>
 
           {/* Footer */}
-          <div className="border-t border-slate-100 dark:border-white/[0.3] px-4 py-2 text-[10px] text-slate-400 dark:text-slate-500 flex justify-between items-center">
+          <div className="border-t border-slate-100 dark:border-slate-700 px-4 py-2 text-[10px] text-slate-400 dark:text-slate-500 flex justify-between items-center">
             <span>
               <strong>↑↓</strong> 이동
               <span className="mx-2">·</span>

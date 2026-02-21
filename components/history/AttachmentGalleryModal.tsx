@@ -54,7 +54,7 @@ const AttachmentGalleryModal: React.FC<AttachmentGalleryModalProps> = ({
                             <div className="w-full h-full bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex flex-col relative">
                                 <iframe src={currentUrl} className="w-full h-full min-h-[60vh] border-0 relative z-10" title="PDF Viewer" />
                                 <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20">
-                                    <button onClick={() => openDocument(currentUrl)} className="bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-800 dark:text-slate-100 px-4 py-2 rounded-full shadow-lg border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-2 hover:bg-white dark:hover:bg-slate-700 transition-colors"><ExternalLink size={14} /> PDF 원본 열기</button>
+                                    <button onClick={() => openDocument(currentUrl)} className="bg-white/90 dark:bg-slate-800/90 backdrop-blur text-slate-800 dark:text-slate-100 px-4 py-2 rounded-full shadow-lg border border-slate-200/60 dark:border-slate-700 text-xs font-bold flex items-center gap-2 hover:bg-white dark:hover:bg-slate-700 transition-colors"><ExternalLink size={14} /> PDF 원본 열기</button>
                                 </div>
                             </div>
                         ) : (

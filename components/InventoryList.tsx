@@ -453,7 +453,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                         {/* View & Settings Buttons */}
                         <div className="flex items-center gap-2 justify-end w-full md:w-auto">
-                            <div className="hidden md:flex items-center bg-slate-100 dark:bg-slate-700 rounded-lg p-1 border border-slate-200 dark:border-slate-600 shrink-0">
+                            <div className="hidden md:flex items-center bg-slate-100 dark:bg-slate-700 rounded-lg p-1 border border-slate-200/60 dark:border-slate-600 shrink-0">
                                 <button onClick={() => setViewMode('table')} className={`p-2 rounded-md transition-all ${viewMode === 'table' ? 'bg-white dark:bg-slate-600 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'}`} title="리스트 뷰"><LayoutList size={18} /></button>
                                 <button onClick={() => setViewMode('grid')} className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white dark:bg-slate-600 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'}`} title="그리드 뷰"><LayoutGrid size={18} /></button>
                             </div>
@@ -635,7 +635,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 <button
                                     key={cat}
                                     onClick={() => toggleCategoryFilter(cat)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1 ${isSelected ? getCategoryStyle(cat) : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 shadow-sm'}`}
+                                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1 ${isSelected ? getCategoryStyle(cat) : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 border border-slate-200/60 dark:border-slate-600 shadow-sm'}`}
                                 >
                                     {cat}
                                     {isSelected && <CheckCircle size={10} className="fill-current opacity-50" />}
@@ -967,7 +967,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                     {isEditing ? (
                                                         <div className="flex justify-center gap-1">
                                                             <button onClick={() => saveEditing(item.id)} className="p-1.5 bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 rounded hover:bg-brand-100 dark:hover:bg-brand-900/50 border border-brand-200 dark:border-brand-700"><Save size={14} /></button>
-                                                            <button onClick={cancelEditing} className="p-1.5 bg-slate-50 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600"><X size={14} /></button>
+                                                            <button onClick={cancelEditing} className="p-1.5 bg-slate-50 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200/60 dark:border-slate-600"><X size={14} /></button>
                                                         </div>
                                                     ) : (
                                                         <div className="relative inline-block">
@@ -1189,7 +1189,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                 {/* Right: Detail Panel (Split View) */}
                 {isSplitViewEnabled && detailMaterial && viewMode === 'table' && (
-                    <div className="hidden xl:block w-[400px] shrink-0 h-[calc(100vh-280px)] bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200 dark:border-slate-700 overflow-hidden animate-slide-left">
+                    <div className="hidden xl:block w-[400px] shrink-0 h-[calc(100vh-280px)] bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden animate-slide-left">
                         <MaterialDetailPanel
                             material={detailMaterial}
                             supplier={suppliers.find(s => s.id === detailMaterial.defaultSupplierId)}
@@ -1216,7 +1216,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     <div className="fixed inset-0 z-50" onClick={() => setActiveActionMenuId(null)}></div>
                     <div
                         ref={actionMenuRef}
-                        className="fixed bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-50 w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5 dark:ring-white/5"
+                        className="fixed bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200/60 dark:border-slate-700 z-50 w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5 dark:ring-white/5"
                         style={{ top: menuPosition.top + 8, right: menuPosition.right }}
                         onClick={(e) => e.stopPropagation()}
                     >

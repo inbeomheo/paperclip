@@ -69,7 +69,7 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
                         className={`bg-white dark:bg-white/[0.04] rounded-[20px] shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1 ${
                             isCritical
                                 ? 'border-rose-200 dark:border-rose-700'
-                                : 'border-slate-200/60 dark:border-white/[0.3]'
+                                : 'border-slate-200/60 dark:border-slate-700'
                         } ${isSelected ? 'ring-2 ring-brand-500' : ''}`}
                         onClick={() => onToggleSelection(item.id)}
                         onContextMenu={(e) => {
@@ -81,7 +81,7 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
                             className={`p-4 border-b flex justify-between items-start ${
                                 isCritical
                                     ? 'bg-rose-50/30 dark:bg-rose-900/20 border-rose-200 dark:border-rose-700'
-                                    : 'bg-slate-50/50 dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.3]'
+                                    : 'bg-slate-50/50 dark:bg-white/[0.04] border-slate-200 dark:border-slate-700'
                             }`}
                         >
                             <div className="flex-1 min-w-0 pr-2">
@@ -147,7 +147,7 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
                                 stats={stats}
                                 unit={item.unit}
                             />
-                            <div className="flex justify-between mt-2 text-xs items-center pt-2 border-t border-slate-100 dark:border-white/[0.3]">
+                            <div className="flex justify-between mt-2 text-xs items-center pt-2 border-t border-slate-100 dark:border-slate-700">
                                 <span className="text-slate-400 dark:text-slate-500 flex items-center gap-1">
                                     <Truck size={12} /> {getSupplierName(item.defaultSupplierId) || '거래처 미지정'}
                                 </span>

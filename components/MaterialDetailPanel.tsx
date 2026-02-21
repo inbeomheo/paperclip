@@ -74,9 +74,9 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
   };
 
   return (
-    <div className="h-full flex flex-col bg-white dark:bg-white/[0.04] border-l border-slate-200 dark:border-white/[0.3]">
+    <div className="h-full flex flex-col bg-white dark:bg-white/[0.04] border-l border-slate-200 dark:border-slate-700">
       {/* Header */}
-      <div className="p-4 border-b border-slate-200 dark:border-white/[0.3] bg-slate-50 dark:bg-[#0a0a0a] flex items-center justify-between">
+      <div className="p-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0a0a0a] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Package size={18} className="text-brand-500" />
           <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">자재 상세</span>
@@ -269,7 +269,7 @@ const MaterialDetailPanel: React.FC<MaterialDetailPanelProps> = ({
       </div>
 
       {/* Footer Actions */}
-      <div className="p-3 border-t border-slate-200 dark:border-white/[0.3] bg-slate-50 dark:bg-[#0a0a0a]">
+      <div className="p-3 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0a0a0a]">
         <div className="flex gap-2">
           {onQuickAction && (
             <>

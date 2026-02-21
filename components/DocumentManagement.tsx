@@ -51,7 +51,7 @@ const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm
             {!isSearching && numbers.length > LIMIT && (
                 <button
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); setExpanded(!expanded); }}
-                    className="text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-600 hover:border-blue-200 dark:hover:border-blue-800 transition-colors"
+                    className="text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-full border border-slate-200/60 dark:border-slate-600 hover:border-blue-200 dark:hover:border-blue-800 transition-colors"
                 >
                     {expanded ? (
                         <>접기 <ChevronUp size={10} /></>
@@ -382,7 +382,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                     placeholder="자재명, 규격, 거래처 검색..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
             </div>
             <div className="relative flex-1">
@@ -392,7 +392,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                     placeholder="Heat/Lot No. 검색..."
                     value={heatSearchTerm}
                     onChange={(e) => setHeatSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
             </div>
           </div>
@@ -481,14 +481,14 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                             <button
                                 onClick={() => handleReplaceClick(tx.id)}
                                 disabled={isUploading}
-                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800 transition-all flex items-center justify-center"
+                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800 transition-all flex items-center justify-center"
                                 title="파일 교체"
                             >
                                 <RefreshCw size={14} />
                             </button>
                             <button
                                 onClick={() => handleDeleteDocument(tx.id)}
-                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-all flex items-center justify-center"
+                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-all flex items-center justify-center"
                                 title="삭제"
                             >
                                 <Trash2 size={14} />
@@ -532,7 +532,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                                   <Sparkles size={10} /> AI 분석됨
                                               </span>
                                           ) : (
-                                              <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-2 py-1 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-600">
+                                              <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-2 py-1 rounded text-[10px] font-bold border border-slate-200/60 dark:border-slate-600">
                                                   미분석
                                               </span>
                                           )}
@@ -588,7 +588,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                                </button>
                                                <button
                                                   onClick={() => openDocument(tx.documentUrl!)}
-                                                  className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+                                                  className="p-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
                                                   title="PDF 보기"
                                                >
                                                   <ExternalLink size={16} />
@@ -596,14 +596,14 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                                <button
                                                   onClick={() => handleReplaceClick(tx.id)}
                                                   disabled={isUploading}
-                                                  className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                                                  className="p-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                                                   title="파일 교체"
                                                >
                                                   <RefreshCw size={16} />
                                                </button>
                                                <button
                                                   onClick={() => handleDeleteDocument(tx.id)}
-                                                  className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-colors"
+                                                  className="p-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-colors"
                                                   title="삭제"
                                                >
                                                   <Trash2 size={16} />

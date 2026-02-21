@@ -13,7 +13,7 @@ export const CARD = {
 // === 모달 ===
 export const MODAL = {
   overlay: 'fixed inset-0 bg-black/40 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in',
-  content: 'bg-white/90 dark:bg-[#0a0a0a]/95 backdrop-blur-xl rounded-card shadow-2xl ring-1 ring-black/5 dark:ring-white/[0.3] animate-scale-in',
+  content: 'bg-white/90 dark:bg-[#0a0a0a]/95 backdrop-blur-xl rounded-card shadow-2xl ring-1 ring-black/5 dark:ring-slate-700 animate-scale-in',
   priorityOverlay: 'fixed inset-0 bg-black/40 z-80 flex items-center justify-center p-4 backdrop-blur-md animate-fade-in',
 } as const;
 

@@ -162,7 +162,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                 </label>
                 <div className="flex items-center gap-2">
                   <input type="date" value={form.transactionDate} onChange={(e) => form.setTransactionDate(e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 font-medium text-slate-700 dark:text-white" />
-                  <div className="shrink-0 w-12 text-center text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 py-2 rounded-lg border border-slate-200 dark:border-slate-600">
+                  <div className="shrink-0 w-12 text-center text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 py-2 rounded-lg border border-slate-200/60 dark:border-slate-600">
                     {form.transactionDate ? `(${form.getDayOfWeek(form.transactionDate)})` : '-'}
                   </div>
                 </div>
@@ -235,7 +235,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                   </div>
                 </div>
                 {form.isDropdownOpen && (
-                  <div className="absolute z-30 w-full mt-1 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg shadow-xl max-h-60 overflow-y-auto custom-scrollbar">
+                  <div className="absolute z-30 w-full mt-1 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg shadow-xl max-h-60 overflow-y-auto custom-scrollbar">
                     {form.filteredMaterials.length === 0 ? (<div className="p-3 text-center text-sm text-slate-500 dark:text-slate-400">검색 결과가 없습니다.</div>) : (
                       form.filteredMaterials.map(m => (
                         <button key={m.id} onClick={() => form.handleSelectMaterial(m)} className="w-full text-left px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-600 border-b border-slate-50 dark:border-slate-600 last:border-0 flex justify-between items-center group">
@@ -314,7 +314,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                 {!attachments.isUploading && (
                   <div className="flex items-center gap-2">
                     <button onClick={attachments.handleCameraClick} className="text-xs flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 px-2 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 transition-colors font-medium"><Camera size={12} /> 촬영</button>
-                    <button onClick={attachments.handleGalleryClick} className="text-xs flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-slate-800 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 transition-colors font-medium"><ImageIcon size={12} /> 사진(다중)</button>
+                    <button onClick={attachments.handleGalleryClick} className="text-xs flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-slate-800 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-2 py-1.5 rounded-lg border border-slate-200/60 dark:border-slate-600 transition-colors font-medium"><ImageIcon size={12} /> 사진(다중)</button>
                     <button onClick={attachments.handleDocumentClick} className="text-xs flex items-center gap-1 text-red-600 dark:text-red-400 hover:text-red-800 bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50 px-2 py-1.5 rounded-lg border border-red-200 dark:border-red-800 transition-colors font-medium"><FileText size={12} /> 성적서(PDF)</button>
                   </div>
                 )}

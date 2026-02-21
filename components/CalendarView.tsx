@@ -90,15 +90,15 @@ const CalendarView: React.FC<CalendarViewProps> = ({ transactions, selectedDate,
   const weekDays = ['일', '월', '화', '수', '목', '금', '토'];
 
   return (
-    <div className="bg-white dark:bg-white/[0.04] rounded-xl shadow-sm border border-slate-200 dark:border-white/[0.3] overflow-hidden animate-slide-up mb-4">
+    <div className="bg-white dark:bg-white/[0.04] rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-700 overflow-hidden animate-slide-up mb-4">
       {/* Header */}
-      <div className="p-4 flex items-center justify-between bg-slate-50 dark:bg-[#0a0a0a] border-b border-slate-100 dark:border-white/[0.3]">
+      <div className="p-4 flex items-center justify-between bg-slate-50 dark:bg-[#0a0a0a] border-b border-slate-100 dark:border-slate-700">
         <div className="flex items-center gap-4">
           <h3 className="font-bold text-lg text-slate-800 dark:text-white flex items-center gap-2">
             <CalendarIcon size={20} className="text-slate-500 dark:text-slate-400" />
             {year}년 {month + 1}월
           </h3>
-          <div className="flex bg-white dark:bg-white/[0.06] rounded-lg border border-slate-200 dark:border-white/[0.3] p-0.5">
+          <div className="flex bg-white dark:bg-white/[0.06] rounded-lg border border-slate-200/60 dark:border-slate-700 p-0.5">
             <button onClick={handlePrevMonth} className="p-1 hover:bg-slate-100 dark:hover:bg-white/[0.1] rounded-md transition-colors dark:text-slate-300"><ChevronLeft size={18} /></button>
             <button onClick={handleNextMonth} className="p-1 hover:bg-slate-100 dark:hover:bg-white/[0.1] rounded-md transition-colors dark:text-slate-300"><ChevronRight size={18} /></button>
           </div>
@@ -167,7 +167,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ transactions, selectedDate,
                     </div>
                   )}
                   {stat?.others > 0 && (
-                    <div className="text-[9px] bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 px-1 rounded font-bold truncate border border-slate-200 dark:border-white/[0.3]">
+                    <div className="text-[9px] bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 px-1 rounded font-bold truncate border border-slate-200/60 dark:border-slate-700">
                         기타 {stat.others}
                     </div>
                   )}
@@ -192,7 +192,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ transactions, selectedDate,
       </div>
       
       {/* Legend */}
-      <div className="bg-slate-50 dark:bg-[#0a0a0a] px-4 py-2 border-t border-slate-100 dark:border-white/[0.3] flex gap-4 text-xs text-slate-500 dark:text-slate-400 justify-end">
+      <div className="bg-slate-50 dark:bg-[#0a0a0a] px-4 py-2 border-t border-slate-100 dark:border-slate-700 flex gap-4 text-xs text-slate-500 dark:text-slate-400 justify-end">
         <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400"></div>입고</div>
         <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-red-500 dark:bg-red-400"></div>출고</div>
         <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-500"></div>기타</div>

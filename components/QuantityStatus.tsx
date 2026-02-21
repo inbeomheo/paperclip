@@ -190,7 +190,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
         <button
           onClick={exportToCSV}
           className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors
-            bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700"
+            bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700"
         >
           <Download size={16} />
           CSV 내보내기

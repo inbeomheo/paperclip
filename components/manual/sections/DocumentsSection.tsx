@@ -44,7 +44,7 @@ const DocumentsSection: React.FC = () => (
         등록된 모든 성적서를 한곳에서 관리합니다. 테이블 뷰와 그리드 뷰를 전환하여 사용하세요.
       </p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600">
+        <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200/60 dark:border-slate-600">
           <div className="flex items-center gap-2 mb-2">
             <List size={16} className="text-brand-500" />
             <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">테이블 뷰</span>
@@ -53,7 +53,7 @@ const DocumentsSection: React.FC = () => (
             성적서를 목록 형태로 표시. Heat No, 자재명, 등록일, 거래처 등 상세 정보를 한눈에 확인합니다.
           </p>
         </div>
-        <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600">
+        <div className="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200/60 dark:border-slate-600">
           <div className="flex items-center gap-2 mb-2">
             <Grid size={16} className="text-brand-500" />
             <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">그리드 뷰</span>

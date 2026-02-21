@@ -19,7 +19,7 @@ const DashboardSection: React.FC = () => (
 
     <SubSection title="대시보드 카드 설명" highlight>
       <div className="space-y-4">
-        <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600">
+        <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200/60 dark:border-slate-600">
           <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg text-orange-600 dark:text-orange-400">
             <Activity size={20} />
           </div>
@@ -37,7 +37,7 @@ const DashboardSection: React.FC = () => (
           </div>
         </div>
 
-        <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600">
+        <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200/60 dark:border-slate-600">
           <div className="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg text-red-600 dark:text-red-400">
             <AlertTriangle size={20} />
           </div>
@@ -53,7 +53,7 @@ const DashboardSection: React.FC = () => (
           </div>
         </div>
 
-        <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600">
+        <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200/60 dark:border-slate-600">
           <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
             <ShoppingCart size={20} />
           </div>
@@ -69,7 +69,7 @@ const DashboardSection: React.FC = () => (
           </div>
         </div>
 
-        <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600">
+        <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200/60 dark:border-slate-600">
           <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">
             <BarChart2 size={20} />
           </div>
@@ -106,7 +106,7 @@ const DashboardSection: React.FC = () => (
     </SubSection>
 
     <SubSection title="Quick Actions (빠른 실행)">
-      <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-600 mb-4">
+      <div className="flex items-start gap-4 p-4 bg-white dark:bg-slate-700 rounded-xl border border-slate-200/60 dark:border-slate-600 mb-4">
         <div className="p-2 bg-brand-100 dark:bg-brand-900/30 rounded-lg text-brand-600 dark:text-brand-400">
           <Zap size={20} />
         </div>

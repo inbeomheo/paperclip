@@ -37,7 +37,7 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
           <div className="flex items-center gap-2 w-full md:w-auto">
             <button
               onClick={onSort}
-              className="bg-white dark:bg-slate-600 border border-slate-200 dark:border-slate-500 text-slate-500 dark:text-slate-300 px-2 py-1 rounded text-xs hover:bg-slate-50 dark:hover:bg-slate-500 flex items-center gap-1 mr-auto md:mr-0"
+              className="bg-white dark:bg-slate-600 border border-slate-200/60 dark:border-slate-500 text-slate-500 dark:text-slate-300 px-2 py-1 rounded text-xs hover:bg-slate-50 dark:hover:bg-slate-500 flex items-center gap-1 mr-auto md:mr-0"
               title="카테고리 > 이름 > 규격(내추럴) 순 정렬"
             >
               <ArrowDownAZ size={12} /> 정렬
@@ -50,11 +50,11 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
               onChange={(e) => setBatchItemQty(e.target.value)}
               onKeyDown={(e) => { if (e.key === '-' || e.key === 'e') e.preventDefault(); }}
               onWheel={(e) => e.currentTarget.blur()}
-              className="flex-1 md:w-20 px-2 py-1 text-xs border border-slate-200 dark:border-slate-600 rounded focus:border-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-white"
+              className="flex-1 md:w-20 px-2 py-1 text-xs border border-slate-200/60 dark:border-slate-600 rounded focus:border-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-white"
             />
             <button
               onClick={onBatchUpdate}
-              className="text-xs bg-white dark:bg-slate-600 border border-slate-200 dark:border-slate-500 px-3 py-1 rounded hover:bg-slate-50 dark:hover:bg-slate-500 text-slate-600 dark:text-slate-200 whitespace-nowrap shadow-sm"
+              className="text-xs bg-white dark:bg-slate-600 border border-slate-200/60 dark:border-slate-500 px-3 py-1 rounded hover:bg-slate-50 dark:hover:bg-slate-500 text-slate-600 dark:text-slate-200 whitespace-nowrap shadow-sm"
             >
               적용
             </button>
@@ -80,7 +80,7 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
             return (
               <li
                 key={idx}
-                className="flex flex-col sm:flex-row sm:justify-between sm:items-center bg-white dark:bg-slate-700 p-3 rounded-lg border border-slate-200 dark:border-slate-600 shadow-sm animate-fade-in relative gap-3"
+                className="flex flex-col sm:flex-row sm:justify-between sm:items-center bg-white dark:bg-slate-700 p-3 rounded-lg border border-slate-200/60 dark:border-slate-600 shadow-sm animate-fade-in relative gap-3"
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
