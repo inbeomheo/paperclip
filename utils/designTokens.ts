@@ -5,9 +5,9 @@
 
 // === 카드 스타일 ===
 export const CARD = {
-  hero: 'bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl rounded-hero shadow-card border border-slate-200/60 dark:border-white/[0.3] ring-1 ring-black/5',
-  base: 'bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl rounded-card shadow-card border border-slate-200/60 dark:border-white/[0.3] ring-1 ring-black/5',
-  elevated: 'bg-white dark:bg-white/[0.06] rounded-2xl shadow-card border border-slate-200/60 dark:border-white/[0.3]',
+  hero: 'bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl rounded-hero shadow-card border border-slate-200/60 dark:border-slate-700 ring-1 ring-black/5',
+  base: 'bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl rounded-card shadow-card border border-slate-200/60 dark:border-slate-700 ring-1 ring-black/5',
+  elevated: 'bg-white dark:bg-white/[0.06] rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700',
 } as const;
 
 // === 모달 ===

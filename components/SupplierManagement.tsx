@@ -151,7 +151,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
             {viewMode === 'grid' ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-20">
                     {filteredSuppliers.map(supplier => (
-                    <div key={supplier.id} className="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md hover:border-blue-100 dark:hover:border-blue-800 transition-all group flex flex-col cursor-pointer" onClick={(e) => handleEdit(e, supplier)}>
+                    <div key={supplier.id} className="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-700 hover:shadow-md hover:border-blue-100 dark:hover:border-blue-800 transition-all group flex flex-col cursor-pointer" onClick={(e) => handleEdit(e, supplier)}>
                         <div className="flex justify-between items-start mb-4">
                         <div className="flex items-start gap-3">
                             <div className="bg-slate-50 dark:bg-slate-700 p-2.5 rounded-lg text-slate-600 dark:text-slate-400">
@@ -176,7 +176,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                         </div>
                         </div>
 
-                        <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300 flex-1 bg-slate-50/50 dark:bg-slate-700/50 p-4 rounded-lg border border-slate-50 dark:border-slate-600">
+                        <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300 flex-1 bg-slate-50/50 dark:bg-slate-700/50 p-4 rounded-lg border border-slate-200/60 dark:border-slate-700">
                         <div className="flex items-center gap-3">
                             <User size={14} className="text-slate-400 dark:text-slate-500 shrink-0" />
                             <span className="font-medium text-slate-900 dark:text-slate-100"><HighlightText text={supplier.contactPerson || '-'} term={searchTerm} /></span>

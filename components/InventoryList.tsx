@@ -397,7 +397,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
             {/* 1. Header Toolbar (Redesigned) */}
             <div className="relative z-30 px-2 md:px-0" ref={listTopRef}>
-                <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-[24px] shadow-card border border-white/20 dark:border-slate-700/50 ring-1 ring-black/5">
+                <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 ring-1 ring-black/5">
 
                     {/* Row 1: Search & Controls */}
                     <div className="p-3 md:p-4 border-b border-slate-100/50 dark:border-slate-700/50 flex flex-col md:flex-row gap-3 items-center justify-between">
@@ -997,7 +997,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             return (
                                 <div
                                     key={item.id}
-                                    className={`bg-white dark:bg-slate-800 p-5 rounded-[24px] shadow-card border relative overflow-hidden transition-all duration-300 active:scale-[0.98] ${isCritical ? 'border-red-200 dark:border-red-900/50 bg-red-50/10' : 'border-white/50 dark:border-slate-700'} ${isSelected ? 'ring-2 ring-brand-500 ring-offset-2 dark:ring-offset-slate-900' : ''}`}
+                                    className={`bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-card border relative overflow-hidden transition-all duration-300 active:scale-[0.98] ${isCritical ? 'border-red-200 dark:border-red-900/50 bg-red-50/10' : 'border-slate-200/60 dark:border-slate-700'} ${isSelected ? 'ring-2 ring-brand-500 ring-offset-2 dark:ring-offset-slate-900' : ''}`}
                                     onClick={() => toggleSelection(item.id)}
                                 >
                                     {/* Critical Indicator Strip */}
@@ -1107,7 +1107,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             return (
                                 <div
                                     key={item.id}
-                                    className={`bg-white dark:bg-slate-800 rounded-[20px] shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1 ${isCritical ? 'border-rose-200 dark:border-rose-700' : 'border-slate-200/60 dark:border-slate-700'} ${isSelected ? 'ring-2 ring-brand-500' : ''}`}
+                                    className={`bg-white dark:bg-slate-800 rounded-xl shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1 ${isCritical ? 'border-rose-200 dark:border-rose-700' : 'border-slate-200/60 dark:border-slate-700'} ${isSelected ? 'ring-2 ring-brand-500' : ''}`}
                                     onClick={() => toggleSelection(item.id)}
                                     onContextMenu={(e) => {
                                         e.preventDefault();

@@ -313,7 +313,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
     <div className="p-4 md:p-6 space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
 
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700">
+      <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700">
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
           <div>
             <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-3">
@@ -407,7 +407,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                    const remainingItems = tx.items.length - ITEM_LIMIT;
 
                    return (
-                   <div key={tx.id} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all group overflow-hidden flex flex-col">
+                   <div key={tx.id} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm hover:shadow-md transition-all group overflow-hidden flex flex-col">
                       <div className="p-4 bg-red-50/50 dark:bg-red-900/20 border-b border-red-50 dark:border-red-900/30 flex justify-between items-start">
                          <div className="flex items-center gap-2">
                             <div className="p-2 bg-white dark:bg-slate-700 rounded-lg shadow-sm text-red-500">
@@ -452,7 +452,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                             )}
                          </div>
 
-                         <div className="space-y-1.5 bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-100 dark:border-slate-600">
+                         <div className="space-y-1.5 bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200/60 dark:border-slate-700">
                             <div className="flex flex-col gap-1">
                                 <span className="text-slate-400 flex items-center gap-1 text-[11px]"><Tag size={10}/> Heat / Lot Numbers</span>
                                 <HeatNumberList numbers={tx.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
@@ -501,7 +501,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
               </div>
           ) : (
               // TABLE VIEW
-              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
                   <div className="overflow-auto max-h-[calc(100vh-330px)]">
                       <table className="w-full text-left border-collapse">
                           <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-200/60 dark:border-slate-600">
@@ -621,7 +621,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
         </div>
       ) : (
         <div className="space-y-6 animate-slide-up">
-            <div className={`p-6 rounded-[2rem] border flex flex-col md:flex-row items-center justify-between gap-6 transition-colors ${viewMode === 'unregistered' ? 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800/50' : 'bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800/50'}`}>
+            <div className={`p-6 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-6 transition-colors ${viewMode === 'unregistered' ? 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800/50' : 'bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800/50'}`}>
                 <div className="flex items-center gap-4">
                     <div className={`p-3 bg-white dark:bg-slate-700 rounded-2xl shadow-sm ${viewMode === 'unregistered' ? 'text-red-600 dark:text-red-400' : 'text-blue-600 dark:text-blue-400'}`}>
                         {viewMode === 'unregistered' ? <ListFilter size={24} /> : <Calendar size={24} />}
@@ -645,7 +645,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                 )}
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden flex flex-col">
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden flex flex-col">
                 <div className="p-5 border-b border-slate-50 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-700/50">
                     <div className="flex items-center gap-4">
                         <button onClick={toggleSelectAll} className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">

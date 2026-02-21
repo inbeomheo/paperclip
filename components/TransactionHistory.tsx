@@ -224,7 +224,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
         <div className="p-4 md:p-6 flex flex-col space-y-4 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 relative" ref={listTopRef}>
 
             {/* Top Controls & Calendar */}
-            <div className="flex flex-col gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 z-20">
+            <div className="flex flex-col gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 z-20">
                 <div className="flex justify-between items-center">
                     <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                         <History className="text-slate-500 dark:text-slate-400" size={20} />
@@ -322,7 +322,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
             ) : (
             <>
             {/* --- Desktop Table View --- */}
-            <div className="hidden md:flex flex-col bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 max-h-[calc(100vh-270px)]">
+            <div className="hidden md:flex flex-col bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 max-h-[calc(100vh-270px)]">
                 <div className="overflow-auto flex-1 min-h-0">
                 <TransactionHistoryTable
                     paginatedTransactions={filters.paginatedTransactions}
@@ -359,7 +359,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                     const imageCount = (tx.imageUrl ? 1 : 0) + (tx.metadata?.additionalImages?.length || 0);
 
                     return (
-                        <div key={tx.id} className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-300 dark:border-slate-700 flex flex-col gap-3 relative overflow-hidden" onClick={() => filters.toggleExpand(tx.id)}>
+                        <div key={tx.id} className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex flex-col gap-3 relative overflow-hidden" onClick={() => filters.toggleExpand(tx.id)}>
                             <div className="flex justify-between items-start pl-2">
                                 <div className="flex flex-col gap-1">
                                     <span className="text-xs font-bold text-slate-400 dark:text-slate-500 flex items-center gap-1">{formatDate(tx.date)} {new Date(tx.date).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
@@ -387,7 +387,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
 
             {/* Mobile Pagination Controls */}
             {filters.filteredTransactions.length > 0 && (
-                <div className="md:hidden bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700">
+                <div className="md:hidden bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700">
                     <PaginationControls />
                 </div>
             )}
