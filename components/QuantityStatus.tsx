@@ -198,7 +198,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-3 mb-4 p-4 rounded-xl bg-white dark:bg-slate-800 shadow-card border border-slate-200/60 dark:border-slate-700">
+      <div className="flex flex-col md:flex-row gap-3 mb-4 p-4 rounded-2xl bg-white dark:bg-slate-800 shadow-card border border-slate-200/60 dark:border-slate-700">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
           <input
@@ -247,7 +247,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Table */}
-      <div className="rounded-xl overflow-hidden shadow-card border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <div className="rounded-2xl overflow-hidden shadow-card border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
         <div className="overflow-auto max-h-[calc(100vh-384px)]">
           <table className="w-full text-sm">
             <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-10">

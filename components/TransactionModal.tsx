@@ -235,10 +235,10 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                   </div>
                 </div>
                 {form.isDropdownOpen && (
-                  <div className="absolute z-30 w-full mt-1 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg shadow-xl max-h-60 overflow-y-auto custom-scrollbar">
+                  <div className="absolute z-30 w-full mt-1 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg shadow-float max-h-60 overflow-y-auto custom-scrollbar">
                     {form.filteredMaterials.length === 0 ? (<div className="p-3 text-center text-sm text-slate-500 dark:text-slate-400">검색 결과가 없습니다.</div>) : (
                       form.filteredMaterials.map(m => (
-                        <button key={m.id} onClick={() => form.handleSelectMaterial(m)} className="w-full text-left px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-600 border-b border-slate-50 dark:border-slate-600 last:border-0 flex justify-between items-center group">
+                        <button key={m.id} onClick={() => form.handleSelectMaterial(m)} className="w-full text-left px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-600 border-b border-slate-200/60 dark:border-slate-600 last:border-0 flex justify-between items-center group">
                           <div><div className="text-sm font-medium text-slate-800 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400">{m.name}</div><div className="text-xs text-slate-500 dark:text-slate-400">[{m.category}] {m.spec}</div></div>
                           <div className="text-right"><div className="text-xs text-slate-400 group-hover:text-brand-500">재고: {m.quantity} {m.unit}</div>{m.location && <div className="text-[10px] text-slate-400">{m.location}</div>}</div>
                         </button>

@@ -174,7 +174,7 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
             <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">새로운 발주를 등록해보세요.</p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-700">
+          <div className="divide-y divide-slate-200/60 dark:divide-slate-700">
             {filteredOrders.map(order => {
               const statusStyle = getStatusStyle(order.status);
               const progress = getProgress(order);
@@ -309,7 +309,7 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
             {/* Items */}
             <div className="p-4">
               <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">발주 품목</h3>
-              <div className="bg-slate-50 dark:bg-slate-900 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="bg-slate-50 dark:bg-slate-900 rounded-xl divide-y divide-slate-200/60 dark:divide-slate-700">
                 {selectedOrder.items.map((item, idx) => {
                   const mat = getMaterialInfoLocal(item.materialId);
                   const received = item.receivedQuantity || 0;

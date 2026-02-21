@@ -71,23 +71,23 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
             <table className="w-full text-left border-collapse table-fixed">
                 <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
                     <tr>
-                        <th className="p-4 w-12 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-600">
+                        <th className="p-4 w-12 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200/60 dark:border-slate-700">
                             <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
                                 {selectedTxIds.size > 0 && selectedTxIds.size === filteredTransactionsLength ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                             </button>
                         </th>
-                        <th className="p-4 w-40 relative group border-r border-slate-200 dark:border-slate-600">
+                        <th className="p-4 w-40 relative group border-r border-slate-200/60 dark:border-slate-700">
                             <button onClick={() => handleHeaderClick('date')} className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider hover:text-brand-600 dark:hover:text-brand-400 ${activeHeaderMenu === 'date' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`}>
                                 날짜 <ChevronDown size={14} className={`transition-transform ${activeHeaderMenu === 'date' ? 'rotate-180' : ''}`} />
                             </button>
                         </th>
-                        <th className="p-4 w-32 relative border-r border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">구분</th>
-                        <th className="p-4 w-auto relative border-r border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">품목 내역</th>
-                        <th className="p-4 w-48 relative border-r border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">상세 정보</th>
+                        <th className="p-4 w-32 relative border-r border-slate-200/60 dark:border-slate-700 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">구분</th>
+                        <th className="p-4 w-auto relative border-r border-slate-200/60 dark:border-slate-700 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">품목 내역</th>
+                        <th className="p-4 w-48 relative border-r border-slate-200/60 dark:border-slate-700 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">상세 정보</th>
                         <th className="p-4 w-28 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">관리</th>
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700">
                     {paginatedTransactions.map((tx) => {
                         const isSelected = selectedTxIds.has(tx.id);
                         const isExpanded = expandedItems.has(tx.id);

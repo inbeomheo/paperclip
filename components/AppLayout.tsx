@@ -357,7 +357,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
            {/* Scroll To Top Button */}
            <button 
              onClick={scrollToTop}
-             className={`fixed bottom-20 right-6 md:bottom-10 md:right-10 p-3 bg-slate-800 text-white rounded-full shadow-xl hover:bg-slate-700 hover:scale-110 transition-all duration-300 z-40 border border-slate-700 ${showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
+             className={`fixed bottom-20 right-6 md:bottom-10 md:right-10 p-3 bg-slate-800 text-white rounded-full shadow-float hover:bg-slate-700 hover:scale-110 transition-all duration-300 z-40 border border-slate-700 ${showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}
              aria-label="맨 위로 스크롤"
            >
              <ChevronUp size={24} />

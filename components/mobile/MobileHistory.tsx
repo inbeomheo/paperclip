@@ -156,7 +156,7 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
               </div>
 
               {/* Transactions */}
-              <div className="divide-y divide-slate-100 dark:divide-slate-700">
+              <div className="divide-y divide-slate-200/60 dark:divide-slate-700">
                 {txList.map(tx => {
                   const typeStyle = getTypeStyle(tx.type);
                   const Icon = typeStyle.icon;
@@ -254,7 +254,7 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
               {/* Items */}
               <div>
                 <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">품목</h3>
-                <div className="bg-slate-50 dark:bg-slate-900 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="bg-slate-50 dark:bg-slate-900 rounded-xl divide-y divide-slate-200/60 dark:divide-slate-700">
                   {selectedTx.items.map((item, idx) => {
                     const mat = getMaterialInfo(item.materialId);
                     return (

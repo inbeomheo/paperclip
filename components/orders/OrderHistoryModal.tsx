@@ -144,7 +144,7 @@ const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
                                                     handleEditClick(inbound);
                                                 }}
                                                 disabled={!!revertingId || !!editingInboundId}
-                                                className="text-xs bg-slate-100 dark:bg-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg font-bold border border-slate-200/60 dark:border-slate-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 active:scale-95 transition-all flex items-center gap-1"
+                                                className="text-xs bg-slate-100 dark:bg-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg font-bold border border-slate-200/60 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 active:scale-95 transition-all flex items-center gap-1"
                                             >
                                                 {editingInboundId === inbound.id ? (
                                                     <Loader2 size={12} className="animate-spin" />
@@ -174,7 +174,7 @@ const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
                                     </div>
 
                                     {/* Items List */}
-                                    <div className="bg-slate-50 dark:bg-slate-600/50 rounded-lg p-2 text-xs text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-500">
+                                    <div className="bg-slate-50 dark:bg-slate-600/50 rounded-lg p-2 text-xs text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700">
                                         <ul className="space-y-1">
                                             {inbound.items.map((item, idx) => (
                                                 <li key={idx} className="flex justify-between">

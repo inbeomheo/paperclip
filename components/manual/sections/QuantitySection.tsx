@@ -8,7 +8,7 @@ import { SectionContainer, SubSection, StepGuide, TipBox } from '../ManualPrimit
 
 const QuantitySection: React.FC = () => (
   <SectionContainer id="quantity" title="물량 현황 (NEW)" icon={BarChart3}>
-    <div className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white p-6 rounded-2xl shadow-xl relative overflow-hidden mb-6">
+    <div className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white p-6 rounded-2xl shadow-card relative overflow-hidden mb-6">
       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-8 -mt-8"></div>
       <div className="relative z-10">
         <div className="inline-flex items-center gap-2 bg-white/20 px-2 py-0.5 rounded-full text-cyan-100 text-[10px] font-bold mb-3">

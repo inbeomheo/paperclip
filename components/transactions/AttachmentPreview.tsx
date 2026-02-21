@@ -28,7 +28,7 @@ const AttachmentPreview: React.FC<AttachmentPreviewProps> = ({
               <span className="text-[9px] font-bold">PDF</span>
             </div>
           ) : (
-            <img src={imgUrl} alt={`Attachment ${index}`} className="h-full w-full rounded-lg border border-slate-200 shadow-sm object-cover" />
+            <img src={imgUrl} alt={`Attachment ${index}`} className="h-full w-full rounded-lg border border-slate-200/60 shadow-sm object-cover" />
           )}
           <button
             type="button"
@@ -41,7 +41,7 @@ const AttachmentPreview: React.FC<AttachmentPreviewProps> = ({
       ))}
 
       {attachedDocument && (
-        <div className="relative group w-24 h-24 bg-slate-50 border border-slate-200 rounded-lg flex flex-col items-center justify-center text-slate-500 shadow-sm">
+        <div className="relative group w-24 h-24 bg-slate-50 border border-slate-200/60 rounded-lg flex flex-col items-center justify-center text-slate-500 shadow-sm">
           <FileText size={32} className="text-red-500 mb-1" />
           <span className="text-[10px] font-medium">성적서 PDF</span>
           <button
@@ -55,7 +55,7 @@ const AttachmentPreview: React.FC<AttachmentPreviewProps> = ({
       )}
 
       {isUploading && (
-        <div className="h-24 w-24 rounded-lg border border-slate-200 shadow-sm bg-slate-50 flex flex-col items-center justify-center text-slate-400">
+        <div className="h-24 w-24 rounded-lg border border-slate-200/60 shadow-sm bg-slate-50 flex flex-col items-center justify-center text-slate-400">
           <Loader2 size={24} className="animate-spin mb-2" />
           <span className="text-xs">업로드 중...</span>
         </div>

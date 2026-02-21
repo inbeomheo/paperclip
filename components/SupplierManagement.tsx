@@ -95,7 +95,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
   return (
     <div className="p-4 md:p-6 flex flex-col space-y-4 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-4">
         <div className="flex items-center gap-2 w-full md:w-auto">
           <div className="bg-blue-50 dark:bg-blue-900/30 p-2 rounded-lg text-blue-600 dark:text-blue-400">
             <Users size={24} />
@@ -136,7 +136,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
       {/* Content */}
       <div className="flex-1">
         {filteredSuppliers.length === 0 ? (
-          <div className="h-96 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 rounded-xl border-2 border-slate-200/60 dark:border-slate-700 m-1">
+          <div className="h-96 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 rounded-2xl border-2 border-slate-200/60 dark:border-slate-700 m-1">
             <div className="bg-slate-50 dark:bg-slate-700 p-6 rounded-full mb-4">
                 <Users size={48} className="opacity-20" />
             </div>
@@ -199,19 +199,19 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                 </div>
             ) : (
                 // Table View
-                <div className="bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
+                <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
                     <div className="overflow-auto max-h-[calc(100vh-220px)]">
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
                                 <tr>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/4 border-r border-slate-200 dark:border-slate-600">거래처명 / 사업자번호</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/5 border-r border-slate-200 dark:border-slate-600">담당자</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/5 border-r border-slate-200 dark:border-slate-600">연락처</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/4 border-r border-slate-200 dark:border-slate-600">이메일 / 주소</th>
+                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/4 border-r border-slate-200/60 dark:border-slate-700">거래처명 / 사업자번호</th>
+                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/5 border-r border-slate-200/60 dark:border-slate-700">담당자</th>
+                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/5 border-r border-slate-200/60 dark:border-slate-700">연락처</th>
+                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/4 border-r border-slate-200/60 dark:border-slate-700">이메일 / 주소</th>
                                     <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center w-24">관리</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                            <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700">
                                 {filteredSuppliers.map(supplier => (
                                     <tr key={supplier.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group cursor-pointer bg-white dark:bg-slate-800" onClick={(e) => handleEdit(e, supplier)}>
                                         <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">

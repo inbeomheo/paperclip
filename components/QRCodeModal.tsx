@@ -112,7 +112,7 @@ const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, material }) 
                             {quantity && (
                                 <button 
                                     onClick={() => setQuantity('')}
-                                    className="px-3 py-2 text-slate-500 hover:bg-slate-200 rounded-lg bg-white border border-slate-200"
+                                    className="px-3 py-2 text-slate-500 hover:bg-slate-200 rounded-lg bg-white border border-slate-200/60"
                                     title="수량 초기화"
                                 >
                                     <RotateCcw size={16} />

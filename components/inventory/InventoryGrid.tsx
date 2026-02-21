@@ -66,7 +66,7 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
                 return (
                     <div
                         key={item.id}
-                        className={`bg-white dark:bg-white/[0.04] rounded-[20px] shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1 ${
+                        className={`bg-white dark:bg-white/[0.04] rounded-xl shadow-sm border overflow-hidden flex flex-col transition-all hover:shadow-lg hover:-translate-y-1 ${
                             isCritical
                                 ? 'border-rose-200 dark:border-rose-700'
                                 : 'border-slate-200/60 dark:border-slate-700'

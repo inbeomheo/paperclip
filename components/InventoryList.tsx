@@ -416,7 +416,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                                 {/* Search Suggestions Dropdown */}
                                 {showSuggestions && searchSuggestions.length > 0 && (
-                                    <div className="absolute top-full left-0 w-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700 rounded-2xl shadow-xl mt-2 z-50 overflow-hidden max-h-60 overflow-y-auto animate-scale-in ring-1 ring-black/5">
+                                    <div className="absolute top-full left-0 w-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700 rounded-2xl shadow-float mt-2 z-50 overflow-hidden max-h-60 overflow-y-auto animate-scale-in ring-1 ring-black/5">
                                         {searchSuggestions.slice(0, DISPLAY_LIMIT).map((suggestion, idx) => (
                                             <button
                                                 key={idx}
@@ -492,7 +492,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 </button>
 
                                 {isColumnSettingsOpen && (
-                                    <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in overflow-hidden">
+                                    <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-float border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in overflow-hidden">
                                         <div className="px-4 py-3 bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200/60 dark:border-slate-700 flex items-center gap-2">
                                             <Columns3 size={14} className="text-brand-500" />
                                             <span className="text-xs font-bold text-slate-700 dark:text-slate-200">열 표시 설정</span>
@@ -547,7 +547,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 </button>
 
                                 {isSettingsOpen && (
-                                    <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in overflow-hidden p-1">
+                                    <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-float border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in overflow-hidden p-1">
                                         <div className="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200/60 dark:border-slate-700 mb-1">
                                             고급 관리
                                         </div>
@@ -718,7 +718,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                 onMouseDown={(e) => handleResizeStart(e, 'category')}
                                             />
                                             {activeHeaderMenu === 'category' && (
-                                                <div ref={headerMenuRef} className="absolute left-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in p-1">
+                                                <div ref={headerMenuRef} className="absolute left-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-float border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in p-1">
                                                     <button onClick={() => { setCategoryFilters(['ALL']); }} className={`w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${categoryFilters.includes('ALL') ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
                                                         {categoryFilters.includes('ALL') ? <CheckSquare size={14} /> : <Square size={14} />}
                                                         전체
@@ -751,7 +751,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                             </button>
                                         </div>
                                         {activeHeaderMenu === 'status' && (
-                                            <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in overflow-hidden">
+                                            <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-float border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in overflow-hidden">
                                                 <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-700">재고 상태 필터</div>
                                                 <button onClick={() => { setStockStatusFilter('ALL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 ${stockStatusFilter === 'ALL' ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
                                                     전체 보기
@@ -794,7 +794,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                 <Filter size={12} className={supplierFilter !== 'ALL' ? 'fill-current' : ''} />
                                             </button>
                                             {activeHeaderMenu === 'supplier' && (
-                                                <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in p-2">
+                                                <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-float border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in p-2">
                                                     <div className="max-h-48 overflow-y-auto custom-scrollbar">
                                                         <button onClick={() => { setSupplierFilter('ALL'); setActiveHeaderMenu(null); }} className="w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">전체 보기</button>
                                                         {suppliers.map(s => (
@@ -816,7 +816,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                     <th className="p-4 w-24 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">관리</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                            <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700">
                                 {currentPageData.length === 0 ? (
                                     <tr><td colSpan={4 + (isTableColumnVisible('category') ? 1 : 0) + (isTableColumnVisible('location') ? 1 : 0) + (isTableColumnVisible('supplier') ? 1 : 0)} className="p-24 text-center">
                                         <div className="flex flex-col items-center justify-center">
@@ -1059,7 +1059,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                         </div>
 
                                         {/* Bottom Row: Smart Bar & Big Quantity */}
-                                        <div className="flex items-end justify-between gap-4 pt-3 border-t border-slate-50 dark:border-slate-700/50">
+                                        <div className="flex items-end justify-between gap-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/50">
                                             <div className="flex-1 pb-1">
                                                 <SmartStatusBar current={item.quantity} max={maxStock} min={minStock} stats={stats} unit={item.unit} />
                                             </div>
@@ -1216,7 +1216,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     <div className="fixed inset-0 z-50" onClick={() => setActiveActionMenuId(null)}></div>
                     <div
                         ref={actionMenuRef}
-                        className="fixed bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200/60 dark:border-slate-700 z-50 w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5 dark:ring-white/5"
+                        className="fixed bg-white dark:bg-slate-800 rounded-xl shadow-float border border-slate-200/60 dark:border-slate-700 z-50 w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5 dark:ring-slate-700"
                         style={{ top: menuPosition.top + 8, right: menuPosition.right }}
                         onClick={(e) => e.stopPropagation()}
                     >

@@ -52,7 +52,7 @@ const UpdateLog: React.FC = () => {
       </div>
 
       {/* Current Version Banner */}
-      <div className="bg-gradient-to-r from-brand-600 to-brand-700 rounded-2xl p-6 mb-8 text-white shadow-xl shadow-brand-900/20">
+      <div className="bg-gradient-to-r from-brand-600 to-brand-700 rounded-2xl p-6 mb-8 text-white shadow-card shadow-brand-900/20">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-brand-100 text-sm font-medium mb-1">현재 버전</p>

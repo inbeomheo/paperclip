@@ -205,7 +205,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
                         </p>
                     </div>
 
-                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 flex flex-col items-center relative overflow-hidden">
+                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-200/60 flex flex-col items-center relative overflow-hidden">
                         <div className="absolute top-0 right-0 bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-1 rounded-bl-lg">ADMIN</div>
                         <h4 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
                             <QrCode size={18} className="text-blue-600"/>
@@ -251,7 +251,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
             ) : (
                 /* 2. Disconnected State: Manual Input */
                 <div className="space-y-4 animate-fade-in">
-                    <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs text-slate-600 mb-2">
+                    <div className="bg-slate-50 p-4 rounded-lg border border-slate-200/60 text-xs text-slate-600 mb-2">
                         <p>Supabase 프로젝트의 URL과 API Key를 직접 입력하여 연결합니다.</p>
                     </div>
                     <div>

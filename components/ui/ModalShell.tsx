@@ -30,7 +30,7 @@ const ModalShell: React.FC<ModalShellProps> = ({
       onClick={onClose}
     >
       <div
-        className={`bg-white dark:bg-slate-800 rounded-2xl w-full ${maxWidth} ${maxHeight} shadow-2xl flex flex-col animate-scale-in overflow-hidden`}
+        className={`bg-white dark:bg-slate-800 rounded-card w-full ${maxWidth} ${maxHeight} shadow-2xl flex flex-col animate-scale-in overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

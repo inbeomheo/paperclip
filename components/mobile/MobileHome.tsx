@@ -95,7 +95,7 @@ const MobileHome: React.FC<MobileHomeProps> = ({
   return (
     <div className="p-4 space-y-4">
       {/* Today Summary Card */}
-      <div className="bg-white dark:bg-white/[0.04] rounded-2xl p-4 shadow-sm border border-slate-200/60 dark:border-slate-700">
+      <div className="bg-white dark:bg-white/[0.04] rounded-2xl p-4 shadow-card border border-slate-200/60 dark:border-slate-700">
         <h2 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3">
           오늘 작업 현황
         </h2>
@@ -229,7 +229,7 @@ const MobileHome: React.FC<MobileHomeProps> = ({
             <p className="text-sm">최근 작업 내역이 없습니다</p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-white/[0.3]">
+          <div className="divide-y divide-slate-200/60 dark:divide-slate-700">
             {recentTransactions.map(tx => {
               const isInbound = tx.type === TransactionType.INBOUND;
               const firstItem = tx.items[0];

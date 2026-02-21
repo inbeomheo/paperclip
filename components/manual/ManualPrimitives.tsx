@@ -21,7 +21,7 @@ export const SectionContainer = ({ id, title, icon: Icon, children }: { id: stri
 );
 
 export const SubSection = ({ title, children, highlight = false }: { title: string, children?: React.ReactNode, highlight?: boolean }) => (
-  <div className={`rounded-2xl shadow-sm border overflow-hidden hover:shadow-md transition-all duration-300 group ${highlight ? 'bg-blue-50/50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800/50' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'}`}>
+  <div className={`rounded-2xl shadow-card border overflow-hidden hover:shadow-md transition-all duration-300 group ${highlight ? 'bg-blue-50/50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800/50' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'}`}>
     <div className={`px-5 md:px-6 py-3 border-b font-bold text-base md:text-lg flex items-center gap-3 ${highlight ? 'bg-blue-100/50 dark:bg-blue-900/30 text-blue-900 dark:text-blue-300 border-blue-200 dark:border-blue-800/50' : 'bg-slate-50/50 dark:bg-slate-700/50 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700'}`}>
       <div className={`w-2 h-2 rounded-full ring-2 transition-all ${highlight ? 'bg-blue-500 ring-blue-100 dark:ring-blue-800' : 'bg-brand-500 ring-brand-100 dark:ring-brand-800 group-hover:ring-brand-200'}`}></div>
       {title}

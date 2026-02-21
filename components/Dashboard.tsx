@@ -555,7 +555,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                             <th className="p-3 rounded-r-lg text-center">잔여/예정</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="text-sm divide-y divide-slate-100 dark:divide-slate-700">
+                                    <tbody className="text-sm divide-y divide-slate-200/60 dark:divide-slate-700">
                                         {supplierStats.map((supplier) => (
                                             <tr key={supplier.id} className="group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                                                 <td className="p-3 font-bold text-slate-700 dark:text-slate-200">{supplier.name}</td>

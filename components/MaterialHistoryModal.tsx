@@ -103,7 +103,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
           default:
               return { 
                   label: `${quantity}`, 
-                  colorClass: 'text-slate-700 bg-slate-50 border-slate-200', 
+                  colorClass: 'text-slate-700 bg-slate-50 border-slate-200/60', 
                   textClass: 'text-slate-600' 
               };
       }
@@ -253,7 +253,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                         filterType !== 'ALL' 
                         ? 'bg-brand-50 text-brand-700 border-brand-200' 
-                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                        : 'bg-white border-slate-200/60 text-slate-600 hover:bg-slate-50'
                     }`}
                 >
                     <Filter size={14} />
@@ -262,7 +262,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
                 </button>
 
                 {isFilterOpen && (
-                    <div className="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl shadow-xl border border-slate-200/60 overflow-hidden ring-1 ring-black/5 animate-scale-in origin-top-right">
+                    <div className="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl shadow-float border border-slate-200/60 overflow-hidden ring-1 ring-black/5 animate-scale-in origin-top-right">
                         <button
                             onClick={() => { setFilterType('ALL'); setIsFilterOpen(false); }}
                             className={`w-full text-left px-4 py-2.5 text-xs font-bold transition-colors ${
@@ -319,7 +319,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
                                     tx.type === '발주' ? 'bg-blue-500' : 'bg-purple-500'
                                 }`}></div>
 
-                                <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5">
+                                <div className="bg-white border border-slate-200/60 rounded-xl p-3 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5">
                                     {/* Top Row: Date, Type, Quantity */}
                                     <div className="flex justify-between items-start mb-2">
                                         <div className="flex flex-col gap-1">
@@ -362,7 +362,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
                                     )}
 
                                     {/* Bottom Row: Note & Actions */}
-                                    <div className="flex justify-between items-center pt-2 border-t border-slate-50 mt-1">
+                                    <div className="flex justify-between items-center pt-2 border-t border-slate-200/60 mt-1">
                                         <div className="text-xs text-slate-500 italic truncate flex-1 pr-4">
                                             {tx.note ? `"${tx.note}"` : <span className="opacity-30 text-[10px]">메모 없음</span>}
                                         </div>

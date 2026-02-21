@@ -219,7 +219,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
                         <button
                             onClick={() => fileInputRef.current?.click()}
                             disabled={isProcessing}
-                            className="bg-white dark:bg-white/[0.06] border border-slate-300 dark:border-slate-500 text-slate-700 dark:text-slate-200 px-6 py-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.1] font-bold shadow-sm transition-all active:scale-95 text-sm w-full md:w-auto flex items-center gap-2"
+                            className="bg-white dark:bg-white/[0.06] border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-6 py-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.1] font-bold shadow-sm transition-all active:scale-95 text-sm w-full md:w-auto flex items-center gap-2"
                         >
                             {isProcessing ? <RefreshCw size={16} className="animate-spin"/> : <FileJson size={16} />}
                             백업 파일 선택 (.json)

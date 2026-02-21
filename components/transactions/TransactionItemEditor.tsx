@@ -37,7 +37,7 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
           <div className="flex items-center gap-2 w-full md:w-auto">
             <button
               onClick={onSort}
-              className="bg-white dark:bg-slate-600 border border-slate-200/60 dark:border-slate-500 text-slate-500 dark:text-slate-300 px-2 py-1 rounded text-xs hover:bg-slate-50 dark:hover:bg-slate-500 flex items-center gap-1 mr-auto md:mr-0"
+              className="bg-white dark:bg-slate-600 border border-slate-200/60 dark:border-slate-700 text-slate-500 dark:text-slate-300 px-2 py-1 rounded text-xs hover:bg-slate-50 dark:hover:bg-slate-500 flex items-center gap-1 mr-auto md:mr-0"
               title="카테고리 > 이름 > 규격(내추럴) 순 정렬"
             >
               <ArrowDownAZ size={12} /> 정렬
@@ -54,7 +54,7 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
             />
             <button
               onClick={onBatchUpdate}
-              className="text-xs bg-white dark:bg-slate-600 border border-slate-200/60 dark:border-slate-500 px-3 py-1 rounded hover:bg-slate-50 dark:hover:bg-slate-500 text-slate-600 dark:text-slate-200 whitespace-nowrap shadow-sm"
+              className="text-xs bg-white dark:bg-slate-600 border border-slate-200/60 dark:border-slate-700 px-3 py-1 rounded hover:bg-slate-50 dark:hover:bg-slate-500 text-slate-600 dark:text-slate-200 whitespace-nowrap shadow-sm"
             >
               적용
             </button>
@@ -96,7 +96,7 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
                       className={`text-[10px] px-1.5 py-0.5 rounded border ${
                         isItemExceeded
                           ? 'text-red-600 bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 font-bold'
-                          : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-600 border-slate-200 dark:border-slate-500'
+                          : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-600 border-slate-200 dark:border-slate-700'
                       }`}
                     >
                       현재고: {currentItemStock}
@@ -139,7 +139,7 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
                   >
                     <button
                       onClick={() => onUpdateItemQuantity(idx, item.quantity - 1)}
-                      className="px-2 py-1.5 bg-slate-50 dark:bg-slate-600 hover:bg-slate-100 dark:hover:bg-slate-500 border-r border-slate-200 dark:border-slate-500 text-slate-600 dark:text-slate-300"
+                      className="px-2 py-1.5 bg-slate-50 dark:bg-slate-600 hover:bg-slate-100 dark:hover:bg-slate-500 border-r border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
                     >
                       <Minus size={12} />
                     </button>
@@ -156,7 +156,7 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
                     />
                     <button
                       onClick={() => onUpdateItemQuantity(idx, item.quantity + 1)}
-                      className="px-2 py-1.5 bg-slate-50 dark:bg-slate-600 hover:bg-slate-100 dark:hover:bg-slate-500 border-l border-slate-200 dark:border-slate-500 text-slate-600 dark:text-slate-300"
+                      className="px-2 py-1.5 bg-slate-50 dark:bg-slate-600 hover:bg-slate-100 dark:hover:bg-slate-500 border-l border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
                     >
                       <Plus size={12} />
                     </button>

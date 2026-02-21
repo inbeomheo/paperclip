@@ -148,7 +148,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                 className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
                   exportType === 'inventory'
                     ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 ring-1 ring-blue-200 dark:ring-blue-800'
-                    : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
+                    : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-200/600 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 <Package size={24} className="mb-2" />
@@ -159,7 +159,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                 className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
                   exportType === 'history'
                     ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 ring-1 ring-blue-200 dark:ring-blue-800'
-                    : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
+                    : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-200/600 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 <History size={24} className="mb-2" />
@@ -170,7 +170,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                 className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
                   exportType === 'project'
                     ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 ring-1 ring-blue-200 dark:ring-blue-800'
-                    : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
+                    : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-200/600 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 <HardHat size={24} className="mb-2" />
@@ -208,7 +208,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
               {exportType === 'history' && (
                   <div className="pt-3 border-t border-slate-200 dark:border-slate-700">
                     <label className="flex items-start gap-3 cursor-pointer group">
-                        <div className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center transition-colors ${expandItems ? 'bg-blue-600 border-blue-600' : 'bg-white dark:bg-white/[0.06] border-slate-300 dark:border-slate-500 group-hover:border-blue-400'}`}>
+                        <div className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center transition-colors ${expandItems ? 'bg-blue-600 border-blue-600' : 'bg-white dark:bg-white/[0.06] border-slate-300 dark:border-slate-700 group-hover:border-blue-400'}`}>
                             {expandItems && <CheckSquare size={14} className="text-white" />}
                         </div>
                         <input
@@ -253,7 +253,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                                 type="checkbox"
                                 checked={selectedColumns.includes(col.key)}
                                 onChange={() => toggleColumn(col.key)}
-                                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 border-gray-300 dark:border-slate-500 dark:bg-white/[0.06]"
+                                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 border-slate-200/60 dark:border-slate-700 dark:bg-white/[0.06]"
                             />
                             <span className="text-sm text-slate-600 dark:text-slate-300">{col.label}</span>
                         </label>
@@ -271,7 +271,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                   className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 transition-all ${
                     exportFormat === 'xlsx'
                       ? 'border-green-500 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-                      : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
+                      : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-200/600 text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   <FileSpreadsheet size={18} />
@@ -282,7 +282,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
                   className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 transition-all ${
                     exportFormat === 'csv'
                       ? 'border-green-500 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-                      : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-500 text-slate-600 dark:text-slate-300'
+                      : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-200/600 text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   <FileText size={18} />

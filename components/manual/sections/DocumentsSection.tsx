@@ -13,7 +13,7 @@ import { SectionContainer, SubSection, StepGuide, TipBox } from '../ManualPrimit
 
 const DocumentsSection: React.FC = () => (
   <SectionContainer id="documents" title="성적서 관리" icon={FileText}>
-    <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-xl relative overflow-hidden mb-6">
+    <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-card relative overflow-hidden mb-6">
       <div className="absolute top-0 right-0 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl -mr-12 -mt-12"></div>
       <div className="relative z-10 flex flex-col md:flex-row gap-6 items-center">
         <div className="flex-1 space-y-3">

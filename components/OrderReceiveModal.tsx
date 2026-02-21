@@ -265,7 +265,7 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
               )}
               
               {/* Batch Controls */}
-              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/60">
                   <div className="flex flex-col md:flex-row gap-3">
                       {/* Input Section */}
                       <div className="flex items-center gap-2 w-full">
@@ -306,24 +306,24 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
           <div className="flex gap-2 mb-3">
               <button 
                 onClick={() => setViewFilter('all')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${viewFilter === 'all' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}`}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${viewFilter === 'all' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-500 border-slate-200/60 hover:bg-slate-50'}`}
               >
                   {viewFilter === 'all' ? <CheckSquare size={14} /> : <Square size={14} />}
                   전체 품목 ({totalCount})
               </button>
               <button 
                 onClick={() => setViewFilter('pending')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${viewFilter === 'pending' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}`}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${viewFilter === 'pending' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500 border-slate-200/60 hover:bg-slate-50'}`}
               >
                   {viewFilter === 'pending' ? <CheckSquare size={14} /> : <Square size={14} />}
                   미입고/잔여 품목 ({pendingCount})
               </button>
           </div>
 
-          <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="border border-slate-200/60 rounded-xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left border-collapse">
-                    <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
+                    <thead className="bg-slate-50 border-b border-slate-200/60 sticky top-0 z-10">
                     <tr>
                         <th className="p-3 font-medium text-slate-600 min-w-[180px]">품목명 (규격)</th>
                         <th className="p-3 font-medium text-slate-600 text-center w-20">총 발주</th>
@@ -332,7 +332,7 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
                         <th className="p-3 font-medium text-slate-600 text-center w-32 bg-blue-50/50">금일 입고 <ArrowDown size={12} className="inline ml-1 text-blue-400" /></th>
                     </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-200/60">
                     {sortedDisplayItems.map(({ item, originalIndex, material }) => {
                         // Use originalIndex to fetch current input state
                         const receivedItem = receivedItems[originalIndex];
@@ -404,11 +404,11 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">첨부 파일 (거래명세서/성적서/현장사진)</label>
               <div className="flex items-start gap-4">
-                  {isUploading ? (<div className="flex items-center gap-2 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-500 w-full justify-center"><Loader2 size={18} className="animate-spin" /> 업로드 중...</div>) : (
+                  {isUploading ? (<div className="flex items-center gap-2 px-4 py-3 bg-slate-50 border border-slate-200/60 rounded-xl text-slate-500 w-full justify-center"><Loader2 size={18} className="animate-spin" /> 업로드 중...</div>) : (
                       <div className="flex items-center gap-2 w-full">
-                          <button onClick={handleCameraClick} className="flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-slate-600 transition-all flex-1 group shadow-sm"><Camera size={18} className="group-hover:text-blue-500" /> 촬영</button>
-                          <button onClick={handleGalleryClick} className="flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-slate-600 transition-all flex-1 group shadow-sm"><ImageIcon size={18} className="group-hover:text-blue-500" /> 앨범</button>
-                          <button onClick={handleDocumentClick} className="flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-slate-600 transition-all flex-1 group shadow-sm"><FileText size={18} className="group-hover:text-red-500" /> 성적서(PDF)</button>
+                          <button onClick={handleCameraClick} className="flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-slate-50 border border-slate-200/60 rounded-xl text-slate-600 transition-all flex-1 group shadow-sm"><Camera size={18} className="group-hover:text-blue-500" /> 촬영</button>
+                          <button onClick={handleGalleryClick} className="flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-slate-50 border border-slate-200/60 rounded-xl text-slate-600 transition-all flex-1 group shadow-sm"><ImageIcon size={18} className="group-hover:text-blue-500" /> 앨범</button>
+                          <button onClick={handleDocumentClick} className="flex items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-slate-50 border border-slate-200/60 rounded-xl text-slate-600 transition-all flex-1 group shadow-sm"><FileText size={18} className="group-hover:text-red-500" /> 성적서(PDF)</button>
                       </div>
                   )}
                   <input type="file" ref={cameraInputRef} className="hidden" accept="image/*" capture="environment" onChange={(e) => handleFileChange(e, 'image')} />
@@ -426,7 +426,7 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
                                 <span className="text-[10px] font-bold">PDF 명세서</span>
                             </div>
                         ) : (
-                            <img src={attachedImage} alt="Attached" className="h-24 w-auto rounded-lg border border-slate-200 shadow-sm object-cover" />
+                            <img src={attachedImage} alt="Attached" className="h-24 w-auto rounded-lg border border-slate-200/60 shadow-sm object-cover" />
                         )}
                         <button 
                             type="button"
@@ -438,7 +438,7 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
                     </div>
                 )}
                 {attachedDocument && !isUploading && (
-                    <div className="relative group w-24 h-24 bg-slate-50 border border-slate-200 rounded-lg flex flex-col items-center justify-center text-slate-500 shadow-sm animate-fade-in">
+                    <div className="relative group w-24 h-24 bg-slate-50 border border-slate-200/60 rounded-lg flex flex-col items-center justify-center text-slate-500 shadow-sm animate-fade-in">
                         <FileText size={32} className="text-red-500 mb-1" />
                         <span className="text-[10px] font-medium">성적서 PDF</span>
                         <button

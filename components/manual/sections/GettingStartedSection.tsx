@@ -83,7 +83,7 @@ const GettingStartedSection: React.FC = () => (
       </TipBox>
     </SubSection>
 
-    <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white p-6 rounded-2xl shadow-xl">
+    <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white p-6 rounded-2xl shadow-card">
       <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
         <CheckCircle size={20} />
         축하합니다! 기본 설정이 완료되었습니다.

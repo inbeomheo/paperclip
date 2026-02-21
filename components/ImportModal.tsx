@@ -345,7 +345,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                 <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-12"></th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-white/[0.3]">
+                        <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700">
                             {previewData.map((row, idx) => {
                                 const isError = row.status === 'error';
                                 return (
@@ -624,8 +624,8 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
 
                     {/* Update Toggle Checkbox */}
                     {importMode !== 'transaction' && (
-                        <label className="flex items-center gap-2 cursor-pointer text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-white/[0.06] border border-slate-200/60 dark:border-slate-500 px-3 py-1.5 rounded-lg shadow-sm hover:bg-slate-50 dark:hover:bg-white/[0.1] transition-colors">
-                            <div className={`w-4 h-4 rounded border flex items-center justify-center ${isUpdateMode ? 'bg-blue-600 border-blue-600' : 'border-slate-300 dark:border-slate-500'}`}>
+                        <label className="flex items-center gap-2 cursor-pointer text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-white/[0.06] border border-slate-200/60 dark:border-slate-700 px-3 py-1.5 rounded-lg shadow-sm hover:bg-slate-50 dark:hover:bg-white/[0.1] transition-colors">
+                            <div className={`w-4 h-4 rounded border flex items-center justify-center ${isUpdateMode ? 'bg-blue-600 border-blue-600' : 'border-slate-300 dark:border-slate-700'}`}>
                                 {isUpdateMode && <CheckCircle2 size={12} className="text-white" />}
                             </div>
                             <input

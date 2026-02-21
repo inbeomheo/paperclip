@@ -465,7 +465,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                          </div>
                       </div>
 
-                      <div className="p-3 border-t border-slate-50 dark:border-slate-700 bg-slate-50/30 dark:bg-slate-700/30 flex gap-2">
+                      <div className="p-3 border-t border-slate-200/60 dark:border-slate-700 bg-slate-50/30 dark:bg-slate-700/30 flex gap-2">
                          <button
                             disabled={analyzingId === tx.id}
                             onClick={() => handleRunAiAnalysis(tx)}
@@ -506,15 +506,15 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                       <table className="w-full text-left border-collapse">
                           <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-200/60 dark:border-slate-600">
                               <tr>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-24 border-r border-slate-200 dark:border-slate-600">날짜</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200 dark:border-slate-600">상태</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[250px] border-r border-slate-200 dark:border-slate-600">품목 내역</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-64 border-r border-slate-200 dark:border-slate-600">Heat / Lot 번호</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-40 border-r border-slate-200 dark:border-slate-600">거래처</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-24 border-r border-slate-200/60 dark:border-slate-700">날짜</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200/60 dark:border-slate-700">상태</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[250px] border-r border-slate-200/60 dark:border-slate-700">품목 내역</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-64 border-r border-slate-200/60 dark:border-slate-700">Heat / Lot 번호</th>
+                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-40 border-r border-slate-200/60 dark:border-slate-700">거래처</th>
                                   <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-48 text-center">관리</th>
                               </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+                          <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700 text-sm">
                               {reportTransactions.map(tx => {
                                   const isExpanded = expandedTxIds.has(tx.id);
                                   const ITEM_LIMIT = 5;
@@ -579,7 +579,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                                <button
                                                   disabled={analyzingId === tx.id}
                                                   onClick={() => handleRunAiAnalysis(tx)}
-                                                  className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAIAnalyzed ? 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800' : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
+                                                  className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAIAnalyzed ? 'bg-white dark:bg-slate-700 border-slate-200/60 dark:border-slate-700 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800' : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
                                                   title={analyzingId === tx.id
                                                       ? (retryCount > 0 ? `재시도 중 (${retryCount}/3)` : '분석 중...')
                                                       : (tx.metadata?.isAIAnalyzed ? 'AI 재분석' : 'AI 분석 실행')}
@@ -646,7 +646,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
             </div>
 
             <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden flex flex-col">
-                <div className="p-5 border-b border-slate-50 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-700/50">
+                <div className="p-5 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-700/50">
                     <div className="flex items-center gap-4">
                         <button onClick={toggleSelectAll} className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                             {selectedTxIds.size > 0 && selectedTxIds.size === currentDisplayList.length ? <CheckSquare size={20} className="text-blue-600 dark:text-blue-400" /> : <Square size={20} />}

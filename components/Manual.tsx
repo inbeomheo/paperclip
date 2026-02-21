@@ -28,7 +28,7 @@ const Manual: React.FC = () => {
       {/* Top Bar for Branding */}
       <div className="h-1 bg-gradient-to-r from-brand-400 via-brand-500 to-brand-600 w-full sticky top-0 z-10"></div>
 
-      <div className="max-w-4xl mx-auto bg-white dark:bg-slate-800 min-h-screen shadow-xl border-x border-slate-300 dark:border-slate-700">
+      <div className="max-w-4xl mx-auto bg-white dark:bg-slate-800 min-h-screen shadow-card border-x border-slate-300 dark:border-slate-700">
 
         {/* Header / Hero Area */}
         <header className="bg-gradient-to-b from-brand-50/50 dark:from-brand-900/20 to-white dark:to-slate-800 pt-12 pb-8 px-6 md:px-12 text-center relative overflow-hidden">
