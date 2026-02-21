@@ -387,7 +387,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
 
             {/* Mobile Pagination Controls */}
             {filters.filteredTransactions.length > 0 && (
-                <div className="md:hidden bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700">
+                <div className="md:hidden bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700">
                     <PaginationControls />
                 </div>
             )}

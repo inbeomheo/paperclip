@@ -406,7 +406,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       {/* ... (Orders List Rendering - No major changes, just ensure props are passed) ... */}
       {/* ... (Copy from previous file but ensure handlers use correct context) ... */}
       {filteredOrders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-xl border-2 border-slate-200/60 dark:border-slate-700">
+        <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-2xl border-2 border-slate-200/60 dark:border-slate-700">
           <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-full mb-4">
             <PackageCheck size={40} className="text-slate-300 dark:text-slate-600" />
           </div>
@@ -450,7 +450,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                 const statusColorCls = getStatusColorClass(order.status);
 
                 return (
-                <div key={order.id} onClick={(e) => toggleOrderExpand(order.id)} className={`bg-white dark:bg-slate-800 rounded-xl shadow-card hover:shadow-float transition-all flex flex-col group relative overflow-hidden cursor-pointer md:cursor-default border-t-4 ${statusColorCls}`}>
+                <div key={order.id} onClick={(e) => toggleOrderExpand(order.id)} className={`bg-white dark:bg-slate-800 rounded-2xl shadow-card hover:shadow-float transition-all flex flex-col group relative overflow-hidden cursor-pointer md:cursor-default border-t-4 ${statusColorCls}`}>
                     <div className="p-4 md:p-5 border-b border-slate-200 dark:border-slate-700 relative z-10">
                         <div className="flex items-center justify-between mb-2">
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${statusBadgeCls}`}>{statusTxt}</span>

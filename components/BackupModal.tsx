@@ -252,7 +252,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
                     </div>
 
                     {localBackups.length === 0 ? (
-                        <div className="py-10 text-center text-slate-400 flex flex-col items-center border-2 border-slate-200/60 dark:border-slate-700 rounded-xl">
+                        <div className="py-10 text-center text-slate-400 flex flex-col items-center border-2 border-slate-200/60 dark:border-slate-700 rounded-2xl">
                             <Clock size={32} className="mb-2 opacity-30"/>
                             <p className="text-sm font-medium">아직 자동 저장된 백업이 없습니다.</p>
                             <p className="text-xs mt-1 opacity-70">밤 10시 이후에 자동으로 생성됩니다.</p>
@@ -326,7 +326,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
                                 {isLoadingCloud ? (
                                     <div className="py-8 text-center text-slate-400"><RefreshCw size={24} className="mx-auto animate-spin mb-2"/>불러오는 중...</div>
                                 ) : cloudBackups.length === 0 ? (
-                                    <div className="py-8 text-center text-slate-400 border-2 border-slate-200/60 dark:border-slate-700 rounded-xl">
+                                    <div className="py-8 text-center text-slate-400 border-2 border-slate-200/60 dark:border-slate-700 rounded-2xl">
                                         <Cloud size={32} className="mx-auto mb-2 opacity-30"/>
                                         <p className="text-sm">저장된 백업이 없습니다.</p>
                                     </div>

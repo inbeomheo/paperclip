@@ -1189,7 +1189,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                 {/* Right: Detail Panel (Split View) */}
                 {isSplitViewEnabled && detailMaterial && viewMode === 'table' && (
-                    <div className="hidden xl:block w-[400px] shrink-0 h-[calc(100vh-280px)] bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden animate-slide-left">
+                    <div className="hidden xl:block w-[400px] shrink-0 h-[calc(100vh-280px)] bg-white dark:bg-slate-800 rounded-2xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden animate-slide-left">
                         <MaterialDetailPanel
                             material={detailMaterial}
                             supplier={suppliers.find(s => s.id === detailMaterial.defaultSupplierId)}
