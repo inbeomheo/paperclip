@@ -523,10 +523,10 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
 
                                   return (
                                   <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors group bg-white dark:bg-slate-800">
-                                      <td className="p-4 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap align-top border-r border-slate-100 dark:border-slate-700">
+                                      <td className="p-4 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap align-top border-r border-slate-200/60 dark:border-slate-700">
                                           {new Date(tx.date).toLocaleDateString()}
                                       </td>
-                                      <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
+                                      <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
                                           {tx.metadata?.isAIAnalyzed ? (
                                               <span className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 dark:border-blue-800">
                                                   <Sparkles size={10} /> AI 분석됨
@@ -537,7 +537,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                               </span>
                                           )}
                                       </td>
-                                      <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
+                                      <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
                                           <div className="flex flex-col gap-1">
                                               {visibleItems.map((i, idx) => {
                                                   const mat = materialMap.get(i.materialId);
@@ -568,10 +568,10 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                               )}
                                           </div>
                                       </td>
-                                      <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
+                                      <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
                                           <HeatNumberList numbers={tx.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
                                       </td>
-                                      <td className="p-4 align-top text-slate-600 dark:text-slate-300 border-r border-slate-100 dark:border-slate-700">
+                                      <td className="p-4 align-top text-slate-600 dark:text-slate-300 border-r border-slate-200/60 dark:border-slate-700">
                                           <HighlightText text={getSupplierName(tx.supplierId)} term={searchTerm} />
                                       </td>
                                       <td className="p-4 align-top text-center">

@@ -30,7 +30,7 @@ const TransactionItemEditor: React.FC<TransactionItemEditorProps> = ({
   const isOutboundOrTransfer = type === TransactionType.OUTBOUND || type === TransactionType.TRANSFER;
 
   return (
-    <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4 min-h-[100px] border border-slate-100 dark:border-slate-600">
+    <div className="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4 min-h-[100px] border border-slate-200/60 dark:border-slate-600">
       <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
         <span>추가된 항목 ({items.length})</span>
         {items.length > 0 && (

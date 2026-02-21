@@ -130,7 +130,7 @@ const ApiKeyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
     return (
         <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
             <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-md shadow-2xl animate-scale-in overflow-hidden">
-                <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900">
+                <div className="p-5 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900">
                     <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                         <Sparkles size={20} className="text-blue-600 dark:text-blue-400" />
                         AI 분석 설정
@@ -377,7 +377,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             <div className="relative -top-5">
                 <button
                     onClick={onOpenNewTransaction}
-                    className="w-14 h-14 bg-brand-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-brand-600/40 hover:scale-105 active:scale-95 transition-transform border-4 border-slate-100 dark:border-slate-800"
+                    className="w-14 h-14 bg-brand-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-brand-600/40 hover:scale-105 active:scale-95 transition-transform border-4 border-slate-200/60 dark:border-slate-800"
                 >
                     <Plus size={28} />
                 </button>

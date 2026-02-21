@@ -426,7 +426,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                     <div className="flex-1 overflow-hidden">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">
+                                <tr className="border-b border-slate-200/60 dark:border-slate-700 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">
                                     <th className="text-left py-2 font-medium">구분</th>
                                     <th className="text-center py-2 text-slate-500">주간 (7일)</th>
                                     <th className="text-center py-2 text-slate-600">월간</th>
@@ -472,7 +472,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         ) : (
                             <ul className="space-y-2">
                                 {delayedSuppliers.map((s, idx) => (
-                                    <li key={idx} className="flex justify-between items-center bg-slate-50 dark:bg-slate-700 p-2.5 rounded-xl border border-slate-100 dark:border-slate-600">
+                                    <li key={idx} className="flex justify-between items-center bg-slate-50 dark:bg-slate-700 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-600">
                                         <span className="font-bold text-slate-700 dark:text-slate-200 text-sm truncate max-w-[120px]" title={s.name}>{s.name}</span>
                                         <div className="flex items-center gap-2">
                                             <span className="text-[10px] text-slate-400 dark:text-slate-500">({s.orderCount}건)</span>
@@ -560,7 +560,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                             <tr key={supplier.id} className="group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                                                 <td className="p-3 font-bold text-slate-700 dark:text-slate-200">{supplier.name}</td>
                                                 <td className="p-3 text-center"><span className="font-black text-slate-900 dark:text-slate-100 text-base">{supplier.total.toLocaleString()}</span></td>
-                                                <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full border text-xs font-bold ${supplier.received > 0 ? 'bg-semantic-success/10 text-semantic-success border-semantic-success/20' : 'bg-slate-50 text-slate-300 border-slate-100'}`}>{supplier.received.toLocaleString()}</span></td>
+                                                <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full border text-xs font-bold ${supplier.received > 0 ? 'bg-semantic-success/10 text-semantic-success border-semantic-success/20' : 'bg-slate-50 text-slate-300 border-slate-200/60'}`}>{supplier.received.toLocaleString()}</span></td>
                                                 <td className="p-3 text-center">{supplier.pending > 0 ? (<span className="font-bold text-brand-500 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded-full border border-blue-100 dark:border-blue-800 flex items-center justify-center gap-1 mx-auto w-fit">{supplier.pending.toLocaleString()} <ChevronRight size={10} /></span>) : (<span className="text-slate-300 text-xs">-</span>)}</td>
                                             </tr>
                                         ))}

@@ -225,7 +225,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
 
       <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[85vh] animate-scale-in">
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-2xl shrink-0">
+        <div className="p-5 border-b border-slate-200/60 flex justify-between items-center bg-slate-50 rounded-t-2xl shrink-0">
           <div>
             <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
               <History size={20} className="text-slate-500" />
@@ -243,7 +243,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
         </div>
 
         {/* Filter Bar */}
-        <div className="px-4 py-3 border-b border-slate-100 bg-white flex justify-between items-center shrink-0 relative z-10">
+        <div className="px-4 py-3 border-b border-slate-200/60 bg-white flex justify-between items-center shrink-0 relative z-10">
             <div className="text-xs text-slate-500 font-medium">
                 총 <span className="text-slate-800 font-bold">{relatedTransactions.length}</span>건의 기록
             </div>
@@ -262,7 +262,7 @@ const MaterialHistoryModal: React.FC<MaterialHistoryModalProps> = ({ isOpen, onC
                 </button>
 
                 {isFilterOpen && (
-                    <div className="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden ring-1 ring-black/5 animate-scale-in origin-top-right">
+                    <div className="absolute right-0 top-full mt-1 w-36 bg-white rounded-xl shadow-xl border border-slate-200/60 overflow-hidden ring-1 ring-black/5 animate-scale-in origin-top-right">
                         <button
                             onClick={() => { setFilterType('ALL'); setIsFilterOpen(false); }}
                             className={`w-full text-left px-4 py-2.5 text-xs font-bold transition-colors ${

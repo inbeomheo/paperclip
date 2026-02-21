@@ -92,7 +92,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ transactions, selectedDate,
   return (
     <div className="bg-white dark:bg-white/[0.04] rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-700 overflow-hidden animate-slide-up mb-4">
       {/* Header */}
-      <div className="p-4 flex items-center justify-between bg-slate-50 dark:bg-[#0a0a0a] border-b border-slate-100 dark:border-slate-700">
+      <div className="p-4 flex items-center justify-between bg-slate-50 dark:bg-[#0a0a0a] border-b border-slate-200/60 dark:border-slate-700">
         <div className="flex items-center gap-4">
           <h3 className="font-bold text-lg text-slate-800 dark:text-white flex items-center gap-2">
             <CalendarIcon size={20} className="text-slate-500 dark:text-slate-400" />
@@ -192,7 +192,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ transactions, selectedDate,
       </div>
       
       {/* Legend */}
-      <div className="bg-slate-50 dark:bg-[#0a0a0a] px-4 py-2 border-t border-slate-100 dark:border-slate-700 flex gap-4 text-xs text-slate-500 dark:text-slate-400 justify-end">
+      <div className="bg-slate-50 dark:bg-[#0a0a0a] px-4 py-2 border-t border-slate-200/60 dark:border-slate-700 flex gap-4 text-xs text-slate-500 dark:text-slate-400 justify-end">
         <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400"></div>입고</div>
         <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-red-500 dark:bg-red-400"></div>출고</div>
         <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-500"></div>기타</div>

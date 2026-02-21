@@ -434,7 +434,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                             </button>
                         )}
                         {onDeleteTransaction && (
-                            <div className="border-t border-slate-100 dark:border-slate-700 mt-1">
+                            <div className="border-t border-slate-200/60 dark:border-slate-700 mt-1">
                                 <button onClick={() => handleRowDeleteClick(activeTx.id)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-3 transition-colors">
                                     <Trash2 size={14} className="text-red-500 dark:text-red-400" /> 삭제
                                 </button>

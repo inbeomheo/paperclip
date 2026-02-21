@@ -128,7 +128,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
   return (
     <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in" data-testid="export-modal">
       <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl w-full max-w-lg shadow-2xl flex flex-col animate-scale-in max-h-[90vh]">
-        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] rounded-t-2xl shrink-0">
+        <div className="p-5 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] rounded-t-2xl shrink-0">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Download size={20} className="text-green-600"/>
             데이터 내보내기 (Excel/CSV)
@@ -181,7 +181,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
 
           {/* Date Range & Options */}
           {(exportType === 'history' || exportType === 'project') && (
-            <div className="bg-slate-50 dark:bg-white/[0.03] p-4 rounded-lg border border-slate-100 dark:border-slate-700 animate-fade-in space-y-4">
+            <div className="bg-slate-50 dark:bg-white/[0.03] p-4 rounded-lg border border-slate-200/60 dark:border-slate-700 animate-fade-in space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-2 flex items-center gap-2">
                     <Calendar size={16} />
@@ -305,7 +305,7 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
           </div>
         </div>
 
-        <div className="p-5 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-white/[0.06] rounded-b-2xl shrink-0">
+        <div className="p-5 border-t border-slate-200/60 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-white/[0.06] rounded-b-2xl shrink-0">
             <button onClick={onClose} data-testid="export-modal-close" className="px-4 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.1] rounded-lg font-medium transition-colors text-sm">
                 취소
             </button>

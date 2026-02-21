@@ -128,7 +128,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
         )}
 
         {/* Header */}
-        <div className="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
+        <div className="p-4 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">{getTitle()}</h2>
           <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full transition-colors text-slate-500 dark:text-slate-400"><X size={20} /></button>
         </div>
@@ -336,7 +336,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
         )}
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700 flex justify-end gap-3 shrink-0">
+        <div className="p-4 border-t border-slate-200/60 dark:border-slate-700 bg-slate-50 dark:bg-slate-700 flex justify-end gap-3 shrink-0">
           <button onClick={onClose} className="px-5 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg font-medium transition-colors">취소 (Esc)</button>
           <button onClick={handleSaveClick} disabled={form.items.length === 0 || (form.type === TransactionType.TRANSFER && !form.targetLocation) || attachments.isUploading} className="bg-brand-600 text-white px-5 py-2.5 rounded-lg hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium shadow-md flex items-center gap-2 transition-colors">
             {attachments.isUploading ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}

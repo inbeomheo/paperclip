@@ -236,7 +236,7 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
       <div className="bg-white rounded-2xl w-full max-w-3xl shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
-        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-2xl shrink-0">
+        <div className="p-5 border-b border-slate-200/60 flex justify-between items-center bg-slate-50 rounded-t-2xl shrink-0">
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
             <PackageCheck size={20} className="text-blue-600"/>
             {initialData ? '입고 내역 수정' : (order.status === 'PARTIAL' ? '잔여 물품 입고 처리' : '발주 물품 검수 및 입고')}
@@ -455,7 +455,7 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
           </div>
         </div>
 
-        <div className="p-5 border-t border-slate-100 flex justify-end gap-3 bg-slate-50 rounded-b-2xl shrink-0">
+        <div className="p-5 border-t border-slate-200/60 flex justify-end gap-3 bg-slate-50 rounded-b-2xl shrink-0">
             <button onClick={onClose} disabled={isSaving} className="px-4 py-2 text-slate-600 hover:bg-slate-200 rounded-lg font-medium transition-colors text-sm disabled:opacity-50">취소</button>
             <button onClick={handleSubmit} disabled={isUploading || isSaving} className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-medium shadow-sm flex items-center gap-2 transition-colors text-sm disabled:opacity-50 min-w-[120px] justify-center">{isSaving ? <><Loader2 size={18} className="animate-spin" /> 처리 중...</> : <><CheckCircle size={18} /> {initialData ? '수정 완료 (재입고)' : (isPartial && !isOver ? '일부 입고 처리' : '입고 완료 처리')}</>}</button>
         </div>

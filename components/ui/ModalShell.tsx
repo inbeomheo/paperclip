@@ -34,7 +34,7 @@ const ModalShell: React.FC<ModalShellProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
+        <div className="p-5 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
             {titleIcon}
             {title}
@@ -53,7 +53,7 @@ const ModalShell: React.FC<ModalShellProps> = ({
 
         {/* Footer (optional) */}
         {footer && (
-          <div className="shrink-0 p-4 border-t border-slate-100 dark:border-slate-600 bg-slate-50 dark:bg-slate-700">
+          <div className="shrink-0 p-4 border-t border-slate-200/60 dark:border-slate-600 bg-slate-50 dark:bg-slate-700">
             {footer}
           </div>
         )}

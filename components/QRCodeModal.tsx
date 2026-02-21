@@ -83,7 +83,7 @@ const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, material }) 
       <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm print:hidden">
         <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in relative flex flex-col max-h-[90vh]">
             {/* Header */}
-            <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0">
+            <div className="p-4 border-b border-slate-200/60 flex justify-between items-center bg-slate-50 shrink-0">
             <h2 className="text-lg font-bold text-slate-800">자재 QR 코드</h2>
             <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors">
                 <X size={20} className="text-slate-500" />
@@ -96,7 +96,7 @@ const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, material }) 
 
                 {/* Settings Area */}
                 <div className="px-6 pb-6">
-                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/60">
                         <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
                             <PackagePlus size={16} className="text-blue-500"/>
                             고정 수량 설정 (선택사항)
@@ -127,7 +127,7 @@ const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, material }) 
             </div>
 
             {/* Footer Actions */}
-            <div className="p-4 border-t border-slate-100 bg-slate-50 flex gap-2 shrink-0">
+            <div className="p-4 border-t border-slate-200/60 bg-slate-50 flex gap-2 shrink-0">
             <button 
                 onClick={handlePrint}
                 className="flex-1 bg-slate-800 text-white py-2.5 rounded-lg hover:bg-slate-900 font-medium transition-colors flex items-center justify-center gap-2 shadow-sm"

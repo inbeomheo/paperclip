@@ -66,7 +66,7 @@ const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
           {/* TAB 1: Basics */}
           {activeTab === 'basics' && (
             <div className="space-y-6 animate-fade-in">
-              <div className="bg-slate-50 dark:bg-slate-700 p-4 rounded-xl border border-slate-100 dark:border-slate-600">
+              <div className="bg-slate-50 dark:bg-slate-700 p-4 rounded-xl border border-slate-200/60 dark:border-slate-600">
                 <h3 className="font-bold text-slate-800 dark:text-white mb-3 flex items-center gap-2"><ArrowRightLeft size={18}/> 업무 흐름 (Process)</h3>
                 <div className="flex flex-col md:flex-row gap-4 text-sm">
                     <div className="flex-1 bg-white dark:bg-slate-600 p-3 rounded-lg border border-slate-200/60 dark:border-slate-500">

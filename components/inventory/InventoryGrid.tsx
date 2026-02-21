@@ -147,7 +147,7 @@ const InventoryGrid: React.FC<InventoryGridProps> = ({
                                 stats={stats}
                                 unit={item.unit}
                             />
-                            <div className="flex justify-between mt-2 text-xs items-center pt-2 border-t border-slate-100 dark:border-slate-700">
+                            <div className="flex justify-between mt-2 text-xs items-center pt-2 border-t border-slate-200/60 dark:border-slate-700">
                                 <span className="text-slate-400 dark:text-slate-500 flex items-center gap-1">
                                     <Truck size={12} /> {getSupplierName(item.defaultSupplierId) || '거래처 미지정'}
                                 </span>

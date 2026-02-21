@@ -180,7 +180,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
   return (
     <div className="fixed inset-0 bg-black/50 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
       <div className="bg-white rounded-2xl w-full max-w-2xl shadow-2xl animate-scale-in overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0">
+        <div className="p-5 border-b border-slate-200/60 flex justify-between items-center bg-slate-50 shrink-0">
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
             <Cloud className={isConnected ? "text-green-500" : "text-slate-400"} size={24} />
             {isConnected ? '클라우드 연결됨' : '팀원 연결 (로그인)'}
@@ -211,7 +211,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
                             <QrCode size={18} className="text-blue-600"/>
                             팀원 초대 QR 코드
                         </h4>
-                        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-100 mb-4">
+                        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200/60 mb-4">
                             <QRCode 
                                 value={qrData} 
                                 size={180} 
@@ -219,7 +219,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
                                 viewBox={`0 0 256 256`}
                             />
                         </div>
-                        <p className="text-xs text-slate-500 text-center mb-4 leading-relaxed bg-white/50 p-3 rounded-lg border border-slate-100">
+                        <p className="text-xs text-slate-500 text-center mb-4 leading-relaxed bg-white/50 p-3 rounded-lg border border-slate-200/60">
                             다른 팀원의 기기에서<br/>
                             <strong>[클라우드 연결 &gt; QR 스캔 로그인]</strong>으로<br/>
                             이 코드를 찍으면 즉시 연결됩니다.
@@ -229,7 +229,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
                         </button>
                     </div>
 
-                    <div className="border-t border-slate-100 pt-4">
+                    <div className="border-t border-slate-200/60 pt-4">
                         <button 
                             onClick={() => setShowSql(!showSql)}
                             className="flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 font-medium w-full"
@@ -294,7 +294,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
                         </button>
                     </div>
 
-                    <div className="border-t border-slate-100 pt-4 mt-4">
+                    <div className="border-t border-slate-200/60 pt-4 mt-4">
                         <button
                             onClick={() => setShowSql(!showSql)}
                             className="flex items-center gap-2 text-xs text-slate-400 hover:text-slate-600 w-full justify-center"
@@ -324,7 +324,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
         </div>
 
         {isConnected && (
-            <div className="p-5 border-t border-slate-100 flex justify-center bg-slate-50 shrink-0">
+            <div className="p-5 border-t border-slate-200/60 flex justify-center bg-slate-50 shrink-0">
                <button 
                 onClick={handleSafeDisconnect}
                 className="flex items-center gap-2 px-6 py-2.5 text-red-600 bg-white border border-red-200 hover:bg-red-50 rounded-lg font-bold transition-colors shadow-sm text-sm"

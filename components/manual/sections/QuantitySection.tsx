@@ -33,12 +33,12 @@ const QuantitySection: React.FC = () => (
             </tr>
           </thead>
           <tbody className="text-slate-600 dark:text-slate-300">
-            <tr className="border-b border-slate-100 dark:border-slate-700">
+            <tr className="border-b border-slate-200/60 dark:border-slate-700">
               <td className="py-3 font-medium text-slate-800 dark:text-slate-100">계획</td>
               <td className="py-3">프로젝트 전체에서 필요한 총 물량. 계약 물량과 동일합니다.</td>
               <td className="py-3 text-xs font-mono bg-slate-50 dark:bg-slate-800 px-2 rounded">= Max Stock</td>
             </tr>
-            <tr className="border-b border-slate-100 dark:border-slate-700">
+            <tr className="border-b border-slate-200/60 dark:border-slate-700">
               <td className="py-3 font-medium text-cyan-600 dark:text-cyan-400">기초</td>
               <td className="py-3">
                 프로젝트 시작 시점의 재고량. 이전 프로젝트에서 넘어온 재고 또는 초기 보유량입니다.
@@ -48,22 +48,22 @@ const QuantitySection: React.FC = () => (
               </td>
               <td className="py-3 text-xs font-mono bg-slate-50 dark:bg-slate-800 px-2 rounded">= 현재고 + 사용 - 입고</td>
             </tr>
-            <tr className="border-b border-slate-100 dark:border-slate-700">
+            <tr className="border-b border-slate-200/60 dark:border-slate-700">
               <td className="py-3 font-medium text-purple-600 dark:text-purple-400">발주</td>
               <td className="py-3">해당 자재를 발주한 총 수량. 아직 도착하지 않은 물량도 포함됩니다.</td>
               <td className="py-3 text-xs font-mono bg-slate-50 dark:bg-slate-800 px-2 rounded">{`= \u03A3 발주 트랜잭션`}</td>
             </tr>
-            <tr className="border-b border-slate-100 dark:border-slate-700">
+            <tr className="border-b border-slate-200/60 dark:border-slate-700">
               <td className="py-3 font-medium text-blue-600 dark:text-blue-400">입고</td>
               <td className="py-3">실제로 창고에 입고된 총 수량. 검수 완료된 물량입니다.</td>
               <td className="py-3 text-xs font-mono bg-slate-50 dark:bg-slate-800 px-2 rounded">{`= \u03A3 입고 트랜잭션`}</td>
             </tr>
-            <tr className="border-b border-slate-100 dark:border-slate-700">
+            <tr className="border-b border-slate-200/60 dark:border-slate-700">
               <td className="py-3 font-medium text-orange-600 dark:text-orange-400">사용</td>
               <td className="py-3">현장에 불출(출고)된 총 수량. 실제로 공사에 투입된 물량입니다.</td>
               <td className="py-3 text-xs font-mono bg-slate-50 dark:bg-slate-800 px-2 rounded">{`= \u03A3 출고 트랜잭션`}</td>
             </tr>
-            <tr className="border-b border-slate-100 dark:border-slate-700">
+            <tr className="border-b border-slate-200/60 dark:border-slate-700">
               <td className="py-3 font-medium text-green-600 dark:text-green-400">재고</td>
               <td className="py-3">현재 창고에 보유 중인 수량. 출고 가능한 물량입니다.</td>
               <td className="py-3 text-xs font-mono bg-slate-50 dark:bg-slate-800 px-2 rounded">= 현재 Quantity</td>

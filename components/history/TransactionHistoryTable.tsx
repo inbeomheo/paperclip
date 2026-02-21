@@ -100,21 +100,21 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
 
                         return (
                             <tr key={tx.id} className={`group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 ${isSelected ? 'bg-brand-50/30 dark:bg-brand-500/25' : ''}`} onClick={() => !isEditingNote && toggleSelection(tx.id)}>
-                                <td className="p-4 text-center align-middle border-r border-slate-100 dark:border-slate-700" onClick={(e) => { e.stopPropagation(); !isEditingNote && toggleSelection(tx.id); }}>
+                                <td className="p-4 text-center align-middle border-r border-slate-200/60 dark:border-slate-700" onClick={(e) => { e.stopPropagation(); !isEditingNote && toggleSelection(tx.id); }}>
                                     <button className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
                                         {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                                     </button>
                                 </td>
-                                <td className="p-4 align-middle whitespace-nowrap border-r border-slate-100 dark:border-slate-700">
+                                <td className="p-4 align-middle whitespace-nowrap border-r border-slate-200/60 dark:border-slate-700">
                                     <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-0.5">{formatDate(tx.date)}</div>
                                     <div className="text-xs text-slate-400 dark:text-slate-500">{formatTime(tx.date)}</div>
                                 </td>
-                                <td className="p-4 align-middle border-r border-slate-100 dark:border-slate-700">
+                                <td className="p-4 align-middle border-r border-slate-200/60 dark:border-slate-700">
                                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shadow-sm ${getTypeColor(tx.type)}`}>
                                         {getTypeIcon(tx.type)} {getTypeLabel(tx.type)}
                                     </span>
                                 </td>
-                                <td className="p-4 align-top py-4 border-r border-slate-100 dark:border-slate-700">
+                                <td className="p-4 align-top py-4 border-r border-slate-200/60 dark:border-slate-700">
                                     <div className="space-y-1">
                                         {visibleItems.map((item, i) => (
                                             <div key={i} className="flex justify-between items-center text-sm text-slate-700 dark:text-slate-300 py-0.5">
@@ -125,7 +125,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
                                                         <span className="text-xs text-slate-400 dark:text-slate-500 font-mono hidden sm:inline">{getMaterialSpec(item.materialId)}</span>
                                                     </div>
                                                 </div>
-                                                <div className="flex items-center gap-1 shrink-0 ml-4 bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-100 dark:border-slate-600">
+                                                <div className="flex items-center gap-1 shrink-0 ml-4 bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-600">
                                                     <span className="font-bold text-slate-900 dark:text-slate-100">{item.quantity.toLocaleString()}</span>
                                                     <span className="text-xs text-slate-400 dark:text-slate-500">{materialMap.get(item.materialId)?.unit}</span>
                                                 </div>
@@ -133,7 +133,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
                                         ))}
                                         {remainingCount > 0 && <button onClick={(e) => { e.stopPropagation(); toggleExpand(tx.id); }} className="text-xs text-slate-400 dark:text-slate-500 pl-3.5 hover:text-blue-600 dark:hover:text-blue-400 hover:underline flex items-center gap-1 transition-colors mt-1">{isExpanded ? '접기' : `+${remainingCount}개 품목 더보기`}</button>}
                                     </div>
-                                    <div className="mt-2 text-xs text-slate-500 dark:text-slate-400 p-2 rounded border border-transparent hover:border-slate-100 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group/note" onClick={(e) => e.stopPropagation()}>
+                                    <div className="mt-2 text-xs text-slate-500 dark:text-slate-400 p-2 rounded border border-transparent hover:border-slate-200/60 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group/note" onClick={(e) => e.stopPropagation()}>
                                         {isEditingNote ? (
                                             <div className="flex items-center gap-2 animate-fade-in">
                                                 <input type="text" value={editNoteContent} onChange={(e) => setEditNoteContent(e.target.value)} className="w-full border border-blue-300 dark:border-blue-600 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-slate-100" autoFocus onKeyDown={(e) => { if (e.key === 'Enter') saveEditNote(tx.id); if (e.key === 'Escape') cancelEditNote(); }} />
@@ -149,7 +149,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
                                         )}
                                     </div>
                                 </td>
-                                <td className="p-4 align-middle border-r border-slate-100 dark:border-slate-700">
+                                <td className="p-4 align-middle border-r border-slate-200/60 dark:border-slate-700">
                                     <div className="flex flex-col gap-1.5">
                                         {(tx.projectName || tx.targetLocation || tx.supplierId) ? (
                                             <>

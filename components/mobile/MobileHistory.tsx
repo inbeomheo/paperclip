@@ -226,7 +226,7 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
             </div>
 
             {/* Header */}
-            <div className="px-4 pb-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+            <div className="px-4 pb-3 border-b border-slate-200/60 dark:border-slate-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {(() => {
                   const style = getTypeStyle(selectedTx.type);

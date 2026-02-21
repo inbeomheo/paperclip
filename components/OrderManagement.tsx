@@ -578,17 +578,17 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
 
                                 return (
                                     <tr key={order.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group align-top">
-                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
+                                        <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
                                             <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-1">{new Date(order.date).toLocaleDateString()}</div>
                                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${getStatusBadgeClass(order.status)}`}>
                                                 {order.status === 'COMPLETED' ? '완료' : order.status === 'PARTIAL' ? '진행' : order.status === 'CANCELLED' ? '취소' : '대기'}
                                             </span>
                                             {order.expectedDate && <div className="text-[10px] text-blue-500 dark:text-blue-400 mt-1 flex items-center gap-0.5"><CalendarClock size={10}/> {new Date(order.expectedDate).toLocaleDateString()}</div>}
                                         </td>
-                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
+                                        <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
                                             <div className="font-bold text-slate-800 dark:text-slate-100">{supplierName || '미지정'}</div>
                                         </td>
-                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
+                                        <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
                                             <div className="space-y-1">
                                                 {displayItems.length === 0 && (
                                                     <div className="text-xs text-slate-400 dark:text-slate-500">표시할 품목이 없습니다.</div>
@@ -641,7 +641,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
+                                        <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
                                             <div className="text-xs text-slate-500 dark:text-slate-400 italic p-2 bg-slate-50 dark:bg-slate-700/50 rounded border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors cursor-pointer group/note" onClick={(e) => startEditNote(e, order)}>
                                                 {/* ... Note editing UI ... */}
                                                 {modal.type === 'editNote' && modal.orderId === order.id ? (

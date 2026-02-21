@@ -190,7 +190,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
           </CommandList>
 
           {/* Footer */}
-          <div className="border-t border-slate-100 dark:border-slate-700 px-4 py-2 text-[10px] text-slate-400 dark:text-slate-500 flex justify-between items-center">
+          <div className="border-t border-slate-200/60 dark:border-slate-700 px-4 py-2 text-[10px] text-slate-400 dark:text-slate-500 flex justify-between items-center">
             <span>
               <strong>↑↓</strong> 이동
               <span className="mx-2">·</span>

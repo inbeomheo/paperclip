@@ -103,7 +103,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
     <AnimatedModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-lg">
       <div className="flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0 rounded-t-card">
+        <div className="p-5 border-b border-slate-200/60 flex justify-between items-center bg-slate-50 shrink-0 rounded-t-card">
           <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
             <Package className="text-brand-600" size={20} />
             신규 자재 등록
@@ -263,7 +263,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t border-slate-100 flex justify-end gap-3 bg-slate-50 rounded-b-card shrink-0">
+        <div className="p-5 border-t border-slate-200/60 flex justify-end gap-3 bg-slate-50 rounded-b-card shrink-0">
             <button onClick={onClose} className="px-4 py-2.5 text-slate-600 hover:bg-slate-200 rounded-lg font-medium transition-colors text-sm">
                 취소
             </button>

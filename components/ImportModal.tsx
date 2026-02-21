@@ -179,7 +179,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
       <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl w-full max-w-6xl shadow-2xl flex flex-col h-[90vh] animate-scale-in">
 
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] rounded-t-2xl shrink-0">
+        <div className="p-5 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] rounded-t-2xl shrink-0">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
             <Upload size={20} className="text-blue-600"/>
             데이터 일괄 업로드
@@ -610,7 +610,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                 </div>
 
                 {/* Footer Info & Update Toggle */}
-                <div className="mt-4 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50 dark:bg-white/[0.03] p-3 rounded-lg border border-slate-100 dark:border-slate-700">
+                <div className="mt-4 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50 dark:bg-white/[0.03] p-3 rounded-lg border border-slate-200/60 dark:border-slate-700">
                     <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                         <HelpCircle size={16} className="text-slate-400 dark:text-slate-500" />
                         <span>
@@ -642,7 +642,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
           )}
         </div>
 
-        <div className="p-5 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-white/[0.06] rounded-b-2xl shrink-0">
+        <div className="p-5 border-t border-slate-200/60 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-white/[0.06] rounded-b-2xl shrink-0">
             <button onClick={onClose} data-testid="import-modal-close" className="px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.1] rounded-lg font-medium transition-colors text-sm">
                 취소
             </button>

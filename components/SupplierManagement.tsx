@@ -214,23 +214,23 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                                 {filteredSuppliers.map(supplier => (
                                     <tr key={supplier.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group cursor-pointer bg-white dark:bg-slate-800" onClick={(e) => handleEdit(e, supplier)}>
-                                        <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
+                                        <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
                                             <div className="font-bold text-slate-800 dark:text-slate-100"><HighlightText text={supplier.name} term={searchTerm} /></div>
                                             <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-0.5">{supplier.registrationNumber}</div>
                                         </td>
-                                        <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
+                                        <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
                                             <div className="flex items-center gap-2">
                                                 <User size={14} className="text-slate-400 dark:text-slate-500" />
                                                 <span className="text-sm font-medium text-slate-700 dark:text-slate-200"><HighlightText text={supplier.contactPerson || '-'} term={searchTerm} /></span>
                                             </div>
                                         </td>
-                                        <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
+                                        <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
                                             <div className="flex items-center gap-2">
                                                 <Phone size={14} className="text-slate-400 dark:text-slate-500" />
                                                 <span className="text-sm text-slate-600 dark:text-slate-300 font-mono">{supplier.phone || '-'}</span>
                                             </div>
                                         </td>
-                                        <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
+                                        <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
                                             <div className="flex flex-col gap-1">
                                                 {supplier.email && (
                                                     <div className="flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400">
@@ -271,7 +271,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
           <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl animate-scale-in overflow-hidden flex flex-col max-h-[90vh]">
             {/* Header */}
-            <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
+            <div className="p-5 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-700 shrink-0">
               <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                 {editingId ? <Edit2 size={20} className="text-blue-600 dark:text-blue-400" /> : <Plus size={20} className="text-blue-600 dark:text-blue-400" />}
                 {editingId ? '거래처 정보 수정' : '새 거래처 등록'}
@@ -373,7 +373,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
             </div>
 
             {/* Footer */}
-            <div className="p-5 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-slate-700 shrink-0">
+            <div className="p-5 border-t border-slate-200/60 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-slate-700 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}

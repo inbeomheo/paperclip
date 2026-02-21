@@ -303,7 +303,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
                 paginatedData.map(m => (
                   <tr
                     key={m.id}
-                    className="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
+                    className="border-t border-slate-200/60 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
                   >
                     <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">
                       {m.name}

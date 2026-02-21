@@ -135,7 +135,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
       <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
         
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] shrink-0 rounded-t-2xl">
+        <div className="p-5 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-white/[0.06] shrink-0 rounded-t-2xl">
           <div>
               <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
                 일괄 수정
@@ -308,7 +308,7 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-white/[0.06] rounded-b-2xl shrink-0">
+        <div className="p-5 border-t border-slate-200/60 dark:border-slate-700 flex justify-end gap-3 bg-slate-50 dark:bg-white/[0.06] rounded-b-2xl shrink-0">
             <button onClick={onClose} className="px-4 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.1] rounded-lg font-medium transition-colors text-sm">
                 취소
             </button>
