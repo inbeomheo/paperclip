@@ -205,14 +205,16 @@ specs/                    # 테스트 계획 문서
 
 - MSW (@2.12.7)로 API 모킹
 - Desktop Chrome (1920x1080) + Mobile (375x667) E2E 테스트
-- CI: GitHub Actions 자동 실행 (PR/push to main)
 - 대량 데이터 테스트: `--workers=4` 권장 (8 workers 시 dev 서버 타임아웃 발생)
 
 ### Playwright E2E 작성 시 주의사항
 
 - **사이드바 탭 클릭**: `clickSidebarTab(page, '탭명')` 사용 — `aside nav` 스코핑으로 대시보드 카드 버튼과 구분
 - **Tailwind 클래스 셀렉터 금지**: `dark:bg-slate-700/50` 등은 이스케이핑 문제로 Playwright에서 동작 안 함 → `getByRole`, `getByText` 사용
+- **`getByText('탭명')` 단독 사용 금지**: 사이드바 + 브레드크럼에 동일 텍스트가 존재하여 strict mode violation 발생 → `locator('main').getByText()` 또는 `locator('aside nav').getByRole()` 스코핑 필수
 - **숨겨진 `<option>` 주의**: `getByText('파이프')` 등이 `<select>` 내부 `<option>`과 매칭될 수 있음 → `locator('main td, main div').filter({ hasText: /패턴/ })` 사용
+- **data-testid 사용 시**: 실제 컴포넌트에 해당 testid가 존재하는지 확인 후 사용. 없는 testid를 가정하면 CI에서 실패
+- **UI 변경 후 테스트 동기화 필수**: 탭/버튼 추가·제거 시 관련 E2E 테스트를 반드시 함께 수정
 - **localStorage 키**: `pipeMaster_materials`, `pipeMaster_transactions`, `pipeMaster_suppliers`
 - **페이지네이션**: 자재 현황 10건/페이지, 입출고 이력 20건/페이지
 - **시드 데이터**: `tests/fixtures/seedData.ts` — 결정적 랜덤으로 항상 동일한 데이터 생성

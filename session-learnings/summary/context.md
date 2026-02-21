@@ -4,8 +4,9 @@
 
 ## 반영된 항목
 
-(아직 없음)
+- **2026-02-21** [minor] 상위 CLAUDE.md에 특정 하위 프로젝트 경로 하드코딩 금지 → 상위 CLAUDE.md Environment 반영
+- **2026-02-21** [moderate] CI 테스트 9건 실패 원인 (UI 변경 후 테스트 미동기화, strict mode, testid 누락) → 프로젝트 CLAUDE.md Playwright 주의사항 3항목 추가
 
 ## 미반영 항목
 
-(아직 없음)
+(없음)
