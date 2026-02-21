@@ -331,7 +331,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         {/* 전체물량 (BOM) */}
-                        <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/50 dark:border-slate-700">
+                        <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200/50 dark:border-slate-700">
                             <div className="flex items-center justify-between mb-3">
                                 <span className="text-sm font-bold text-slate-600 dark:text-slate-300">전체물량 (BOM)</span>
                                 <span className="text-xs font-bold text-slate-400 bg-slate-200 dark:bg-slate-600 px-2 py-0.5 rounded-full">100%</span>
@@ -347,7 +347,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         </div>
 
                         {/* 발주물량 (초과 제외) */}
-                        <div className="bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl p-5 border border-blue-100 dark:border-blue-800/30 ring-1 ring-blue-500/10">
+                        <div className="bg-blue-50/50 dark:bg-blue-900/10 rounded-2xl p-5 shadow-sm border border-blue-100 dark:border-blue-800/30 ring-1 ring-blue-500/10">
                             <div className="flex items-center justify-between mb-3">
                                 <span className="text-sm font-bold text-blue-700 dark:text-blue-300">발주물량</span>
                                 <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-200 dark:bg-blue-800/50 px-2 py-0.5 rounded-full">
@@ -370,7 +370,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         </div>
 
                         {/* 입고물량 (초과 제외) */}
-                        <div className="bg-green-50/50 dark:bg-green-900/10 rounded-2xl p-5 border border-green-100 dark:border-green-800/30 ring-1 ring-green-500/10">
+                        <div className="bg-green-50/50 dark:bg-green-900/10 rounded-2xl p-5 shadow-sm border border-green-100 dark:border-green-800/30 ring-1 ring-green-500/10">
                             <div className="flex items-center justify-between mb-3">
                                 <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">입고물량</span>
                                 <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-200 dark:bg-emerald-800/50 px-2 py-0.5 rounded-full">
@@ -393,7 +393,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         </div>
 
                         {/* 초과물량 */}
-                        <div className="bg-orange-50/50 dark:bg-orange-900/10 rounded-2xl p-5 border border-orange-100 dark:border-orange-800/30 ring-1 ring-orange-500/10">
+                        <div className="bg-orange-50/50 dark:bg-orange-900/10 rounded-2xl p-5 shadow-sm border border-orange-100 dark:border-orange-800/30 ring-1 ring-orange-500/10">
                             <div className="flex items-center justify-between mb-3">
                                 <span className="text-sm font-bold text-amber-700 dark:text-amber-300">초과물량</span>
                                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-200 dark:bg-amber-800/50 px-2 py-0.5 rounded-full">

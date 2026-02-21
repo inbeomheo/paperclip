@@ -621,7 +621,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
         </div>
       ) : (
         <div className="space-y-6 animate-slide-up">
-            <div className={`p-6 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-6 transition-colors ${viewMode === 'unregistered' ? 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800/50' : 'bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800/50'}`}>
+            <div className={`p-6 rounded-2xl shadow-sm border flex flex-col md:flex-row items-center justify-between gap-6 transition-colors ${viewMode === 'unregistered' ? 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800/50' : 'bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800/50'}`}>
                 <div className="flex items-center gap-4">
                     <div className={`p-3 bg-white dark:bg-slate-700 rounded-2xl shadow-sm ${viewMode === 'unregistered' ? 'text-red-600 dark:text-red-400' : 'text-blue-600 dark:text-blue-400'}`}>
                         {viewMode === 'unregistered' ? <ListFilter size={24} /> : <Calendar size={24} />}

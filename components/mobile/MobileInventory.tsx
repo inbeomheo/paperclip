@@ -287,7 +287,7 @@ const MobileInventory: React.FC<MobileInventoryProps> = ({
               <div
                 key={material.id}
                 onClick={() => handleMaterialClick(material)}
-                className="bg-white dark:bg-slate-800 rounded-xl p-3 border border-slate-200/60 dark:border-slate-700 active:scale-[0.99] transition-transform"
+                className="bg-white dark:bg-slate-800 rounded-xl p-3 shadow-sm border border-slate-200/60 dark:border-slate-700 active:scale-[0.99] transition-transform"
               >
                 <div className="flex items-start gap-3">
                   {/* Stock Status Indicator */}
