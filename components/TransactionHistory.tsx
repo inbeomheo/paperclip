@@ -300,7 +300,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
 
             {/* --- Empty State --- */}
             {filters.filteredTransactions.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-xl border border-dashed border-slate-200/60 dark:border-slate-700">
+                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-xl border-2 border-slate-200/60 dark:border-slate-700">
                     <div className="p-4 bg-slate-100 dark:bg-slate-700/50 rounded-full mb-4">
                         <ClipboardList size={36} className="text-slate-300 dark:text-slate-500" />
                     </div>

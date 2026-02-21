@@ -240,8 +240,8 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         } else alert('CSV 또는 Excel(.xlsx) 파일만 가능합니다.');
                     }}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`flex-1 flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-10 transition-all cursor-pointer ${
-                        isDragging ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.08]'
+                    className={`flex-1 flex flex-col items-center justify-center border-2 rounded-xl p-10 transition-all cursor-pointer ${
+                        isDragging ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-slate-200/60 dark:border-slate-700 bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.08]'
                     }`}
                 >
                     <div className={`p-4 rounded-full mb-4 ${isDragging ? 'bg-blue-200 dark:bg-blue-800' : 'bg-white dark:bg-white/[0.06]'}`}>

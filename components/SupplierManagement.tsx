@@ -136,7 +136,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
       {/* Content */}
       <div className="flex-1">
         {filteredSuppliers.length === 0 ? (
-          <div className="h-96 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 border-dashed m-1">
+          <div className="h-96 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 rounded-xl border-2 border-slate-200/60 dark:border-slate-700 m-1">
             <div className="bg-slate-50 dark:bg-slate-700 p-6 rounded-full mb-4">
                 <Users size={48} className="opacity-20" />
             </div>
