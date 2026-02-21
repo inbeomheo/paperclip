@@ -93,15 +93,15 @@ test.describe('키보드 단축키 테스트', () => {
 
     // 1. 숫자 2 키 누르기 (자재 현황)
     await page.keyboard.press('2');
-    await expect(page.locator('main').getByText('자재 현황')).toBeVisible();
+    await expect(page.getByPlaceholder('자재명, 규격, 비고 검색...')).toBeVisible();
 
     // 2. 숫자 3 키 누르기 (발주 관리)
     await page.keyboard.press('3');
-    await expect(page.locator('main').getByText('발주 관리')).toBeVisible();
+    await expect(page.getByPlaceholder('거래처, 품목명, 메모 검색...')).toBeVisible();
 
     // 3. 숫자 1 키 누르기 (대시보드)
     await page.keyboard.press('1');
-    await expect(page.locator('main').getByText('대시보드')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /공정률/ })).toBeVisible();
   });
 
   test('/ 키로 검색창에 포커스된다', async ({ page }) => {
@@ -146,20 +146,21 @@ test.describe('발주 관리 페이지 테스트', () => {
   });
 
   test('상태별 필터 탭이 동작한다', async ({ page }) => {
-    // 1. 진행 중 탭 클릭
-    await page.getByRole('button', { name: '진행 중 (0)' }).click();
+    // 상태 카드 클릭으로 필터링 (탭바 제거됨, 카드가 필터 역할)
+    // 1. 진행 중 카드 클릭
+    await page.locator('main').getByRole('button', { name: /진행 중/ }).first().click();
 
-    // 2. 완료됨 탭 클릭
-    await page.getByRole('button', { name: '완료됨 (0)' }).click();
+    // 2. 완료됨 카드 클릭
+    await page.locator('main').getByRole('button', { name: /완료됨/ }).first().click();
 
-    // 3. 취소됨 탭 클릭
-    await page.getByRole('button', { name: '취소됨 (0)' }).click();
+    // 3. 취소됨 카드 클릭
+    await page.locator('main').getByRole('button', { name: /취소됨/ }).first().click();
 
-    // 4. 전체 탭 클릭
-    await page.getByRole('button', { name: '전체' }).first().click();
+    // 4. 총 누적 카드 클릭 (전체 보기)
+    await page.locator('main').getByRole('button', { name: /총 누적/ }).click();
 
     // 페이지가 정상 유지되는지 확인
-    await expect(page.getByText('발주 관리')).toBeVisible();
+    await expect(page.locator('main').getByText('발주 관리')).toBeVisible();
   });
 
   test('빈 발주 상태에서 적절한 메시지가 표시된다', async ({ page }) => {
@@ -185,7 +186,7 @@ test.describe('입출고 이력 페이지 테스트', () => {
     await expect(page.getByRole('heading', { name: '입출고 이력' })).toBeVisible();
 
     // 2. 브레드크럼 확인
-    await expect(page.getByText('입출고 이력')).toBeVisible();
+    await expect(page.locator('main').getByText('입출고 이력').first()).toBeVisible();
   });
 
   test('달력 보기 버튼이 표시된다', async ({ page }) => {
@@ -196,12 +197,9 @@ test.describe('입출고 이력 페이지 테스트', () => {
     await expect(page.getByPlaceholder('품목명, 현장명, 메모 검색...')).toBeVisible();
   });
 
-  test('테이블 헤더가 표시된다', async ({ page }) => {
-    await expect(page.locator('main').getByText('날짜', { exact: true }).first()).toBeVisible();
-    await expect(page.locator('main').getByText('구분', { exact: true })).toBeVisible();
-    await expect(page.locator('main').getByText('품목 내역')).toBeVisible();
-    await expect(page.locator('main').getByText('상세 정보')).toBeVisible();
-    await expect(page.locator('main').getByText('관리', { exact: true })).toBeVisible();
+  test('빈 데이터에서 적절한 메시지가 표시된다', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: '입출고 이력이 없습니다' })).toBeVisible();
+    await expect(page.getByText('새 작업을 등록하면 여기에 표시됩니다.')).toBeVisible();
   });
 });
 

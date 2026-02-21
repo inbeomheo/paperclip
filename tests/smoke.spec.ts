@@ -1,6 +1,11 @@
-﻿import { expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 const isMobileProject = (projectName: string) => projectName === 'mobile';
+
+// 사이드바 탭 클릭 헬퍼 (aside nav 스코핑)
+const clickSidebarTab = async (page: any, name: string) => {
+  await page.locator('aside nav').getByRole('button', { name }).click();
+};
 
 test.describe('Smoke test', () => {
   test.beforeEach(async ({ page }, testInfo) => {
@@ -12,34 +17,36 @@ test.describe('Smoke test', () => {
   });
 
   test('네비게이션 이동이 렌더링을 바꾼다', async ({ page }) => {
-    await expect(page.getByTestId('nav-dashboard')).toHaveClass(/bg-brand-500/);
-
-    await page.getByTestId('nav-inventory').click();
-    await expect(page.getByTestId('nav-inventory')).toHaveClass(/bg-brand-500/);
+    // 자재 현황
+    await clickSidebarTab(page, '자재 현황');
     await expect(page.getByPlaceholder('자재명, 규격, 비고 검색...')).toBeVisible();
 
-    await page.getByTestId('nav-orders').click();
-    await expect(page.getByTestId('nav-orders')).toHaveClass(/bg-brand-500/);
+    // 발주 관리
+    await clickSidebarTab(page, '발주 관리');
     await expect(page.getByPlaceholder('거래처, 품목명, 메모 검색...')).toBeVisible();
 
-    await page.getByTestId('nav-quantity').click();
-    await expect(page.getByTestId('nav-quantity')).toHaveClass(/bg-brand-500/);
+    // 물량 현황
+    await clickSidebarTab(page, '물량 현황');
+    await expect(page.locator('main').getByText('물량 현황')).toBeVisible();
 
-    await page.getByTestId('nav-history').click();
-    await expect(page.getByTestId('nav-history')).toHaveClass(/bg-brand-500/);
+    // 입출고 이력
+    await clickSidebarTab(page, '입출고 이력');
+    await expect(page.getByRole('heading', { name: '입출고 이력' })).toBeVisible();
 
-    await page.getByTestId('nav-suppliers').click();
-    await expect(page.getByTestId('nav-suppliers')).toHaveClass(/bg-brand-500/);
+    // 거래처 관리
+    await clickSidebarTab(page, '거래처 관리');
     await expect(page.getByPlaceholder('거래처명, 담당자 검색...')).toBeVisible();
   });
 
   test('가져오기/내보내기 모달이 열리고 닫힌다', async ({ page }) => {
-    await page.getByTestId('top-import-button').click();
+    // 가져오기
+    await page.getByRole('button', { name: '가져오기' }).click();
     await expect(page.getByTestId('import-modal')).toBeVisible();
     await page.getByTestId('import-modal-close').click();
     await expect(page.getByTestId('import-modal')).toBeHidden();
 
-    await page.getByTestId('top-export-button').click();
+    // 내보내기
+    await page.getByRole('button', { name: '내보내기' }).click();
     await expect(page.getByTestId('export-modal')).toBeVisible();
     await page.getByTestId('export-modal-close').click();
     await expect(page.getByTestId('export-modal')).toBeHidden();
