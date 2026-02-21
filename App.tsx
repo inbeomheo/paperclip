@@ -535,7 +535,7 @@ export default function App() {
     >
         {/* Top Bar (Desktop) */}
         {activeTab !== 'manual' && (
-            <div className="hidden md:flex justify-between items-center p-4 md:p-6 pb-0 w-full shrink-0">
+            <div className="hidden md:flex justify-between items-center px-4 md:px-6 py-2 w-full shrink-0">
                 <div className="flex items-center gap-2 text-slate-400 text-sm">
                     <span className="font-medium hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer" onClick={() => setActiveTab('dashboard')}>홈</span>
                     <span>/</span>
