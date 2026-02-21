@@ -5,7 +5,7 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import { Transaction, TransactionType, Material, Supplier } from '../../types';
-import { OrderStats, PieDataItem } from './types';
+import { OrderStats } from './types';
 import { getSevenDaysAgo, getDaysDiff } from '../../utils';
 
 // 공통 헬퍼에서 재export
@@ -33,13 +33,7 @@ export const calculateOrderStats = (transactions: Transaction[]): OrderStats => 
     const validTotal = total - cancelled;
     const completionRate = validTotal > 0 ? Math.round((completed / validTotal) * 100) : 0;
 
-    const pieData: PieDataItem[] = [
-        { name: '완료', value: completed, color: '#10b981' },
-        { name: '진행 중', value: active, color: '#3b82f6' },
-        { name: '취소', value: cancelled, color: '#cbd5e1' }
-    ].filter(d => d.value > 0);
-
-    return { total, completed, pending, partial, cancelled, active, delayed, completionRate, pieData };
+    return { total, completed, pending, partial, cancelled, active, delayed, completionRate };
 };
 
 // getMaterialName, getMaterialSpec, getSupplierName은 ../../utils에서 재export됨

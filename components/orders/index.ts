@@ -3,7 +3,6 @@
  */
 
 // Components
-export { default as OrderStatsDashboard } from './OrderStatsDashboard';
 export { default as OrderHistoryModal } from './OrderHistoryModal';
 
 // Types

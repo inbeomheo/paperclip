@@ -32,14 +32,6 @@ export interface OrderStats {
     active: number;
     delayed: number;
     completionRate: number;
-    pieData: PieDataItem[];
-}
-
-export interface PieDataItem extends Record<string, unknown> {
-    name: string;
-    value: number;
-    color: string;
-    [key: string]: string | number;
 }
 
 export interface AttachmentState {
