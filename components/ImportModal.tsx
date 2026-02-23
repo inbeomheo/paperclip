@@ -295,7 +295,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         <span className="text-xs bg-slate-100 dark:bg-white/[0.06] px-2 py-1 rounded text-slate-500 dark:text-slate-400">
                             {importMode === 'supplier' ? '거래처 모드' : importMode === 'material' ? '자재 등록 모드' : '통합 작업 내역 모드'}
                         </span>
-                        <div className="flex gap-2 ml-2">
+                        <div className="flex flex-wrap gap-2 ml-2">
                             <span className={`px-2 py-0.5 rounded text-xs font-bold ${validCount > 0 ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400'}`}>
                                 정상 {validCount}건
                             </span>
@@ -304,6 +304,30 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                     <AlertCircle size={12} /> 오류 {errorCount}건
                                 </span>
                             )}
+                            {importMode !== 'supplier' && (() => {
+                                const exactCount = previewData.filter(r => r.matchType === 'exact').length;
+                                const looseCount = previewData.filter(r => r.matchType === 'loose').length;
+                                const newCount = previewData.filter(r => r.isNewMaterial).length;
+                                return (
+                                    <>
+                                        {exactCount > 0 && (
+                                            <span className="px-2 py-0.5 rounded text-xs font-medium bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400">
+                                                정확 매칭 {exactCount}건
+                                            </span>
+                                        )}
+                                        {looseCount > 0 && (
+                                            <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                                                <AlertTriangle size={10} /> 유사 매칭 {looseCount}건
+                                            </span>
+                                        )}
+                                        {newCount > 0 && (
+                                            <span className="px-2 py-0.5 rounded text-xs font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                                                신규 등록 {newCount}건
+                                            </span>
+                                        )}
+                                    </>
+                                );
+                            })()}
                         </div>
                     </div>
                     <button onClick={() => { setFile(null); setPreviewData([]); }} className="text-sm text-red-500 dark:text-red-400 hover:underline">
@@ -637,15 +661,23 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
 
                 {/* Footer Info & Update Toggle */}
                 <div className="mt-4 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50 dark:bg-white/[0.03] p-3 rounded-lg border border-slate-200/60 dark:border-slate-700">
-                    <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                        <HelpCircle size={16} className="text-slate-400 dark:text-slate-500" />
-                        <span>
-                            {importMode === 'supplier'
-                                ? '거래처명은 필수입니다.'
-                                : importMode === 'material'
-                                    ? '초기 재고가 0인 경우 트랜잭션 없이 자재 정보만 등록됩니다.'
-                                    : '매칭되지 않은 자재는 자동으로 신규 등록됩니다.'}
-                        </span>
+                    <div className="flex flex-col gap-1 text-sm text-slate-600 dark:text-slate-300">
+                        <div className="flex items-center gap-2">
+                            <HelpCircle size={16} className="text-slate-400 dark:text-slate-500 shrink-0" />
+                            <span>
+                                {importMode === 'supplier'
+                                    ? '거래처명은 필수입니다.'
+                                    : importMode === 'material'
+                                        ? '초기 재고가 0인 경우 트랜잭션 없이 자재 정보만 등록됩니다.'
+                                        : '매칭되지 않은 자재는 자동으로 신규 등록됩니다.'}
+                            </span>
+                        </div>
+                        {importMode !== 'supplier' && previewData.some(r => r.matchType === 'loose') && (
+                            <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 pl-6">
+                                <AlertTriangle size={12} className="shrink-0" />
+                                <span>유사 매칭: 품목명만 일치하고 규격이 다른 항목입니다. 올바른 자재인지 확인하세요.</span>
+                            </div>
+                        )}
                     </div>
 
                     {/* Update Toggle Checkbox */}
