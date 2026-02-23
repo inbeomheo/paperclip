@@ -5,6 +5,7 @@
 /* === shadcn/ui CSS Variables === */
 @layer base {
   :root {
+    color-scheme: light;
     --background: 0 0% 100%;
     --foreground: 220 14% 10%;
     --muted: 220 14% 96%;
@@ -28,6 +29,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 0 0% 7%;
     --foreground: 0 0% 95%;
     --muted: 0 0% 15%;
