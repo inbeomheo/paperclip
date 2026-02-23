@@ -70,7 +70,7 @@ export function useReports(
 
     filteredTxs.forEach((tx) => {
       tx.items.forEach((item) => {
-        const unitPrice = (item as any).unitPrice ?? 0;
+        const unitPrice = item.unitPrice ?? 0;
 
         if (
           tx.type === TransactionType.INBOUND ||
@@ -178,7 +178,7 @@ export function useReports(
 
       // 금액: items에 unitPrice가 있는 경우 합산
       tx.items.forEach((item) => {
-        const unitPrice = (item as any).unitPrice ?? 0;
+        const unitPrice = item.unitPrice ?? 0;
         entry.totalAmount += item.quantity * unitPrice;
       });
 
@@ -243,7 +243,7 @@ export function useReports(
       };
 
       tx.items.forEach((item) => {
-        const unitPrice = (item as any).unitPrice ?? 0;
+        const unitPrice = item.unitPrice ?? 0;
         const cost = item.quantity * unitPrice;
 
         // 자재 카테고리 조회

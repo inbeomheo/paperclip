@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Download, Upload, BookOpen, Save, Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
@@ -26,7 +26,6 @@ import BackupModal from './components/BackupModal';
 import ReportCenter from './components/reports/ReportCenter';
 import AuditLog from './components/audit/AuditLog';
 import QuickScanTransaction from './components/scanner/QuickScanTransaction';
-import AnalyticsDashboard from './components/reports/AnalyticsDashboard';
 import OrderReceiveModal from './components/OrderReceiveModal';
 import QuantityStatus from './components/QuantityStatus';
 import UpdateLog from './components/UpdateLog';
@@ -36,7 +35,7 @@ import { Material, Transaction, TransactionType } from './types';
 
 export default function App() {
   // --- Theme Hook ---
-  const { theme, setTheme, isDark } = useTheme();
+  const { theme, setTheme } = useTheme();
 
   // --- Data Hook ---
   const {
@@ -75,12 +74,14 @@ export default function App() {
 
   // Order Receive Modal State (Lifted from OrderManagement)
   const [selectedOrderForReceive, setSelectedOrderForReceive] = useState<Transaction | null>(null);
-  const [receiveModalInitialData, setReceiveModalInitialData] = useState<any>(null);
+  const [receiveModalInitialData, setReceiveModalInitialData] = useState<{
+    quantities: Record<string, number>;
+    note: string;
+    imageUrl?: string | null;
+    documentUrl?: string | null;
+  } | null>(null);
 
   const [selectedMaterialHistory, setSelectedMaterialHistory] = useState<Material | null>(null);
-
-  // Ref for search input focus
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Tab mapping for number keys
   const tabMap: Record<string, typeof activeTab> = {
@@ -101,10 +102,10 @@ export default function App() {
   useEffect(() => {
     isAnyModalOpenRef.current = isTxModalOpen || isMaterialModalOpen || isImportModalOpen || isExportModalOpen ||
            isCloudModalOpen || isTrashBinOpen || isGuideModalOpen || isCommandPaletteOpen ||
-           isBackupModalOpen || isKeyboardShortcutsOpen || !!selectedOrderForReceive || !!selectedMaterialHistory;
+           isBackupModalOpen || isKeyboardShortcutsOpen || isQrScanOpen || !!selectedOrderForReceive || !!selectedMaterialHistory;
   }, [isTxModalOpen, isMaterialModalOpen, isImportModalOpen, isExportModalOpen,
       isCloudModalOpen, isTrashBinOpen, isGuideModalOpen, isCommandPaletteOpen,
-      isBackupModalOpen, isKeyboardShortcutsOpen, selectedOrderForReceive, selectedMaterialHistory]);
+      isBackupModalOpen, isKeyboardShortcutsOpen, isQrScanOpen, selectedOrderForReceive, selectedMaterialHistory]);
 
   // --- Keyboard Shortcuts ---
   useEffect(() => {
@@ -229,7 +230,7 @@ export default function App() {
           if (confirm("작업 내역을 수정하시겠습니까?\n\n수정을 위해 현재 기록을 '삭제'하고,\n입력했던 내용으로 수정 창을 엽니다.")) {
               try {
                   // Delete original
-                  deleteTransaction(tx.id);
+                  await deleteTransaction(tx.id);
                   // Open modal with existing data
                   setTxModalEditData(tx);
                   setIsTxModalOpen(true);
@@ -386,7 +387,7 @@ export default function App() {
               const commonData: any = {
                   'Date': new Date(t.date).toLocaleString(),
                   'Type': t.type,
-                  'Status': t.status || (t.type === '발주' ? 'PENDING' : 'COMPLETED'),
+                  'Status': t.status || (t.type === TransactionType.ORDER ? 'PENDING' : 'COMPLETED'),
                   'Target': t.projectName || t.targetLocation || (t.supplierId ? activeSuppliers.find(s => s.id === t.supplierId)?.name : '') || '',
                   'Note': t.note || '',
                   'HeatNo': t.metadata?.heatNumbers?.join(', ') || ''
@@ -563,7 +564,7 @@ export default function App() {
                 onBatchUpdateMaterials={batchUpdateMaterials}
                 onOpenAddMaterial={() => setIsMaterialModalOpen(true)}
                 onDeleteMaterial={deleteMaterial}
-                onDeleteMaterials={(ids) => ids.forEach(deleteMaterial)}
+                onDeleteMaterials={(ids) => Promise.all(ids.map(id => deleteMaterial(id)))}
                 onQuickAction={(type, mats) => {
                     setTxModalInitialData({ type, materials: mats });
                     setTxModalEditData(null);
@@ -641,13 +642,8 @@ export default function App() {
           <QuickScanTransaction
             materials={activeMaterials}
             onTransaction={(materialId, type, quantity) => {
-              addTransaction({
-                type: type as any,
-                items: [{ materialId, quantity }],
-                date: new Date().toISOString().split('T')[0],
-                note: 'QR 빠른 입출고',
-                status: 'COMPLETED' as any,
-              });
+              const txType = type === 'INBOUND' ? TransactionType.INBOUND : TransactionType.OUTBOUND;
+              addTransaction(txType, [{ materialId, quantity }], 'QR 빠른 입출고');
             }}
             onClose={() => setIsQrScanOpen(false)}
           />
@@ -744,7 +740,7 @@ export default function App() {
             onClose={() => setIsCommandPaletteOpen(false)}
             materials={activeMaterials}
             suppliers={activeSuppliers}
-            onNavigate={(tab) => setActiveTab(tab as any)}
+            onNavigate={(tab) => setActiveTab(tab as typeof activeTab)}
             onAction={(type) => { setIsCommandPaletteOpen(false); setTxModalInitialData({ type, materials: [] }); setTxModalEditData(null); setIsTxModalOpen(true); }}
             onSelectMaterial={(m) => { setIsCommandPaletteOpen(false); setSelectedMaterialHistory(m); }}
         />

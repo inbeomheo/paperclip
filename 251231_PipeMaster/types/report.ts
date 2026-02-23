@@ -32,7 +32,7 @@ export interface PurchaseReportRow {
 export interface CostReportRow {
   month: string;
   totalCost: number;
-  categoryBreakdown: Record<MaterialCategory, number>;
+  categoryBreakdown: Partial<Record<MaterialCategory, number>>;
 }
 
 export interface ReportSummary {

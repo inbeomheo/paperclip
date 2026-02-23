@@ -1,0 +1,247 @@
+/**
+ * Import 모달 유틸리티 함수
+ */
+
+import { Material, TransactionType, MaterialCategory, Supplier } from '../../types';
+import { ImportRow, ImportMode, ColumnMapIndex } from './types';
+
+// 공통 헬퍼에서 import
+import { naturalSort } from '../../utils';
+
+// 재export
+export { naturalSort };
+
+// Clean string for comparison
+export const cleanString = (str: string): string => str ? str.replace(/\s+/g, '').toLowerCase() : '';
+
+/**
+ * Validate a single import row
+ */
+export const validateRow = (row: ImportRow, materials: Material[], mode: ImportMode): ImportRow => {
+    const errors: string[] = [];
+
+    // 1. Supplier Validation
+    if (mode === 'supplier') {
+        if (!row.supplierName || !row.supplierName.trim()) {
+            errors.push('거래처명 필수');
+        }
+    }
+
+    // 2. Transaction Validation (Required only for Transaction Mode)
+    else if (mode === 'transaction') {
+        if (!row.date) {
+            errors.push('날짜 필수');
+        } else if (isNaN(new Date(row.date).getTime())) {
+            errors.push('날짜 형식 오류');
+        }
+    }
+
+    // 3. Material/Transaction Common Validation
+    if (mode !== 'supplier') {
+        if (row.isNewMaterial) {
+            if (!row.originalName || !row.originalName.trim()) {
+                errors.push('자재명 필수 (신규)');
+            } else {
+                // 중복 자재 검사
+                const isDuplicate = materials.some(
+                    m => cleanString(m.name) === cleanString(row.originalName) &&
+                         cleanString(m.spec) === cleanString(row.originalSpec)
+                );
+                if (isDuplicate) {
+                    errors.push('이미 존재하는 자재입니다 (기존 자재 매칭 권장)');
+                }
+            }
+
+            // Min/Max Check for New Material
+            if ((row.minStock || 0) > (row.maxStock || 0)) {
+                errors.push('최소 재고가 목표 재고보다 큽니다');
+            }
+        } else {
+            const material = materials.find(m => m.id === row.materialId);
+            if (!row.materialId || !material) {
+                errors.push('기존 자재 미선택');
+            }
+        }
+
+        // Quantity Validation
+        if (isNaN(row.quantity) || row.quantity < 0) {
+            errors.push('수량 오류 (0 이상)');
+        }
+        if (mode === 'transaction' && row.quantity <= 0) {
+            errors.push('수량 오류 (1 이상)');
+        }
+    }
+
+    // 4. Type-specific Validation (Only for Transaction Mode)
+    if (mode === 'transaction') {
+        if (row.type === TransactionType.TRANSFER && !row.targetLocation?.trim()) {
+            errors.push('이동 도착지 필수');
+        }
+    }
+
+    const status = errors.length > 0 ? 'error' : 'valid';
+    const message = errors.join(', ');
+
+    return { ...row, status, message };
+};
+
+/**
+ * Normalize date string to YYYY-MM-DD format
+ */
+export const normalizeDate = (dateStr: string): string => {
+    if (!dateStr) return '';
+    const cleaned = dateStr.trim().replace(/[\.\/]/g, '-');
+    const date = new Date(cleaned);
+
+    if (!isNaN(date.getTime())) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+    return dateStr;
+};
+
+/**
+ * Parse CSV line handling quotes
+ */
+export const parseCSVLine = (text: string): string[] => {
+    const result: string[] = [];
+    let current = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (char === '"') {
+            if (inQuotes && text[i + 1] === '"') {
+                current += '"';
+                i++;
+            } else {
+                inQuotes = !inQuotes;
+            }
+        } else if (char === ',' && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+        } else {
+            current += char;
+        }
+    }
+    result.push(current.trim());
+    return result;
+};
+
+/**
+ * Check if file is Excel format
+ */
+export const isExcelFile = (filename: string): boolean => {
+    const ext = filename.toLowerCase().split('.').pop();
+    return ext === 'xlsx' || ext === 'xls';
+};
+
+/**
+ * Get column mapping from headers
+ */
+export const getColumnMapping = (headers: string[]): ColumnMapIndex => {
+    const normalizedHeaders = headers.map(h => h.toLowerCase().replace(/\s+/g, ''));
+
+    return {
+        date: normalizedHeaders.findIndex(h => h.includes('날짜') || h.includes('date') || h.includes('일자')),
+        type: normalizedHeaders.findIndex(h => h.includes('구분') || h.includes('type') || h.includes('유형')),
+        name: normalizedHeaders.findIndex(h => h.includes('품목') || h.includes('name') || h.includes('이름') || h.includes('자재')),
+        spec: normalizedHeaders.findIndex(h => h.includes('규격') || h.includes('spec')),
+        qty: normalizedHeaders.findIndex(h => h.includes('수량') || h.includes('quantity') || h.includes('qty') || h.includes('재고')),
+        note: normalizedHeaders.findIndex(h => h.includes('메모') || h.includes('note') || h.includes('비고')),
+        loc: normalizedHeaders.findIndex(h => h.includes('위치') || h.includes('location') || h.includes('도착')),
+        cat: normalizedHeaders.findIndex(h => h.includes('카테고리') || h.includes('category')),
+        unit: normalizedHeaders.findIndex(h => h.includes('단위') || h.includes('unit')),
+        min: normalizedHeaders.findIndex(h => h.includes('최소') || h.includes('min') || h.includes('안전')),
+        max: normalizedHeaders.findIndex(h => h.includes('최대') || h.includes('max') || h.includes('목표')),
+        matSup: normalizedHeaders.findIndex(h => h.includes('거래처') || h.includes('공급') || h.includes('supplier')),
+        supName: normalizedHeaders.findIndex(h => h.includes('거래처') || h.includes('업체') || h.includes('상호')),
+        supReg: normalizedHeaders.findIndex(h => h.includes('사업자') || h.includes('등록번호')),
+        supContact: normalizedHeaders.findIndex(h => h.includes('담당자') || h.includes('대표')),
+        supPhone: normalizedHeaders.findIndex(h => h.includes('전화') || h.includes('연락처')),
+        supEmail: normalizedHeaders.findIndex(h => h.includes('이메일') || h.includes('email')),
+        supAddr: normalizedHeaders.findIndex(h => h.includes('주소') || h.includes('address')),
+    };
+};
+
+/**
+ * Get today's date string in YYYY-MM-DD format
+ */
+export const getTodayString = (): string => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
+/**
+ * Parse transaction type from string
+ */
+export const parseTransactionType = (typeStr: string): TransactionType => {
+    if (typeStr.includes('입고') || typeStr.toLowerCase().includes('inbound')) return TransactionType.INBOUND;
+    if (typeStr.includes('출고') || typeStr.toLowerCase().includes('outbound')) return TransactionType.OUTBOUND;
+    if (typeStr.includes('발주') || typeStr.toLowerCase().includes('order')) return TransactionType.ORDER;
+    if (typeStr.includes('이동') || typeStr.toLowerCase().includes('transfer')) return TransactionType.TRANSFER;
+    if (typeStr.includes('반납') || typeStr.toLowerCase().includes('return')) return TransactionType.RETURN;
+    return TransactionType.OUTBOUND;
+};
+
+/**
+ * Parse category from string
+ */
+export const parseCategory = (catStr: string): MaterialCategory => {
+    if (!catStr) return MaterialCategory.OTHER;
+    const foundCat = Object.values(MaterialCategory).find(c => c === catStr || c.includes(catStr));
+    return foundCat || MaterialCategory.OTHER;
+};
+
+/**
+ * Generate CSV template content based on mode
+ */
+export const generateTemplateContent = (mode: ImportMode): { content: string; filename: string } => {
+    switch (mode) {
+        case 'supplier':
+            return {
+                content: "거래처명,사업자번호,담당자,전화번호,이메일,주소\n(주)파이프나라,123-45-67890,홍길동,010-1234-5678,pipe@example.com,서울시 강남구\n한일밸브,234-56-78901,김철수,02-123-4567,,경기도 안양시",
+                filename: "거래처_등록_템플릿.csv"
+            };
+        case 'material':
+            return {
+                content: "품목명,규격,카테고리,단위,재고수량(초기),보관위치,최소재고,목표재고,기본거래처,메모\nPVC 파이프,100A,파이프,본,50,A-01,10,100,(주)파이프나라,초기 재고\n90도 엘보,50A,이음관,ea,20,B-02,5,50,,\n신규 밸브,15A,밸브,ea,0,C-01,5,20,한일밸브,",
+                filename: "자재_등록_템플릿.csv"
+            };
+        case 'transaction':
+        default:
+            return {
+                content: "날짜(YYYY-MM-DD),구분,품목명,규격,수량,메모,도착위치,거래처,카테고리,단위\n2024-03-01,입고,PVC 파이프,100A,50,정기 입고,,(주)파이프나라,파이프,본\n2024-03-02,이동,90도 엘보,50A,10,창고 정리,B창고,,이음관,ea\n2024-03-03,발주,볼 밸브(나사),15A,100,긴급 발주,,한일밸브,밸브,ea\n2024-03-04,반납,행거,50A,5,현장 잔여 자재 반납,,,기타,ea",
+                filename: "작업내역_템플릿.csv"
+            };
+    }
+};
+
+/**
+ * Download template file
+ */
+export const downloadTemplate = (mode: ImportMode): void => {
+    const { content, filename } = generateTemplateContent(mode);
+    const blob = new Blob(["\uFEFF" + content], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+};
+
+/**
+ * Get template label based on mode
+ */
+export const getTemplateLabel = (mode: ImportMode): string => {
+    switch (mode) {
+        case 'supplier': return '거래처 일괄 등록 템플릿 다운로드';
+        case 'material': return '자재 일괄 등록 템플릿 다운로드';
+        case 'transaction': return '통합 작업 내역 템플릿 다운로드';
+        default: return '템플릿 다운로드';
+    }
+};

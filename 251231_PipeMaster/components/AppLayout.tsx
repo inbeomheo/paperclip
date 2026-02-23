@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Transaction, TransactionType } from '../types';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { STORAGE_KEYS } from '../hooks/inventory/constants';
 
 // Mobile Redirect Modal Component
 const MobileRedirectModal = ({ isOpen, onClose, onRedirect }: { isOpen: boolean; onClose: () => void; onRedirect: () => void }) => {
@@ -114,13 +115,13 @@ const ApiKeyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
 
     useEffect(() => {
         if (isOpen) {
-            const savedKey = localStorage.getItem('gemini_api_key') || '';
+            const savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_API_KEY) || '';
             setApiKey(savedKey);
         }
     }, [isOpen]);
 
     const handleSave = () => {
-        localStorage.setItem('gemini_api_key', apiKey.trim());
+        localStorage.setItem(STORAGE_KEYS.GEMINI_API_KEY, apiKey.trim());
         alert('API 키가 저장되었습니다.');
         onClose();
     };
@@ -201,7 +202,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   // Mobile device detection and redirect prompt
   useEffect(() => {
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
-    const hasSeenPrompt = localStorage.getItem('mobileRedirectChoice');
+    const hasSeenPrompt = localStorage.getItem(STORAGE_KEYS.MOBILE_REDIRECT_CHOICE);
 
     if (isMobile && !hasSeenPrompt) {
       setIsMobileModalOpen(true);
@@ -209,12 +210,12 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   }, []);
 
   const handleMobileRedirect = () => {
-    localStorage.setItem('mobileRedirectChoice', 'mobile');
+    localStorage.setItem(STORAGE_KEYS.MOBILE_REDIRECT_CHOICE, 'mobile');
     window.location.href = '/m';
   };
 
   const handleStayDesktop = () => {
-    localStorage.setItem('mobileRedirectChoice', 'desktop');
+    localStorage.setItem(STORAGE_KEYS.MOBILE_REDIRECT_CHOICE, 'desktop');
     setIsMobileModalOpen(false);
   };
 
