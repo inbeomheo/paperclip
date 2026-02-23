@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Supplier, Material, MaterialCategory } from '../types';
 import { X, Save, CheckSquare, Square, MapPin, Truck, AlertCircle, Hash, StickyNote, Package } from 'lucide-react';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { SELECT } from '../utils';
 
 interface BulkEditModalProps {
   isOpen: boolean;
@@ -188,10 +189,10 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                         <select
                             value={category}
                             onChange={(e) => handleCategoryChange(e.target.value as MaterialCategory)}
-                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none appearance-none transition-colors ${enableCategory ? 'border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 bg-white dark:bg-white/[0.06] dark:text-white' : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-white/[0.06] dark:text-slate-300'}`}
+                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none appearance-none transition-colors ${enableCategory ? `border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 ${SELECT.base}` : `border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-300`}`}
                         >
                             {Object.values(MaterialCategory).map(cat => (
-                                <option key={cat} value={cat}>{cat}</option>
+                                <option key={cat} value={cat} className={SELECT.option}>{cat}</option>
                             ))}
                         </select>
                     </div>
@@ -230,11 +231,11 @@ const BulkEditModal: React.FC<BulkEditModalProps> = ({ isOpen, onClose, selected
                         <select
                             value={supplierId}
                             onChange={(e) => handleSupplierChange(e.target.value)}
-                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none appearance-none transition-colors ${enableSupplier ? 'border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 bg-white dark:bg-white/[0.06] dark:text-white' : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-white/[0.06] dark:text-slate-300'}`}
+                            className={`w-full pl-9 pr-3 py-2.5 border rounded-lg outline-none appearance-none transition-colors ${enableSupplier ? `border-blue-300 dark:border-blue-600 focus:ring-2 focus:ring-blue-500 ${SELECT.base}` : `border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-300`}`}
                         >
-                            <option value="">(거래처 미지정)</option>
+                            <option value="" className={SELECT.option}>(거래처 미지정)</option>
                             {suppliers.map(s => (
-                                <option key={s.id} value={s.id}>{s.name}</option>
+                                <option key={s.id} value={s.id} className={SELECT.option}>{s.name}</option>
                             ))}
                         </select>
                     </div>

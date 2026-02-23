@@ -3,7 +3,7 @@ import { Material, Transaction, MaterialCategory } from '../types';
 import { BarChart3, Search, Download, ChevronDown, ChevronUp, AlertTriangle, PackageSearch } from 'lucide-react';
 import { getTransactionSumsByMaterial } from '../selectors/inventorySelectors';
 import InventoryPagination from './inventory/InventoryPagination';
-import { CARD } from '../utils';
+import { CARD, SELECT } from '../utils';
 
 interface QuantityStatusProps {
   materials: Material[];
@@ -215,12 +215,11 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
         <select
           value={categoryFilter}
           onChange={(e) => { setCategoryFilter(e.target.value as MaterialCategory | 'ALL'); resetPage(); }}
-          className="px-4 py-2 rounded-lg border text-sm
-            bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+          className={`px-4 py-2 rounded-lg border text-sm bg-slate-50 border-slate-200 dark:border-slate-700 text-slate-900 ${SELECT.base}`}
         >
-          <option value="ALL">전체 카테고리</option>
+          <option value="ALL" className={SELECT.option}>전체 카테고리</option>
           {Object.values(MaterialCategory).map(cat => (
-            <option key={cat} value={cat}>{cat}</option>
+            <option key={cat} value={cat} className={SELECT.option}>{cat}</option>
           ))}
         </select>
       </div>

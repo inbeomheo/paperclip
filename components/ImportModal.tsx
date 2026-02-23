@@ -13,6 +13,7 @@ import {
   processLinesToRows
 } from './import/utils';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { SELECT } from '../utils';
 // ExcelJS는 동적 import로 변경 (번들 최적화)
 
 // Re-export types for backward compatibility
@@ -462,9 +463,9 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                             <select
                                                                 value={row.type}
                                                                 onChange={(e) => handleRowChange(idx, 'type', e.target.value)}
-                                                                className="w-full border border-slate-200/60 dark:border-slate-700 rounded px-1 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-800 dark:text-white"
+                                                                className={`w-full border border-slate-200/60 dark:border-slate-700 rounded px-1 py-1 text-xs outline-none focus:border-blue-500 ${SELECT.base}`}
                                                             >
-                                                                {Object.values(TransactionType).map(t => <option key={t} value={t}>{t}</option>)}
+                                                                {Object.values(TransactionType).map(t => <option key={t} value={t} className={SELECT.option}>{t}</option>)}
                                                             </select>
                                                         </td>
                                                     </>
@@ -503,10 +504,10 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                     <select
                                                                         value={row.newCategory}
                                                                         onChange={(e) => handleRowChange(idx, 'newCategory', e.target.value)}
-                                                                        className="w-full border border-blue-200 dark:border-blue-700 rounded px-1 py-1 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-800 dark:text-white"
+                                                                        className={`w-full border border-blue-200 dark:border-blue-700 rounded px-1 py-1 text-xs outline-none focus:border-blue-500 ${SELECT.base}`}
                                                                     >
                                                                         {Object.values(MaterialCategory).map(c => (
-                                                                            <option key={c} value={c}>{c}</option>
+                                                                            <option key={c} value={c} className={SELECT.option}>{c}</option>
                                                                         ))}
                                                                     </select>
                                                                     <input
@@ -544,16 +545,16 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                     value={row.materialId}
                                                                     onChange={(e) => handleRowChange(idx, 'materialId', e.target.value)}
                                                                     className={`w-full border rounded px-2 py-2 text-xs outline-none focus:ring-1 ${
-                                                                        !row.materialId ? 'border-red-300 bg-red-50 dark:bg-red-900 dark:border-red-700 dark:text-white'
-                                                                            : row.matchType === 'loose' ? 'border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-800 dark:text-white focus:border-amber-500'
-                                                                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-white focus:border-blue-500'
+                                                                        !row.materialId ? `border-red-300 bg-red-50 dark:bg-red-900 dark:border-red-700 dark:text-slate-100`
+                                                                            : row.matchType === 'loose' ? `border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-800 dark:text-slate-100 focus:border-amber-500`
+                                                                            : `border-slate-200 dark:border-slate-700 ${SELECT.base} focus:border-blue-500`
                                                                     }`}
                                                                 >
-                                                                    <option value="">(자재 선택 필수)</option>
-                                                                    <option value="NEW_MATERIAL">+ 신규 자재로 등록</option>
-                                                                    <optgroup label="기존 자재 목록">
+                                                                    <option value="" className={SELECT.option}>(자재 선택 필수)</option>
+                                                                    <option value="NEW_MATERIAL" className={SELECT.option}>+ 신규 자재로 등록</option>
+                                                                    <optgroup label="기존 자재 목록" className={SELECT.optgroup}>
                                                                         {sortedMaterialOptions.map(m => (
-                                                                            <option key={m.id} value={m.id}>
+                                                                            <option key={m.id} value={m.id} className={SELECT.option}>
                                                                                 {m.name} ({m.spec})
                                                                             </option>
                                                                         ))}
@@ -630,11 +631,11 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                 <select
                                                                     value={row.defaultSupplierId || ''}
                                                                     onChange={(e) => handleRowChange(idx, 'defaultSupplierId', e.target.value)}
-                                                                    className="w-full border border-slate-200/60 dark:border-slate-700 rounded px-2 py-1 pl-6 text-xs outline-none focus:border-blue-500 bg-white dark:bg-slate-800 dark:text-white"
+                                                                    className={`w-full border border-slate-200/60 dark:border-slate-700 rounded px-2 py-1 pl-6 text-xs outline-none focus:border-blue-500 ${SELECT.base}`}
                                                                 >
-                                                                    <option value="">(거래처 미지정)</option>
+                                                                    <option value="" className={SELECT.option}>(거래처 미지정)</option>
                                                                     {suppliers.map(s => (
-                                                                        <option key={s.id} value={s.id}>{s.name}</option>
+                                                                        <option key={s.id} value={s.id} className={SELECT.option}>{s.name}</option>
                                                                     ))}
                                                                 </select>
                                                             </div>

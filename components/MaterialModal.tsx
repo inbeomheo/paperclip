@@ -4,6 +4,7 @@ import { Material, MaterialCategory, Supplier } from '../types';
 import { X, Save, Package, Ruler, Hash, MapPin, Truck, StickyNote, AlertCircle } from 'lucide-react';
 import AnimatedModal from './ui/AnimatedModal';
 import { validateMaterial } from '../utils/validation';
+import { SELECT } from '../utils';
 
 interface MaterialModalProps {
   isOpen: boolean;
@@ -142,10 +143,10 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                 <select
                   value={formData.category}
                   onChange={e => setFormData({...formData, category: e.target.value as MaterialCategory})}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none bg-white"
+                  className={`w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none ${SELECT.base}`}
                 >
                   {Object.values(MaterialCategory).map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
+                    <option key={cat} value={cat} className={SELECT.option}>{cat}</option>
                   ))}
                 </select>
               </div>
@@ -236,11 +237,11 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                     <select
                         value={formData.defaultSupplierId}
                         onChange={e => setFormData({...formData, defaultSupplierId: e.target.value})}
-                        className="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none bg-white appearance-none"
+                        className={`w-full pl-9 pr-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none appearance-none ${SELECT.base}`}
                     >
-                        <option value="">선택 안함</option>
+                        <option value="" className={SELECT.option}>선택 안함</option>
                         {suppliers.map(s => (
-                            <option key={s.id} value={s.id}>{s.name}</option>
+                            <option key={s.id} value={s.id} className={SELECT.option}>{s.name}</option>
                         ))}
                     </select>
                 </div>

@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { SELECT } from '../../utils';
 
 interface InventoryPaginationProps {
     currentPage: number;
@@ -38,12 +39,12 @@ const InventoryPagination: React.FC<InventoryPaginationProps> = ({
                 <select
                     value={itemsPerPage}
                     onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-                    className="ml-2 bg-white dark:bg-white/[0.06] border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs rounded px-2 py-1 outline-none"
+                    className={`ml-2 ${SELECT.base} border border-slate-300 dark:border-slate-700 text-slate-700 text-xs rounded px-2 py-1 outline-none`}
                 >
-                    <option value={10}>10개씩</option>
-                    <option value={20}>20개씩</option>
-                    <option value={50}>50개씩</option>
-                    <option value={100}>100개씩</option>
+                    <option value={10} className={SELECT.option}>10개씩</option>
+                    <option value={20} className={SELECT.option}>20개씩</option>
+                    <option value={50} className={SELECT.option}>50개씩</option>
+                    <option value={100} className={SELECT.option}>100개씩</option>
                 </select>
             </div>
 

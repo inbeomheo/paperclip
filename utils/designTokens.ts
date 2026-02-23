@@ -18,6 +18,16 @@ export const CARD = {
   empty: 'rounded-2xl shadow-card border-2 border-slate-200/60 dark:border-slate-700',
 } as const;
 
+// === 폼 요소 ===
+export const SELECT = {
+  // <select> 기본 스타일
+  base: 'bg-white dark:bg-slate-800 dark:text-slate-100',
+  // <option> 기본 스타일 (다크모드 가독성)
+  option: 'bg-white dark:bg-slate-800 dark:text-slate-100',
+  // <optgroup> 기본 스타일
+  optgroup: 'bg-white dark:bg-slate-800 dark:text-slate-100',
+} as const;
+
 // === 모달 ===
 export const MODAL = {
   overlay: 'fixed inset-0 bg-black/40 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in',
