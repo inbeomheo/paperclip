@@ -54,8 +54,21 @@ export default function App() {
   } = useInventoryData();
 
   // --- UI State ---
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates'>('dashboard');
+  // 모바일에서는 자재현황만 표시
+  const isMobileScreen = typeof window !== 'undefined' && window.innerWidth < 768;
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates'>(isMobileScreen ? 'inventory' : 'dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  // 모바일 화면에서는 항상 자재현황 탭으로 고정
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768 && activeTab !== 'inventory') {
+        setActiveTab('inventory');
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [activeTab]);
   
   // Modals State
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);

@@ -364,33 +364,16 @@ const AppLayout: React.FC<AppLayoutProps> = ({
            </button>
         </main>
 
-        {/* Mobile Bottom Navigation - Apple Style */}
-        <nav className="md:hidden bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl backdrop-saturate-[180%] border-t border-slate-200/50 dark:border-slate-700/50 pb-safe fixed bottom-0 left-0 right-0 z-30 flex justify-around items-center h-16 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.05)]">
-            <button onClick={() => setActiveTab('dashboard')} className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${activeTab === 'dashboard' ? 'text-brand-600' : 'text-slate-400'}`}>
-                <LayoutDashboard size={20} strokeWidth={activeTab === 'dashboard' ? 2.5 : 2} />
-                <span className="text-[10px] font-medium">홈</span>
+        {/* Mobile Bottom Bar - 자재현황 전용 안내 */}
+        <div className="md:hidden bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl backdrop-saturate-[180%] border-t border-slate-200/50 dark:border-slate-700/50 pb-safe fixed bottom-0 left-0 right-0 z-30 flex items-center justify-center h-12 shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.05)]">
+            <button
+              onClick={() => window.location.href = '/m'}
+              className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-brand-500 transition-colors"
+            >
+              <Smartphone size={14} />
+              <span>더 많은 기능은 <span className="font-semibold text-brand-500 underline underline-offset-2">모바일 버전</span>에서</span>
             </button>
-            <button onClick={() => setActiveTab('inventory')} className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${activeTab === 'inventory' ? 'text-brand-600' : 'text-slate-400'}`}>
-                <Package size={20} strokeWidth={activeTab === 'inventory' ? 2.5 : 2} />
-                <span className="text-[10px] font-medium">자재</span>
-            </button>
-            <div className="relative -top-5">
-                <button
-                    onClick={onOpenNewTransaction}
-                    className="w-14 h-14 bg-brand-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-brand-600/40 hover:scale-105 active:scale-95 transition-transform border-4 border-slate-200/60 dark:border-slate-800"
-                >
-                    <Plus size={28} />
-                </button>
-            </div>
-            <button onClick={() => setActiveTab('documents')} className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${activeTab === 'documents' ? 'text-brand-600' : 'text-slate-400'}`}>
-                <FileText size={20} strokeWidth={activeTab === 'documents' ? 2.5 : 2} />
-                <span className="text-[10px] font-medium">성적서</span>
-            </button>
-            <button onClick={() => setActiveTab('history')} className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${activeTab === 'history' ? 'text-brand-600' : 'text-slate-400'}`}>
-                <History size={20} strokeWidth={activeTab === 'history' ? 2.5 : 2} />
-                <span className="text-[10px] font-medium">이력</span>
-            </button>
-        </nav>
+        </div>
       </div>
 
       <ApiKeyModal isOpen={isApiKeyModalOpen} onClose={() => setIsApiKeyModalOpen(false)} />
