@@ -354,16 +354,20 @@ export const processLinesToRows = (
             // Try match material
             let materialId = '';
             let isNewMaterial = false;
+            let matchType: 'exact' | 'loose' | 'manual' | 'none' = 'none';
 
             const matched = materials.find(m => cleanString(m.name) === cleanString(name) && cleanString(m.spec) === cleanString(spec));
             if (matched) {
                 materialId = matched.id;
+                matchType = 'exact';
             } else {
                 const looseMatch = materials.find(m => cleanString(m.name) === cleanString(name));
                 if (looseMatch) {
                     materialId = looseMatch.id;
+                    matchType = 'loose';
                 } else {
                     isNewMaterial = true;
+                    matchType = 'none';
                 }
             }
 
@@ -381,6 +385,7 @@ export const processLinesToRows = (
             row.originalName = name;
             row.originalSpec = spec;
             row.isNewMaterial = isNewMaterial;
+            row.matchType = matchType;
             row.newCategory = newCategory;
             row.newUnit = csvUnit || 'ea';
             row.minStock = minStock;

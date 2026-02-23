@@ -142,11 +142,13 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                 if (value === 'NEW_MATERIAL') {
                     updatedRow.isNewMaterial = true;
                     updatedRow.materialId = '';
+                    updatedRow.matchType = 'none';
                     if (!updatedRow.newCategory) updatedRow.newCategory = MaterialCategory.OTHER;
                     if (!updatedRow.newUnit) updatedRow.newUnit = 'ea';
                 } else {
                     updatedRow.isNewMaterial = false;
                     updatedRow.materialId = value as string;
+                    updatedRow.matchType = 'manual';
                 }
             }
         }
@@ -293,7 +295,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         <span className="text-xs bg-slate-100 dark:bg-white/[0.06] px-2 py-1 rounded text-slate-500 dark:text-slate-400">
                             {importMode === 'supplier' ? '거래처 모드' : importMode === 'material' ? '자재 등록 모드' : '통합 작업 내역 모드'}
                         </span>
-                        <div className="flex gap-2 ml-2">
+                        <div className="flex flex-wrap gap-2 ml-2">
                             <span className={`px-2 py-0.5 rounded text-xs font-bold ${validCount > 0 ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400'}`}>
                                 정상 {validCount}건
                             </span>
@@ -302,6 +304,30 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                     <AlertCircle size={12} /> 오류 {errorCount}건
                                 </span>
                             )}
+                            {importMode !== 'supplier' && (() => {
+                                const exactCount = previewData.filter(r => r.matchType === 'exact').length;
+                                const looseCount = previewData.filter(r => r.matchType === 'loose').length;
+                                const newCount = previewData.filter(r => r.isNewMaterial).length;
+                                return (
+                                    <>
+                                        {exactCount > 0 && (
+                                            <span className="px-2 py-0.5 rounded text-xs font-medium bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400">
+                                                정확 매칭 {exactCount}건
+                                            </span>
+                                        )}
+                                        {looseCount > 0 && (
+                                            <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                                                <AlertTriangle size={10} /> 유사 매칭 {looseCount}건
+                                            </span>
+                                        )}
+                                        {newCount > 0 && (
+                                            <span className="px-2 py-0.5 rounded text-xs font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                                                신규 등록 {newCount}건
+                                            </span>
+                                        )}
+                                    </>
+                                );
+                            })()}
                         </div>
                     </div>
                     <button onClick={() => { setFile(null); setPreviewData([]); }} className="text-sm text-red-500 dark:text-red-400 hover:underline">
@@ -493,23 +519,47 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                                                                 </div>
                                                             </>
                                                         ) : (
-                                                            <select
-                                                                value={row.materialId}
-                                                                onChange={(e) => handleRowChange(idx, 'materialId', e.target.value)}
-                                                                className={`w-full border rounded px-2 py-2 text-xs outline-none focus:ring-1 ${
-                                                                    !row.materialId ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700 dark:text-white' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-white/[0.06] dark:text-white focus:border-blue-500'
-                                                                }`}
-                                                            >
-                                                                <option value="">(자재 선택 필수)</option>
-                                                                <option value="NEW_MATERIAL" className="font-bold text-blue-600">+ 신규 자재로 등록</option>
-                                                                <optgroup label="기존 자재 목록">
-                                                                    {sortedMaterialOptions.map(m => (
-                                                                        <option key={m.id} value={m.id}>
-                                                                            {m.name} ({m.spec})
-                                                                        </option>
-                                                                    ))}
-                                                                </optgroup>
-                                                            </select>
+                                                            <>
+                                                                {/* Auto-match type indicator */}
+                                                                {row.matchType === 'exact' && (
+                                                                    <div className="flex items-center gap-1 mb-1">
+                                                                        <span className="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/50 px-1.5 py-0.5 rounded">자동 매칭 (정확)</span>
+                                                                        <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate" title={`원본: ${row.originalName} / ${row.originalSpec}`}>
+                                                                            ← {row.originalName} {row.originalSpec && `/ ${row.originalSpec}`}
+                                                                        </span>
+                                                                    </div>
+                                                                )}
+                                                                {row.matchType === 'loose' && (
+                                                                    <div className="flex flex-col gap-0.5 mb-1 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded p-1">
+                                                                        <div className="flex items-center gap-1">
+                                                                            <AlertTriangle size={10} className="text-amber-500 shrink-0" />
+                                                                            <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">유사 매칭 (이름만 일치, 규격 다름)</span>
+                                                                        </div>
+                                                                        <span className="text-[10px] text-amber-600/80 dark:text-amber-400/80 pl-3.5 truncate" title={`원본: ${row.originalName} / ${row.originalSpec}`}>
+                                                                            원본: {row.originalName} {row.originalSpec ? `/ ${row.originalSpec}` : '(규격 없음)'}
+                                                                        </span>
+                                                                    </div>
+                                                                )}
+                                                                <select
+                                                                    value={row.materialId}
+                                                                    onChange={(e) => handleRowChange(idx, 'materialId', e.target.value)}
+                                                                    className={`w-full border rounded px-2 py-2 text-xs outline-none focus:ring-1 ${
+                                                                        !row.materialId ? 'border-red-300 bg-red-50 dark:bg-red-900/30 dark:border-red-700 dark:text-white'
+                                                                            : row.matchType === 'loose' ? 'border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-900/10 dark:text-white focus:border-amber-500'
+                                                                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-white/[0.06] dark:text-white focus:border-blue-500'
+                                                                    }`}
+                                                                >
+                                                                    <option value="">(자재 선택 필수)</option>
+                                                                    <option value="NEW_MATERIAL">+ 신규 자재로 등록</option>
+                                                                    <optgroup label="기존 자재 목록">
+                                                                        {sortedMaterialOptions.map(m => (
+                                                                            <option key={m.id} value={m.id}>
+                                                                                {m.name} ({m.spec})
+                                                                            </option>
+                                                                        ))}
+                                                                    </optgroup>
+                                                                </select>
+                                                            </>
                                                         )}
                                                         {!row.isNewMaterial && !row.materialId && (
                                                             <div className="text-[10px] text-red-400 dark:text-red-300 px-1 truncate" title={`원본: ${row.originalName} / ${row.originalSpec}`}>
@@ -611,15 +661,23 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
 
                 {/* Footer Info & Update Toggle */}
                 <div className="mt-4 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50 dark:bg-white/[0.03] p-3 rounded-lg border border-slate-200/60 dark:border-slate-700">
-                    <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                        <HelpCircle size={16} className="text-slate-400 dark:text-slate-500" />
-                        <span>
-                            {importMode === 'supplier'
-                                ? '거래처명은 필수입니다.'
-                                : importMode === 'material'
-                                    ? '초기 재고가 0인 경우 트랜잭션 없이 자재 정보만 등록됩니다.'
-                                    : '매칭되지 않은 자재는 자동으로 신규 등록됩니다.'}
-                        </span>
+                    <div className="flex flex-col gap-1 text-sm text-slate-600 dark:text-slate-300">
+                        <div className="flex items-center gap-2">
+                            <HelpCircle size={16} className="text-slate-400 dark:text-slate-500 shrink-0" />
+                            <span>
+                                {importMode === 'supplier'
+                                    ? '거래처명은 필수입니다.'
+                                    : importMode === 'material'
+                                        ? '초기 재고가 0인 경우 트랜잭션 없이 자재 정보만 등록됩니다.'
+                                        : '매칭되지 않은 자재는 자동으로 신규 등록됩니다.'}
+                            </span>
+                        </div>
+                        {importMode !== 'supplier' && previewData.some(r => r.matchType === 'loose') && (
+                            <div className="flex items-center gap-2 text-xs text-amber-600 dark:text-amber-400 pl-6">
+                                <AlertTriangle size={12} className="shrink-0" />
+                                <span>유사 매칭: 품목명만 일치하고 규격이 다른 항목입니다. 올바른 자재인지 확인하세요.</span>
+                            </div>
+                        )}
                     </div>
 
                     {/* Update Toggle Checkbox */}
