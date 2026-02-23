@@ -1170,11 +1170,11 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         <div className="p-4 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between bg-white dark:bg-slate-800 lg:bg-slate-50/50 lg:dark:bg-slate-800/50 rounded-b-xl shrink-0 sticky bottom-0 lg:static z-10 shadow-t-sm lg:shadow-none">
                             <div className="text-xs text-slate-500 dark:text-slate-400 hidden lg:flex items-center gap-4">
                                 <span>총 <span className="font-bold text-slate-700 dark:text-slate-200">{filteredMaterials.length}</span>개 중 <span className="font-bold text-slate-700 dark:text-slate-200">{pagination.pageIndex * pagination.pageSize + 1} - {Math.min((pagination.pageIndex + 1) * pagination.pageSize, filteredMaterials.length)}</span> 표시</span>
-                                <select value={pagination.pageSize} onChange={(e) => { setPagination(prev => ({ ...prev, pageSize: Number(e.target.value), pageIndex: 0 })); }} className="ml-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs rounded px-2 py-1 outline-none">
-                                    <option value={10}>10개씩</option>
-                                    <option value={20}>20개씩</option>
-                                    <option value={50}>50개씩</option>
-                                    <option value={100}>100개씩</option>
+                                <select value={pagination.pageSize} onChange={(e) => { setPagination(prev => ({ ...prev, pageSize: Number(e.target.value), pageIndex: 0 })); }} className="ml-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-100 text-xs rounded px-2 py-1 outline-none">
+                                    <option value={10} className="bg-white dark:bg-slate-800 dark:text-slate-100">10개씩</option>
+                                    <option value={20} className="bg-white dark:bg-slate-800 dark:text-slate-100">20개씩</option>
+                                    <option value={50} className="bg-white dark:bg-slate-800 dark:text-slate-100">50개씩</option>
+                                    <option value={100} className="bg-white dark:bg-slate-800 dark:text-slate-100">100개씩</option>
                                 </select>
                             </div>
 

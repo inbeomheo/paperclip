@@ -216,11 +216,11 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
           value={categoryFilter}
           onChange={(e) => { setCategoryFilter(e.target.value as MaterialCategory | 'ALL'); resetPage(); }}
           className="px-4 py-2 rounded-lg border text-sm
-            bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+            bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
         >
-          <option value="ALL">전체 카테고리</option>
+          <option value="ALL" className="bg-white dark:bg-slate-800 dark:text-slate-100">전체 카테고리</option>
           {Object.values(MaterialCategory).map(cat => (
-            <option key={cat} value={cat}>{cat}</option>
+            <option key={cat} value={cat} className="bg-white dark:bg-slate-800 dark:text-slate-100">{cat}</option>
           ))}
         </select>
       </div>

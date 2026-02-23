@@ -38,12 +38,12 @@ const InventoryPagination: React.FC<InventoryPaginationProps> = ({
                 <select
                     value={itemsPerPage}
                     onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-                    className="ml-2 bg-white dark:bg-white/[0.06] border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs rounded px-2 py-1 outline-none"
+                    className="ml-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-100 text-xs rounded px-2 py-1 outline-none"
                 >
-                    <option value={10}>10개씩</option>
-                    <option value={20}>20개씩</option>
-                    <option value={50}>50개씩</option>
-                    <option value={100}>100개씩</option>
+                    <option value={10} className="bg-white dark:bg-slate-800 dark:text-slate-100">10개씩</option>
+                    <option value={20} className="bg-white dark:bg-slate-800 dark:text-slate-100">20개씩</option>
+                    <option value={50} className="bg-white dark:bg-slate-800 dark:text-slate-100">50개씩</option>
+                    <option value={100} className="bg-white dark:bg-slate-800 dark:text-slate-100">100개씩</option>
                 </select>
             </div>
 
