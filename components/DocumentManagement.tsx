@@ -7,7 +7,7 @@ import {
   CheckCircle2, AlertCircle, Loader2, X, Trash2, ArrowRight, ListFilter, Sparkles, Tag, Building2, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { analyzeTestReport } from '../services/geminiService';
-import { withRetry, getErrorMessage, CARD } from '../utils';
+import { withRetry, getErrorMessage, CARD, TABLE } from '../utils';
 import HighlightText from './ui/HighlightText';
 import { useMaterialMap } from '../hooks/useMaterialMap';
 import { useSupplierMap } from '../hooks/useSupplierMap';
@@ -503,18 +503,18 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
               // TABLE VIEW
               <div className={`bg-white dark:bg-slate-800 ${CARD.section} overflow-hidden`}>
                   <div className="overflow-auto max-h-[calc(100vh-330px)]">
-                      <table className="w-full text-left border-collapse">
-                          <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-200/60 dark:border-slate-600">
+                      <table className={TABLE.base}>
+                          <thead className={TABLE.thead}>
                               <tr>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-24 border-r border-slate-200/60 dark:border-slate-700">날짜</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200/60 dark:border-slate-700">상태</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[250px] border-r border-slate-200/60 dark:border-slate-700">품목 내역</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-64 border-r border-slate-200/60 dark:border-slate-700">Heat / Lot 번호</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-40 border-r border-slate-200/60 dark:border-slate-700">거래처</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-48 text-center">관리</th>
+                                  <th className={`${TABLE.th} w-24 ${TABLE.thBorder}`}>날짜</th>
+                                  <th className={`${TABLE.th} w-32 ${TABLE.thBorder}`}>상태</th>
+                                  <th className={`${TABLE.th} min-w-[250px] ${TABLE.thBorder}`}>품목 내역</th>
+                                  <th className={`${TABLE.th} w-64 ${TABLE.thBorder}`}>Heat / Lot 번호</th>
+                                  <th className={`${TABLE.th} w-40 ${TABLE.thBorder}`}>거래처</th>
+                                  <th className={`${TABLE.th} w-48 text-center`}>관리</th>
                               </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700 text-sm">
+                          <tbody className={`${TABLE.tbodyDivider} text-sm`}>
                               {reportTransactions.map(tx => {
                                   const isExpanded = expandedTxIds.has(tx.id);
                                   const ITEM_LIMIT = 5;
@@ -522,11 +522,11 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                   const remainingItems = tx.items.length - ITEM_LIMIT;
 
                                   return (
-                                  <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors group bg-white dark:bg-slate-800">
-                                      <td className="p-4 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap align-top border-r border-slate-200/60 dark:border-slate-700">
+                                  <tr key={tx.id} className={`${TABLE.rowHover} bg-white dark:bg-slate-800`}>
+                                      <td className={`p-4 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap align-top ${TABLE.tdBorder}`}>
                                           {new Date(tx.date).toLocaleDateString()}
                                       </td>
-                                      <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
+                                      <td className={`p-4 align-top ${TABLE.tdBorder}`}>
                                           {tx.metadata?.isAIAnalyzed ? (
                                               <span className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 dark:border-blue-800">
                                                   <Sparkles size={10} /> AI 분석됨
@@ -537,7 +537,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                               </span>
                                           )}
                                       </td>
-                                      <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
+                                      <td className={`p-4 align-top ${TABLE.tdBorder}`}>
                                           <div className="flex flex-col gap-1">
                                               {visibleItems.map((i, idx) => {
                                                   const mat = materialMap.get(i.materialId);
@@ -568,10 +568,10 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                               )}
                                           </div>
                                       </td>
-                                      <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
+                                      <td className={`p-4 align-top ${TABLE.tdBorder}`}>
                                           <HeatNumberList numbers={tx.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
                                       </td>
-                                      <td className="p-4 align-top text-slate-600 dark:text-slate-300 border-r border-slate-200/60 dark:border-slate-700">
+                                      <td className={`p-4 align-top text-slate-600 dark:text-slate-300 ${TABLE.tdBorder}`}>
                                           <HighlightText text={getSupplierName(tx.supplierId)} term={searchTerm} />
                                       </td>
                                       <td className="p-4 align-top text-center">

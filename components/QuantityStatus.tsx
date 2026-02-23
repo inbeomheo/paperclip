@@ -3,7 +3,7 @@ import { Material, Transaction, MaterialCategory } from '../types';
 import { BarChart3, Search, Download, ChevronDown, ChevronUp, AlertTriangle, PackageSearch } from 'lucide-react';
 import { getTransactionSumsByMaterial } from '../selectors/inventorySelectors';
 import InventoryPagination from './inventory/InventoryPagination';
-import { CARD, SELECT } from '../utils';
+import { CARD, SELECT, TABLE } from '../utils';
 
 interface QuantityStatusProps {
   materials: Material[];
@@ -249,8 +249,8 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       {/* Table */}
       <div className={`overflow-hidden bg-white dark:bg-slate-800 ${CARD.section}`}>
         <div className="overflow-auto max-h-[calc(100vh-384px)]">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-10">
+          <table className={`${TABLE.base} text-sm`}>
+            <thead className={TABLE.thead}>
               <tr>
                 {[
                   { key: 'name', label: '품목명', width: 'w-40' },
@@ -266,8 +266,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
                   <th
                     key={col.key}
                     onClick={() => handleSort(col.key as SortField)}
-                    className={`px-4 py-3 text-left font-medium cursor-pointer ${col.width}
-                      text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800`}
+                    className={`${TABLE.th} cursor-pointer ${col.width} hover:bg-slate-100 dark:hover:bg-slate-800 ${TABLE.thBorder}`}
                   >
                     <div className="flex items-center gap-1">
                       {col.label}
@@ -277,7 +276,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className={TABLE.tbodyDivider}>
               {filteredData.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-4 py-16 text-center">
@@ -303,7 +302,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
                 paginatedData.map(m => (
                   <tr
                     key={m.id}
-                    className="border-t border-slate-200/60 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
+                    className={TABLE.rowHover}
                   >
                     <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">
                       {m.name}

@@ -13,7 +13,7 @@ import {
   processLinesToRows
 } from './import/utils';
 import { useEscapeKey } from '../hooks/useEscapeKey';
-import { SELECT } from '../utils';
+import { SELECT, TABLE } from '../utils';
 // ExcelJS는 동적 import로 변경 (번들 최적화)
 
 // Re-export types for backward compatibility
@@ -344,39 +344,39 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         </div>
                     )}
 
-                    <table className="w-full text-sm text-left border-collapse">
-                        <thead className="bg-slate-50 dark:bg-white/[0.06] sticky top-0 z-10 shadow-sm">
+                    <table className={`${TABLE.base} text-sm`}>
+                        <thead className={TABLE.thead}>
                             <tr>
-                                <th className="p-3 font-medium text-slate-600 dark:text-slate-300 text-center w-12">#</th>
+                                <th className={`${TABLE.th} text-center w-12 ${TABLE.thBorder}`}>#</th>
                                 {importMode === 'supplier' ? (
                                     <>
-                                        <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-48">거래처명</th>
-                                        <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-32">사업자번호</th>
-                                        <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-28">담당자</th>
-                                        <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-32">전화번호</th>
-                                        <th className="p-3 font-medium text-slate-600 dark:text-slate-300">이메일/주소</th>
+                                        <th className={`${TABLE.th} w-48 ${TABLE.thBorder}`}>거래처명</th>
+                                        <th className={`${TABLE.th} w-32 ${TABLE.thBorder}`}>사업자번호</th>
+                                        <th className={`${TABLE.th} w-28 ${TABLE.thBorder}`}>담당자</th>
+                                        <th className={`${TABLE.th} w-32 ${TABLE.thBorder}`}>전화번호</th>
+                                        <th className={`${TABLE.th} ${TABLE.thBorder}`}>이메일/주소</th>
                                     </>
                                 ) : (
                                     <>
-                                        {importMode === 'transaction' && <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-28">날짜</th>}
-                                        {importMode === 'transaction' && <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-24">구분</th>}
-                                        <th className="p-3 font-medium text-slate-600 dark:text-slate-300 min-w-[300px]">품목 (자재 매칭 / 신규생성)</th>
-                                        <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-24 text-right">
+                                        {importMode === 'transaction' && <th className={`${TABLE.th} w-28 ${TABLE.thBorder}`}>날짜</th>}
+                                        {importMode === 'transaction' && <th className={`${TABLE.th} w-24 ${TABLE.thBorder}`}>구분</th>}
+                                        <th className={`${TABLE.th} min-w-[300px] ${TABLE.thBorder}`}>품목 (자재 매칭 / 신규생성)</th>
+                                        <th className={`${TABLE.th} w-24 text-right ${TABLE.thBorder}`}>
                                             {importMode === 'material' ? '초기재고' : '수량'}
                                         </th>
-                                        <th className="p-3 font-medium text-slate-600 dark:text-slate-300">
+                                        <th className={`${TABLE.th} ${TABLE.thBorder}`}>
                                             {importMode === 'material' ? '메모 / 위치 / 거래처' : '메모 / 위치 / 거래처 / 재고설정'}
                                         </th>
                                     </>
                                 )}
-                                <th className="p-3 font-medium text-slate-600 dark:text-slate-300 w-12"></th>
+                                <th className={`${TABLE.th} w-12`}></th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700">
+                        <tbody className={TABLE.tbodyDivider}>
                             {previewData.map((row, idx) => {
                                 const isError = row.status === 'error';
                                 return (
-                                    <tr key={row.id || idx} className={`group transition-colors ${isError ? 'bg-red-50/30 dark:bg-red-900/20' : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'}`}>
+                                    <tr key={row.id || idx} className={`${TABLE.rowHover} ${isError ? 'bg-red-50/30 dark:bg-red-900/20' : ''}`}>
                                         <td className="p-2 text-center align-top pt-3">
                                             {isError ? (
                                                 <div className="group/tooltip relative inline-block">

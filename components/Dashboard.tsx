@@ -6,7 +6,7 @@ import {
     AlertCircle, Clock, PackageX, CheckCircle2, ShoppingCart, Package, History
 } from 'lucide-react';
 import Skeleton from './Skeleton';
-import { getDaysAgo, getMonthStart, getSevenDaysAgo, CARD } from '../utils';
+import { getDaysAgo, getMonthStart, getSevenDaysAgo, CARD, TABLE } from '../utils';
 import { useCountUp } from '../hooks/useCountUp';
 import AIInsightCard from './AIInsightCard';
 
@@ -424,7 +424,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                         <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">입/출고 작업 현황</h3>
                     </div>
                     <div className="flex-1 overflow-hidden">
-                        <table className="w-full text-sm">
+                        <table className={`${TABLE.base} text-sm`}>
                             <thead>
                                 <tr className="border-b border-slate-200/60 dark:border-slate-700 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">
                                     <th className="text-left py-2 font-medium">구분</th>
@@ -433,7 +433,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                     <th className="text-right py-2 text-slate-800">전체</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
+                            <tbody className={TABLE.tbodyDivider}>
                                 <tr className="group">
                                     <td className="py-3 font-bold text-emerald-600 flex items-center gap-2"><ArrowUpRight size={16} /> 입고</td>
                                     <td className="py-3 text-center font-medium bg-emerald-50/30 dark:bg-emerald-900/20 rounded-lg">{volumeStats.weekly.in}건</td>
@@ -546,18 +546,18 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                                     <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">입고/발주 내역이 있는 거래처가 없습니다.</p>
                                 </div>
                             ) : (
-                                <table className="w-full text-left border-collapse">
-                                    <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur-md sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                <table className={TABLE.base}>
+                                    <thead className={TABLE.thead}>
                                         <tr>
-                                            <th className="p-3 rounded-l-lg">거래처명</th>
-                                            <th className="p-3 text-center">총 발주</th>
-                                            <th className="p-3 text-center">입고 완료</th>
-                                            <th className="p-3 rounded-r-lg text-center">잔여/예정</th>
+                                            <th className={`${TABLE.th} ${TABLE.thBorder}`}>거래처명</th>
+                                            <th className={`${TABLE.th} text-center ${TABLE.thBorder}`}>총 발주</th>
+                                            <th className={`${TABLE.th} text-center ${TABLE.thBorder}`}>입고 완료</th>
+                                            <th className={`${TABLE.th} text-center`}>잔여/예정</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="text-sm divide-y divide-slate-200/60 dark:divide-slate-700">
+                                    <tbody className={`text-sm ${TABLE.tbodyDivider}`}>
                                         {supplierStats.map((supplier) => (
-                                            <tr key={supplier.id} className="group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                                            <tr key={supplier.id} className={TABLE.rowHover}>
                                                 <td className="p-3 font-bold text-slate-700 dark:text-slate-200">{supplier.name}</td>
                                                 <td className="p-3 text-center"><span className="font-black text-slate-900 dark:text-slate-100 text-base">{supplier.total.toLocaleString()}</span></td>
                                                 <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full border text-xs font-bold ${supplier.received > 0 ? 'bg-semantic-success/10 text-semantic-success border-semantic-success/20' : 'bg-slate-50 text-slate-300 border-slate-200/60'}`}>{supplier.received.toLocaleString()}</span></td>

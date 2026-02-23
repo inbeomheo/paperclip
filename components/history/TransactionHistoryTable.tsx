@@ -3,6 +3,8 @@ import { Transaction, Material, TransactionType } from '../../types';
 import { CheckSquare, Square, ChevronDown, Edit2, CheckCircle2, X, HardHat, MapPin, Users, Camera, FileText, MoreHorizontal, ImageIcon } from 'lucide-react';
 import { formatDate, formatTime, getTypeColor, getTypeIcon, getTypeLabel } from './utils';
 import { SortConfig } from './types';
+import { TABLE } from '../../utils';
+import { HISTORY_COLUMNS } from './constants';
 
 interface TransactionHistoryTableProps {
     paginatedTransactions: Transaction[];
@@ -68,26 +70,26 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
 
     return (
         <div className="overflow-visible flex-1">
-            <table className="w-full text-left border-collapse table-fixed">
-                <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
+            <table className={`${TABLE.base} table-fixed`}>
+                <thead className={TABLE.thead}>
                     <tr>
-                        <th className="p-4 w-12 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200/60 dark:border-slate-700">
+                        <th className={`${TABLE.th} ${HISTORY_COLUMNS[0].width} text-center ${TABLE.thBorder}`}>
                             <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
                                 {selectedTxIds.size > 0 && selectedTxIds.size === filteredTransactionsLength ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                             </button>
                         </th>
-                        <th className="p-4 w-40 relative group border-r border-slate-200/60 dark:border-slate-700">
+                        <th className={`${TABLE.th} ${HISTORY_COLUMNS[1].width} relative group ${TABLE.thBorder}`}>
                             <button onClick={() => handleHeaderClick('date')} className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider hover:text-brand-600 dark:hover:text-brand-400 ${activeHeaderMenu === 'date' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`}>
-                                날짜 <ChevronDown size={14} className={`transition-transform ${activeHeaderMenu === 'date' ? 'rotate-180' : ''}`} />
+                                {HISTORY_COLUMNS[1].label} <ChevronDown size={14} className={`transition-transform ${activeHeaderMenu === 'date' ? 'rotate-180' : ''}`} />
                             </button>
                         </th>
-                        <th className="p-4 w-32 relative border-r border-slate-200/60 dark:border-slate-700 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">구분</th>
-                        <th className="p-4 w-auto relative border-r border-slate-200/60 dark:border-slate-700 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">품목 내역</th>
-                        <th className="p-4 w-48 relative border-r border-slate-200/60 dark:border-slate-700 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">상세 정보</th>
-                        <th className="p-4 w-28 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">관리</th>
+                        <th className={`${TABLE.th} ${HISTORY_COLUMNS[2].width} relative ${TABLE.thBorder}`}>{HISTORY_COLUMNS[2].label}</th>
+                        <th className={`${TABLE.th} ${HISTORY_COLUMNS[3].width} relative ${TABLE.thBorder}`}>{HISTORY_COLUMNS[3].label}</th>
+                        <th className={`${TABLE.th} ${HISTORY_COLUMNS[4].width} relative ${TABLE.thBorder}`}>{HISTORY_COLUMNS[4].label}</th>
+                        <th className={`${TABLE.th} ${HISTORY_COLUMNS[5].width} text-center`}>{HISTORY_COLUMNS[5].label}</th>
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700">
+                <tbody className={TABLE.tbodyDivider}>
                     {paginatedTransactions.map((tx) => {
                         const isSelected = selectedTxIds.has(tx.id);
                         const isExpanded = expandedItems.has(tx.id);
@@ -100,21 +102,21 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
 
                         return (
                             <tr key={tx.id} className={`group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 ${isSelected ? 'bg-brand-50/30 dark:bg-brand-500/25' : ''}`} onClick={() => !isEditingNote && toggleSelection(tx.id)}>
-                                <td className="p-4 text-center align-middle border-r border-slate-200/60 dark:border-slate-700" onClick={(e) => { e.stopPropagation(); !isEditingNote && toggleSelection(tx.id); }}>
+                                <td className={`p-4 text-center align-middle ${TABLE.tdBorder}`} onClick={(e) => { e.stopPropagation(); !isEditingNote && toggleSelection(tx.id); }}>
                                     <button className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
                                         {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                                     </button>
                                 </td>
-                                <td className="p-4 align-middle whitespace-nowrap border-r border-slate-200/60 dark:border-slate-700">
+                                <td className={`p-4 align-middle whitespace-nowrap ${TABLE.tdBorder}`}>
                                     <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-0.5">{formatDate(tx.date)}</div>
                                     <div className="text-xs text-slate-400 dark:text-slate-500">{formatTime(tx.date)}</div>
                                 </td>
-                                <td className="p-4 align-middle border-r border-slate-200/60 dark:border-slate-700">
+                                <td className={`p-4 align-middle ${TABLE.tdBorder}`}>
                                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shadow-sm ${getTypeColor(tx.type)}`}>
                                         {getTypeIcon(tx.type)} {getTypeLabel(tx.type)}
                                     </span>
                                 </td>
-                                <td className="p-4 align-top py-4 border-r border-slate-200/60 dark:border-slate-700">
+                                <td className={`p-4 align-top py-4 ${TABLE.tdBorder}`}>
                                     <div className="space-y-1">
                                         {visibleItems.map((item, i) => (
                                             <div key={i} className="flex justify-between items-center text-sm text-slate-700 dark:text-slate-300 py-0.5">
@@ -149,7 +151,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
                                         )}
                                     </div>
                                 </td>
-                                <td className="p-4 align-middle border-r border-slate-200/60 dark:border-slate-700">
+                                <td className={`p-4 align-middle ${TABLE.tdBorder}`}>
                                     <div className="flex flex-col gap-1.5">
                                         {(tx.projectName || tx.targetLocation || tx.supplierId) ? (
                                             <>
