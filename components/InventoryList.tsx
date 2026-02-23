@@ -18,7 +18,7 @@ import { useInventoryKeyboard } from './inventory/hooks/useInventoryKeyboard';
 // Types and constants
 import { SortKey, ColumnId, DeleteModalState, MenuPosition, ViewMode } from './inventory/types';
 import { getCategoryStyle, DISPLAY_LIMIT, COLUMNS } from './inventory/constants';
-import { CARD } from '../utils';
+import { CARD, SELECT } from '../utils';
 
 interface InventoryListProps {
     materials: Material[];
@@ -917,10 +917,10 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                             <select
                                                                 value={editForm.category}
                                                                 onChange={(e) => handleEditChange('category', e.target.value)}
-                                                                className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 dark:text-slate-100"
+                                                                className={`w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-brand-500 ${SELECT.base}`}
                                                             >
                                                                 {Object.values(MaterialCategory).map(cat => (
-                                                                    <option key={cat} value={cat}>{cat}</option>
+                                                                    <option key={cat} value={cat} className={SELECT.option}>{cat}</option>
                                                                 ))}
                                                             </select>
                                                         ) : (
@@ -954,9 +954,9 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                 {isTableColumnVisible('supplier') && (
                                                     <td className="p-4 text-sm text-slate-600 dark:text-slate-300 border-r border-slate-200/60 dark:border-slate-700">
                                                         {isEditing ? (
-                                                            <select value={editForm.defaultSupplierId || ''} onChange={(e) => handleEditChange('defaultSupplierId', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100">
-                                                                <option value="">미지정</option>
-                                                                {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                                            <select value={editForm.defaultSupplierId || ''} onChange={(e) => handleEditChange('defaultSupplierId', e.target.value)} className={`w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs ${SELECT.base}`}>
+                                                                <option value="" className={SELECT.option}>미지정</option>
+                                                                {suppliers.map(s => <option key={s.id} value={s.id} className={SELECT.option}>{s.name}</option>)}
                                                             </select>
                                                         ) : (
                                                             getSupplierName(item.defaultSupplierId) || <span className="text-slate-300 dark:text-slate-600">-</span>
@@ -1170,11 +1170,11 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         <div className="p-4 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between bg-white dark:bg-slate-800 lg:bg-slate-50/50 lg:dark:bg-slate-800/50 rounded-b-xl shrink-0 sticky bottom-0 lg:static z-10 shadow-t-sm lg:shadow-none">
                             <div className="text-xs text-slate-500 dark:text-slate-400 hidden lg:flex items-center gap-4">
                                 <span>총 <span className="font-bold text-slate-700 dark:text-slate-200">{filteredMaterials.length}</span>개 중 <span className="font-bold text-slate-700 dark:text-slate-200">{pagination.pageIndex * pagination.pageSize + 1} - {Math.min((pagination.pageIndex + 1) * pagination.pageSize, filteredMaterials.length)}</span> 표시</span>
-                                <select value={pagination.pageSize} onChange={(e) => { setPagination(prev => ({ ...prev, pageSize: Number(e.target.value), pageIndex: 0 })); }} className="ml-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-100 text-xs rounded px-2 py-1 outline-none">
-                                    <option value={10} className="bg-white dark:bg-slate-800 dark:text-slate-100">10개씩</option>
-                                    <option value={20} className="bg-white dark:bg-slate-800 dark:text-slate-100">20개씩</option>
-                                    <option value={50} className="bg-white dark:bg-slate-800 dark:text-slate-100">50개씩</option>
-                                    <option value={100} className="bg-white dark:bg-slate-800 dark:text-slate-100">100개씩</option>
+                                <select value={pagination.pageSize} onChange={(e) => { setPagination(prev => ({ ...prev, pageSize: Number(e.target.value), pageIndex: 0 })); }} className={`ml-2 ${SELECT.base} border border-slate-300 dark:border-slate-600 text-slate-700 text-xs rounded px-2 py-1 outline-none`}>
+                                    <option value={10} className={SELECT.option}>10개씩</option>
+                                    <option value={20} className={SELECT.option}>20개씩</option>
+                                    <option value={50} className={SELECT.option}>50개씩</option>
+                                    <option value={100} className={SELECT.option}>100개씩</option>
                                 </select>
                             </div>
 
@@ -1293,9 +1293,9 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             {/* Supplier Filter */}
                             <div>
                                 <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">거래처</label>
-                                <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200">
-                                    <option value="ALL">전체 보기</option>
-                                    {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)} className={`w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-700 ${SELECT.base}`}>
+                                    <option value="ALL" className={SELECT.option}>전체 보기</option>
+                                    {suppliers.map(s => <option key={s.id} value={s.id} className={SELECT.option}>{s.name}</option>)}
                                 </select>
                             </div>
                         </div>

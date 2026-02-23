@@ -16,7 +16,7 @@ import {
     DeleteModalState,
 } from './history';
 import { getTypeColor, getTypeLabel, formatDate } from './history/utils';
-import { CARD } from '../utils';
+import { CARD, SELECT } from '../utils';
 
 const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, materials, suppliers, onUpdateTransaction, onDeleteTransaction, onDeleteTransactions, onFileUpload, onAddTransaction, onEditTransaction }) => {
     const materialMap = useMaterialMap(materials);
@@ -199,12 +199,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                 <select
                     value={filters.itemsPerPage}
                     onChange={(e) => filters.setItemsPerPage(Number(e.target.value))}
-                    className="border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 bg-white dark:bg-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 outline-none"
+                    className={`border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 ${SELECT.base} focus:ring-2 focus:ring-brand-500 outline-none`}
                 >
-                    <option value={10} className="bg-white dark:bg-slate-800 dark:text-slate-100">10</option>
-                    <option value={20} className="bg-white dark:bg-slate-800 dark:text-slate-100">20</option>
-                    <option value={50} className="bg-white dark:bg-slate-800 dark:text-slate-100">50</option>
-                    <option value={100} className="bg-white dark:bg-slate-800 dark:text-slate-100">100</option>
+                    <option value={10} className={SELECT.option}>10</option>
+                    <option value={20} className={SELECT.option}>20</option>
+                    <option value={50} className={SELECT.option}>50</option>
+                    <option value={100} className={SELECT.option}>100</option>
                 </select>
                 <span>개</span>
                 <span className="text-slate-400 dark:text-slate-500 ml-2">
