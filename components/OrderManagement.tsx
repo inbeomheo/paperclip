@@ -15,7 +15,8 @@ import {
 } from './orders/utils';
 import { useMaterialMap } from '../hooks/useMaterialMap';
 import { useSupplierMap } from '../hooks/useSupplierMap';
-import { CARD } from '../utils';
+import { CARD, TABLE } from '../utils';
+import { ORDER_COLUMNS } from './orders/constants';
 
 interface OrderManagementProps {
   transactions: Transaction[];
@@ -533,20 +534,22 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
             </div>
         ) : (
             // Table View
-            <div className={`bg-white dark:bg-slate-800 ${CARD.section} overflow-hidden`}>
+            <div className={`${TABLE.wrapper} ${CARD.section} overflow-hidden`}>
                 <div className="overflow-auto max-h-[calc(100vh-460px)]">
-                    <table className="w-full text-left border-collapse">
-                        {/* ... Table Header ... */}
-                        <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
+                    <table className={TABLE.base}>
+                        <thead className={TABLE.thead}>
                             <tr>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200/60 dark:border-slate-700">날짜 / 상태</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-40 border-r border-slate-200/60 dark:border-slate-700">거래처</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[200px] border-r border-slate-200/60 dark:border-slate-700">발주 내역</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200/60 dark:border-slate-700">메모</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right w-40">관리</th>
+                                {ORDER_COLUMNS.map((col, idx) => (
+                                    <th
+                                        key={col.id}
+                                        className={`${TABLE.th} ${col.width} ${col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''} ${idx < ORDER_COLUMNS.length - 1 ? TABLE.thBorder : ''}`}
+                                    >
+                                        {col.label}
+                                    </th>
+                                ))}
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700">
+                        <tbody className={TABLE.tbodyDivider}>
                             {filteredOrders.map((order) => {
                                 const supplierName = getSupplierName(order.supplierId);
                                 const isExpanded = expandedOrderIds.has(order.id);
@@ -578,18 +581,18 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                 const remainingItems = displayItems.length - ITEM_LIMIT;
 
                                 return (
-                                    <tr key={order.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group align-top">
-                                        <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
+                                    <tr key={order.id} className={TABLE.rowHover}>
+                                        <td className={`p-4 ${TABLE.tdBorder}`}>
                                             <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-1">{new Date(order.date).toLocaleDateString()}</div>
                                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${getStatusBadgeClass(order.status)}`}>
                                                 {order.status === 'COMPLETED' ? '완료' : order.status === 'PARTIAL' ? '진행' : order.status === 'CANCELLED' ? '취소' : '대기'}
                                             </span>
                                             {order.expectedDate && <div className="text-[10px] text-blue-500 dark:text-blue-400 mt-1 flex items-center gap-0.5"><CalendarClock size={10}/> {new Date(order.expectedDate).toLocaleDateString()}</div>}
                                         </td>
-                                        <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
+                                        <td className={`p-4 ${TABLE.tdBorder}`}>
                                             <div className="font-bold text-slate-800 dark:text-slate-100">{supplierName || '미지정'}</div>
                                         </td>
-                                        <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
+                                        <td className={`p-4 ${TABLE.tdBorder}`}>
                                             <div className="space-y-1">
                                                 {displayItems.length === 0 && (
                                                     <div className="text-xs text-slate-400 dark:text-slate-500">표시할 품목이 없습니다.</div>
@@ -642,7 +645,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
+                                        <td className={`p-4 ${TABLE.tdBorder}`}>
                                             <div className="text-xs text-slate-500 dark:text-slate-400 italic p-2 bg-slate-50 dark:bg-slate-700/50 rounded border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors cursor-pointer group/note" onClick={(e) => startEditNote(e, order)}>
                                                 {/* ... Note editing UI ... */}
                                                 {modal.type === 'editNote' && modal.orderId === order.id ? (

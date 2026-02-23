@@ -28,6 +28,33 @@ export const SELECT = {
   optgroup: 'bg-white dark:bg-slate-800 dark:text-slate-100',
 } as const;
 
+// === 테이블 ===
+export const TABLE = {
+  // 테이블 래퍼 (섹션 카드 안)
+  wrapper: 'bg-white dark:bg-slate-800',
+
+  // 테이블 기본
+  base: 'w-full text-left border-collapse',
+
+  // thead
+  thead: 'bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600',
+
+  // th 기본 스타일
+  th: 'p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider',
+
+  // th 구분선 (마지막 컬럼 제외)
+  thBorder: 'border-r border-slate-200/60 dark:border-slate-700',
+
+  // tbody 행 구분선
+  tbodyDivider: 'divide-y divide-slate-200/60 dark:divide-slate-700',
+
+  // 행 호버
+  rowHover: 'hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group align-top',
+
+  // td 구분선 (마지막 컬럼 제외)
+  tdBorder: 'border-r border-slate-200/60 dark:border-slate-700',
+} as const;
+
 // === 모달 ===
 export const MODAL = {
   overlay: 'fixed inset-0 bg-black/40 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in',

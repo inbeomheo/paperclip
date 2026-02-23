@@ -49,4 +49,4 @@ export {
 export type { RetryOptions } from './retryHelpers';
 
 // 디자인 토큰
-export { CARD, MODAL, SELECT } from './designTokens';
+export { CARD, MODAL, SELECT, TABLE } from './designTokens';
