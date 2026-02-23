@@ -4,7 +4,7 @@ import { Supplier } from '../types';
 import { Users, Plus, Edit2, Trash2, Phone, Mail, MapPin, Search, Save, X, Building2, FileText, User, LayoutGrid, List } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import HighlightText from './ui/HighlightText';
-import { CARD } from '../utils';
+import { CARD, TABLE } from '../utils';
 
 interface SupplierManagementProps {
   suppliers: Supplier[];
@@ -202,36 +202,36 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                 // Table View
                 <div className={`bg-white dark:bg-slate-800 ${CARD.section} overflow-hidden`}>
                     <div className="overflow-auto max-h-[calc(100vh-220px)]">
-                        <table className="w-full text-left border-collapse">
-                            <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
+                        <table className={TABLE.base}>
+                            <thead className={TABLE.thead}>
                                 <tr>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/4 border-r border-slate-200/60 dark:border-slate-700">거래처명 / 사업자번호</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/5 border-r border-slate-200/60 dark:border-slate-700">담당자</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/5 border-r border-slate-200/60 dark:border-slate-700">연락처</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/4 border-r border-slate-200/60 dark:border-slate-700">이메일 / 주소</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center w-24">관리</th>
+                                    <th className={`${TABLE.th} w-1/4 ${TABLE.thBorder}`}>거래처명 / 사업자번호</th>
+                                    <th className={`${TABLE.th} w-1/5 ${TABLE.thBorder}`}>담당자</th>
+                                    <th className={`${TABLE.th} w-1/5 ${TABLE.thBorder}`}>연락처</th>
+                                    <th className={`${TABLE.th} w-1/4 ${TABLE.thBorder}`}>이메일 / 주소</th>
+                                    <th className={`${TABLE.th} text-center w-24`}>관리</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700">
+                            <tbody className={TABLE.tbodyDivider}>
                                 {filteredSuppliers.map(supplier => (
-                                    <tr key={supplier.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group cursor-pointer bg-white dark:bg-slate-800" onClick={(e) => handleEdit(e, supplier)}>
-                                        <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
+                                    <tr key={supplier.id} className={`${TABLE.rowHover} cursor-pointer bg-white dark:bg-slate-800`} onClick={(e) => handleEdit(e, supplier)}>
+                                        <td className={`p-4 align-top ${TABLE.tdBorder}`}>
                                             <div className="font-bold text-slate-800 dark:text-slate-100"><HighlightText text={supplier.name} term={searchTerm} /></div>
                                             <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-0.5">{supplier.registrationNumber}</div>
                                         </td>
-                                        <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
+                                        <td className={`p-4 align-top ${TABLE.tdBorder}`}>
                                             <div className="flex items-center gap-2">
                                                 <User size={14} className="text-slate-400 dark:text-slate-500" />
                                                 <span className="text-sm font-medium text-slate-700 dark:text-slate-200"><HighlightText text={supplier.contactPerson || '-'} term={searchTerm} /></span>
                                             </div>
                                         </td>
-                                        <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
+                                        <td className={`p-4 align-top ${TABLE.tdBorder}`}>
                                             <div className="flex items-center gap-2">
                                                 <Phone size={14} className="text-slate-400 dark:text-slate-500" />
                                                 <span className="text-sm text-slate-600 dark:text-slate-300 font-mono">{supplier.phone || '-'}</span>
                                             </div>
                                         </td>
-                                        <td className="p-4 align-top border-r border-slate-200/60 dark:border-slate-700">
+                                        <td className={`p-4 align-top ${TABLE.tdBorder}`}>
                                             <div className="flex flex-col gap-1">
                                                 {supplier.email && (
                                                     <div className="flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400">

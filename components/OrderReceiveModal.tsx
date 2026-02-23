@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Transaction, TransactionItem, Material } from '../types';
 import { X, CheckCircle, AlertTriangle, PackageCheck, Camera, Image as ImageIcon, RotateCcw, Loader2, ListChecks, ArrowDown, Hash, FileText, Filter, CheckSquare, Square } from 'lucide-react';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { TABLE } from '../utils';
 
 interface OrderReceiveInitialData {
     quantities: Record<string, number>;
@@ -322,17 +323,17 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
 
           <div className="border border-slate-200/60 rounded-xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left border-collapse">
-                    <thead className="bg-slate-50 border-b border-slate-200/60 sticky top-0 z-10">
+                <table className={`${TABLE.base} text-sm`}>
+                    <thead className={TABLE.thead}>
                     <tr>
-                        <th className="p-3 font-medium text-slate-600 min-w-[180px]">품목명 (규격)</th>
-                        <th className="p-3 font-medium text-slate-600 text-center w-20">총 발주</th>
-                        <th className="p-3 font-medium text-slate-600 text-center w-20">기 입고</th>
-                        <th className="p-3 font-medium text-slate-600 text-center w-20">잔여</th>
-                        <th className="p-3 font-medium text-slate-600 text-center w-32 bg-blue-50/50">금일 입고 <ArrowDown size={12} className="inline ml-1 text-blue-400" /></th>
+                        <th className={`${TABLE.th} min-w-[180px] ${TABLE.thBorder}`}>품목명 (규격)</th>
+                        <th className={`${TABLE.th} text-center w-20 ${TABLE.thBorder}`}>총 발주</th>
+                        <th className={`${TABLE.th} text-center w-20 ${TABLE.thBorder}`}>기 입고</th>
+                        <th className={`${TABLE.th} text-center w-20 ${TABLE.thBorder}`}>잔여</th>
+                        <th className={`${TABLE.th} text-center w-32 bg-blue-50/50`}>금일 입고 <ArrowDown size={12} className="inline ml-1 text-blue-400" /></th>
                     </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200/60">
+                    <tbody className={TABLE.tbodyDivider}>
                     {sortedDisplayItems.map(({ item, originalIndex, material }) => {
                         // Use originalIndex to fetch current input state
                         const receivedItem = receivedItems[originalIndex];
@@ -351,7 +352,7 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
                         const isOverReceived = (prevReceived + receivedItem.quantity) > item.quantity;
                         
                         return (
-                        <tr key={originalIndex} className={`hover:bg-slate-50 transition-colors ${isFullyReceived ? 'bg-slate-50/50' : ''}`}>
+                        <tr key={originalIndex} className={`${TABLE.rowHover} ${isFullyReceived ? 'bg-slate-50/50' : ''}`}>
                             <td className="p-3">
                                 <div className={`font-medium ${isFullyReceived ? 'text-slate-400 line-through decoration-slate-300' : 'text-slate-800'}`}>
                                     {getMaterialName(material)}

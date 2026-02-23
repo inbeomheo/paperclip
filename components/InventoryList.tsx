@@ -18,7 +18,7 @@ import { useInventoryKeyboard } from './inventory/hooks/useInventoryKeyboard';
 // Types and constants
 import { SortKey, ColumnId, DeleteModalState, MenuPosition, ViewMode } from './inventory/types';
 import { getCategoryStyle, DISPLAY_LIMIT, COLUMNS } from './inventory/constants';
-import { CARD, SELECT } from '../utils';
+import { CARD, SELECT, TABLE } from '../utils';
 
 interface InventoryListProps {
     materials: Material[];
@@ -677,17 +677,17 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         onBlur={() => setIsTableFocused(false)}
                         className={`overflow-auto custom-scrollbar scroll-container max-h-[calc(100vh-370px)] outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-2xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
                     >
-                        <table className="w-full text-left border-collapse flex-1 table-fixed">
-                            <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
+                        <table className={`${TABLE.base} flex-1 table-fixed`}>
+                            <thead className={TABLE.thead}>
                                 <tr>
-                                    <th className="p-4 w-12 text-center whitespace-nowrap border-r border-slate-200 dark:border-slate-600">
+                                    <th className={`p-4 w-12 text-center whitespace-nowrap ${TABLE.thBorder}`}>
                                         <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
                                             {selectedIds.size > 0 && selectedIds.size === filteredMaterials.length ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                                         </button>
                                     </th>
 
                                     {/* Header: Item Name (Sortable, Resizable) */}
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.item }}>
+                                    <th className={`${TABLE.th} relative group ${TABLE.thBorder}`} style={{ width: columnSizing.item }}>
                                         <button onClick={(e) => handleSort('name', e)} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('name') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                                             품목 정보 (비고)
                                             {getSortDirection('name') && (getSortDirection('name') === 'asc' ? <ArrowDownAZ size={14} /> : <ArrowUpAZ size={14} />)}
@@ -702,7 +702,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                                     {/* Header: Category (Filterable Multi-Select & Sortable, Resizable) */}
                                     {isTableColumnVisible('category') && (
-                                        <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.category }}>
+                                        <th className={`${TABLE.th} relative group ${TABLE.thBorder}`} style={{ width: columnSizing.category }}>
                                             <div className="flex items-center gap-2">
                                                 <button onClick={(e) => handleSort('category', e)} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('category') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                                                     카테고리
@@ -740,7 +740,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                     )}
 
                                     {/* Header: Stock Status (Filterable & Sortable, Resizable) */}
-                                    <th className="p-4 text-right pr-8 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.stock }}>
+                                    <th className={`${TABLE.th} text-right pr-8 relative group ${TABLE.thBorder}`} style={{ width: columnSizing.stock }}>
                                         <div className="flex items-center justify-end gap-3">
                                             <button onClick={() => setActiveHeaderMenu(prev => prev === 'status' ? null : 'status')} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${stockStatusFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
                                                 <Filter size={12} className={stockStatusFilter !== 'ALL' ? 'fill-current' : ''} />
@@ -777,7 +777,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                                     {/* Header: Location (Resizable) */}
                                     {isTableColumnVisible('location') && (
-                                        <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.location }}>
+                                        <th className={`${TABLE.th} relative group ${TABLE.thBorder}`} style={{ width: columnSizing.location }}>
                                             보관 위치
                                             {/* Column Resizer */}
                                             <div
@@ -789,7 +789,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                                     {/* Header: Supplier (Filterable, Resizable) */}
                                     {isTableColumnVisible('supplier') && (
-                                        <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.supplier }}>
+                                        <th className={`${TABLE.th} relative group ${TABLE.thBorder}`} style={{ width: columnSizing.supplier }}>
                                             <button onClick={() => setActiveHeaderMenu(prev => prev === 'supplier' ? null : 'supplier')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${supplierFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
                                                 거래처
                                                 <Filter size={12} className={supplierFilter !== 'ALL' ? 'fill-current' : ''} />
@@ -814,10 +814,10 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                         </th>
                                     )}
 
-                                    <th className="p-4 w-24 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">관리</th>
+                                    <th className={`${TABLE.th} w-24 text-center`}>관리</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700">
+                            <tbody className={TABLE.tbodyDivider}>
                                 {currentPageData.length === 0 ? (
                                     <tr><td colSpan={4 + (isTableColumnVisible('category') ? 1 : 0) + (isTableColumnVisible('location') ? 1 : 0) + (isTableColumnVisible('supplier') ? 1 : 0)} className="p-24 text-center">
                                         <div className="flex flex-col items-center justify-center">
@@ -869,12 +869,12 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                     setActiveActionMenuId(item.id);
                                                 }}
                                             >
-                                                <td className="p-4 text-center whitespace-nowrap border-r border-slate-200/60 dark:border-slate-700" onClick={(e) => e.stopPropagation()}>
+                                                <td className={`p-4 text-center whitespace-nowrap ${TABLE.tdBorder}`} onClick={(e) => e.stopPropagation()}>
                                                     <button onClick={() => toggleSelection(item.id)} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
                                                         {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                                                     </button>
                                                 </td>
-                                                <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
+                                                <td className={`p-4 ${TABLE.tdBorder}`}>
                                                     {isEditing ? (
                                                         <div className="flex flex-col gap-2">
                                                             <div className="opacity-50">
@@ -912,7 +912,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                     )}
                                                 </td>
                                                 {isTableColumnVisible('category') && (
-                                                    <td className="p-4 border-r border-slate-200/60 dark:border-slate-700">
+                                                    <td className={`p-4 ${TABLE.tdBorder}`}>
                                                         {isEditing ? (
                                                             <select
                                                                 value={editForm.category}
@@ -931,7 +931,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                     </td>
                                                 )}
 
-                                                <td className="p-4 pr-8 text-right align-top border-r border-slate-200/60 dark:border-slate-700" onClick={(e) => isEditing && e.stopPropagation()}>
+                                                <td className={`p-4 pr-8 text-right align-top ${TABLE.tdBorder}`} onClick={(e) => isEditing && e.stopPropagation()}>
                                                     {isEditing ? (
                                                         <div className="flex gap-2 justify-end">
                                                             <input type="number" value={editForm.quantity} onChange={(e) => handleEditChange('quantity', parseInt(e.target.value) || 0)} onWheel={(e) => e.currentTarget.blur()} className="w-16 border border-slate-300 dark:border-slate-600 rounded px-1 py-1 text-right text-sm font-bold bg-white dark:bg-slate-700 dark:text-slate-100" />
@@ -942,7 +942,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                 </td>
 
                                                 {isTableColumnVisible('location') && (
-                                                    <td className="p-4 text-sm text-slate-600 dark:text-slate-300 border-r border-slate-200/60 dark:border-slate-700">
+                                                    <td className={`p-4 text-sm text-slate-600 dark:text-slate-300 ${TABLE.tdBorder}`}>
                                                         {isEditing ? (
                                                             <input type="text" value={editForm.location || ''} onChange={(e) => handleEditChange('location', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100" />
                                                         ) : (
@@ -952,7 +952,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                 )}
 
                                                 {isTableColumnVisible('supplier') && (
-                                                    <td className="p-4 text-sm text-slate-600 dark:text-slate-300 border-r border-slate-200/60 dark:border-slate-700">
+                                                    <td className={`p-4 text-sm text-slate-600 dark:text-slate-300 ${TABLE.tdBorder}`}>
                                                         {isEditing ? (
                                                             <select value={editForm.defaultSupplierId || ''} onChange={(e) => handleEditChange('defaultSupplierId', e.target.value)} className={`w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs ${SELECT.base}`}>
                                                                 <option value="" className={SELECT.option}>미지정</option>
