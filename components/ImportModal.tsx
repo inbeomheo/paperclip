@@ -201,7 +201,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         <button
                             onClick={() => setImportMode('transaction')}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                                importMode === 'transaction' ? 'bg-white dark:bg-white/[0.06] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                                importMode === 'transaction' ? 'bg-white dark:bg-white/[0.12] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                             }`}
                         >
                             통합 작업 내역 (발주/입출고 등)
@@ -209,7 +209,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         <button
                             onClick={() => setImportMode('material')}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                                importMode === 'material' ? 'bg-white dark:bg-white/[0.06] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                                importMode === 'material' ? 'bg-white dark:bg-white/[0.12] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                             }`}
                         >
                             자재 일괄 등록 (초기 재고)
@@ -217,7 +217,7 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                         <button
                             onClick={() => setImportMode('supplier')}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1 ${
-                                importMode === 'supplier' ? 'bg-white dark:bg-white/[0.06] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                                importMode === 'supplier' ? 'bg-white dark:bg-white/[0.12] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                             }`}
                         >
                             <Users size={14} />
