@@ -24,6 +24,8 @@ export interface ImportRow {
     originalSpec: string;
     status: 'valid' | 'error';
     message?: string;
+    // Fields for auto-match tracking
+    matchType?: 'exact' | 'loose' | 'manual' | 'none';
     // Fields for new material creation
     isNewMaterial?: boolean;
     newCategory?: MaterialCategory;
