@@ -3,7 +3,7 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../types';
 import {
     Truck, Download, ChevronRight, CalendarRange, ArrowUpRight, ArrowDownLeft,
-    AlertCircle, Clock, PackageX, CheckCircle2, ShoppingCart, Package, History
+    Clock, PackageX, CheckCircle2, ShoppingCart, Package, History
 } from 'lucide-react';
 import Skeleton from './Skeleton';
 import { getDaysAgo, getMonthStart, getSevenDaysAgo, CARD, TABLE } from '../utils';

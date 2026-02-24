@@ -145,6 +145,30 @@ export function useImportData({
         const mat = materials.find(m => m.id === id);
         if (mat) await SupabaseService.saveMaterialToCloud({ ...mat, ...updates });
       }
+      // 클라우드 모드에서도 거래 가져오기 시 자재 수량 업데이트
+      if (mode === 'transaction' && newTransactions.length > 0) {
+        const allMats = [...materials, ...newMaterials];
+        const qtyMap: Record<string, number> = {};
+        newTransactions.forEach(tx => {
+          if (tx.type !== TransactionType.ORDER) {
+            tx.items.forEach(item => {
+              const mat = allMats.find(m => m.id === item.materialId);
+              if (mat) {
+                const base = qtyMap[item.materialId] ?? mat.quantity;
+                if (tx.type === TransactionType.INBOUND || tx.type === TransactionType.RETURN) {
+                  qtyMap[item.materialId] = base + item.quantity;
+                } else if (tx.type === TransactionType.OUTBOUND) {
+                  qtyMap[item.materialId] = base - item.quantity;
+                }
+              }
+            });
+          }
+        });
+        for (const [matId, newQty] of Object.entries(qtyMap)) {
+          const mat = allMats.find(m => m.id === matId);
+          if (mat) await SupabaseService.saveMaterialToCloud({ ...mat, quantity: newQty });
+        }
+      }
     } else {
       setMaterials(prev => {
         let next = [...prev, ...newMaterials];

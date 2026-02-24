@@ -87,12 +87,12 @@ export function useBackup({
     return backups.sort((a, b) => b.key.localeCompare(a.key));
   }, []);
 
-  const restoreFromLocalSnapshot = useCallback((key: string) => {
+  const restoreFromLocalSnapshot = useCallback(async (key: string) => {
     const dataStr = localStorage.getItem(key);
     if (dataStr) {
       try {
         const data = JSON.parse(dataStr) as BackupData;
-        restoreFromBackup(data);
+        await restoreFromBackup(data);
         return true;
       } catch (e) {
         console.error('Backup file corrupted', e);

@@ -36,10 +36,10 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
 
   const [formData, setFormData] = useState<Omit<Supplier, 'id'>>(initialFormState);
 
-  const filteredSuppliers = suppliers.filter(s =>
+  const filteredSuppliers = useMemo(() => suppliers.filter(s =>
     s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.contactPerson.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  ), [suppliers, searchTerm]);
 
   // DataTable 컬럼 정의
   const columnHelper = createColumnHelper<Supplier>();

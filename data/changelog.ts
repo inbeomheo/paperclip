@@ -1,5 +1,5 @@
 // 앱 버전 정보 및 업데이트 내역
-export const APP_VERSION = '2.2.0';
+export const APP_VERSION = '2.2.1';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,20 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: '2.2.1',
+    date: '2026-02-24',
+    title: '재고 정합성 · 안정성 버그 수정',
+    type: 'fix',
+    changes: [
+      '거래 삭제/편집 시 재고가 되돌려지지 않던 이중 계산 버그 수정',
+      '클라우드 모드 일괄 가져오기 시 자재 수량 미반영 버그 수정',
+      '로컬 백업 복원 시 await 누락으로 완료 전 반환되던 문제 수정',
+      '발주 입고 처리 클라우드 쓰기를 순차 실행으로 변경 (부분 실패 추적 가능)',
+      '미사용 Lucide 아이콘 15개 제거 (InventoryList, Dashboard)',
+      '거래처 검색 필터에 useMemo 적용 (불필요한 재계산 방지)',
+    ]
+  },
   {
     version: '2.2.0',
     date: '2026-02-24',

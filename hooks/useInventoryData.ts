@@ -377,22 +377,20 @@ export const useInventoryData = () => {
     };
 
     if (isCloudConnected) {
-        // 병렬 처리로 성능 개선 (기존: 순차 for...await)
-        const materialUpdates = inboundItems
-            .map(item => {
+        // 순차 처리: 부분 실패 시 어떤 단계에서 실패했는지 추적 가능
+        try {
+            await SupabaseService.saveTransactionToCloud(inboundTx);
+            await SupabaseService.saveTransactionToCloud({ ...order, ...orderUpdates });
+            for (const item of inboundItems) {
                 const mat = materials.find(m => m.id === item.materialId);
                 if (mat) {
-                    return SupabaseService.saveMaterialToCloud({ ...mat, quantity: mat.quantity + item.quantity });
+                    await SupabaseService.saveMaterialToCloud({ ...mat, quantity: mat.quantity + item.quantity });
                 }
-                return null;
-            })
-            .filter(Boolean);
-
-        await Promise.all([
-            SupabaseService.saveTransactionToCloud(inboundTx),
-            SupabaseService.saveTransactionToCloud({ ...order, ...orderUpdates }),
-            ...materialUpdates
-        ]);
+            }
+        } catch (error) {
+            console.error('[receiveOrder] 클라우드 저장 부분 실패 — 재고 재계산 필요:', error);
+            throw error;
+        }
     } else {
         setTransactions(prev => {
             const newTxList = [inboundTx, ...prev];
@@ -504,22 +502,78 @@ export const useInventoryData = () => {
     }
   }, [isCloudConnected]);
 
+  /** 거래 삭제 시 재고 효과를 되돌리는 헬퍼 */
+  const reverseStockEffects = useCallback(async (txs: Transaction[]) => {
+    const stockTxs = txs.filter(tx =>
+      tx.type !== TransactionType.ORDER &&
+      tx.type !== TransactionType.TRANSFER &&
+      tx.status !== 'CANCELLED' &&
+      !tx.deletedAt
+    );
+    if (stockTxs.length === 0) return;
+
+    if (isCloudConnected) {
+      const qtyMap: Record<string, number> = {};
+      stockTxs.forEach(tx => {
+        tx.items.forEach(item => {
+          const mat = materials.find(m => m.id === item.materialId);
+          if (mat) {
+            const base = qtyMap[mat.id] ?? mat.quantity;
+            if (tx.type === TransactionType.INBOUND || tx.type === TransactionType.RETURN) {
+              qtyMap[mat.id] = base - item.quantity;
+            } else if (tx.type === TransactionType.OUTBOUND) {
+              qtyMap[mat.id] = base + item.quantity;
+            }
+          }
+        });
+      });
+      for (const [matId, newQty] of Object.entries(qtyMap)) {
+        const mat = materials.find(m => m.id === matId);
+        if (mat) await SupabaseService.saveMaterialToCloud({ ...mat, quantity: newQty });
+      }
+    } else {
+      setMaterials(prev => {
+        const deltaMap: Record<string, number> = {};
+        stockTxs.forEach(tx => {
+          tx.items.forEach(item => {
+            const mat = prev.find(m => m.id === item.materialId);
+            if (mat) {
+              const cur = deltaMap[mat.id] ?? mat.quantity;
+              if (tx.type === TransactionType.INBOUND || tx.type === TransactionType.RETURN) {
+                deltaMap[mat.id] = cur - item.quantity;
+              } else if (tx.type === TransactionType.OUTBOUND) {
+                deltaMap[mat.id] = cur + item.quantity;
+              }
+            }
+          });
+        });
+        return prev.map(m => deltaMap[m.id] !== undefined ? { ...m, quantity: deltaMap[m.id] } : m);
+      });
+    }
+  }, [isCloudConnected, materials]);
+
   const deleteTransaction = useCallback(async (id: string) => {
+    const tx = transactions.find(t => t.id === id);
+    if (tx) await reverseStockEffects([tx]);
+
     if (isCloudConnected) {
         await SupabaseService.softDeleteTransactionCloud(id);
     } else {
         setTransactions(prev => prev.map(t => t.id === id ? { ...t, deletedAt: new Date().toISOString() } : t));
     }
-  }, [isCloudConnected]);
+  }, [isCloudConnected, transactions, reverseStockEffects]);
 
   const batchDeleteTransactions = useCallback(async (ids: string[]) => {
+      const txsToDelete = transactions.filter(t => ids.includes(t.id));
+      await reverseStockEffects(txsToDelete);
+
       if (isCloudConnected) {
           await Promise.all(ids.map(id => SupabaseService.softDeleteTransactionCloud(id)));
       } else {
           const now = new Date().toISOString();
           setTransactions(prev => prev.map(t => ids.includes(t.id) ? { ...t, deletedAt: now } : t));
       }
-  }, [isCloudConnected]);
+  }, [isCloudConnected, transactions, reverseStockEffects]);
 
   const addSupplier = useCallback(async (supplier: Supplier) => {
       if (isCloudConnected) {
