@@ -41,12 +41,37 @@ npx playwright test --project=mobile        # Mobile만
 
 ## 아키텍처
 
+### 프로젝트 레이아웃 (비표준 구조)
+
+소스 코드가 `src/`가 아닌 **프로젝트 루트**에 위치함. `src/`는 `__tests__/`만 포함.
+
+```
+/ (프로젝트 루트)
+├── App.tsx, index.tsx, index.css      # 엔트리포인트
+├── types.ts                           # types/ re-export (하위 호환)
+├── components/                        # UI 컴포넌트
+├── hooks/                             # 커스텀 훅
+├── services/                          # 외부 서비스 연동
+├── selectors/                         # 파생 데이터 계산
+├── contexts/                          # React Context
+├── utils/                             # 유틸리티 함수
+├── lib/utils.ts                       # cn() — Tailwind 클래스 병합 (clsx + twMerge)
+├── types/                             # TypeScript 타입 정의
+├── data/changelog.ts                  # 업데이트 로그 데이터
+├── src/__tests__/                     # Vitest 단위 테스트
+└── tests/                             # Playwright E2E 테스트
+```
+
+**Path alias**: `@/*` → 프로젝트 루트 (tsconfig.json + vite.config.ts)
+
 ### 데이터 흐름
 ```
 index.tsx
-    ↓ (ModalProvider 래핑)
+    ├→ /m 경로 → MobileApp (모바일 전용)
+    └→ 기본 경로 → App.tsx
+         ↓ (ModalProvider 래핑)
 App.tsx (전역 상태/라우팅/키보드 단축키)
-    ↓
+    ↓ (탭 컴포넌트는 모두 React.lazy 코드 스플리팅)
 useInventoryData 훅 (materials, transactions, suppliers 상태 관리)
     ├→ localStorage (로컬 모드)
     └→ services/supabase.ts (클라우드 모드)
@@ -57,15 +82,17 @@ useInventoryData 훅 (materials, transactions, suppliers 상태 관리)
 ### 핵심 파일
 | 파일 | 역할 |
 |------|------|
+| `App.tsx` | 메인 앱: 탭 라우팅, 모달 관리, 키보드 단축키. 탭 컴포넌트 9개를 React.lazy로 로드 |
 | `hooks/useInventoryData.ts` | 핵심 데이터 관리 (CRUD, 재고 계산, Undo 스택) |
-| `hooks/inventory/useBackup.ts` | 로컬 + 클라우드 백업 |
-| `hooks/inventory/useImportData.ts` | CSV/Excel 임포트 |
-| `hooks/app/` | 앱 모달 상태, 탭 네비게이션, 키보드 단축키 |
+| `hooks/inventory/` | useMaterials, useSuppliers, useBackup, useImportData 분리 |
+| `hooks/useDebouncedLocalStorage.ts` | localStorage 디바운스 저장 |
+| `hooks/app/` | useAppModalState, useAppNavigationState, useAppShortcuts |
 | `contexts/ModalContext.tsx` | 전역 모달 상태 관리 (12개+ 모달 통합) |
 | `selectors/inventorySelectors.ts` | 파생 데이터 계산 중앙화 (발주 필터, 통계) |
 | `services/supabase.ts` | Supabase 실시간 구독 및 DB 연동 |
 | `services/firebase.ts` | Firebase Storage 이미지 업로드 |
 | `services/geminiService.ts` | Google Gemini API (성적서 AI 분석) |
+| `services/insightService.ts` | 로컬 데이터 기반 AI 인사이트 (Gemini 없이 클라이언트 분석) |
 | `services/export/` | Excel/PDF 내보내기 |
 
 ### 모듈화된 컴포넌트
@@ -84,31 +111,39 @@ components/
 │   ├── hooks/          # useTransactionFormState, useTransactionAttachments
 │   └── TransactionItemEditor, AttachmentPreview
 ├── orders/             # OrderManagement 분해
-│   └── OrderStatsDashboard, OrderHistoryModal
+│   └── OrderHistoryModal
 ├── manual/             # Manual 분해
 │   ├── sections/       # 11개 섹션 컴포넌트 (앱 사이드바 탭 순서 기준)
 │   └── ManualPrimitives
 ├── mobile/             # 모바일 전용 뷰 (/m 경로)
 ├── import/             # ImportModal 분해
-└── ui/                 # 재사용 UI (EmptyState, HighlightText, command, dialog)
+└── ui/                 # 재사용 UI (EmptyState, HighlightText, ModalShell, command, dialog)
 ```
 
-### 공통 유틸리티 (`utils/`)
+### 유틸리티
 
+**`utils/`** — 통합 export는 `utils/index.ts`
 ```
 utils/
-├── commonHelpers.ts   # naturalSort, getMaterialName, getSupplierName, getStockStatus
-├── dateHelpers.ts     # getSevenDaysAgo, getDaysDiff, formatDateKorean, isDateDelayed
+├── index.ts           # 통합 export (commonHelpers, dateHelpers, retryHelpers, designTokens: CARD/SELECT/TABLE/MODAL)
+├── commonHelpers.ts   # naturalSort, getMaterialName, getMaterialSpec, getMaterialInfo, getSupplierName, getStockStatus, formatNumber, formatPercent, splitBySearchTerm
+├── dateHelpers.ts     # getSevenDaysAgo, getDaysDiff, formatDateKorean, isDateDelayed, formatRelativeTime
 ├── retryHelpers.ts    # withRetry (지수 백오프), getErrorMessage (사용자 친화적 에러)
+├── designTokens.ts    # CARD, SELECT, TABLE, MODAL — Tailwind 클래스 문자열 토큰 (폼/테이블/카드/모달 스타일 통합)
+├── storage.ts         # localStorage 래퍼 (get/set/remove, JSON 자동 파싱)
+├── toast.ts           # showToast — react-hot-toast 래퍼 (success/error/warning)
+├── errors.ts          # tryCatch, tryCatchSync — 에러 핸들링 유틸
+├── logger.ts          # 개발 환경만 console.log 출력
 ├── typeGuards.ts      # 타입 가드 함수
 ├── date.ts            # 로컬 날짜 키 변환 (ISO 8601)
 ├── file.ts            # 파일 → Base64 변환
 ├── validation.ts      # 자재/필드 검증
-├── exceljsLoader.ts   # ExcelJS CDN 동적 로드 (번들 최적화)
-└── index.ts           # 통합 export
+└── exceljsLoader.ts   # ExcelJS CDN 동적 로드 (번들 최적화)
 ```
 
-**주의:** 컴포넌트에서 중복 정의하지 말고 `utils/`에서 import
+**`lib/utils.ts`** — `cn()` 함수 (clsx + tailwind-merge). 컴포넌트에서 조건부 Tailwind 클래스 병합 시 사용.
+
+**주의:** 컴포넌트에서 유틸 중복 정의하지 말고 `utils/` 또는 `lib/utils.ts`에서 import
 
 ### 거래 타입
 ```typescript
@@ -121,19 +156,19 @@ TransactionType.RETURN   // 반납 (재고 +)
 
 ### 번들 구조 (Code Splitting)
 
-`vite.config.ts`에서 manualChunks로 분리됨:
-- `vendor-supabase`: Supabase 클라이언트
-- `vendor-charts`: Recharts
-- `vendor-ui`: Lucide icons
-- `vendor-google`: @google/genai
-- `vendor-motion`: motion
+**React.lazy**: App.tsx에서 9개 탭 컴포넌트 (Dashboard, InventoryList, OrderManagement, TransactionHistory, SupplierManagement, DocumentManagement, Manual, QuantityStatus, UpdateLog)를 lazy loading. 모달은 즉시 표시 필요로 static import.
+
+**manualChunks** (`vite.config.ts`):
+- `vendor-supabase`, `vendor-charts` (Recharts), `vendor-ui` (Lucide), `vendor-google` (@google/genai), `vendor-motion`
 - ExcelJS: CDN 동적 로드 (`utils/exceljsLoader.ts`)
 
-### 타입 구조 (`types/` 디렉토리)
+### 타입 구조
+
+`types/` 디렉토리에서 관리. 루트의 `types.ts`는 하위 호환용 re-export 파일.
 
 ```
 types/
-├── index.ts          # 타입 export
+├── index.ts          # 타입 통합 export
 ├── common.ts         # TransactionType, MaterialCategory enum
 ├── material.ts       # Material, MaterialCreate, MaterialUpdate
 ├── supplier.ts       # Supplier 관련 타입
@@ -164,11 +199,14 @@ types/
 
 ### 스타일
 - Tailwind CSS (Apple-style 디자인 시스템)
+- 커스텀 컬러: `brand-*` (Apple Blue), `semantic-*` (success/warning/danger/info), `dark-*` (HIG 계층)
 - 다크모드: `dark:` 접두사, 배경 `bg-slate-50 dark:bg-slate-900` 기준
+- 카드/모달/테이블/폼 스타일: `utils/designTokens.ts`의 `CARD`, `SELECT`, `TABLE`, `MODAL` 토큰 사용
 - 페이지 래퍼 패딩: `p-4 md:p-6` 통일
 - 다크모드 행 선택색: `dark:bg-brand-500/25` (가시성 확보)
 - 텍스트 드래그 선택: `dark:selection:bg-brand-500/50 dark:selection:text-white`
 - 모바일 최적화: 터치 영역 44px 이상
+- 클래스 병합: `cn()` (`lib/utils.ts`) 사용
 
 ## 환경 변수
 
@@ -182,25 +220,25 @@ Supabase/Firebase 설정은 앱 내 설정 UI에서 동적 연결
 ## 테스트 구조
 
 ```
-src/__tests__/
-├── setup.ts              # Vitest 설정 (MSW 초기화)
-├── hooks/                # useInventoryData 훅 테스트
-└── mocks/                # MSW 모의 응답
+src/__tests__/                    # Vitest 단위 테스트 (jsdom 환경)
+├── setup.ts                      # MSW 초기화
+├── hooks/                        # useInventoryData 훅 테스트
+├── utils/                        # 유틸리티 테스트
+└── mocks/                        # MSW 모의 응답
 
-tests/                    # Playwright E2E 테스트
-├── fixtures/seedData.ts  # 시드 기반 대량 데이터 생성기 (200자재, 30거래처, 500거래)
-├── navigation.spec.ts    # 사이드바 탭 전환
-├── inventory.spec.ts     # 자재 관리 (로드, 필터링, 뷰 전환)
-├── new-task.spec.ts      # 새 작업 등록 (입고/출고/발주)
-├── suppliers.spec.ts     # 거래처 관리
-├── ui-ux.spec.ts         # 다크모드, 키보드 단축키
-├── smoke.spec.ts         # 스모크 테스트
-├── pagination-check.spec.ts  # 페이지네이션 UI
-├── large-data-*.spec.ts  # 대량 데이터 E2E 29건 (탭별 7개 파일)
-└── screenshots/          # 테스트 스크린샷
+tests/                            # Playwright E2E 테스트
+├── fixtures/seedData.ts          # 시드 기반 대량 데이터 생성기 (200자재, 30거래처, 500거래)
+├── navigation.spec.ts            # 사이드바 탭 전환
+├── inventory.spec.ts             # 자재 관리 (로드, 필터링, 뷰 전환)
+├── new-task.spec.ts              # 새 작업 등록 (입고/출고/발주)
+├── suppliers.spec.ts             # 거래처 관리
+├── ui-ux.spec.ts                 # 다크모드, 키보드 단축키
+├── smoke.spec.ts                 # 스모크 테스트
+├── pagination-check.spec.ts      # 페이지네이션 UI
+└── large-data-*.spec.ts          # 대량 데이터 E2E 29건 (탭별 7개 파일)
 
-specs/                    # 테스트 계획 문서
-└── pipemaster-test-plan.md  # 10개 영역, P0~P3 우선순위
+specs/                            # 테스트 계획 문서
+└── pipemaster-test-plan.md       # 10개 영역, P0~P3 우선순위
 ```
 
 - MSW (@2.12.7)로 API 모킹
@@ -264,8 +302,21 @@ const allStats = useMemo(() => {
 }, [deps]);
 ```
 
+### Toast 알림
+```typescript
+import { showToast } from '../utils/toast';
+showToast.success('저장 완료');
+showToast.error('오류 발생');
+showToast.warning('주의');
+```
+
+### 에러 핸들링
+```typescript
+import { tryCatch } from '../utils/errors';
+const result = await tryCatch(() => fetchData(), (e) => showToast.error(e.message));
+```
+
 ## 개발 기록
 
 - `WORKLOG.md`: 버그 수정 내역 및 배운 점 기록
 - 각 수정사항에 영향받는 파일과 라인 번호 명시
-
