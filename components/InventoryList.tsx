@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Material, MaterialCategory, Supplier, TransactionType, Transaction } from '../types';
-import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, ArrowRightLeft, History, CheckSquare, Square, Trash2, ChevronDown, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, Activity, ArrowDownLeft, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Building2, Tag, Warehouse, FileText, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, BarChart3, GripVertical } from 'lucide-react';
+import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, ArrowRightLeft, History, CheckSquare, Square, Trash2, ChevronDown, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, Activity, ArrowDownLeft, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Building2, Tag, Warehouse, FileText, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, BarChart3, GripVertical, Ruler } from 'lucide-react';
 import QRCodeModal from './QRCodeModal';
 import BulkEditModal from './BulkEditModal';
 import ConfirmationModal from './ConfirmationModal';
@@ -36,7 +36,8 @@ interface InventoryListProps {
 
 const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, transactions = [], onUpdateMaterial, onBatchUpdateMaterials, onOpenAddMaterial, onDeleteMaterial, onDeleteMaterials, onQuickAction, onViewHistory, onRecalculateStock }) => {
     // UI state that remains local
-    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [showNameSuggestions, setShowNameSuggestions] = useState(false);
+    const [showSpecSuggestions, setShowSpecSuggestions] = useState(false);
     const [activeHeaderMenu, setActiveHeaderMenu] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<ViewMode>('table');
     const [qrMaterial, setQrMaterial] = useState<Material | null>(null);
@@ -78,9 +79,12 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
     // 1. useInventoryFilters - 필터링, 정렬, 페이지네이션
     const {
-        searchTerm,
-        setSearchTerm,
-        searchSuggestions,
+        nameSearch,
+        setNameSearch,
+        nameSuggestions,
+        specSearch,
+        setSpecSearch,
+        specSuggestions,
         sortConfig,
         handleSort: handleSortFromHook,
         getSortDirection,
@@ -265,12 +269,14 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
     // ===== LOCAL UTILITIES =====
 
-    const highlightMatch = (text: string, term: string) => {
-        if (!term) return text;
-        const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const parts = text.split(new RegExp(`(${escapedTerm})`, 'gi'));
+    const highlightMatch = (text: string, ...terms: string[]) => {
+        const activeTerms = terms.filter(t => t.trim());
+        if (activeTerms.length === 0) return text;
+        const escapedTerms = activeTerms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        const regex = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+        const parts = text.split(regex);
         return parts.map((part, i) =>
-            part.toLowerCase() === term.toLowerCase()
+            activeTerms.some(t => part.toLowerCase() === t.toLowerCase())
                 ? <span key={i} className="text-brand-600 font-bold">{part}</span>
                 : part
         );
@@ -316,7 +322,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                 setActiveHeaderMenu(null);
             }
             if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
-                setShowSuggestions(false);
+                setShowNameSuggestions(false);
+                setShowSpecSuggestions(false);
             }
             if (settingsMenuRef.current && !settingsMenuRef.current.contains(event.target as Node)) {
                 setIsSettingsOpen(false);
@@ -397,43 +404,77 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         <div className="p-4 md:p-6 flex flex-col space-y-3 md:space-y-4 relative pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
 
             {/* 1. Header Toolbar (Redesigned) */}
-            <div className="relative z-30 px-2 md:px-0" ref={listTopRef}>
+            <div className="relative z-40 px-2 md:px-0" ref={listTopRef}>
                 <div className={`bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl ${CARD.section} ring-1 ring-black/5`}>
 
                     {/* Row 1: Search & Controls */}
                     <div className="p-3 md:p-4 border-b border-slate-200/60/50 dark:border-slate-700/50 flex flex-col md:flex-row gap-3 items-center justify-between">
-                        {/* Search Input */}
-                        <div className="relative flex-1 w-full md:max-w-xl flex items-center gap-2" ref={searchContainerRef}>
-                            <div className="relative flex-1">
+                        {/* Search Inputs (name + spec 분리) */}
+                        <div className="relative flex-1 w-full md:max-w-2xl flex items-center gap-2" ref={searchContainerRef}>
+                            {/* 자재명 검색 */}
+                            <div className="relative flex-[2] min-w-0">
                                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                                 <input
                                     type="text"
-                                    placeholder="자재명, 규격, 비고 검색..."
+                                    placeholder="자재명 검색..."
                                     className="w-full pl-10 pr-4 py-3 rounded-2xl border-none bg-slate-100/70 dark:bg-slate-700/50 dark:text-slate-100 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-inner hover:bg-slate-100 dark:hover:bg-slate-700"
-                                    value={searchTerm}
-                                    onChange={(e) => { setSearchTerm(e.target.value); setShowSuggestions(true); }}
-                                    onFocus={() => setShowSuggestions(true)}
+                                    value={nameSearch}
+                                    onChange={(e) => { setNameSearch(e.target.value); setShowNameSuggestions(true); setShowSpecSuggestions(false); }}
+                                    onFocus={() => { setShowNameSuggestions(true); setShowSpecSuggestions(false); }}
                                 />
-
-                                {/* Search Suggestions Dropdown */}
-                                {showSuggestions && searchSuggestions.length > 0 && (
+                                {showNameSuggestions && nameSuggestions.length > 0 && (
                                     <div className="absolute top-full left-0 w-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700 rounded-2xl shadow-float mt-2 z-50 overflow-hidden max-h-60 overflow-y-auto animate-scale-in ring-1 ring-black/5">
-                                        {searchSuggestions.slice(0, DISPLAY_LIMIT).map((suggestion, idx) => (
+                                        {nameSuggestions.slice(0, DISPLAY_LIMIT).map((suggestion, idx) => (
                                             <button
                                                 key={idx}
                                                 onClick={() => {
-                                                    setSearchTerm(suggestion);
-                                                    setShowSuggestions(false);
+                                                    setNameSearch(suggestion);
+                                                    setShowNameSuggestions(false);
                                                 }}
                                                 className="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-700 border-b border-slate-200/60 dark:border-slate-700 last:border-0 text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors"
                                             >
                                                 <Search size={14} className="text-slate-400 dark:text-slate-500 shrink-0" />
-                                                <span className="truncate">{highlightMatch(suggestion, searchTerm)}</span>
+                                                <span className="truncate">{highlightMatch(suggestion, nameSearch)}</span>
                                             </button>
                                         ))}
-                                        {searchSuggestions.length > DISPLAY_LIMIT && (
+                                        {nameSuggestions.length > DISPLAY_LIMIT && (
                                             <div className="px-4 py-2 text-xs text-center text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-700/50 italic">
-                                                ... 외 {searchSuggestions.length - DISPLAY_LIMIT}개 결과
+                                                ... 외 {nameSuggestions.length - DISPLAY_LIMIT}개 결과
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* 사이즈(규격) 검색 */}
+                            <div className="relative flex-1 min-w-0">
+                                <Ruler className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
+                                <input
+                                    type="text"
+                                    placeholder="사이즈..."
+                                    className="w-full pl-10 pr-4 py-3 rounded-2xl border-none bg-slate-100/70 dark:bg-slate-700/50 dark:text-slate-100 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-inner hover:bg-slate-100 dark:hover:bg-slate-700"
+                                    value={specSearch}
+                                    onChange={(e) => { setSpecSearch(e.target.value); setShowSpecSuggestions(true); setShowNameSuggestions(false); }}
+                                    onFocus={() => { setShowSpecSuggestions(true); setShowNameSuggestions(false); }}
+                                />
+                                {showSpecSuggestions && specSuggestions.length > 0 && (
+                                    <div className="absolute top-full left-0 w-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700 rounded-2xl shadow-float mt-2 z-50 overflow-hidden max-h-60 overflow-y-auto animate-scale-in ring-1 ring-black/5">
+                                        {specSuggestions.slice(0, DISPLAY_LIMIT).map((suggestion, idx) => (
+                                            <button
+                                                key={idx}
+                                                onClick={() => {
+                                                    setSpecSearch(suggestion);
+                                                    setShowSpecSuggestions(false);
+                                                }}
+                                                className="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-700 border-b border-slate-200/60 dark:border-slate-700 last:border-0 text-slate-700 dark:text-slate-200 flex items-center gap-2 transition-colors"
+                                            >
+                                                <Ruler size={14} className="text-slate-400 dark:text-slate-500 shrink-0" />
+                                                <span className="truncate">{highlightMatch(suggestion, specSearch)}</span>
+                                            </button>
+                                        ))}
+                                        {specSuggestions.length > DISPLAY_LIMIT && (
+                                            <div className="px-4 py-2 text-xs text-center text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-700/50 italic">
+                                                ... 외 {specSuggestions.length - DISPLAY_LIMIT}개 결과
                                             </div>
                                         )}
                                     </div>
@@ -443,7 +484,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             {/* Mobile Filter */}
                             <button
                                 onClick={() => setIsMobileFilterOpen(true)}
-                                className={`md:hidden p-3 rounded-2xl transition-all shadow-sm ${!categoryFilters.includes('ALL') || stockStatusFilter !== 'ALL' || supplierFilter !== 'ALL'
+                                className={`md:hidden p-3 rounded-2xl transition-all shadow-sm shrink-0 ${!categoryFilters.includes('ALL') || stockStatusFilter !== 'ALL' || supplierFilter !== 'ALL'
                                     ? 'bg-brand-50 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 ring-1 ring-brand-200 dark:ring-brand-700'
                                     : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 ring-1 ring-slate-200 dark:ring-slate-600'
                                     }`}
@@ -895,17 +936,17 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                             <div className="flex items-center gap-2">
                                                                 <div>
                                                                     <div className={`font-bold text-sm ${isCritical ? 'text-red-700 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}>
-                                                                        {highlightMatch(item.name, searchTerm)}
+                                                                        {highlightMatch(item.name, nameSearch)}
                                                                     </div>
                                                                     <div className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-                                                                        {highlightMatch(item.spec, searchTerm)}
+                                                                        {highlightMatch(item.spec, specSearch)}
                                                                     </div>
                                                                 </div>
                                                                 {isCritical && <AlertCircle size={14} className="text-red-500 dark:text-red-400 shrink-0" />}
                                                             </div>
                                                             {item.note && (
                                                                 <div className="text-[10px] text-slate-400 dark:text-slate-500 italic bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-600 w-fit max-w-[200px] truncate flex items-center gap-1">
-                                                                    <StickyNote size={8} /> {highlightMatch(item.note, searchTerm)}
+                                                                    <StickyNote size={8} /> {highlightMatch(item.note, nameSearch, specSearch)}
                                                                 </div>
                                                             )}
                                                         </div>
@@ -1022,10 +1063,10 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                     )}
                                                 </div>
                                                 <h3 className="text-[17px] font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                                                    {highlightMatch(item.name, searchTerm)}
+                                                    {highlightMatch(item.name, nameSearch)}
                                                 </h3>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tracking-tight">
-                                                    {highlightMatch(item.spec, searchTerm)}
+                                                    {highlightMatch(item.spec, specSearch)}
                                                 </p>
                                             </div>
 
@@ -1054,7 +1095,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                             {item.note && (
                                                 <div className="w-full flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500 italic mt-1 pl-1 border-l-2 border-slate-200/60 dark:border-slate-700">
                                                     <StickyNote size={12} className="shrink-0" />
-                                                    <span className="truncate">{highlightMatch(item.note, searchTerm)}</span>
+                                                    <span className="truncate">{highlightMatch(item.note, nameSearch, specSearch)}</span>
                                                 </div>
                                             )}
                                         </div>
@@ -1087,7 +1128,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                     필터를 초기화하거나 검색어를 변경해보세요.
                                 </p>
                                 <button
-                                    onClick={() => { setSearchTerm(''); setCategoryFilters(['ALL']); setStockStatusFilter('ALL'); setSupplierFilter('ALL'); }}
+                                    onClick={() => { setNameSearch(''); setSpecSearch(''); setCategoryFilters(['ALL']); setStockStatusFilter('ALL'); setSupplierFilter('ALL'); }}
                                     className="mt-6 px-6 py-3 bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white rounded-full text-sm font-bold transition-all shadow-lg shadow-brand-500/30 flex items-center gap-2"
                                 >
                                     <RotateCcw size={16} />초기화
@@ -1127,14 +1168,14 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                 {item.location && <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-0.5"><MapPin size={10} /> {item.location}</span>}
                                             </div>
                                             <h3 className={`font-bold leading-tight ${isCritical ? 'text-rose-700 dark:text-rose-400' : 'text-slate-800 dark:text-slate-100'}`}>
-                                                {highlightMatch(item.name, searchTerm)}
+                                                {highlightMatch(item.name, nameSearch)}
                                             </h3>
                                             <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-                                                {highlightMatch(item.spec, searchTerm)}
+                                                {highlightMatch(item.spec, specSearch)}
                                             </p>
                                             {item.note && (
                                                 <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 italic flex items-center gap-1 truncate">
-                                                    <StickyNote size={10} /> {highlightMatch(item.note, searchTerm)}
+                                                    <StickyNote size={10} /> {highlightMatch(item.note, nameSearch, specSearch)}
                                                 </p>
                                             )}
                                         </div>

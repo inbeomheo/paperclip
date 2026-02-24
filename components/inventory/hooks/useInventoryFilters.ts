@@ -14,10 +14,13 @@ interface UseInventoryFiltersProps {
 }
 
 interface UseInventoryFiltersReturn {
-    // Search
-    searchTerm: string;
-    setSearchTerm: (term: string) => void;
-    searchSuggestions: string[];
+    // Search (name + spec 분리)
+    nameSearch: string;
+    setNameSearch: (term: string) => void;
+    nameSuggestions: string[];
+    specSearch: string;
+    setSpecSearch: (term: string) => void;
+    specSuggestions: string[];
 
     // Sort
     sortConfig: SortConfigItem[];
@@ -55,8 +58,9 @@ export function useInventoryFilters({
     transactions,
     suppliers,
 }: UseInventoryFiltersProps): UseInventoryFiltersReturn {
-    // Search state
-    const [searchTerm, setSearchTerm] = useState('');
+    // Search state (name + spec 분리)
+    const [nameSearch, setNameSearch] = useState('');
+    const [specSearch, setSpecSearch] = useState('');
 
     // Sort state
     const [sortConfig, setSortConfig] = useState<SortConfigItem[]>([{ key: 'category', direction: 'asc' }]);
@@ -73,7 +77,7 @@ export function useInventoryFilters({
     // Reset page on filter change
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, categoryFilters, supplierFilter, stockStatusFilter, sortConfig, itemsPerPage]);
+    }, [nameSearch, specSearch, categoryFilters, supplierFilter, stockStatusFilter, sortConfig, itemsPerPage]);
 
     // Material statistics calculation
     const materialStats = useMemo(() => {
@@ -111,24 +115,38 @@ export function useInventoryFilters({
         return stats;
     }, [transactions, materials]);
 
-    // Search suggestions
-    const searchSuggestions = useMemo(() => {
-        if (!searchTerm.trim()) return [];
-        const lowerTerm = searchTerm.toLowerCase();
+    // Search suggestions (name / spec 각각 독립)
+    const nameSuggestions = useMemo(() => {
+        if (!nameSearch.trim()) return [];
+        const lowerTerm = nameSearch.toLowerCase();
         return materials
-            .filter(m => m.name.toLowerCase().includes(lowerTerm) || m.spec.toLowerCase().includes(lowerTerm))
-            .map(m => `${m.name} (${m.spec})`)
+            .map(m => m.name)
+            .filter(name => name.toLowerCase().includes(lowerTerm))
             .filter((value, index, self) => self.indexOf(value) === index)
             .sort();
-    }, [materials, searchTerm]);
+    }, [materials, nameSearch]);
+
+    const specSuggestions = useMemo(() => {
+        if (!specSearch.trim()) return [];
+        const lowerSpec = specSearch.toLowerCase();
+        // nameSearch가 있으면 해당 결과 내에서만 spec 추천
+        const lowerName = nameSearch.toLowerCase();
+        return materials
+            .filter(m => !lowerName || m.name.toLowerCase().includes(lowerName))
+            .map(m => m.spec)
+            .filter(spec => spec.toLowerCase().includes(lowerSpec))
+            .filter((value, index, self) => self.indexOf(value) === index)
+            .sort();
+    }, [materials, specSearch, nameSearch]);
 
     // Filtered materials
     const filteredMaterials = useMemo(() => {
-        const term = searchTerm.toLowerCase();
+        const nameTerm = nameSearch.toLowerCase();
+        const specTerm = specSearch.toLowerCase();
         return materials
             .filter(m => {
-                const combinedString = `${m.name} (${m.spec}) ${m.name} ${m.spec} ${m.note || ''}`.toLowerCase();
-                const matchesSearch = combinedString.includes(term);
+                const matchesSearch = (!nameTerm || m.name.toLowerCase().includes(nameTerm)) &&
+                    (!specTerm || m.spec.toLowerCase().includes(specTerm));
                 const matchesCategory = categoryFilters.includes('ALL') || categoryFilters.includes(m.category);
                 const matchesSupplier = supplierFilter === 'ALL' || m.defaultSupplierId === supplierFilter;
 
@@ -191,7 +209,7 @@ export function useInventoryFilters({
                 if (nameDiff !== 0) return nameDiff;
                 return naturalSort(a.spec, b.spec);
             });
-    }, [materials, searchTerm, categoryFilters, supplierFilter, stockStatusFilter, sortConfig, materialStats, suppliers]);
+    }, [materials, nameSearch, specSearch, categoryFilters, supplierFilter, stockStatusFilter, sortConfig, materialStats, suppliers]);
 
     // Total quantities
     const totalFilteredQuantity = useMemo(() => {
@@ -274,9 +292,12 @@ export function useInventoryFilters({
     }, []);
 
     return {
-        searchTerm,
-        setSearchTerm,
-        searchSuggestions,
+        nameSearch,
+        setNameSearch,
+        nameSuggestions,
+        specSearch,
+        setSpecSearch,
+        specSuggestions,
         sortConfig,
         handleSort,
         getSortDirection,
