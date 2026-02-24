@@ -117,7 +117,7 @@ components/
 │   └── ManualPrimitives
 ├── mobile/             # 모바일 전용 뷰 (/m 경로)
 ├── import/             # ImportModal 분해
-└── ui/                 # 재사용 UI (EmptyState, HighlightText, ModalShell, command, dialog)
+└── ui/                 # 재사용 UI (EmptyState, HighlightText, ModalShell, command, dialog, data-table)
 ```
 
 ### 유틸리티
@@ -161,6 +161,44 @@ TransactionType.RETURN   // 반납 (재고 +)
 **manualChunks** (`vite.config.ts`):
 - `vendor-supabase`, `vendor-charts` (Recharts), `vendor-ui` (Lucide), `vendor-google` (@google/genai), `vendor-motion`
 - ExcelJS: CDN 동적 로드 (`utils/exceljsLoader.ts`)
+
+### DataTable (통합 테이블 컴포넌트)
+
+TanStack Table v8 기반 공용 테이블. 6개 데스크톱 테이블 컴포넌트가 모두 사용.
+
+```
+components/ui/data-table/
+├── DataTable.tsx           # 메인 조합자 (React.memo + 제네릭)
+├── DataTableHeader.tsx     # 헤더: 정렬 UI + 리사이즈 핸들
+├── DataTableBody.tsx       # 행 렌더링: 선택, 클릭, 키보드 내비게이션
+├── DataTablePagination.tsx # 페이지네이션 UI
+├── DataTableEmpty.tsx      # 빈 상태 (EmptyState 래핑)
+├── types.ts                # DataTableProps, UseDataTableOptions
+└── hooks/useDataTable.ts   # TanStack Table 통합 훅 (상태 + 정렬 + 선택)
+```
+
+**기능 옵트인**: 기본 모두 비활성, 필요 시만 활성화
+- `enableSorting`, `enableMultiSort` — 단일/다중 컬럼 정렬
+- `enableSelection` — 행 체크박스 선택 (Set\<string\> 기반)
+- `enablePagination` — 하단 페이지네이션 바
+- `enableColumnResize` — 드래그 컬럼 너비 조정
+- `enableColumnVisibility` — 컬럼 표시/숨김 토글
+
+**Controlled/Uncontrolled**: 외부 상태 Props 있으면 제어, 없으면 내부 관리
+```tsx
+// 단순 (SupplierManagement)
+<DataTable data={suppliers} columns={cols} getRowId={s => s.id} />
+
+// 복잡 (InventoryList) - 외부 상태 제어
+<DataTable data={data} columns={cols} getRowId={m => m.id}
+  enableColumnResize enableColumnVisibility
+  columnVisibility={vis} onColumnVisibilityChange={setVis}
+  columnSizing={sizing} onColumnSizingChange={setSizing}
+  onRowClick={handleClick} onRowDoubleClick={handleDblClick}
+  rowRef={setRowRef} rowClassName={(row, idx) => cn(...)} />
+```
+
+**사용처**: InventoryList, OrderManagement, TransactionHistoryTable, SupplierManagement, DocumentManagement, QuantityStatus
 
 ### 타입 구조
 
@@ -315,6 +353,20 @@ showToast.warning('주의');
 import { tryCatch } from '../utils/errors';
 const result = await tryCatch(() => fetchData(), (e) => showToast.error(e.message));
 ```
+
+### DataTable 컬럼 정의
+```typescript
+import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
+import { DataTable } from './ui/data-table';
+
+const col = createColumnHelper<MyType>();
+const columns: ColumnDef<MyType, any>[] = [
+  col.accessor('name', { header: '이름', size: 200 }),
+  col.display({ id: 'actions', header: '관리', cell: ({ row }) => <ActionMenu item={row.original} /> }),
+];
+```
+- `accessor`: 데이터 필드 바인딩 (정렬 가능)
+- `display`: 커스텀 렌더링 전용 (정렬 불가, 버튼/메뉴 등)
 
 ## 개발 기록
 
