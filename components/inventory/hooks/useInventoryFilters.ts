@@ -159,7 +159,7 @@ export function useInventoryFilters({
                     if (stockStatusFilter === 'CRITICAL') {
                         matchesStockStatus = m.quantity > 0 && m.quantity <= min;
                     } else if (stockStatusFilter === 'ORDER_NEEDED') {
-                        matchesStockStatus = (stats.totalOrdered < max) && (m.quantity < max);
+                        matchesStockStatus = (m.quantity + stats.pendingOrder) < max;
                     } else if (stockStatusFilter === 'WAITING') {
                         matchesStockStatus = stats.pendingOrder > 0;
                     }

@@ -68,9 +68,11 @@ export const getTransactionSumsByMaterial = (
         sums[item.materialId] = { ordered: 0, received: 0, used: 0 };
       }
 
-      if (tx.type === TransactionType.ORDER) {
+      if (tx.type === TransactionType.ORDER && tx.status !== 'CANCELLED') {
         sums[item.materialId].ordered += item.quantity;
       } else if (tx.type === TransactionType.INBOUND) {
+        sums[item.materialId].received += item.quantity;
+      } else if (tx.type === TransactionType.RETURN) {
         sums[item.materialId].received += item.quantity;
       } else if (tx.type === TransactionType.OUTBOUND) {
         sums[item.materialId].used += item.quantity;

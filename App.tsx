@@ -267,7 +267,7 @@ export default function App() {
           if (confirm("작업 내역을 수정하시겠습니까?\n\n수정을 위해 현재 기록을 '삭제'하고,\n입력했던 내용으로 수정 창을 엽니다.")) {
               try {
                   // Delete original
-                  deleteTransaction(tx.id);
+                  await deleteTransaction(tx.id);
                   // Open modal with existing data
                   setTxModalEditData(tx);
                   setIsTxModalOpen(true);

@@ -52,14 +52,13 @@ export const useInventoryData = () => {
     let unsubSup = () => {};
 
     const loadLocalData = () => {
-      try {
-        setMaterials(JSON.parse(localStorage.getItem(STORAGE_KEYS.MATERIALS) || '[]'));
-        setTransactions(normalizeTransactions(JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]')));
-        setSuppliers(JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPPLIERS) || '[]'));
-        setIsCloudConnected(false);
-      } catch (e) {
-        console.error("Failed to load local data", e);
-      }
+      try { setMaterials(JSON.parse(localStorage.getItem(STORAGE_KEYS.MATERIALS) || '[]')); }
+      catch (e) { console.error("Failed to load materials", e); }
+      try { setTransactions(normalizeTransactions(JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]'))); }
+      catch (e) { console.error("Failed to load transactions", e); }
+      try { setSuppliers(JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPPLIERS) || '[]')); }
+      catch (e) { console.error("Failed to load suppliers", e); }
+      setIsCloudConnected(false);
     };
 
     if (savedUrl && savedKey) {
@@ -69,7 +68,9 @@ export const useInventoryData = () => {
         setIsCloudConnected(true);
         
         unsubMat = SupabaseService.subscribeToMaterials(setMaterials);
-        unsubTx = SupabaseService.subscribeToTransactions(setTransactions);
+        unsubTx = SupabaseService.subscribeToTransactions(
+          (txs) => setTransactions(normalizeTransactions(txs))
+        );
         unsubSup = SupabaseService.subscribeToSuppliers(setSuppliers);
       } else {
         loadLocalData();
@@ -89,6 +90,27 @@ export const useInventoryData = () => {
   useDebouncedLocalStorage(STORAGE_KEYS.MATERIALS, materials, !isCloudConnected, 500);
   useDebouncedLocalStorage(STORAGE_KEYS.TRANSACTIONS, transactions, !isCloudConnected, 500);
   useDebouncedLocalStorage(STORAGE_KEYS.SUPPLIERS, suppliers, !isCloudConnected, 500);
+
+  // --- Multi-tab sync: 다른 탭의 localStorage 변경 감지 ---
+  useEffect(() => {
+    if (isCloudConnected) return;
+    const handler = (e: StorageEvent) => {
+      if (!e.newValue) return;
+      try {
+        if (e.key === STORAGE_KEYS.MATERIALS) {
+          setMaterials(JSON.parse(e.newValue));
+        } else if (e.key === STORAGE_KEYS.TRANSACTIONS) {
+          setTransactions(normalizeTransactions(JSON.parse(e.newValue)));
+        } else if (e.key === STORAGE_KEYS.SUPPLIERS) {
+          setSuppliers(JSON.parse(e.newValue));
+        }
+      } catch (err) {
+        console.error("Failed to sync from other tab", err);
+      }
+    };
+    window.addEventListener('storage', handler);
+    return () => window.removeEventListener('storage', handler);
+  }, [isCloudConnected]);
 
   // --- Backup Logic (extracted to useBackup hook, includes auto backup interval) ---
   const {
@@ -200,36 +222,54 @@ export const useInventoryData = () => {
     }
 
     if (type !== TransactionType.ORDER) {
-      const materialUpdates: Record<string, Partial<Material>> = {};
-      
-      items.forEach(item => {
-        const material = materials.find(m => m.id === item.materialId);
-        if (material) {
-          let newQuantity = material.quantity;
-          if (type === TransactionType.INBOUND || type === TransactionType.RETURN) {
-            newQuantity += item.quantity;
-          } else if (type === TransactionType.OUTBOUND) {
-            newQuantity -= item.quantity;
+      if (isCloudConnected) {
+        // 클라우드 모드: 최신 materials 스냅샷 기반으로 업데이트
+        const materialUpdates: Record<string, Partial<Material>> = {};
+        items.forEach(item => {
+          const material = materials.find(m => m.id === item.materialId);
+          if (material) {
+            let updates: Partial<Material>;
+            if (type === TransactionType.TRANSFER && targetLocation) {
+              updates = { location: targetLocation };
+            } else {
+              let newQuantity = material.quantity;
+              if (type === TransactionType.INBOUND || type === TransactionType.RETURN) {
+                newQuantity += item.quantity;
+              } else if (type === TransactionType.OUTBOUND) {
+                newQuantity -= item.quantity;
+              }
+              updates = { quantity: newQuantity };
+            }
+            materialUpdates[material.id] = updates;
           }
-          
-          let updates: Partial<Material> = { quantity: newQuantity };
-          if (type === TransactionType.TRANSFER && targetLocation) {
-             updates = { location: targetLocation };
-          }
-          
-          materialUpdates[material.id] = updates;
+        });
+        for (const [id, updates] of Object.entries(materialUpdates)) {
+          const mat = materials.find(m => m.id === id);
+          if (mat) await SupabaseService.saveMaterialToCloud({ ...mat, ...updates });
         }
-      });
-
-      if (Object.keys(materialUpdates).length > 0) {
-        if (isCloudConnected) {
-           for (const [id, updates] of Object.entries(materialUpdates)) {
-               const mat = materials.find(m => m.id === id);
-               if(mat) await SupabaseService.saveMaterialToCloud({ ...mat, ...updates });
-           }
-        } else {
-          setMaterials(prev => prev.map(m => materialUpdates[m.id] ? { ...m, ...materialUpdates[m.id] } : m));
-        }
+      } else {
+        // 로컬 모드: prev 기반으로 stale closure 방지
+        setMaterials(prev => {
+          const deltaMap: Record<string, Partial<Material>> = {};
+          items.forEach(item => {
+            const material = prev.find(m => m.id === item.materialId);
+            if (material) {
+              if (type === TransactionType.TRANSFER && targetLocation) {
+                deltaMap[material.id] = { location: targetLocation };
+              } else {
+                const currentQty = (deltaMap[material.id]?.quantity as number | undefined) ?? material.quantity;
+                let newQuantity = currentQty;
+                if (type === TransactionType.INBOUND || type === TransactionType.RETURN) {
+                  newQuantity += item.quantity;
+                } else if (type === TransactionType.OUTBOUND) {
+                  newQuantity -= item.quantity;
+                }
+                deltaMap[material.id] = { quantity: newQuantity };
+              }
+            }
+          });
+          return prev.map(m => deltaMap[m.id] ? { ...m, ...deltaMap[m.id] } : m);
+        });
       }
     }
   }, [isCloudConnected, materials]);

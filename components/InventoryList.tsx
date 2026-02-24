@@ -159,6 +159,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
     // Local column resize handler (replacing useInventoryColumns resize)
     const [resizingColumn, setResizingColumn] = useState<string | null>(null);
+    const columnSizingRef = useRef(columnSizing);
+    columnSizingRef.current = columnSizing;
 
     const handleResizeStart = useCallback((e: React.MouseEvent, columnId: string) => {
         e.preventDefault();
@@ -180,7 +182,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
             document.body.style.userSelect = '';
             setResizingColumn(null);
             try {
-                localStorage.setItem('inventoryColumnWidths', JSON.stringify(columnSizing));
+                localStorage.setItem('inventoryColumnWidths', JSON.stringify(columnSizingRef.current));
             } catch {}
         };
 
@@ -203,19 +205,15 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     // 5. useInventoryKeyboard - 키보드 네비게이션
     // Adapter: useInventoryKeyboard expects setSelectedIds but we use clearSelection-based API
     const setSelectedIdsAdapter = useCallback((updater: React.SetStateAction<Set<string>>) => {
-        // The keyboard hook only calls setSelectedIds with a new Set (for Ctrl+A select all)
-        // We handle this by converting to rowSelection via toggleSelectAll/clearSelection
         if (typeof updater === 'function') {
-            // Not used by keyboard hook in practice
             return;
         }
-        // If empty set, clear; otherwise this is select-all from keyboard
         if (updater.size === 0) {
             clearSelection();
+        } else {
+            toggleSelectAll();
         }
-        // For Ctrl+A, the keyboard hook passes new Set(currentPageData.map(m => m.id))
-        // We can't easily set arbitrary selection via the table hook, so we keep this as-is
-    }, [clearSelection]);
+    }, [clearSelection, toggleSelectAll]);
 
     const {
         focusedIndex,
