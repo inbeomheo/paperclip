@@ -1,5 +1,5 @@
 // 앱 버전 정보 및 업데이트 내역
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.2.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: '2.2.0',
+    date: '2026-02-24',
+    title: 'DataTable 통합 — 테이블 UI 일원화',
+    type: 'improve',
+    changes: [
+      '공용 DataTable 컴포넌트 신규 생성 (TanStack Table v8 기반)',
+      '6개 테이블 컴포넌트 통합 마이그레이션 (자재현황, 발주관리, 입출고이력, 거래처, 서류관리, 수량현황)',
+      '기능 옵트인 방식 — 정렬, 선택, 페이지네이션, 컬럼 리사이즈, 컬럼 가시성 선택적 활성화',
+      '테이블 정렬/선택/페이지네이션 UI 전체 통일',
+      '빈 상태 표시, 컬럼 리사이즈 핸들, 다중 정렬 인디케이터 공용화',
+    ]
+  },
   {
     version: '2.1.0',
     date: '2026-02-21',
