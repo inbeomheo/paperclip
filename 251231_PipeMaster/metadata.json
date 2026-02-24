@@ -1,0 +1,7 @@
+{
+  "name": "자재관리 앱(ing)",
+  "description": "AI 기반 자재 재고 관리 시스템. 발주, 입고, 출고 내역을 스마트하게 관리하세요.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

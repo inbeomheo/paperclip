@@ -1,0 +1,14 @@
+{
+  "project": {
+    "name": "ClaudeFlow",
+    "description": "Claude Code Sub-agent Workflow Designer"
+  },
+  "agents": {
+    "directory": ".claude/agents",
+    "enabled": true
+  },
+  "commands": {
+    "directory": ".claude/commands",
+    "enabled": true
+  }
+}

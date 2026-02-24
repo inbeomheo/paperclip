@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PipeMaster 페이지 코드 리뷰</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15);
+        }
+        .priority-high { border-left: 4px solid #ef4444; }
+        .priority-medium { border-left: 4px solid #f59e0b; }
+        .priority-low { border-left: 4px solid #10b981; }
+        code {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85em;
+        }
+        .prose pre {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+        .prose pre code {
+            color: #e2e8f0;
+        }
+        details summary {
+            cursor: pointer;
+        }
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 backdrop-blur-xl bg-white/80">
+        <div class="max-w-6xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold">
+                        P
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-slate-800">PipeMaster</h1>
+                        <p class="text-xs text-slate-500">페이지 코드 리뷰</p>
+                    </div>
+                </div>
+                <div class="text-sm text-slate-500">
+                    2026-01-20
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white py-16">
+        <div class="max-w-6xl mx-auto px-6">
+            <h1 class="text-4xl md:text-5xl font-black mb-4">페이지별 코드 리뷰</h1>
+            <p class="text-xl text-white/80 max-w-2xl">
+                배관자재 재고관리 웹앱의 주요 화면 컴포넌트 분석 및 개선 방안
+            </p>
+            <div class="flex flex-wrap gap-3 mt-8">
+                <span class="px-4 py-2 bg-white/20 rounded-full text-sm font-medium backdrop-blur">React 19</span>
+                <span class="px-4 py-2 bg-white/20 rounded-full text-sm font-medium backdrop-blur">TypeScript</span>
+                <span class="px-4 py-2 bg-white/20 rounded-full text-sm font-medium backdrop-blur">Tailwind CSS</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="max-w-6xl mx-auto px-6 -mt-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl shadow-lg p-5 card-hover transition-all">
+                <div class="text-3xl font-black text-indigo-600">7</div>
+                <div class="text-sm text-slate-500 mt-1">분석 페이지</div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-5 card-hover transition-all">
+                <div class="text-3xl font-black text-red-500">1</div>
+                <div class="text-sm text-slate-500 mt-1">높은 우선순위</div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-5 card-hover transition-all">
+                <div class="text-3xl font-black text-amber-500">5</div>
+                <div class="text-sm text-slate-500 mt-1">중간 우선순위</div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-5 card-hover transition-all">
+                <div class="text-3xl font-black text-emerald-500">1</div>
+                <div class="text-sm text-slate-500 mt-1">낮은 우선순위</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Overview Table -->
+    <section class="max-w-6xl mx-auto px-6 py-12">
+        <h2 class="text-2xl font-bold text-slate-800 mb-6">전체 요약</h2>
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr>
+                            <th class="text-left px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">페이지</th>
+                            <th class="text-left px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">코드량</th>
+                            <th class="text-left px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">우선순위</th>
+                            <th class="text-left px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">주요 이슈</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 font-semibold text-slate-800">InventoryList</td>
+                            <td class="px-6 py-4"><code class="bg-red-100 text-red-700 px-2 py-1 rounded">1,200줄+</code></td>
+                            <td class="px-6 py-4"><span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">높음</span></td>
+                            <td class="px-6 py-4 text-slate-600 text-sm">파일 과대, 30개+ useState</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 font-semibold text-slate-800">OrderManagement</td>
+                            <td class="px-6 py-4"><code class="bg-amber-100 text-amber-700 px-2 py-1 rounded">~980줄</code></td>
+                            <td class="px-6 py-4"><span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">중간</span></td>
+                            <td class="px-6 py-4 text-slate-600 text-sm">모달 상태 분산, 에러 처리 불일관</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 font-semibold text-slate-800">DocumentManagement</td>
+                            <td class="px-6 py-4"><code class="bg-amber-100 text-amber-700 px-2 py-1 rounded">~700줄</code></td>
+                            <td class="px-6 py-4"><span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">중간</span></td>
+                            <td class="px-6 py-4 text-slate-600 text-sm">AI 재시도 로직 없음</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 font-semibold text-slate-800">Dashboard</td>
+                            <td class="px-6 py-4"><code class="bg-slate-100 text-slate-700 px-2 py-1 rounded">~560줄</code></td>
+                            <td class="px-6 py-4"><span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">중간</span></td>
+                            <td class="px-6 py-4 text-slate-600 text-sm">useMemo 중복 연산</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 font-semibold text-slate-800">CalendarView</td>
+                            <td class="px-6 py-4"><code class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded">~205줄</code></td>
+                            <td class="px-6 py-4"><span class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold">낮음</span></td>
+                            <td class="px-6 py-4 text-slate-600 text-sm">다크모드 미지원</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 font-semibold text-slate-800">Mobile (4개)</td>
+                            <td class="px-6 py-4"><code class="bg-slate-100 text-slate-700 px-2 py-1 rounded">100~470줄</code></td>
+                            <td class="px-6 py-4"><span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">중간</span></td>
+                            <td class="px-6 py-4 text-slate-600 text-sm">데스크톱과 코드 중복</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Reviews -->
+    <section class="max-w-6xl mx-auto px-6 pb-12">
+        <h2 class="text-2xl font-bold text-slate-800 mb-6">상세 분석</h2>
+
+        <!-- Page 1: Dashboard -->
+        <div class="bg-white rounded-2xl shadow-lg mb-6 overflow-hidden priority-medium card-hover transition-all">
+            <details class="group">
+                <summary class="p-6 flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center text-white text-xl">
+                            📊
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">Dashboard.tsx</h3>
+                            <p class="text-slate-500 text-sm">대시보드 - 프로젝트 진행률, 통계, 알림</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">중간</span>
+                        <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </summary>
+                <div class="px-6 pb-6 border-t border-slate-100 pt-6">
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <!-- 현재 상태 -->
+                        <div class="bg-slate-50 rounded-xl p-5">
+                            <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                                현재 상태
+                            </h4>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li>• 파일 크기: <code class="bg-white px-1 rounded">~560줄</code></li>
+                                <li>• 6개의 useMemo 통계 계산</li>
+                                <li>• CSV 다운로드 기능</li>
+                                <li>• Skeleton 로딩 상태</li>
+                            </ul>
+                        </div>
+                        <!-- 문제점 -->
+                        <div class="bg-red-50 rounded-xl p-5">
+                            <h4 class="font-bold text-red-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                                문제점
+                            </h4>
+                            <ul class="space-y-2 text-sm text-red-700">
+                                <li>• 6개 useMemo 중복 반복 연산</li>
+                                <li>• 거래처 이름 조회 로직 중복</li>
+                                <li>• 다크모드 스타일 하드코딩</li>
+                                <li>• 빈 데이터 상태 처리 미흡</li>
+                            </ul>
+                        </div>
+                        <!-- 개선안 -->
+                        <div class="bg-emerald-50 rounded-xl p-5">
+                            <h4 class="font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                                개선안
+                            </h4>
+                            <ul class="space-y-2 text-sm text-emerald-700">
+                                <li>• 통계 계산 통합 (1회 반복)</li>
+                                <li>• 날짜 유틸리티 분리</li>
+                                <li>• Tailwind 커스텀 컬러 추가</li>
+                                <li>• Empty State 컴포넌트 분리</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-6 bg-slate-900 rounded-xl p-4 overflow-x-auto">
+                        <pre class="text-sm"><code class="text-emerald-400">// 통계 계산 통합 예시
+const allStats = useMemo(() => {
+  const result = { inbound: 0, outbound: 0, suppliers: new Map() };
+  transactions.forEach(tx => {
+    // 한번 반복으로 모든 통계 계산
+  });
+  return result;
+}, [transactions, materials, suppliers]);</code></pre>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Page 2: InventoryList -->
+        <div class="bg-white rounded-2xl shadow-lg mb-6 overflow-hidden priority-high card-hover transition-all">
+            <details class="group">
+                <summary class="p-6 flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-orange-500 rounded-xl flex items-center justify-center text-white text-xl">
+                            📦
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">InventoryList.tsx</h3>
+                            <p class="text-slate-500 text-sm">재고 목록 - 테이블/그리드 뷰, 필터, 키보드 네비게이션</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">높음</span>
+                        <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </summary>
+                <div class="px-6 pb-6 border-t border-slate-100 pt-6">
+                    <div class="bg-red-100 border border-red-200 rounded-xl p-4 mb-6">
+                        <div class="flex items-center gap-2 text-red-800 font-bold mb-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            가장 긴급한 리팩토링 대상
+                        </div>
+                        <p class="text-red-700 text-sm">1,200줄 이상의 코드, 30개 이상의 useState로 유지보수가 매우 어려운 상태입니다.</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-slate-50 rounded-xl p-5">
+                            <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                                현재 상태
+                            </h4>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li>• <code class="bg-red-100 text-red-700 px-1 rounded">1,200줄+</code> (매우 큼)</li>
+                                <li>• 30개 이상의 useState</li>
+                                <li>• 다중 컬럼 정렬 (Shift+Click)</li>
+                                <li>• 컬럼 리사이징/가시성 설정</li>
+                                <li>• 키보드 단축키 지원</li>
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 rounded-xl p-5">
+                            <h4 class="font-bold text-red-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                                문제점
+                            </h4>
+                            <ul class="space-y-2 text-sm text-red-700">
+                                <li>• 단일 책임 원칙 위반</li>
+                                <li>• 테스트 및 유지보수 어려움</li>
+                                <li>• 상태 추적 어려움</li>
+                                <li>• 테이블 행 memo 미적용</li>
+                                <li>• 접근성 (aria-label) 부족</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-5">
+                            <h4 class="font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                                개선안
+                            </h4>
+                            <ul class="space-y-2 text-sm text-emerald-700">
+                                <li>• 컴포넌트 분리 (8개 파일)</li>
+                                <li>• useReducer로 상태 그룹화</li>
+                                <li>• 행 컴포넌트 React.memo</li>
+                                <li>• 커스텀 훅 분리</li>
+                                <li>• 가상화 (react-window)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 bg-slate-900 rounded-xl p-4 overflow-x-auto">
+                        <pre class="text-sm"><code class="text-emerald-400">// 권장 폴더 구조
+components/inventory/
+├── InventoryList.tsx       // 메인 컨테이너 (200줄 이하)
+├── InventoryTable.tsx      // 테이블 뷰
+├── InventoryGrid.tsx       // 그리드 뷰
+├── InventoryToolbar.tsx    // 검색/필터 바
+├── InventoryRow.tsx        // 개별 행 (React.memo)
+├── hooks/
+│   ├── useInventoryFilters.ts
+│   ├── useInventorySelection.ts
+│   └── useColumnResize.ts
+└── constants.ts</code></pre>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Page 3: OrderManagement -->
+        <div class="bg-white rounded-2xl shadow-lg mb-6 overflow-hidden priority-medium card-hover transition-all">
+            <details class="group">
+                <summary class="p-6 flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-violet-500 to-purple-500 rounded-xl flex items-center justify-center text-white text-xl">
+                            🚚
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">OrderManagement.tsx</h3>
+                            <p class="text-slate-500 text-sm">발주 관리 - 입고 처리, 이력 수정, 영수증 출력</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">중간</span>
+                        <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </summary>
+                <div class="px-6 pb-6 border-t border-slate-100 pt-6">
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-slate-50 rounded-xl p-5">
+                            <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                                현재 상태
+                            </h4>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li>• 파일 크기: <code class="bg-white px-1 rounded">~980줄</code></li>
+                                <li>• 탭 기반 필터링</li>
+                                <li>• Recharts 파이 차트</li>
+                                <li>• 입고 이력 모달</li>
+                                <li>• 인라인 수량 편집</li>
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 rounded-xl p-5">
+                            <h4 class="font-bold text-red-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                                문제점
+                            </h4>
+                            <ul class="space-y-2 text-sm text-red-700">
+                                <li>• 15개+ useState 상태 분산</li>
+                                <li>• 에러 처리 불일관 (alert vs console)</li>
+                                <li>• 차트 렌더링 해킹적 접근</li>
+                                <li>• Grid/Table 뷰 로직 중복</li>
+                                <li>• async/await와 .then() 혼용</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-5">
+                            <h4 class="font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                                개선안
+                            </h4>
+                            <ul class="space-y-2 text-sm text-emerald-700">
+                                <li>• 모달 상태 타입 통합</li>
+                                <li>• 에러 처리 통합 (toast)</li>
+                                <li>• OrderCard 컴포넌트 분리</li>
+                                <li>• 상태 배지 유틸리티</li>
+                                <li>• Error Boundary 적용</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-6 bg-slate-900 rounded-xl p-4 overflow-x-auto">
+                        <pre class="text-sm"><code class="text-emerald-400">// 모달 상태 통합 예시
+type ModalState =
+  | { type: 'none' }
+  | { type: 'history'; order: Transaction }
+  | { type: 'receipt'; order: Transaction }
+  | { type: 'edit'; orderId: string };
+
+const [modal, setModal] = useState&lt;ModalState&gt;({ type: 'none' });</code></pre>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Page 4: DocumentManagement -->
+        <div class="bg-white rounded-2xl shadow-lg mb-6 overflow-hidden priority-medium card-hover transition-all">
+            <details class="group">
+                <summary class="p-6 flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl flex items-center justify-center text-white text-xl">
+                            📄
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">DocumentManagement.tsx</h3>
+                            <p class="text-slate-500 text-sm">문서 관리 - 성적서 보관함, AI 분석, Heat Number 추출</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">중간</span>
+                        <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </summary>
+                <div class="px-6 pb-6 border-t border-slate-100 pt-6">
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-slate-50 rounded-xl p-5">
+                            <h4 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                                현재 상태
+                            </h4>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li>• 파일 크기: <code class="bg-white px-1 rounded">~700줄</code></li>
+                                <li>• Gemini API 연동</li>
+                                <li>• PDF 업로드 및 관리</li>
+                                <li>• 검색 하이라이팅</li>
+                                <li>• 일괄 등록 기능</li>
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 rounded-xl p-5">
+                            <h4 class="font-bold text-red-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                                문제점
+                            </h4>
+                            <ul class="space-y-2 text-sm text-red-700">
+                                <li>• AI 분석 재시도 로직 없음</li>
+                                <li>• 에러 메시지 기술적</li>
+                                <li>• urlToBase64 컴포넌트 내부</li>
+                                <li>• Set 기반 상태 관리 복잡</li>
+                                <li>• Heat Number 검색 O(n)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-5">
+                            <h4 class="font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                                개선안
+                            </h4>
+                            <ul class="space-y-2 text-sm text-emerald-700">
+                                <li>• 파일 유틸리티 분리</li>
+                                <li>• AI 재시도 with 지수 백오프</li>
+                                <li>• useSetState 커스텀 훅</li>
+                                <li>• Fuse.js 퍼지 검색 도입</li>
+                                <li>• 사용자 친화적 에러 메시지</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Page 5: CalendarView -->
+        <div class="bg-white rounded-2xl shadow-lg mb-6 overflow-hidden priority-low card-hover transition-all">
+            <details class="group">
+                <summary class="p-6 flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center text-white text-xl">
+                            📅
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">CalendarView.tsx</h3>
+                            <p class="text-slate-500 text-sm">캘린더 뷰 - 월별 캘린더, 거래 일별 통계</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold">낮음</span>
+                        <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </summary>
+                <div class="px-6 pb-6 border-t border-slate-100 pt-6">
+                    <div class="bg-emerald-100 border border-emerald-200 rounded-xl p-4 mb-6">
+                        <div class="flex items-center gap-2 text-emerald-800 font-bold mb-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            양호한 상태
+                        </div>
+                        <p class="text-emerald-700 text-sm">~205줄의 적절한 크기, 단순한 프레젠테이션 컴포넌트입니다. 다크모드 지원만 추가하면 됩니다.</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-slate-50 rounded-xl p-5">
+                            <h4 class="font-bold text-slate-800 mb-3">현재 상태</h4>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li>• 적절한 파일 크기</li>
+                                <li>• 모바일/데스크톱 반응형</li>
+                                <li>• 날짜 클릭 필터링</li>
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 rounded-xl p-5">
+                            <h4 class="font-bold text-red-800 mb-3">문제점</h4>
+                            <ul class="space-y-2 text-sm text-red-700">
+                                <li>• <strong>다크모드 미지원</strong></li>
+                                <li>• 날짜 라이브러리 미사용</li>
+                                <li>• 키보드 네비게이션 없음</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-5">
+                            <h4 class="font-bold text-emerald-800 mb-3">개선안</h4>
+                            <ul class="space-y-2 text-sm text-emerald-700">
+                                <li>• dark: 접두사 추가</li>
+                                <li>• date-fns 도입 (선택)</li>
+                                <li>• aria-label 추가</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Page 6: Mobile Pages -->
+        <div class="bg-white rounded-2xl shadow-lg mb-6 overflow-hidden priority-medium card-hover transition-all">
+            <details class="group">
+                <summary class="p-6 flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-xl flex items-center justify-center text-white text-xl">
+                            📱
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800">Mobile 페이지 (4개)</h3>
+                            <p class="text-slate-500 text-sm">MobileApp, MobileHome, MobileInventory, MobileOrders</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">중간</span>
+                        <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </summary>
+                <div class="px-6 pb-6 border-t border-slate-100 pt-6">
+                    <!-- Sub-pages Grid -->
+                    <div class="grid md:grid-cols-2 gap-4 mb-6">
+                        <div class="border border-slate-200 rounded-xl p-4">
+                            <h5 class="font-bold text-slate-800 mb-2">MobileApp.tsx</h5>
+                            <p class="text-sm text-slate-600">~128줄 • 라우팅 및 데이터 공급</p>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl p-4">
+                            <h5 class="font-bold text-slate-800 mb-2">MobileHome.tsx</h5>
+                            <p class="text-sm text-slate-600">~299줄 • 오늘 작업 현황, 알림</p>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl p-4">
+                            <h5 class="font-bold text-slate-800 mb-2">MobileInventory.tsx</h5>
+                            <p class="text-sm text-slate-600">~473줄 • 재고 목록, 상세 모달</p>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl p-4">
+                            <h5 class="font-bold text-slate-800 mb-2">MobileOrders.tsx</h5>
+                            <p class="text-sm text-slate-600">~397줄 • 발주 현황 조회</p>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-red-50 rounded-xl p-5">
+                            <h4 class="font-bold text-red-800 mb-3">공통 문제점</h4>
+                            <ul class="space-y-2 text-sm text-red-700">
+                                <li>• 데스크톱과 코드 중복 (getCategoryStyle 등)</li>
+                                <li>• 가상화(Virtualization) 미적용</li>
+                                <li>• 코드 스플리팅 미적용</li>
+                                <li>• 전체 데이터 로드 (과도함)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-5">
+                            <h4 class="font-bold text-emerald-800 mb-3">공통 개선안</h4>
+                            <ul class="space-y-2 text-sm text-emerald-700">
+                                <li>• 공통 유틸리티 분리</li>
+                                <li>• 공유 컴포넌트 (CategoryBadge 등)</li>
+                                <li>• React.lazy 코드 스플리팅</li>
+                                <li>• react-window 가상화</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <!-- Priority Section -->
+    <section class="max-w-6xl mx-auto px-6 pb-12">
+        <h2 class="text-2xl font-bold text-slate-800 mb-6">개선 우선순위</h2>
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+            <div class="space-y-4">
+                <div class="flex items-center gap-4 p-4 bg-red-50 rounded-xl border border-red-100">
+                    <div class="w-10 h-10 bg-red-500 text-white rounded-full flex items-center justify-center font-bold text-lg">1</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-800">InventoryList.tsx 분리</h4>
+                        <p class="text-sm text-slate-600">파일 크기 과대, 복잡도 높음, 유지보수 어려움</p>
+                    </div>
+                    <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">Critical</span>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 bg-amber-50 rounded-xl border border-amber-100">
+                    <div class="w-10 h-10 bg-amber-500 text-white rounded-full flex items-center justify-center font-bold text-lg">2</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-800">공통 유틸리티 분리</h4>
+                        <p class="text-sm text-slate-600">중복 코드 제거로 전체 코드 품질 향상</p>
+                    </div>
+                    <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">High</span>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 bg-amber-50 rounded-xl border border-amber-100">
+                    <div class="w-10 h-10 bg-amber-500 text-white rounded-full flex items-center justify-center font-bold text-lg">3</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-800">OrderManagement.tsx 리팩토링</h4>
+                        <p class="text-sm text-slate-600">모달 상태 관리 및 에러 처리 개선</p>
+                    </div>
+                    <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">High</span>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <div class="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-lg">4</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-800">Mobile 페이지 통합</h4>
+                        <p class="text-sm text-slate-600">중복 제거 및 성능 최적화</p>
+                    </div>
+                    <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">Medium</span>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <div class="w-10 h-10 bg-slate-500 text-white rounded-full flex items-center justify-center font-bold text-lg">5</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-800">DocumentManagement AI 안정성</h4>
+                        <p class="text-sm text-slate-600">재시도 로직, 에러 메시지 개선</p>
+                    </div>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-bold">Medium</span>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                    <div class="w-10 h-10 bg-emerald-500 text-white rounded-full flex items-center justify-center font-bold text-lg">6</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-slate-800">CalendarView 다크모드</h4>
+                        <p class="text-sm text-slate-600">dark: 접두사 추가</p>
+                    </div>
+                    <span class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold">Low</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Common Recommendations -->
+    <section class="max-w-6xl mx-auto px-6 pb-16">
+        <h2 class="text-2xl font-bold text-slate-800 mb-6">공통 권장 사항</h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-100">
+                <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                    </svg>
+                </div>
+                <h4 class="font-bold text-slate-800 mb-2">TypeScript 강화</h4>
+                <p class="text-sm text-slate-600">any 타입 사용 지양, 공통 타입 정의</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-100">
+                <div class="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h4 class="font-bold text-slate-800 mb-2">테스트 추가</h4>
+                <p class="text-sm text-slate-600">유틸리티 함수 단위 테스트, 컴포넌트 통합 테스트</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-100">
+                <div class="w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <h4 class="font-bold text-slate-800 mb-2">에러 바운더리</h4>
+                <p class="text-sm text-slate-600">각 페이지 레벨에 ErrorBoundary 적용</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-100">
+                <div class="w-10 h-10 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h4 class="font-bold text-slate-800 mb-2">성능 모니터링</h4>
+                <p class="text-sm text-slate-600">React DevTools Profiler 활용</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-100">
+                <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                </div>
+                <h4 class="font-bold text-slate-800 mb-2">접근성 (a11y)</h4>
+                <p class="text-sm text-slate-600">aria-* 속성, 키보드 네비게이션, 색상 대비</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-5 border border-slate-100">
+                <div class="w-10 h-10 bg-cyan-100 text-cyan-600 rounded-lg flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
+                    </svg>
+                </div>
+                <h4 class="font-bold text-slate-800 mb-2">코드 분할</h4>
+                <p class="text-sm text-slate-600">React.lazy + Suspense 적용</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-white py-8">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <p class="text-slate-400 text-sm">PipeMaster 코드 리뷰 문서 • 2026-01-20</p>
+        </div>
+    </footer>
+
+    <script>
+        // Auto-open first details on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const firstDetails = document.querySelector('details');
+            if (firstDetails) firstDetails.open = true;
+        });
+    </script>
+</body>
+</html>
