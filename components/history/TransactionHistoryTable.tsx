@@ -240,6 +240,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
             data={paginatedTransactions}
             columns={columns}
             getRowId={(tx) => tx.id}
+            storageKey="transactions"
             enableSelection
             selectedIds={selectedTxIds}
             onSelectionChange={(ids) => {

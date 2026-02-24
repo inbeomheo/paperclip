@@ -40,7 +40,7 @@ export const TABLE = {
   thead: 'bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600',
 
   // th 기본 스타일
-  th: 'p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider',
+  th: 'p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center',
 
   // th 구분선 (마지막 컬럼 제외)
   thBorder: 'border-r border-slate-200/60 dark:border-slate-700',

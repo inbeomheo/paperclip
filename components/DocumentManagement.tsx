@@ -781,6 +781,7 @@ const DocumentTable: React.FC<{
       data={data}
       columns={columns}
       getRowId={(tx) => tx.id}
+      storageKey="documents"
       maxHeight="calc(100vh - 330px)"
       tableClassName="text-sm"
       emptyTitle="등록된 성적서가 없습니다"

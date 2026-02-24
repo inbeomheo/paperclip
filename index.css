@@ -128,6 +128,15 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+/* === Theme Transition Control === */
+/* 다크모드 전환 시 모든 transition을 일시 비활성화하여 한 프레임에 전환 */
+.no-transition,
+.no-transition *,
+.no-transition *::before,
+.no-transition *::after {
+  transition-duration: 0s !important;
+}
+
 /* === Performance Optimization === */
 
 /* 터치 인터페이스 최적화 */

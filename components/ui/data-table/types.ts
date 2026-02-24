@@ -87,6 +87,10 @@ export interface DataTableProps<TData> {
   /** 빈 상태 아이콘 */
   emptyIcon?: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
 
+  // === 자동 리사이즈 + 저장 ===
+  /** localStorage 키. 지정하면 enableColumnResize + tableFixed + 컬럼 너비 자동 저장/복원 */
+  storageKey?: string;
+
   // === 스타일 ===
   /** 테이블 래퍼 클래스 */
   className?: string;

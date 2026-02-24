@@ -839,6 +839,7 @@ const OrderTable: React.FC<OrderTableProps> = ({
             data={data}
             columns={columns}
             getRowId={(tx) => tx.id}
+            storageKey="orders"
             maxHeight="calc(100vh - 460px)"
         />
     );

@@ -18,6 +18,8 @@ export const useTheme = () => {
       newTheme === 'dark' ||
       (newTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
+    // 모든 transition을 일시 비활성화하여 한 프레임에 전환
+    document.documentElement.classList.add('no-transition');
     document.documentElement.classList.toggle('dark', isDark);
     setResolvedTheme(isDark ? 'dark' : 'light');
 
@@ -26,6 +28,13 @@ export const useTheme = () => {
     if (metaThemeColor) {
       metaThemeColor.setAttribute('content', isDark ? '#1c1917' : '#ec782f');
     }
+
+    // 다음 프레임에서 transition 복원
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('no-transition');
+      });
+    });
   }, []);
 
   const setTheme = useCallback((newTheme: Theme) => {

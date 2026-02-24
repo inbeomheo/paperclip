@@ -285,6 +285,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                   data={filteredSuppliers}
                   columns={columns}
                   getRowId={(s) => s.id}
+                  storageKey="suppliers"
                   onRowClick={(supplier) => {
                     setEditingId(supplier.id);
                     setFormData({

@@ -281,6 +281,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
         data={filteredData}
         columns={columns}
         getRowId={(m) => m.id}
+        storageKey="quantity"
         enableSorting
         enablePagination
         initialPageSize={20}

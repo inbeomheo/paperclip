@@ -13,6 +13,8 @@ interface DataTableHeaderProps<TData> {
   table: Table<TData>;
   enableSorting?: boolean;
   enableColumnResize?: boolean;
+  /** 사용자가 실제 리사이즈한 컬럼 ID Set (이 컬럼만 inline width 적용) */
+  resizedColumnIds?: Set<string>;
   handleSort?: (columnId: string, event?: React.MouseEvent) => void;
   getSortDirection?: (columnId: string) => 'asc' | 'desc' | false;
   getSortIndex?: (columnId: string) => number | null;
@@ -22,6 +24,7 @@ function DataTableHeaderInner<TData>({
   table,
   enableSorting,
   enableColumnResize,
+  resizedColumnIds,
   handleSort,
   getSortDirection,
   getSortIndex,
@@ -51,13 +54,16 @@ function DataTableHeaderInner<TData>({
                   !isLast && TABLE.thBorder,
                   canSort && 'cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800',
                 )}
-                style={enableColumnResize ? { width: header.getSize() } : undefined}
+                style={enableColumnResize && (header.column.getIsResizing() || resizedColumnIds?.has(header.column.id))
+                  ? { width: header.getSize() }
+                  : undefined
+                }
                 onClick={canSort && handleSort
                   ? (e) => handleSort(header.column.id, e)
                   : undefined
                 }
               >
-                <div className="flex items-center gap-1">
+                <div className="flex items-center justify-center gap-1">
                   {header.isPlaceholder
                     ? null
                     : flexRender(header.column.columnDef.header, header.getContext())
