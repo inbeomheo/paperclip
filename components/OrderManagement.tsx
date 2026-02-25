@@ -516,7 +516,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                 </div>
                                 );
                             })}
-                            {remainingCount > 0 && !isExpanded && <div className="text-xs text-center text-blue-600 dark:text-blue-400 pt-1 font-medium">+{remainingCount}개 더보기</div>}
+                            {remainingCount > 0 && <button onClick={(e) => { e.stopPropagation(); toggleOrderExpand(order.id); }} className="w-full text-xs text-center text-blue-600 dark:text-blue-400 pt-1 font-medium hover:underline cursor-pointer">{isExpanded ? '접기' : `+${remainingCount}개 더보기`}</button>}
                         </div>
                         {modal.type === 'editOrder' && modal.orderId === order.id ? (
                             <div className="mt-4 flex gap-2">
