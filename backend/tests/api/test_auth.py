@@ -15,7 +15,7 @@ class TestAuthLogin:
     """POST /api/auth/login - 소셜 로그인 URL 생성"""
 
     def test_google_login_returns_oauth_url(self, client: TestClient) -> None:
-        """Google 로그인 요청 시 OAuth URL을 반환해야 함"""
+        """Google login returns an OAuth URL."""
         with patch("app.services.auth.auth_service.get_oauth_url") as mock:
             mock.return_value = "https://accounts.google.com/o/oauth2/v2/auth?client_id=test"
             response = client.post(
@@ -28,7 +28,7 @@ class TestAuthLogin:
             assert "accounts.google.com" in data["url"]
 
     def test_github_login_returns_oauth_url(self, client: TestClient) -> None:
-        """GitHub 로그인 요청 시 OAuth URL을 반환해야 함"""
+        """GitHub login returns an OAuth URL."""
         with patch("app.services.auth.auth_service.get_oauth_url") as mock:
             mock.return_value = "https://github.com/login/oauth/authorize?client_id=test"
             response = client.post(
@@ -125,6 +125,17 @@ class TestAuthLogout:
         assert response.status_code == 200
         data = response.json()
         assert data["success"] is True
+
+
+    def test_logout_is_ack_only_and_does_not_call_server_revoke(
+        self, client: TestClient, auth_headers: dict[str, str], mock_auth_service: None
+    ) -> None:
+        """Logout endpoint is an acknowledgement; server revoke is not invoked."""
+        with patch("app.services.auth.auth_service.sign_out") as mock_sign_out:
+            response = client.post("/api/auth/logout", headers=auth_headers)
+            assert response.status_code == 200
+            assert response.json()["success"] is True
+            mock_sign_out.assert_not_called()
 
     def test_logout_without_token_returns_401(
         self, client: TestClient

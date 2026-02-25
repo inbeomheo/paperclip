@@ -144,12 +144,13 @@ class AuthService:
         except AuthApiError:
             return None
 
-    def sign_out(self, access_token: str) -> bool:
+    def sign_out(self) -> bool:
         """
-        Sign out user (invalidate token).
+        Sign out current Supabase session.
 
-        Args:
-            access_token: Access token to invalidate
+        Note:
+            This SDK call is session-based and does not revoke arbitrary bearer
+            tokens received by the API.
 
         Returns:
             True if successful

@@ -1,7 +1,8 @@
 """Workflow service using Supabase."""
 
-from typing import Any
 from datetime import datetime
+import re
+from typing import Any
 
 from app.core.supabase import get_supabase_admin_client
 from app.schemas.workflow import (
@@ -10,6 +11,27 @@ from app.schemas.workflow import (
     WorkflowNode,
     WorkflowEdge,
 )
+
+_SAFE_FILENAME_CHARS = re.compile(r"[^\w.-]+", flags=re.UNICODE)
+_SAFE_PATH_CHARS = re.compile(r"[^\w.-]+", flags=re.UNICODE)
+
+
+def _sanitize_filename(value: str, default: str, max_length: int = 120) -> str:
+    """Return a safe filename stem without path traversal characters."""
+    text = str(value or "").replace("/", " ").replace("\\", " ").replace("..", " ")
+    text = _SAFE_FILENAME_CHARS.sub("_", text).strip(" .-_")
+    if not text:
+        text = default
+    return text[:max_length]
+
+
+def _sanitize_path_component(value: str, default: str, max_length: int = 80) -> str:
+    """Return a safe single path component."""
+    text = str(value or "").replace("/", " ").replace("\\", " ").replace("..", " ")
+    text = _SAFE_PATH_CHARS.sub("_", text).strip(" .-_")
+    if not text:
+        text = default
+    return text[:max_length]
 
 
 class WorkflowService:
@@ -203,6 +225,7 @@ class WorkflowService:
                 if node.get("type") == "agent" or node.get("data", {}).get("type") == "agent":
                     node_data = node.get("data", {})
                     name = node_data.get("name", "unnamed")
+                    safe_name = _sanitize_path_component(name, default="unnamed")
                     description = node_data.get("description", "")
                     prompt = node_data.get("prompt", "")
                     tools = node_data.get("tools", [])
@@ -225,12 +248,14 @@ class WorkflowService:
 {prompt}
 """
                     files.append({
-                        "path": f".claude/agents/{name}.md",
+                        "path": f".claude/agents/{safe_name}.md",
                         "content": content,
                     })
 
+        workflow_name = _sanitize_filename(workflow.get("name", "workflow"), default="workflow")
+
         return {
-            "filename": f"{workflow['name']}.zip",
+            "filename": f"{workflow_name}.zip",
             "files": files,
         }
 

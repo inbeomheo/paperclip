@@ -33,7 +33,7 @@ export interface InventoryTableProps {
     saveEditing: (id: string) => void;
     cancelEditing: () => void;
     activeHeaderMenu: string | null;
-    setActiveHeaderMenu: (menu: string | null) => void;
+    setActiveHeaderMenu: React.Dispatch<React.SetStateAction<string | null>>;
     headerMenuRef: React.RefObject<HTMLDivElement | null>;
     categoryFilters: string[];
     setCategoryFilters: (filters: string[]) => void;

@@ -21,7 +21,7 @@ import TransactionModal from './components/TransactionModal';
 import MaterialModal from './components/MaterialModal';
 import ImportModal from './components/ImportModal';
 import ExportModal from './components/ExportModal';
-import type { ExportOptions } from './components/ExportModal';
+import type { ExportOptions } from './services/export/types';
 import CloudConnectModal from './components/CloudConnectModal';
 import TrashBinModal from './components/TrashBinModal';
 import GuideModal from './components/GuideModal';

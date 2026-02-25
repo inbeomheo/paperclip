@@ -17,7 +17,7 @@ interface BackupModalProps {
   onExport: () => BackupData;
   onImport: (data: BackupData) => Promise<void>;
   localBackups: { key: string, date: string, size: number }[];
-  onRestoreLocal: (key: string) => boolean;
+  onRestoreLocal: (key: string) => Promise<boolean>;
   isCloudConnected: boolean;
   uploadCloudBackup: () => Promise<void>;
   fetchCloudBackups: () => Promise<CloudBackupFile[]>;
@@ -101,9 +101,9 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
       }
   };
 
-  const handleRestoreSnapshot = (key: string, date: string) => {
+  const handleRestoreSnapshot = async (key: string, date: string) => {
       if (window.confirm(`${date} 자동 백업본으로 복구하시겠습니까?\n현재 데이터가 해당 시점으로 되돌아갑니다.`)) {
-          const success = onRestoreLocal(key);
+          const success = await onRestoreLocal(key);
           if (success) {
               alert("복구가 완료되었습니다.");
               onClose();

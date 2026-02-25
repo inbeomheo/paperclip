@@ -23,7 +23,7 @@ interface UseBackupReturn {
   generateBackupData: () => BackupData;
   restoreFromBackup: (data: BackupData) => Promise<void>;
   getLocalBackups: () => { key: string; date: string; size: number }[];
-  restoreFromLocalSnapshot: (key: string) => boolean;
+  restoreFromLocalSnapshot: (key: string) => Promise<boolean>;
   performAutoBackup: () => void;
   uploadCloudBackup: () => Promise<void>;
   fetchCloudBackups: () => Promise<{ name: string; created_at: string; metadata?: { size?: number } }[]>;

@@ -102,6 +102,8 @@ async def logout(current_user: CurrentUser) -> LogoutResponse:
     """
     # 로그아웃은 주로 클라이언트에서 토큰을 삭제하는 방식으로 처리됨
     # 서버에서는 추가적인 처리가 필요한 경우에만 구현
+    # Policy: token/session invalidation is handled on the client (token clear).
+    # The API endpoint validates auth and returns an acknowledgement.
     return LogoutResponse(success=True)
 
 
