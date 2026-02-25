@@ -93,7 +93,7 @@ test.describe('키보드 단축키 테스트', () => {
 
     // 1. 숫자 2 키 누르기 (자재 현황)
     await page.keyboard.press('2');
-    await expect(page.getByPlaceholder('자재명, 규격, 비고 검색...')).toBeVisible();
+    await expect(page.getByPlaceholder('자재명 검색...')).toBeVisible();
 
     // 2. 숫자 3 키 누르기 (발주 관리)
     await page.keyboard.press('3');
@@ -112,7 +112,7 @@ test.describe('키보드 단축키 테스트', () => {
     await page.keyboard.press('/');
 
     // 3. 검색창에 포커스되었는지 확인
-    const searchInput = page.getByPlaceholder('자재명, 규격, 비고 검색...');
+    const searchInput = page.getByPlaceholder('자재명 검색...');
     await expect(searchInput).toBeFocused();
   });
 
@@ -131,12 +131,12 @@ test.describe('키보드 단축키 테스트', () => {
 test.describe('발주 관리 페이지 테스트', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: '발주 관리' }).click();
+    await page.locator('aside nav').getByRole('button', { name: '발주 관리' }).click();
   });
 
   test('발주 관리 페이지가 정상 로드된다', async ({ page }) => {
     // 1. 브레드크럼 확인
-    await expect(page.locator('main').getByText('발주 관리')).toBeVisible();
+    await expect(page.locator('main').getByText('발주 관리').first()).toBeVisible();
 
     // 2. 상태 카드들 확인 (first()로 중복 해결)
     await expect(page.locator('main').getByRole('button', { name: /진행 중/ }).first()).toBeVisible();
@@ -160,7 +160,7 @@ test.describe('발주 관리 페이지 테스트', () => {
     await page.locator('main').getByRole('button', { name: /총 누적/ }).click();
 
     // 페이지가 정상 유지되는지 확인
-    await expect(page.locator('main').getByText('발주 관리')).toBeVisible();
+    await expect(page.locator('main').getByText('발주 관리').first()).toBeVisible();
   });
 
   test('빈 발주 상태에서 적절한 메시지가 표시된다', async ({ page }) => {
@@ -178,12 +178,12 @@ test.describe('발주 관리 페이지 테스트', () => {
 test.describe('입출고 이력 페이지 테스트', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: '입출고 이력' }).click();
+    await page.locator('aside nav').getByRole('button', { name: '입출고 이력' }).click();
   });
 
   test('입출고 이력 페이지가 정상 로드된다', async ({ page }) => {
     // 1. 페이지 헤딩 확인
-    await expect(page.getByRole('heading', { name: '입출고 이력' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '입출고 이력', exact: true })).toBeVisible();
 
     // 2. 브레드크럼 확인
     await expect(page.locator('main').getByText('입출고 이력').first()).toBeVisible();

@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Material, MaterialCategory, Supplier, TransactionType, Transaction } from '../types';
-import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, History, CheckSquare, Square, Trash2, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Ruler } from 'lucide-react';
+import { Search, MapPin, Edit2, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, History, CheckSquare, Square, Trash2, LayoutList, LayoutGrid, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Ruler } from 'lucide-react';
 import QRCodeModal from './QRCodeModal';
 import BulkEditModal from './BulkEditModal';
 import ConfirmationModal from './ConfirmationModal';
@@ -87,7 +87,6 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         specSearch,
         setSpecSearch,
         specSuggestions,
-        sortConfig,
         handleSort: handleSortFromHook,
         getSortDirection,
         getSortIndex,
@@ -98,7 +97,6 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         setSupplierFilter,
         stockStatusFilter,
         setStockStatusFilter,
-        itemsPerPage,
         filteredMaterials,
         materialStats,
         totalFilteredQuantity,
@@ -124,7 +122,6 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         data: filteredMaterials,
         suppliers,
         materialStats,
-        initialPageSize: itemsPerPage,
     });
 
     // Local selection helpers (replacing useInventorySelection)
@@ -262,10 +259,15 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     }, [startEditingFromHook]);
 
     const handleTableKeyDown = useCallback((e: React.KeyboardEvent) => {
-        // Skip if editing or if a menu is open
-        if (editingId || activeActionMenuId || activeHeaderMenu) return;
+        // 인라인 편집 중: Enter=저장, Escape=취소
+        if (editingId) {
+            if (e.key === 'Enter') { e.preventDefault(); saveEditing(editingId); }
+            if (e.key === 'Escape') { e.preventDefault(); cancelEditing(); }
+            return;
+        }
+        if (activeActionMenuId || activeHeaderMenu) return;
         handleTableKeyDownFromHook(e);
-    }, [editingId, activeActionMenuId, activeHeaderMenu, handleTableKeyDownFromHook]);
+    }, [editingId, activeActionMenuId, activeHeaderMenu, handleTableKeyDownFromHook, saveEditing, cancelEditing]);
 
     // ===== LOCAL UTILITIES =====
 
@@ -644,7 +646,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             )}
                         </div>
 
-                        {/* Color Legend */}
+                        {/* Color Legend + Contextual Hints */}
                         <div className="flex items-center gap-3 shrink-0">
                             <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 hidden sm:inline">범례:</span>
                             <div className="flex items-center gap-1.5">
@@ -658,6 +660,20 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             <div className="flex items-center gap-1.5">
                                 <div className="w-2 h-2 bg-blue-500 rounded-sm"></div>
                                 <span className="text-[10px]">대기</span>
+                            </div>
+                            <div className="w-px h-3 bg-slate-300 dark:bg-slate-600 hidden lg:block"></div>
+                            <div className="hidden lg:flex items-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
+                                {editingId ? (
+                                    <>
+                                        <Edit2 size={10} />
+                                        <span>Enter: 저장 | Esc: 취소</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <MousePointerClick size={10} />
+                                        <span>우클릭: 메뉴</span>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -1412,43 +1428,18 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                 );
             },
         }),
-        // 관리
-        columnHelper.display({
-            id: 'actions',
-            header: () => <span className="text-center w-full block">관리</span>,
-            size: 96,
-            cell: ({ row }) => {
-                const item = row.original;
-                const isEditing = editingId === item.id;
-
-                return (
-                    <div className="text-center overflow-visible whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        {isEditing ? (
-                            <div className="flex justify-center gap-1">
-                                <button onClick={() => saveEditing(item.id)} className="p-1.5 bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 rounded hover:bg-brand-100 dark:hover:bg-brand-900/50 border border-brand-200 dark:border-brand-700"><Save size={14} /></button>
-                                <button onClick={cancelEditing} className="p-1.5 bg-slate-50 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200/60 dark:border-slate-600"><X size={14} /></button>
-                            </div>
-                        ) : (
-                            <div className="relative inline-block">
-                                <button onClick={(e) => toggleActionMenu(e, item.id)} className={`p-1.5 rounded-lg transition-colors ${activeActionMenuId === item.id ? 'bg-slate-100 dark:bg-slate-600 text-slate-900 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700'}`}>
-                                    <MoreHorizontal size={18} />
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                );
-            },
-        }),
+        // 관리 컬럼 제거 — 우클릭 컨텍스트 메뉴로 대체
+        // 인라인 편집 저장/취소는 Enter/Escape 키보드로 처리
     ], [
         columnHelper, selectedIds, filteredMaterialsLength, columnSizing,
         editingId, editForm, activeHeaderMenu, activeActionMenuId,
         categoryFilters, stockStatusFilter, supplierFilter, materialStats, suppliers,
         nameSearch, specSearch, isTableFocused, focusedIndex,
         toggleSelectAll, toggleSelection, handleSort, getSortDirection, getSortIndex,
-        handleEditChange, saveEditing, cancelEditing,
+        handleEditChange,
         setActiveHeaderMenu, setCategoryFilters, toggleCategoryFilter,
         setStockStatusFilter, setSupplierFilter,
-        highlightMatch, getSupplierName, toggleActionMenu,
+        highlightMatch, getSupplierName,
     ]);
 
     return (

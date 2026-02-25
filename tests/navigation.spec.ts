@@ -19,11 +19,11 @@ test.describe('네비게이션 테스트', () => {
 
     // 3. 발주 관리 버튼 클릭
     await page.getByRole('button', { name: '발주 관리' }).click();
-    await expect(page.locator('main').getByText('발주 관리')).toBeVisible();
+    await expect(page.locator('main').getByText('발주 관리').first()).toBeVisible();
 
     // 4. 물량 현황 버튼 클릭
     await page.getByRole('button', { name: '물량 현황' }).click();
-    await expect(page.locator('main').getByText('물량 현황')).toBeVisible();
+    await expect(page.locator('main').getByText('물량 현황').first()).toBeVisible();
 
     // 5. 입출고 이력 버튼 클릭
     await page.getByRole('button', { name: '입출고 이력' }).click();

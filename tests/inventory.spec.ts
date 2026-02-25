@@ -15,7 +15,7 @@ test.describe('자재 관리 테스트', () => {
     await expect(page.locator('main').getByText('자재 현황')).toBeVisible();
 
     // 2. 검색창 확인
-    await expect(page.getByPlaceholder('자재명, 규격, 비고 검색...')).toBeVisible();
+    await expect(page.getByPlaceholder('자재명 검색...')).toBeVisible();
 
     // 3. 뷰 전환 버튼 확인
     await expect(page.getByRole('button', { name: '리스트 뷰' })).toBeVisible();
@@ -68,7 +68,7 @@ test.describe('자재 관리 테스트', () => {
 
   test('검색창에 입력이 가능하다', async ({ page }) => {
     // 1. 검색창에 텍스트 입력
-    const searchInput = page.getByPlaceholder('자재명, 규격, 비고 검색...');
+    const searchInput = page.getByPlaceholder('자재명 검색...');
     await searchInput.fill('테스트 검색어');
 
     // 2. 입력값 확인

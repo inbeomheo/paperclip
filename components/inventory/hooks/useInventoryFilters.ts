@@ -1,8 +1,9 @@
 /**
- * useInventoryFilters - 필터링, 정렬, 페이지네이션 로직
+ * useInventoryFilters - 필터링, 정렬 로직
+ * (페이지네이션은 useInventoryTable에서 관리)
  */
 
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../../../types';
 import { SortKey, SortDirection, SortConfigItem, StockStatusFilter, MaterialStats } from '../types';
 import { naturalSort } from '../constants';
@@ -37,17 +38,8 @@ interface UseInventoryFiltersReturn {
     stockStatusFilter: StockStatusFilter;
     setStockStatusFilter: (filter: StockStatusFilter) => void;
 
-    // Pagination
-    currentPage: number;
-    setCurrentPage: (page: number) => void;
-    itemsPerPage: number;
-    setItemsPerPage: (count: number) => void;
-    totalPages: number;
-    handlePageChange: (newPage: number) => void;
-
     // Results
     filteredMaterials: Material[];
-    paginatedMaterials: Material[];
     materialStats: Record<string, MaterialStats>;
     totalFilteredQuantity: number;
     totalPendingOrder: number;
@@ -69,15 +61,6 @@ export function useInventoryFilters({
     const [categoryFilters, setCategoryFilters] = useState<string[]>(['ALL']);
     const [supplierFilter, setSupplierFilter] = useState<string>('ALL');
     const [stockStatusFilter, setStockStatusFilter] = useState<StockStatusFilter>('ALL');
-
-    // Pagination state
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
-
-    // Reset page on filter change
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [nameSearch, specSearch, categoryFilters, supplierFilter, stockStatusFilter, sortConfig, itemsPerPage]);
 
     // Material statistics calculation
     const materialStats = useMemo(() => {
@@ -223,21 +206,7 @@ export function useInventoryFilters({
         }, 0);
     }, [filteredMaterials, materialStats]);
 
-    // Pagination
-    const totalPages = Math.max(1, Math.ceil(filteredMaterials.length / itemsPerPage));
-
-    const paginatedMaterials = useMemo(() => {
-        const start = (currentPage - 1) * itemsPerPage;
-        return filteredMaterials.slice(start, start + itemsPerPage);
-    }, [filteredMaterials, currentPage, itemsPerPage]);
-
     // Handlers
-    const handlePageChange = useCallback((newPage: number) => {
-        if (newPage >= 1 && newPage <= totalPages) {
-            setCurrentPage(newPage);
-        }
-    }, [totalPages]);
-
     const handleSort = useCallback((key: SortKey, e?: React.MouseEvent) => {
         const isShiftKey = e?.shiftKey;
 
@@ -309,14 +278,7 @@ export function useInventoryFilters({
         setSupplierFilter,
         stockStatusFilter,
         setStockStatusFilter,
-        currentPage,
-        setCurrentPage,
-        itemsPerPage,
-        setItemsPerPage,
-        totalPages,
-        handlePageChange,
         filteredMaterials,
-        paginatedMaterials,
         materialStats,
         totalFilteredQuantity,
         totalPendingOrder,

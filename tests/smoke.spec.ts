@@ -19,7 +19,7 @@ test.describe('Smoke test', () => {
   test('네비게이션 이동이 렌더링을 바꾼다', async ({ page }) => {
     // 자재 현황
     await clickSidebarTab(page, '자재 현황');
-    await expect(page.getByPlaceholder('자재명, 규격, 비고 검색...')).toBeVisible();
+    await expect(page.getByPlaceholder('자재명 검색...')).toBeVisible();
 
     // 발주 관리
     await clickSidebarTab(page, '발주 관리');
@@ -31,7 +31,7 @@ test.describe('Smoke test', () => {
 
     // 입출고 이력
     await clickSidebarTab(page, '입출고 이력');
-    await expect(page.getByRole('heading', { name: '입출고 이력' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '입출고 이력', exact: true })).toBeVisible();
 
     // 거래처 관리
     await clickSidebarTab(page, '거래처 관리');

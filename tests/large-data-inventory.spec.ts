@@ -5,7 +5,7 @@ test.describe('자재 현황 - 대량 데이터', () => {
   test.beforeEach(async ({ page }) => {
     await injectSeedData(page);
     await clickSidebarTab(page, '자재 현황');
-    await expect(page.getByPlaceholder('자재명, 규격, 비고 검색...')).toBeVisible();
+    await expect(page.getByPlaceholder('자재명 검색...')).toBeVisible();
   });
 
   test('200개 자재가 로드되고 페이지네이션이 표시된다', async ({ page }) => {
@@ -26,7 +26,7 @@ test.describe('자재 현황 - 대량 데이터', () => {
   });
 
   test('검색이 동작한다', async ({ page }) => {
-    await page.getByPlaceholder('자재명, 규격, 비고 검색...').fill('50A');
+    await page.getByPlaceholder('자재명 검색...').fill('50A');
     await page.waitForTimeout(500);
     const rows = page.locator('main table tbody tr');
     const count = await rows.count();
