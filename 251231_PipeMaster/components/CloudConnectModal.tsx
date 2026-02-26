@@ -15,16 +15,30 @@ interface CloudConnectModalProps {
 }
 
 // SQL Script for setup
-const SETUP_SQL = `-- [초기화 스크립트]
+const SETUP_SQL = `-- [초기화 스크립트] v2.5
 -- 이 스크립트는 기존 데이터를 삭제하고 테이블과 권한을 새로 설정합니다.
 -- Supabase 대시보드의 SQL Editor에 붙여넣고 Run 버튼을 누르세요.
 
--- 1. 기존 테이블 정리 (데이터 초기화)
+-- 1. 기존 테이블 정리 (FK 종속성 순서: transactions → materials → suppliers)
 DROP TABLE IF EXISTS transactions;
 DROP TABLE IF EXISTS materials;
 DROP TABLE IF EXISTS suppliers;
 
--- 2. 자재 (Materials) 테이블 생성
+-- 2. 거래처 (Suppliers) 테이블 생성 (FK 대상이므로 먼저 생성)
+CREATE TABLE suppliers (
+  id text PRIMARY KEY,
+  name text NOT NULL,
+  "contactPerson" text,
+  phone text,
+  email text,
+  address text,
+  "registrationNumber" text,
+  "deletedAt" timestamptz,
+  created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now()
+);
+
+-- 3. 자재 (Materials) 테이블 생성
 CREATE TABLE materials (
   id text PRIMARY KEY,
   name text NOT NULL,
@@ -36,20 +50,10 @@ CREATE TABLE materials (
   "maxStockLevel" numeric DEFAULT 0,
   location text,
   note text,
-  "defaultSupplierId" text,
-  "deletedAt" timestamptz
-);
-
--- 3. 거래처 (Suppliers) 테이블 생성
-CREATE TABLE suppliers (
-  id text PRIMARY KEY,
-  name text NOT NULL,
-  "contactPerson" text,
-  phone text,
-  email text,
-  address text,
-  "registrationNumber" text,
-  "deletedAt" timestamptz
+  "defaultSupplierId" text REFERENCES suppliers(id) ON DELETE SET NULL,
+  "deletedAt" timestamptz,
+  created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now()
 );
 
 -- 4. 입출고 기록 (Transactions) 테이블 생성
@@ -64,37 +68,61 @@ CREATE TABLE transactions (
   "projectName" text,
   "targetLocation" text,
   status text,
-  "relatedTransactionId" text,
-  "supplierId" text,
-  "expectedDate" text,
-  "metadata" jsonb, -- AI 분석 결과 등을 저장하기 위한 JSON 컬럼 추가
-  "deletedAt" timestamptz
+  "relatedTransactionId" text REFERENCES transactions(id) ON DELETE SET NULL,
+  "supplierId" text REFERENCES suppliers(id) ON DELETE SET NULL,
+  "expectedDate" date,
+  "metadata" jsonb,
+  "deletedAt" timestamptz,
+  created_at timestamptz DEFAULT now()
 );
 
--- 5. RLS(보안) 정책 설정 (팀원 전체 허용)
--- 자재
+-- 5. 인덱스 생성
+CREATE INDEX idx_transactions_date ON transactions(date DESC);
+CREATE INDEX idx_transactions_type ON transactions(type);
+CREATE INDEX idx_transactions_supplier ON transactions("supplierId");
+CREATE INDEX idx_transactions_status ON transactions(status);
+CREATE INDEX idx_transactions_related ON transactions("relatedTransactionId");
+CREATE INDEX idx_materials_category ON materials(category);
+CREATE INDEX idx_materials_supplier ON materials("defaultSupplierId");
+
+-- 소프트 삭제 부분 인덱스 (활성 데이터만 빠르게 조회)
+CREATE INDEX idx_materials_active ON materials(id) WHERE "deletedAt" IS NULL;
+CREATE INDEX idx_transactions_active ON transactions(id) WHERE "deletedAt" IS NULL;
+CREATE INDEX idx_suppliers_active ON suppliers(id) WHERE "deletedAt" IS NULL;
+
+-- 6. updated_at 자동 갱신 트리거
+CREATE OR REPLACE FUNCTION update_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_materials_updated_at BEFORE UPDATE ON materials
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+CREATE TRIGGER trg_suppliers_updated_at BEFORE UPDATE ON suppliers
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- 7. RLS(보안) 정책 설정 (팀원 전체 허용)
 ALTER TABLE materials ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public Materials" ON materials FOR ALL USING (true) WITH CHECK (true);
 
--- 거래처
 ALTER TABLE suppliers ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public Suppliers" ON suppliers FOR ALL USING (true) WITH CHECK (true);
 
--- 기록
 ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public Transactions" ON transactions FOR ALL USING (true) WITH CHECK (true);
 
--- 6. 스토리지 버킷 생성
--- (1) 이미지 저장소 'images'
-INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types) 
-VALUES ('images', 'images', true, 5242880, null) -- 5MB 제한
+-- 8. 스토리지 버킷 생성
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('images', 'images', true, 5242880, null)
 ON CONFLICT (id) DO NOTHING;
 
 CREATE POLICY "Public Images" ON storage.objects FOR ALL USING (bucket_id = 'images') WITH CHECK (bucket_id = 'images');
 
--- (2) 백업 파일 저장소 'backups' (JSON 저장용)
-INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types) 
-VALUES ('backups', 'backups', true, 10485760, ARRAY['application/json']) -- 10MB 제한
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('backups', 'backups', true, 10485760, ARRAY['application/json'])
 ON CONFLICT (id) DO NOTHING;
 
 CREATE POLICY "Public Backups" ON storage.objects FOR ALL USING (bucket_id = 'backups') WITH CHECK (bucket_id = 'backups');
