@@ -38,4 +38,6 @@ export interface SoftDeletable {
  */
 export interface Identifiable {
   id: string;
+  created_at?: string;
+  updated_at?: string;
 }
