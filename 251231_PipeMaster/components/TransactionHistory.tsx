@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Transaction, Material, TransactionType, Supplier } from '../types';
-import { ArrowDownLeft, ArrowUpRight, ShoppingCart, History, HardHat, ArrowRightLeft, MapPin, Search, Printer, CheckCircle2, XCircle, Clock, Camera, Users, X, CalendarDays, ChevronDown, ChevronUp, Edit2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Loader2, Trash2, CheckSquare, Square, Filter, Calendar, RotateCcw, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, ListFilter, Image as ImageIcon, ImagePlus, RefreshCw, FileText, ExternalLink, Download, ZoomIn, ZoomOut, Move, Save, PenTool, MoreHorizontal } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ShoppingCart, History, HardHat, ArrowRightLeft, MapPin, Search, Printer, CheckCircle2, XCircle, Clock, Camera, Users, X, CalendarDays, ChevronDown, ChevronUp, Edit2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Loader2, Trash2, CheckSquare, Square, Filter, Calendar, RotateCcw, Image as ImageIcon, ImagePlus, RefreshCw, FileText, ExternalLink, Download, ZoomIn, ZoomOut, Move, Save, PenTool, MoreHorizontal } from 'lucide-react';
 import TransactionReceiptModal from './TransactionReceiptModal';
 import CalendarView from './CalendarView';
 import ConfirmationModal from './ConfirmationModal';
