@@ -73,4 +73,6 @@ function DataTableBodyInner<TData>({
   );
 }
 
-export const DataTableBody = React.memo(DataTableBodyInner) as typeof DataTableBodyInner;
+// React.memo 제거: TanStack Table 인스턴스가 동일 참조를 유지하므로
+// memo가 셀 내부 상태 변경(expand/collapse 등) 리렌더를 차단함
+export const DataTableBody = DataTableBodyInner;
