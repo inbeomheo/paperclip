@@ -13,6 +13,7 @@ import DataTableEmpty from './DataTableEmpty';
 
 function DataTableInner<T>(props: DataTableProps<T>) {
     const {
+        data,
         enableSorting,
         enableMultiSort,
         enableSelection,
@@ -30,9 +31,18 @@ function DataTableInner<T>(props: DataTableProps<T>) {
     } = props;
 
     const table = useDataTable(props);
+
+    // 페이지 범위 초과 시 첫 페이지로 자동 보정
+    const pageCount = table.getPageCount();
+    const currentPage = table.getState().pagination.pageIndex;
+    if (enablePagination && pageCount > 0 && currentPage >= pageCount) {
+        table.setPageIndex(pageCount - 1);
+    }
+
     const rows = table.getRowModel().rows;
     const totalColumns =
         table.getVisibleFlatColumns().length + (enableSelection ? 1 : 0);
+    const isEmpty = data.length === 0;
 
     return (
         <div
@@ -49,7 +59,7 @@ function DataTableInner<T>(props: DataTableProps<T>) {
                         stickyHeader={stickyHeader}
                         compact={compact}
                     />
-                    {rows.length === 0 ? (
+                    {isEmpty ? (
                         <DataTableEmpty
                             colSpan={totalColumns}
                             message={emptyMessage}
@@ -68,7 +78,7 @@ function DataTableInner<T>(props: DataTableProps<T>) {
                     )}
                 </table>
             </div>
-            {enablePagination && rows.length > 0 && (
+            {enablePagination && !isEmpty && (
                 <DataTablePagination table={table} />
             )}
         </div>
