@@ -97,7 +97,14 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
       header: '관리',
       enableSorting: false,
       cell: ({ row }) => (
-        <div className="text-center">
+        <div className="flex items-center justify-center gap-1">
+          <button
+            onClick={(e) => handleEdit(e, row.original)}
+            className="p-2 text-slate-300 dark:text-slate-600 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/30 rounded-lg transition-colors"
+            title="수정"
+          >
+            <Edit2 size={16} />
+          </button>
           <button
             onClick={(e) => { e.stopPropagation(); setDeleteTargetId(row.original.id); setDeleteModalOpen(true); }}
             className="p-2 text-slate-300 dark:text-slate-600 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
