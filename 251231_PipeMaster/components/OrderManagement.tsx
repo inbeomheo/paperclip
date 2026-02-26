@@ -4,6 +4,8 @@ import { Transaction, TransactionType, Material, TransactionItem, Supplier } fro
 import { Truck, CheckCircle, XCircle, Calendar, Clock, PieChart as PieChartIcon, AlertCircle, PackageCheck, ArrowRight, Loader2, Search, LayoutGrid, List, Ban, AlertTriangle, Trash2, ChevronDown, ChevronUp, RotateCcw, CalendarClock, Filter, X, ArrowDownWideNarrow, ArrowUpNarrowWide, Layers, Printer, FileText, Image as ImageIcon, ExternalLink, RefreshCw, Camera, ZoomIn, ZoomOut, Download, Edit2, CheckCircle2, MoreVertical, Check, ArrowUpRight, CheckSquare, Square, PenTool } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import TransactionReceiptModal from './TransactionReceiptModal';
+import { DataTable } from './ui/data-table';
+import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 
 interface OrderManagementProps {
   transactions: Transaction[];
@@ -49,6 +51,8 @@ const fileToBase64 = (file: File): Promise<string> => {
 
 // Natural Sort for Specs (e.g. 25A < 100A)
 const naturalSort = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }).compare;
+
+const col = createColumnHelper<Transaction>();
 
 const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materials, suppliers, onReceive, onCancel, onDelete, onRestore, onUpdateTransaction, onFileUpload, onRevertInbound, onOpenReceiveModal }) => {
   const [activeTab, setActiveTab] = useState<OrderTab>('active');
@@ -438,6 +442,204 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   // ... (Attachment & Zoom Logic omitted as not relevant to change, but kept structure) ...
   // ... Assuming attachment logic is handled if needed ...
 
+  // DataTable 컬럼 정의
+  const tableColumns = useMemo<ColumnDef<Transaction, any>[]>(() => [
+      col.accessor('date', {
+          header: '날짜 / 상태',
+          enableSorting: false,
+          size: 128,
+          cell: ({ row }) => {
+              const order = row.original;
+              return (
+                  <div>
+                      <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-1">{new Date(order.date).toLocaleDateString()}</div>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                          order.status === 'COMPLETED' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' :
+                          order.status === 'PARTIAL' ? 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800' :
+                          order.status === 'CANCELLED' ? 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600' :
+                          'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800'
+                      }`}>
+                          {order.status === 'COMPLETED' ? '완료' : order.status === 'PARTIAL' ? '진행' : order.status === 'CANCELLED' ? '취소' : '대기'}
+                      </span>
+                      {order.expectedDate && <div className="text-[10px] text-blue-500 dark:text-blue-400 mt-1 flex items-center gap-0.5"><CalendarClock size={10}/> {new Date(order.expectedDate).toLocaleDateString()}</div>}
+                  </div>
+              );
+          },
+      }),
+      col.display({
+          id: 'supplier',
+          header: '거래처',
+          size: 160,
+          cell: ({ row }) => {
+              const supplierName = getSupplierName(row.original.supplierId);
+              return <div className="font-bold text-slate-800 dark:text-slate-100">{supplierName || '미지정'}</div>;
+          },
+      }),
+      col.display({
+          id: 'items',
+          header: '발주 내역',
+          minSize: 200,
+          cell: ({ row }) => {
+              const order = row.original;
+              const isExpanded = expandedOrderIds.has(order.id);
+
+              const sortedItems = [...order.items].sort((a, b) => {
+                  const matA = materials.find(m => m.id === a.materialId);
+                  const matB = materials.find(m => m.id === b.materialId);
+                  if (!matA || !matB) return 0;
+                  const catDiff = matA.category.localeCompare(matB.category);
+                  if (catDiff !== 0) return catDiff;
+                  const nameDiff = matA.name.localeCompare(matB.name);
+                  if (nameDiff !== 0) return nameDiff;
+                  return naturalSort(matA.spec || '', matB.spec || '');
+              });
+
+              const displayItems = sortedItems.filter(item => {
+                  if (itemViewFilter === 'pending') {
+                      return (item.receivedQuantity || 0) < item.quantity;
+                  }
+                  return true;
+              });
+
+              const ITEM_LIMIT = 2;
+              const visibleItems = isExpanded ? displayItems : displayItems.slice(0, ITEM_LIMIT);
+              const remainingItems = displayItems.length - ITEM_LIMIT;
+
+              return (
+                  <div className="space-y-1">
+                      {displayItems.length === 0 && (
+                          <div className="text-xs text-slate-400 dark:text-slate-500">표시할 품목이 없습니다.</div>
+                      )}
+                      {visibleItems.map((item, i) => {
+                          const received = item.receivedQuantity || 0;
+                          const isEditing = modal.type === 'editOrder' && modal.orderId === order.id;
+                          const editingQuantities = isEditing ? modal.quantities : {};
+                          const currentQty = isEditing ? (editingQuantities[item.materialId] ?? item.quantity) : item.quantity;
+                          const isCompleted = received >= currentQty;
+
+                          return (
+                              <div key={i} className={`flex items-center justify-between text-sm p-1 rounded ${isCompleted && !isEditing ? 'bg-slate-50 dark:bg-slate-700/50' : ''}`}>
+                                  <div className="flex items-center gap-2">
+                                      {isCompleted && !isEditing ? (
+                                          <CheckCircle2 size={14} className="text-slate-300 dark:text-slate-600" />
+                                      ) : (
+                                          <span className={`w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-400`}></span>
+                                      )}
+                                      <span className={isCompleted && !isEditing ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-300'}>{getMaterialName(item.materialId)}</span>
+                                      <span className={`text-xs font-mono ${isCompleted && !isEditing ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}`}>{getMaterialSpec(item.materialId)}</span>
+                                  </div>
+                                  {isEditing ? (
+                                      <input
+                                          type="number"
+                                          min={received}
+                                          value={editingQuantities[item.materialId] ?? item.quantity}
+                                          onChange={(e) => {
+                                              e.stopPropagation();
+                                              updateEditingQuantity(item.materialId, Math.max(0, parseInt(e.target.value) || 0));
+                                          }}
+                                          onClick={(e) => e.stopPropagation()}
+                                          onWheel={(e) => e.currentTarget.blur()}
+                                          className="w-20 text-right px-2 py-0.5 border border-blue-300 dark:border-blue-600 rounded text-xs font-mono bg-white dark:bg-slate-700 dark:text-slate-100"
+                                      />
+                                  ) : (
+                                      <span className="font-mono text-xs font-bold">
+                                          <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
+                                          <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
+                                          <span className={isCompleted ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}>{item.quantity}</span>
+                                      </span>
+                                  )}
+                              </div>
+                          );
+                      })}
+                      {remainingItems > 0 && (
+                          <button onClick={() => toggleOrderExpand(order.id)} className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 mt-1">
+                              {isExpanded ? <>접기 <ChevronUp size={10}/></> : <>+{remainingItems}개 더보기 <ChevronDown size={10}/></>}
+                          </button>
+                      )}
+                  </div>
+              );
+          },
+      }),
+      col.display({
+          id: 'note',
+          header: '메모',
+          cell: ({ row }) => {
+              const order = row.original;
+              return (
+                  <div className="text-xs text-slate-500 dark:text-slate-400 italic p-2 bg-slate-50 dark:bg-slate-700/50 rounded border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors cursor-pointer group/note" onClick={(e) => startEditNote(e, order)}>
+                      {modal.type === 'editNote' && modal.orderId === order.id ? (
+                          <div className="flex items-center gap-1">
+                              <input
+                                  autoFocus
+                                  className="w-full bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-600 rounded px-1 py-0.5 outline-none dark:text-slate-100"
+                                  value={modal.content}
+                                  onChange={e => updateNoteContent(e.target.value)}
+                                  onKeyDown={e => { if(e.key === 'Enter') saveEditNote(e, order.id); }}
+                                  onClick={e => e.stopPropagation()}
+                              />
+                              <button onClick={(e) => saveEditNote(e, order.id)} className="text-blue-600 dark:text-blue-400"><CheckCircle2 size={14}/></button>
+                          </div>
+                      ) : (
+                          <div className="flex gap-1">
+                              <span>{order.note || '메모 없음'}</span>
+                              <Edit2 size={10} className="opacity-0 group-hover/note:opacity-100 text-slate-400 dark:text-slate-500" />
+                          </div>
+                      )}
+                  </div>
+              );
+          },
+      }),
+      col.display({
+          id: 'actions',
+          header: '관리',
+          size: 160,
+          meta: { headerAlign: 'right' },
+          cell: ({ row }) => {
+              const order = row.original;
+              return (
+                  <div className="flex justify-end gap-1">
+                      {modal.type === 'editOrder' && modal.orderId === order.id ? (
+                          <>
+                              <button onClick={(e) => saveEditOrder(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
+                                  <CheckCircle2 size={12}/> 저장
+                              </button>
+                              <button onClick={(e) => cancelEditOrder(e)} className="p-1.5 text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="취소">
+                                  <X size={16} />
+                              </button>
+                          </>
+                      ) : (
+                          <>
+                              {onUpdateTransaction && order.status !== 'CANCELLED' && (
+                                  <button onClick={(e) => startEditOrder(e, order)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="수량 수정">
+                                      <PenTool size={16} />
+                                  </button>
+                              )}
+                              {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
+                                  <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'history', order }); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors" title="입고 이력 및 수정">
+                                      <RotateCcw size={16} />
+                                  </button>
+                              )}
+                              {(activeTab === 'active' || activeTab === 'all') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
+                                  <button onClick={(e) => handleProcessClick(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
+                                      입고 <ArrowRight size={12}/>
+                                  </button>
+                              )}
+                              <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'receipt', order }); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="발주서 출력">
+                                  <Printer size={16} />
+                              </button>
+                              {onDelete && (
+                                  <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="삭제">
+                                      <Trash2 size={16} />
+                                  </button>
+                              )}
+                          </>
+                      )}
+                  </div>
+              );
+          },
+      }),
+  ], [expandedOrderIds, itemViewFilter, materials, modal, activeTab, onUpdateTransaction, onRevertInbound, onDelete, cancellingId]);
+
   return (
     <div className="space-y-4 md:space-y-6 pb-20 animate-fade-in">
       {/* ... (Dashboard, Toolbar code same as before) ... */}
@@ -699,190 +901,13 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
             </div>
         ) : (
             // Table View
-            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        {/* ... Table Header ... */}
-                        <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
-                            <tr>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200 dark:border-slate-600">날짜 / 상태</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-40 border-r border-slate-200 dark:border-slate-600">거래처</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[200px] border-r border-slate-200 dark:border-slate-600">발주 내역</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-600">메모</th>
-                                <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right w-40">관리</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                            {filteredOrders.map((order) => {
-                                const supplierName = getSupplierName(order.supplierId);
-                                const isExpanded = expandedOrderIds.has(order.id);
-                                
-                                const sortedItems = [...order.items].sort((a, b) => {
-                                    const matA = materials.find(m => m.id === a.materialId);
-                                    const matB = materials.find(m => m.id === b.materialId);
-                                    if (!matA || !matB) return 0;
-                                    
-                                    const catDiff = matA.category.localeCompare(matB.category);
-                                    if (catDiff !== 0) return catDiff;
-                                    
-                                    const nameDiff = matA.name.localeCompare(matB.name);
-                                    if (nameDiff !== 0) return nameDiff;
-                                    
-                                    return naturalSort(matA.spec || '', matB.spec || '');
-                                });
-
-                                // Apply Item Filter
-                                const displayItems = sortedItems.filter(item => {
-                                    if (itemViewFilter === 'pending') {
-                                        return (item.receivedQuantity || 0) < item.quantity;
-                                    }
-                                    return true;
-                                });
-
-                                const ITEM_LIMIT = 2;
-                                const visibleItems = isExpanded ? displayItems : displayItems.slice(0, ITEM_LIMIT);
-                                const remainingItems = displayItems.length - ITEM_LIMIT;
-
-                                return (
-                                    <tr key={order.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group align-top">
-                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
-                                            <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-1">{new Date(order.date).toLocaleDateString()}</div>
-                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
-                                                order.status === 'COMPLETED' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' :
-                                                order.status === 'PARTIAL' ? 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800' :
-                                                order.status === 'CANCELLED' ? 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600' :
-                                                'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800'
-                                            }`}>
-                                                {order.status === 'COMPLETED' ? '완료' : order.status === 'PARTIAL' ? '진행' : order.status === 'CANCELLED' ? '취소' : '대기'}
-                                            </span>
-                                            {order.expectedDate && <div className="text-[10px] text-blue-500 dark:text-blue-400 mt-1 flex items-center gap-0.5"><CalendarClock size={10}/> {new Date(order.expectedDate).toLocaleDateString()}</div>}
-                                        </td>
-                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
-                                            <div className="font-bold text-slate-800 dark:text-slate-100">{supplierName || '미지정'}</div>
-                                        </td>
-                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
-                                            <div className="space-y-1">
-                                                {displayItems.length === 0 && (
-                                                    <div className="text-xs text-slate-400 dark:text-slate-500">표시할 품목이 없습니다.</div>
-                                                )}
-                                                {visibleItems.map((item, i) => {
-                                                    const received = item.receivedQuantity || 0;
-                                                    const isEditing = modal.type === 'editOrder' && modal.orderId === order.id;
-                                                    const editingQuantities = isEditing ? modal.quantities : {};
-                                                    const currentQty = isEditing ? (editingQuantities[item.materialId] ?? item.quantity) : item.quantity;
-                                                    const isCompleted = received >= currentQty;
-
-                                                    return (
-                                                    <div key={i} className={`flex items-center justify-between text-sm p-1 rounded ${isCompleted && !isEditing ? 'bg-slate-50 dark:bg-slate-700/50' : ''}`}>
-                                                        <div className="flex items-center gap-2">
-                                                            {isCompleted && !isEditing ? (
-                                                                <CheckCircle2 size={14} className="text-slate-300 dark:text-slate-600" />
-                                                            ) : (
-                                                                <span className={`w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-400`}></span>
-                                                            )}
-                                                            <span className={isCompleted && !isEditing ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-300'}>{getMaterialName(item.materialId)}</span>
-                                                            <span className={`text-xs font-mono ${isCompleted && !isEditing ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}`}>{getMaterialSpec(item.materialId)}</span>
-                                                        </div>
-                                                        {isEditing ? (
-                                                            <input
-                                                                type="number"
-                                                                min={received}
-                                                                value={editingQuantities[item.materialId] ?? item.quantity}
-                                                                onChange={(e) => {
-                                                                    e.stopPropagation();
-                                                                    updateEditingQuantity(item.materialId, Math.max(0, parseInt(e.target.value) || 0));
-                                                                }}
-                                                                onClick={(e) => e.stopPropagation()}
-                                                                onWheel={(e) => e.currentTarget.blur()}
-                                                                className="w-20 text-right px-2 py-0.5 border border-blue-300 dark:border-blue-600 rounded text-xs font-mono bg-white dark:bg-slate-700 dark:text-slate-100"
-                                                            />
-                                                        ) : (
-                                                            <span className="font-mono text-xs font-bold">
-                                                                <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
-                                                                <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
-                                                                <span className={isCompleted ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}>{item.quantity}</span>
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    );
-                                                })}
-                                                {remainingItems > 0 && (
-                                                    <button onClick={() => toggleOrderExpand(order.id)} className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 mt-1">
-                                                        {isExpanded ? <>접기 <ChevronUp size={10}/></> : <>+{remainingItems}개 더보기 <ChevronDown size={10}/></>}
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="p-4 border-r border-slate-100 dark:border-slate-700">
-                                            <div className="text-xs text-slate-500 dark:text-slate-400 italic p-2 bg-slate-50 dark:bg-slate-700/50 rounded border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors cursor-pointer group/note" onClick={(e) => startEditNote(e, order)}>
-                                                {/* ... Note editing UI ... */}
-                                                {modal.type === 'editNote' && modal.orderId === order.id ? (
-                                                    <div className="flex items-center gap-1">
-                                                        <input
-                                                            autoFocus
-                                                            className="w-full bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-600 rounded px-1 py-0.5 outline-none dark:text-slate-100"
-                                                            value={modal.content}
-                                                            onChange={e => updateNoteContent(e.target.value)}
-                                                            onKeyDown={e => { if(e.key === 'Enter') saveEditNote(e, order.id); }}
-                                                            onClick={e => e.stopPropagation()}
-                                                        />
-                                                        <button onClick={(e) => saveEditNote(e, order.id)} className="text-blue-600 dark:text-blue-400"><CheckCircle2 size={14}/></button>
-                                                    </div>
-                                                ) : (
-                                                    <div className="flex gap-1">
-                                                        <span>{order.note || '메모 없음'}</span>
-                                                        <Edit2 size={10} className="opacity-0 group-hover/note:opacity-100 text-slate-400 dark:text-slate-500" />
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="p-4 text-right">
-                                            <div className="flex justify-end gap-1">
-                                                {modal.type === 'editOrder' && modal.orderId === order.id ? (
-                                                    <>
-                                                        <button onClick={(e) => saveEditOrder(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
-                                                            <CheckCircle2 size={12}/> 저장
-                                                        </button>
-                                                        <button onClick={(e) => cancelEditOrder(e)} className="p-1.5 text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="취소">
-                                                            <X size={16} />
-                                                        </button>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        {onUpdateTransaction && order.status !== 'CANCELLED' && (
-                                                            <button onClick={(e) => startEditOrder(e, order)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="수량 수정">
-                                                                <PenTool size={16} />
-                                                            </button>
-                                                        )}
-                                                        {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
-                                                            <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'history', order }); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors" title="입고 이력 및 수정">
-                                                                <RotateCcw size={16} />
-                                                            </button>
-                                                        )}
-                                                        {(activeTab === 'active' || activeTab === 'all') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
-                                                            <button onClick={(e) => handleProcessClick(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
-                                                                입고 <ArrowRight size={12}/>
-                                                            </button>
-                                                        )}
-                                                        <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'receipt', order }); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="발주서 출력">
-                                                            <Printer size={16} />
-                                                        </button>
-                                                        {onDelete && (
-                                                            <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="삭제">
-                                                                <Trash2 size={16} />
-                                                            </button>
-                                                        )}
-                                                    </>
-                                                )}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <DataTable
+                data={filteredOrders}
+                columns={tableColumns}
+                getRowId={(row) => row.id}
+                stickyHeader
+                emptyMessage="해당 조건의 발주가 없습니다."
+            />
         )}
         </>
       )}
