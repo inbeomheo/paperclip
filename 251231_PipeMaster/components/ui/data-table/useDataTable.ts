@@ -55,12 +55,14 @@ export function useDataTable<T>(props: DataTableProps<T>) {
         pageIndex: 0,
         pageSize,
     });
+    const [internalSelectedIds, setInternalSelectedIds] = useState<Set<string>>(new Set());
     const [internalExpanded, setInternalExpanded] = useState<ExpandedState>({});
     const [internalColumnVisibility, setInternalColumnVisibility] = useState<VisibilityState>({});
 
     // --- Controlled vs Uncontrolled 결정 ---
     const sorting = externalSorting ?? internalSorting;
     const pagination = externalPagination ?? internalPagination;
+    const selectedIds = externalSelectedIds ?? internalSelectedIds;
     const expanded = externalExpanded ?? internalExpanded;
     const columnVisibility = externalColumnVisibility ?? internalColumnVisibility;
 
@@ -114,23 +116,26 @@ export function useDataTable<T>(props: DataTableProps<T>) {
 
     // --- 행 선택을 TanStack rowSelection으로 변환 ---
     const rowSelection: RowSelectionState = useMemo(() => {
-        if (!enableSelection || !externalSelectedIds) return {};
+        if (!enableSelection) return {};
         const sel: RowSelectionState = {};
-        externalSelectedIds.forEach((id) => {
+        selectedIds.forEach((id) => {
             sel[id] = true;
         });
         return sel;
-    }, [enableSelection, externalSelectedIds]);
+    }, [enableSelection, selectedIds]);
 
     const onRowSelectionChange = useCallback(
         (updater: RowSelectionState | ((prev: RowSelectionState) => RowSelectionState)) => {
-            if (!externalOnSelectionChange) return;
             const next = typeof updater === 'function' ? updater(rowSelection) : updater;
             const ids = new Set<string>();
             for (const [id, selected] of Object.entries(next)) {
                 if (selected) ids.add(id);
             }
-            externalOnSelectionChange(ids);
+            if (externalOnSelectionChange) {
+                externalOnSelectionChange(ids);
+            } else {
+                setInternalSelectedIds(ids);
+            }
         },
         [rowSelection, externalOnSelectionChange],
     );
