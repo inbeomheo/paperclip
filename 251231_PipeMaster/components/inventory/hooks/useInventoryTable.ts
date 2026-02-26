@@ -36,6 +36,8 @@ interface UseInventoryTableOptions {
   materialStats: Record<string, MaterialStats>;
   /** Initial items per page */
   initialPageSize?: number;
+  /** Column definitions (defined in InventoryList, passed here for TanStack table) */
+  columns: ColumnDef<Material, any>[];
 }
 
 interface UseInventoryTableReturn {
@@ -84,6 +86,7 @@ export function useInventoryTable({
   suppliers,
   materialStats,
   initialPageSize = 20,
+  columns,
 }: UseInventoryTableOptions): UseInventoryTableReturn {
   // === States ===
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -125,9 +128,6 @@ export function useInventoryTable({
       return next;
     });
   }, []);
-
-  // === Column definitions (empty - we render manually, TanStack handles state only) ===
-  const columns = useMemo<ColumnDef<Material, unknown>[]>(() => [], []);
 
   // === Table instance ===
   const table = useReactTable({
