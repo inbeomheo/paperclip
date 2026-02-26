@@ -419,6 +419,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         toggleSelection,
         toggleSelectAll,
         clearSelection,
+        setRowSelection,
         columnVisibility,
         toggleColumnVisibility: toggleTableColumnVisibility,
         isColumnVisible: isTableColumnVisible,
@@ -430,8 +431,6 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         setColumnSizing,
     } = useInventoryTable({
         data: filteredMaterials,
-        suppliers,
-        materialStats,
         initialPageSize: itemsPerPage,
         columns,
     });
@@ -504,19 +503,18 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     // 5. useInventoryKeyboard - 키보드 네비게이션
     // Adapter: useInventoryKeyboard expects setSelectedIds but we use clearSelection-based API
     const setSelectedIdsAdapter = useCallback((updater: React.SetStateAction<Set<string>>) => {
-        // The keyboard hook only calls setSelectedIds with a new Set (for Ctrl+A select all)
-        // We handle this by converting to rowSelection via toggleSelectAll/clearSelection
         if (typeof updater === 'function') {
-            // Not used by keyboard hook in practice
             return;
         }
-        // If empty set, clear; otherwise this is select-all from keyboard
         if (updater.size === 0) {
             clearSelection();
+        } else {
+            // Ctrl+A: 지정된 ID를 RowSelectionState로 변환
+            const next: Record<string, boolean> = {};
+            updater.forEach(id => { next[id] = true; });
+            setRowSelection(next);
         }
-        // For Ctrl+A, the keyboard hook passes new Set(currentPageData.map(m => m.id))
-        // We can't easily set arbitrary selection via the table hook, so we keep this as-is
-    }, [clearSelection]);
+    }, [clearSelection, setRowSelection]);
 
     const {
         focusedIndex,
