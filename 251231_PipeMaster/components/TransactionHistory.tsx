@@ -6,6 +6,10 @@ import { ArrowDownLeft, ArrowUpRight, ShoppingCart, History, HardHat, ArrowRight
 import TransactionReceiptModal from './TransactionReceiptModal';
 import CalendarView from './CalendarView';
 import ConfirmationModal from './ConfirmationModal';
+import { DataTable } from './ui/data-table';
+import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
+
+const col = createColumnHelper<Transaction>();
 
 interface TransactionHistoryProps {
     transactions: Transaction[];
@@ -18,9 +22,6 @@ interface TransactionHistoryProps {
     onAddTransaction?: (date: string) => void;
     onEditTransaction?: (tx: Transaction) => void; // New prop
 }
-
-type SortKey = 'date' | 'type' | 'itemCount' | 'target' | 'itemName';
-type SortDirection = 'asc' | 'desc';
 
 interface AttachmentState {
     txId: string;
@@ -61,10 +62,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
     // Advanced Filters
     const [dateRange, setDateRange] = useState<{ start: string; end: string }>({ start: '', end: '' });
     const [supplierFilter, setSupplierFilter] = useState<string>('ALL');
-    const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: SortDirection }>({ key: 'date', direction: 'desc' });
 
     // UI States
-    const [activeHeaderMenu, setActiveHeaderMenu] = useState<string | null>(null);
     const [showCalendar, setShowCalendar] = useState(false);
     const [selectedDate, setSelectedDate] = useState<string | null>(null); // From Calendar View
 
@@ -82,7 +81,6 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
     const [isUploading, setIsUploading] = useState(false);
 
     const listTopRef = useRef<HTMLDivElement>(null);
-    const headerMenuRef = useRef<HTMLDivElement>(null);
 
     // Delete Modal State
     const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean, type: 'single' | 'bulk', id?: string, customMessage?: string }>({ isOpen: false, type: 'single' });
@@ -100,9 +98,6 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
     // Close menus when clicking outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (headerMenuRef.current && !headerMenuRef.current.contains(event.target as Node)) {
-                setActiveHeaderMenu(null);
-            }
             if (actionMenuRef.current && !actionMenuRef.current.contains(event.target as Node)) {
                 setActiveActionMenuId(null);
             }
@@ -126,10 +121,9 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
         };
     }, [activeActionMenuId]);
 
-    useEffect(() => { setCurrentPage(1); setSelectedTxIds(new Set()); }, [filterType, searchTerm, itemsPerPage, selectedDate, dateRange, supplierFilter, sortConfig]);
+    useEffect(() => { setCurrentPage(1); setSelectedTxIds(new Set()); }, [filterType, searchTerm, itemsPerPage, selectedDate, dateRange, supplierFilter]);
 
     const toggleExpand = (id: string) => setExpandedItems(prev => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-    const toggleSelection = (id: string) => setSelectedTxIds(prev => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
 
     const getMaterialName = (id: string) => { const m = materials.find(mat => mat.id === id); return m ? m.name : 'Unknown'; };
     const getMaterialSpec = (id: string) => { const m = materials.find(mat => mat.id === id); return m ? m.spec : ''; };
@@ -196,51 +190,16 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                 return matMatch || noteMatch || targetMatch;
             }
             return true;
-        }).sort((a, b) => {
-            const dir = sortConfig.direction === 'asc' ? 1 : -1;
-
-            if (sortConfig.key === 'date') {
-                const dateDiff = (new Date(a.date).getTime() - new Date(b.date).getTime()) * dir;
-                if (dateDiff !== 0) return dateDiff;
-                // Secondary Sort: Item Name (Always A-Z for consistency relative to the group)
-                const nameA = getMaterialName(a.items[0]?.materialId || '');
-                const nameB = getMaterialName(b.items[0]?.materialId || '');
-                return nameA.localeCompare(nameB);
-            }
-            if (sortConfig.key === 'type') return a.type.localeCompare(b.type) * dir;
-            if (sortConfig.key === 'itemCount') return (a.items.reduce((acc, i) => acc + i.quantity, 0) - b.items.reduce((acc, i) => acc + i.quantity, 0)) * dir;
-            if (sortConfig.key === 'target') {
-                const targetA = a.projectName || a.targetLocation || getSupplierName(a.supplierId) || '';
-                const targetB = b.projectName || b.targetLocation || getSupplierName(b.supplierId) || '';
-                return targetA.localeCompare(targetB) * dir;
-            }
-            if (sortConfig.key === 'itemName') {
-                const nameA = getMaterialName(a.items[0]?.materialId || '');
-                const nameB = getMaterialName(b.items[0]?.materialId || '');
-                return nameA.localeCompare(nameB) * dir;
-            }
-            return 0;
         });
-    }, [transactions, searchTerm, filterType, selectedDate, dateRange, supplierFilter, sortConfig, materials, suppliers]);
+    }, [transactions, searchTerm, filterType, selectedDate, dateRange, supplierFilter, materials, suppliers]);
 
-    const totalPages = Math.max(1, Math.ceil(filteredTransactions.length / itemsPerPage));
-    const paginatedTransactions = filteredTransactions.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
-
-    const toggleSelectAll = () => {
-        if (selectedTxIds.size === filteredTransactions.length) setSelectedTxIds(new Set());
-        else setSelectedTxIds(new Set(filteredTransactions.map(t => t.id)));
-    };
-
-    const handleSort = (key: SortKey) => {
-        setSortConfig(prev => ({
-            key,
-            direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc'
-        }));
-    };
-
-    const handleHeaderClick = (menu: string) => {
-        setActiveHeaderMenu(prev => prev === menu ? null : menu);
-    };
+    // 모바일용 기본 정렬 (날짜 내림차순)
+    const mobileSorted = useMemo(() =>
+        [...filteredTransactions].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+        [filteredTransactions]
+    );
+    const totalPages = Math.max(1, Math.ceil(mobileSorted.length / itemsPerPage));
+    const paginatedTransactions = mobileSorted.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
     const getTypeColor = (type: TransactionType) => {
         switch (type) {
@@ -536,6 +495,140 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
         );
     };
 
+    // --- DataTable 컬럼 정의 ---
+    const tableColumns = useMemo<ColumnDef<Transaction, any>[]>(() => [
+        col.accessor('date', {
+            header: '날짜',
+            sortingFn: 'datetime',
+            cell: ({ row }) => (
+                <div className="whitespace-nowrap">
+                    <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-0.5">{formatDate(row.original.date)}</div>
+                    <div className="text-xs text-slate-400 dark:text-slate-500">{formatTime(row.original.date)}</div>
+                </div>
+            ),
+        }),
+        col.accessor('type', {
+            header: '구분',
+            enableSorting: false,
+            cell: ({ row }) => (
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shadow-sm ${getTypeColor(row.original.type)}`}>
+                    {getTypeIcon(row.original.type)} {row.original.type}
+                </span>
+            ),
+        }),
+        col.display({
+            id: 'items',
+            header: '품목 내역',
+            enableSorting: false,
+            cell: ({ row }) => {
+                const tx = row.original;
+                const isExpanded = expandedItems.has(tx.id);
+                const visibleItems = isExpanded ? tx.items : tx.items.slice(0, PREVIEW_LIMIT);
+                const remainingCount = tx.items.length - PREVIEW_LIMIT;
+                const isEditingNote = editingNoteId === tx.id;
+
+                return (
+                    <div>
+                        <div className="space-y-1">
+                            {visibleItems.map((item, i) => (
+                                <div key={i} className="flex justify-between items-center text-sm text-slate-700 dark:text-slate-300 py-0.5">
+                                    <div className="flex items-center gap-2 overflow-hidden">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0"></span>
+                                        <div className="truncate flex items-baseline gap-1.5">
+                                            <span className={`font-medium ${i === 0 ? 'text-slate-800 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>{getMaterialName(item.materialId)}</span>
+                                            <span className="text-xs text-slate-400 dark:text-slate-500 font-mono hidden sm:inline">{getMaterialSpec(item.materialId)}</span>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-1 shrink-0 ml-4 bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-100 dark:border-slate-600">
+                                        <span className="font-bold text-slate-900 dark:text-slate-100">{item.quantity.toLocaleString()}</span>
+                                        <span className="text-xs text-slate-400 dark:text-slate-500">{materials.find(m => m.id === item.materialId)?.unit}</span>
+                                    </div>
+                                </div>
+                            ))}
+                            {remainingCount > 0 && (
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); toggleExpand(tx.id); }}
+                                    className="text-xs text-slate-400 dark:text-slate-500 pl-3.5 hover:text-blue-600 dark:hover:text-blue-400 hover:underline flex items-center gap-1 transition-colors mt-1"
+                                >
+                                    {isExpanded ? '접기' : `+${remainingCount}개 품목 더보기`}
+                                </button>
+                            )}
+                        </div>
+                        <div className="mt-2 text-xs text-slate-500 dark:text-slate-400 p-2 rounded border border-transparent hover:border-slate-100 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group/note" onClick={(e) => e.stopPropagation()}>
+                            {isEditingNote ? (
+                                <div className="flex items-center gap-2 animate-fade-in">
+                                    <input type="text" value={editNoteContent} onChange={(e) => setEditNoteContent(e.target.value)} className="w-full border border-blue-300 dark:border-blue-600 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-slate-100" autoFocus onKeyDown={(e) => { if (e.key === 'Enter') saveEditNote(tx.id); if (e.key === 'Escape') cancelEditNote(); }} />
+                                    <button onClick={() => saveEditNote(tx.id)} className="p-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded hover:bg-blue-200 dark:hover:bg-blue-900/50"><CheckCircle2 size={14} /></button>
+                                    <button onClick={cancelEditNote} className="p-1 bg-slate-100 dark:bg-slate-600 text-slate-600 dark:text-slate-300 rounded hover:bg-slate-200 dark:hover:bg-slate-500"><X size={14} /></button>
+                                </div>
+                            ) : (
+                                <div className="flex items-start gap-1 cursor-pointer" onClick={() => onUpdateTransaction && startEditNote(tx)}>
+                                    <span className="not-italic shrink-0">{'\u{1F4DD}'}</span>
+                                    <span className={`break-all flex-1 ${!tx.note && 'opacity-50 italic'}`}>{tx.note || '메모 없음 (클릭하여 추가)'}</span>
+                                    {onUpdateTransaction && <Edit2 size={12} className="opacity-0 group-hover/note:opacity-100 text-slate-400 dark:text-slate-500 transition-opacity shrink-0 ml-1" />}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            },
+        }),
+        col.display({
+            id: 'details',
+            header: '상세 정보',
+            enableSorting: false,
+            cell: ({ row }) => {
+                const tx = row.original;
+                return (
+                    <div className="flex flex-col gap-1.5">
+                        {(tx.projectName || tx.targetLocation || tx.supplierId) ? (
+                            <>
+                                {tx.projectName && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><HardHat size={12} className="text-orange-500 dark:text-orange-400 shrink-0" /><span className="truncate max-w-[120px]">{tx.projectName}</span></div>}
+                                {tx.targetLocation && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><MapPin size={12} className="text-purple-500 dark:text-purple-400 shrink-0" /><span className="truncate max-w-[120px]">{tx.targetLocation}</span></div>}
+                                {tx.supplierId && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><Users size={12} className="text-blue-500 dark:text-blue-400 shrink-0" /><span className="truncate max-w-[120px]">{getSupplierName(tx.supplierId)}</span></div>}
+                            </>
+                        ) : <span className="text-xs text-slate-300 dark:text-slate-600">-</span>}
+                    </div>
+                );
+            },
+        }),
+        col.display({
+            id: 'actions',
+            header: '관리',
+            enableSorting: false,
+            cell: ({ row }) => {
+                const tx = row.original;
+                const hasImages = !!tx.imageUrl || (tx.metadata?.additionalImages && tx.metadata.additionalImages.length > 0);
+                const imageCount = (tx.imageUrl ? 1 : 0) + (tx.metadata?.additionalImages?.length || 0);
+
+                return (
+                    <div className="flex items-center justify-center gap-1" onClick={(e) => e.stopPropagation()}>
+                        {hasImages ? (
+                            <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors border border-transparent hover:border-blue-100 dark:hover:border-blue-700 relative group/btn" title="사진 보기">
+                                <ImageIcon size={16} />
+                                {imageCount > 1 && <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-sm">{imageCount}</span>}
+                            </button>
+                        ) : (
+                            onUpdateTransaction && (
+                                <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="사진 추가">
+                                    <Camera size={16} />
+                                </button>
+                            )
+                        )}
+                        {tx.documentUrl ? (
+                            <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors border border-transparent hover:border-red-100 dark:hover:border-red-700" title="성적서 보기"><FileText size={16} /></button>
+                        ) : (
+                            onUpdateTransaction && (
+                                <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="성적서 추가"><FileText size={16} /></button>
+                            )
+                        )}
+                        <button onClick={(e) => toggleActionMenu(e, tx.id)} className="p-1.5 rounded-lg transition-colors border border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-200 dark:hover:border-slate-600"><MoreHorizontal size={16} /></button>
+                    </div>
+                );
+            },
+        }),
+    ], [expandedItems, editingNoteId, editNoteContent, materials, onUpdateTransaction]);
+
     const activeTx = useMemo(() => transactions.find(t => t.id === activeActionMenuId), [transactions, activeActionMenuId]);
 
     return (
@@ -595,196 +688,21 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
             </div>
 
             {/* --- Desktop Table View --- */}
-            <div className="hidden md:block bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 overflow-visible min-h-[400px] flex flex-col">
-                {/* ... (Table Header & Body Logic same as before) ... */}
-                {/* Update only the image button rendering */}
-                <div className="overflow-visible flex-1">
-                    <table className="w-full text-left border-collapse table-fixed">
-                        <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
-                            <tr>
-                                <th className="p-4 w-12 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-600">
-                                    <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
-                                        {selectedTxIds.size > 0 && selectedTxIds.size === filteredTransactions.length ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
-                                    </button>
-                                </th>
-                                <th className="p-4 w-40 relative group border-r border-slate-200 dark:border-slate-600">
-                                    <button onClick={() => handleHeaderClick('date')} className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider hover:text-brand-600 dark:hover:text-brand-400 ${activeHeaderMenu === 'date' || dateRange.start ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`}>
-                                        날짜 <ChevronDown size={14} className={`transition-transform ${activeHeaderMenu === 'date' ? 'rotate-180' : ''}`} />
-                                    </button>
-                                    {/* ... Date Menu ... */}
-                                </th>
-                                <th className="p-4 w-32 relative border-r border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">구분</th>
-                                <th className="p-4 w-auto relative border-r border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">품목 내역</th>
-                                <th className="p-4 w-48 relative border-r border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">상세 정보</th>
-                                <th className="p-4 w-28 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">관리</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                            {paginatedTransactions.map((tx) => {
-                                const isSelected = selectedTxIds.has(tx.id);
-                                const isExpanded = expandedItems.has(tx.id);
-                                const visibleItems = isExpanded ? tx.items : tx.items.slice(0, 3);
-                                const remainingCount = tx.items.length - 3;
-                                const isEditingNote = editingNoteId === tx.id;
-
-                                // Check for images
-                                const hasImages = !!tx.imageUrl || (tx.metadata?.additionalImages && tx.metadata.additionalImages.length > 0);
-                                const imageCount = (tx.imageUrl ? 1 : 0) + (tx.metadata?.additionalImages?.length || 0);
-
-                                return (
-                                    <tr key={tx.id} className={`group hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 ${isSelected ? 'bg-brand-50/30 dark:bg-brand-900/20' : ''}`} onClick={() => !isEditingNote && toggleSelection(tx.id)}>
-                                        {/* ... Checkbox & Date & Type & Items columns ... */}
-                                        <td className="p-4 text-center align-middle border-r border-slate-100 dark:border-slate-700" onClick={(e) => { e.stopPropagation(); !isEditingNote && toggleSelection(tx.id); }}>
-                                            <button className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
-                                                {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
-                                            </button>
-                                        </td>
-                                        <td className="p-4 align-middle whitespace-nowrap border-r border-slate-100 dark:border-slate-700">
-                                            <div className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-0.5">{formatDate(tx.date)}</div>
-                                            <div className="text-xs text-slate-400 dark:text-slate-500">{formatTime(tx.date)}</div>
-                                        </td>
-                                        <td className="p-4 align-middle border-r border-slate-100 dark:border-slate-700">
-                                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shadow-sm ${getTypeColor(tx.type)}`}>
-                                                {getTypeIcon(tx.type)} {tx.type}
-                                            </span>
-                                        </td>
-                                        <td className="p-4 align-top py-4 border-r border-slate-100 dark:border-slate-700">
-                                            {/* ... Items Rendering ... */}
-                                            <div className="space-y-1">
-                                                {visibleItems.map((item, i) => (
-                                                    <div key={i} className="flex justify-between items-center text-sm text-slate-700 dark:text-slate-300 py-0.5">
-                                                        <div className="flex items-center gap-2 overflow-hidden">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0"></span>
-                                                            <div className="truncate flex items-baseline gap-1.5">
-                                                                <span className={`font-medium ${i === 0 ? 'text-slate-800 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>{getMaterialName(item.materialId)}</span>
-                                                                <span className="text-xs text-slate-400 dark:text-slate-500 font-mono hidden sm:inline">{getMaterialSpec(item.materialId)}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex items-center gap-1 shrink-0 ml-4 bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-100 dark:border-slate-600">
-                                                            <span className="font-bold text-slate-900 dark:text-slate-100">{item.quantity.toLocaleString()}</span>
-                                                            <span className="text-xs text-slate-400 dark:text-slate-500">{materials.find(m => m.id === item.materialId)?.unit}</span>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                                {remainingCount > 0 && <button onClick={(e) => { e.stopPropagation(); toggleExpand(tx.id); }} className="text-xs text-slate-400 dark:text-slate-500 pl-3.5 hover:text-blue-600 dark:hover:text-blue-400 hover:underline flex items-center gap-1 transition-colors mt-1">{isExpanded ? '접기' : `+${remainingCount}개 품목 더보기`}</button>}
-                                            </div>
-                                            <div className="mt-2 text-xs text-slate-500 dark:text-slate-400 p-2 rounded border border-transparent hover:border-slate-100 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group/note" onClick={(e) => e.stopPropagation()}>
-                                                {isEditingNote ? (
-                                                    <div className="flex items-center gap-2 animate-fade-in">
-                                                        <input type="text" value={editNoteContent} onChange={(e) => setEditNoteContent(e.target.value)} className="w-full border border-blue-300 dark:border-blue-600 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-blue-500 bg-white dark:bg-slate-700 dark:text-slate-100" autoFocus onKeyDown={(e) => { if (e.key === 'Enter') saveEditNote(tx.id); if (e.key === 'Escape') cancelEditNote(); }} />
-                                                        <button onClick={() => saveEditNote(tx.id)} className="p-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded hover:bg-blue-200 dark:hover:bg-blue-900/50"><CheckCircle2 size={14} /></button>
-                                                        <button onClick={cancelEditNote} className="p-1 bg-slate-100 dark:bg-slate-600 text-slate-600 dark:text-slate-300 rounded hover:bg-slate-200 dark:hover:bg-slate-500"><X size={14} /></button>
-                                                    </div>
-                                                ) : (
-                                                    <div className="flex items-start gap-1 cursor-pointer" onClick={() => onUpdateTransaction && startEditNote(tx)}>
-                                                        <span className="not-italic shrink-0">📝</span>
-                                                        <span className={`break-all flex-1 ${!tx.note && 'opacity-50 italic'}`}>{tx.note || '메모 없음 (클릭하여 추가)'}</span>
-                                                        {onUpdateTransaction && <Edit2 size={12} className="opacity-0 group-hover/note:opacity-100 text-slate-400 dark:text-slate-500 transition-opacity shrink-0 ml-1" />}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="p-4 align-middle border-r border-slate-100 dark:border-slate-700">
-                                            {/* ... Info Badges ... */}
-                                            <div className="flex flex-col gap-1.5">
-                                                {(tx.projectName || tx.targetLocation || tx.supplierId) ? (
-                                                    <>
-                                                        {tx.projectName && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><HardHat size={12} className="text-orange-500 dark:text-orange-400 shrink-0" /><span className="truncate max-w-[120px]">{tx.projectName}</span></div>}
-                                                        {tx.targetLocation && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><MapPin size={12} className="text-purple-500 dark:text-purple-400 shrink-0" /><span className="truncate max-w-[120px]">{tx.targetLocation}</span></div>}
-                                                        {tx.supplierId && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><Users size={12} className="text-blue-500 dark:text-blue-400 shrink-0" /><span className="truncate max-w-[120px]">{getSupplierName(tx.supplierId)}</span></div>}
-                                                    </>
-                                                ) : <span className="text-xs text-slate-300 dark:text-slate-600">-</span>}
-                                            </div>
-                                        </td>
-                                        <td className="p-4 align-middle text-center w-28" onClick={(e) => e.stopPropagation()}>
-                                            <div className="flex items-center justify-center gap-1">
-                                                {hasImages ? (
-                                                    <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors border border-transparent hover:border-blue-100 dark:hover:border-blue-700 relative group/btn" title="사진 보기">
-                                                        <ImageIcon size={16} />
-                                                        {imageCount > 1 && <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-sm">{imageCount}</span>}
-                                                    </button>
-                                                ) : (
-                                                    onUpdateTransaction && (
-                                                        <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="사진 추가">
-                                                            <Camera size={16} />
-                                                        </button>
-                                                    )
-                                                )}
-                                                {tx.documentUrl ? (
-                                                    <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors border border-transparent hover:border-red-100 dark:hover:border-red-700" title="성적서 보기"><FileText size={16} /></button>
-                                                ) : (
-                                                    onUpdateTransaction && (
-                                                        <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="성적서 추가"><FileText size={16} /></button>
-                                                    )
-                                                )}
-                                                <button onClick={(e) => toggleActionMenu(e, tx.id)} className="p-1.5 rounded-lg transition-colors border border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-200 dark:hover:border-slate-600"><MoreHorizontal size={16} /></button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-                {/* Desktop Pagination - inside table container */}
-                {filteredTransactions.length > 0 && (
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-slate-200 dark:border-slate-700 mt-auto">
-                        <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
-                            <span>페이지당</span>
-                            <select
-                                value={itemsPerPage}
-                                onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                                className="border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 bg-white dark:bg-slate-700 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 outline-none"
-                            >
-                                <option value={10}>10</option>
-                                <option value={20}>20</option>
-                                <option value={50}>50</option>
-                                <option value={100}>100</option>
-                            </select>
-                            <span>개</span>
-                            <span className="text-slate-400 dark:text-slate-500 ml-2">
-                                (총 {filteredTransactions.length}건)
-                            </span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <button
-                                onClick={() => setCurrentPage(1)}
-                                disabled={currentPage === 1}
-                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                                title="첫 페이지"
-                            >
-                                <ChevronsLeft size={18} />
-                            </button>
-                            <button
-                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                                disabled={currentPage === 1}
-                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                                title="이전 페이지"
-                            >
-                                <ChevronLeft size={18} />
-                            </button>
-                            <span className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200">
-                                {currentPage} / {totalPages}
-                            </span>
-                            <button
-                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                                disabled={currentPage === totalPages}
-                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                                title="다음 페이지"
-                            >
-                                <ChevronRight size={18} />
-                            </button>
-                            <button
-                                onClick={() => setCurrentPage(totalPages)}
-                                disabled={currentPage === totalPages}
-                                className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                                title="마지막 페이지"
-                            >
-                                <ChevronsRight size={18} />
-                            </button>
-                        </div>
-                    </div>
-                )}
+            <div className="hidden md:block">
+                <DataTable
+                    data={filteredTransactions}
+                    columns={tableColumns}
+                    getRowId={(tx) => tx.id}
+                    enableSorting
+                    enablePagination
+                    pageSize={20}
+                    enableSelection
+                    selectedIds={selectedTxIds}
+                    onSelectionChange={setSelectedTxIds}
+                    stickyHeader
+                    emptyMessage="거래 내역이 없습니다"
+                    emptyIcon={<History size={48} className="text-slate-300 dark:text-slate-500" strokeWidth={1} />}
+                />
             </div>
 
             {/* --- Mobile List View --- */}
