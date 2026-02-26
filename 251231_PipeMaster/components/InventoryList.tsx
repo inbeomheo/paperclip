@@ -489,9 +489,11 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
             document.body.style.cursor = '';
             document.body.style.userSelect = '';
             setResizingColumn(null);
-            try {
-                localStorage.setItem(STORAGE_KEYS.COLUMN_WIDTHS, JSON.stringify(columnSizing));
-            } catch {}
+            // setColumnSizing 콜백으로 최신 값 참조 (stale closure 방지)
+            setColumnSizing(current => {
+                try { localStorage.setItem(STORAGE_KEYS.COLUMN_WIDTHS, JSON.stringify(current)); } catch {}
+                return current;
+            });
         };
 
         document.body.style.cursor = 'col-resize';
@@ -503,18 +505,15 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     // 5. useInventoryKeyboard - 키보드 네비게이션
     // Adapter: useInventoryKeyboard expects setSelectedIds but we use clearSelection-based API
     const setSelectedIdsAdapter = useCallback((updater: React.SetStateAction<Set<string>>) => {
-        if (typeof updater === 'function') {
-            return;
-        }
-        if (updater.size === 0) {
+        const newSet = typeof updater === 'function' ? updater(selectedIds) : updater;
+        if (newSet.size === 0) {
             clearSelection();
         } else {
-            // Ctrl+A: 지정된 ID를 RowSelectionState로 변환
             const next: Record<string, boolean> = {};
-            updater.forEach(id => { next[id] = true; });
+            newSet.forEach(id => { next[id] = true; });
             setRowSelection(next);
         }
-    }, [clearSelection, setRowSelection]);
+    }, [selectedIds, clearSelection, setRowSelection]);
 
     const {
         focusedIndex,
