@@ -47,19 +47,19 @@ export const buildExportData = (
     });
 
     const inventoryMap: ExportColumnMap = {
-      Name: 'Name',
-      Category: 'Category',
-      Spec: 'Spec',
-      Unit: 'Unit',
-      Quantity: 'Quantity(Stock)',
-      TotalIn: 'Total In(In)',
-      TotalOut: 'Total Out(Out)',
-      TotalPending: 'Pending(Pending)',
-      MinStock: 'Min Stock',
-      MaxStock: 'Max Stock',
-      Location: 'Location',
-      Supplier: 'Supplier',
-      Note: 'Note'
+      Name: '품목명',
+      Category: '카테고리',
+      Spec: '규격',
+      Unit: '단위',
+      Quantity: '현재고(Stock)',
+      TotalIn: '총 입고(In)',
+      TotalOut: '총 출고(Out)',
+      TotalPending: '입고 대기',
+      MinStock: '최소재고',
+      MaxStock: '목표재고',
+      Location: '위치',
+      Supplier: '기본거래처',
+      Note: '비고'
     };
 
     const rows = activeMaterials.map((m) => [
@@ -123,7 +123,7 @@ export const buildExportData = (
           const mat = activeMaterials.find((m) => m.id === item.materialId);
           projectStats[key] = [
             tx.projectName,
-            mat?.name || 'Unknown',
+            mat?.name || '미등록',
             mat?.spec || '',
             mat?.category || '',
             0,
@@ -140,13 +140,13 @@ export const buildExportData = (
     });
 
     const projectMap: ExportColumnMap = {
-      Project: 'Project',
-      ItemName: 'ItemName',
-      ItemSpec: 'ItemSpec',
-      Category: 'Category',
-      TotalUsed: 'TotalUsed',
-      Unit: 'Unit',
-      LastDate: 'LastDate'
+      Project: '현장명',
+      ItemName: '품목명',
+      ItemSpec: '규격',
+      Category: '카테고리',
+      TotalUsed: '총 사용량',
+      Unit: '단위',
+      LastDate: '최근 작업일'
     };
 
     const columns = selectedColumns && selectedColumns.length > 0
@@ -180,15 +180,15 @@ export const buildExportData = (
 
   if (expandItems) {
     const historyMap: ExportColumnMap = {
-      Date: 'Date',
-      Type: 'Type',
-      Status: 'Status',
-      ItemName: 'ItemName',
-      ItemSpec: 'ItemSpec',
-      Quantity: 'Quantity',
-      Unit: 'Unit',
-      Target: 'Target',
-      Note: 'Note',
+      Date: '날짜',
+      Type: '구분',
+      Status: '상태',
+      ItemName: '품목명',
+      ItemSpec: '규격',
+      Quantity: '수량',
+      Unit: '단위',
+      Target: '현장/거래처/위치',
+      Note: '메모',
       HeatNo: 'Heat No.'
     };
 
@@ -210,7 +210,7 @@ export const buildExportData = (
         const m = activeMaterials.find((mat) => mat.id === item.materialId);
         const rowData: Record<string, ExportCellValue> = {
           ...commonData,
-          ItemName: m?.name || 'Unknown',
+          ItemName: m?.name || '미등록',
           ItemSpec: m?.spec || '',
           Quantity: item.quantity,
           Unit: m?.unit || ''
@@ -223,12 +223,12 @@ export const buildExportData = (
   }
 
   const historyMap: ExportColumnMap = {
-    Date: 'Date',
-    Type: 'Type',
-    Status: 'Status',
-    Target: 'Target',
-    Items: 'Items',
-    Note: 'Note',
+    Date: '날짜',
+    Type: '구분',
+    Status: '상태',
+    Target: '현장/거래처/위치',
+    Items: '품목 내역',
+    Note: '메모',
     HeatNo: 'Heat No.'
   };
 
@@ -245,7 +245,7 @@ export const buildExportData = (
       Target: t.projectName || t.targetLocation || (t.supplierId ? activeSuppliers.find((s) => s.id === t.supplierId)?.name : '') || '',
       Items: t.items.map((i) => {
         const m = activeMaterials.find((mat) => mat.id === i.materialId);
-        return `${m?.name || 'Unknown'}(${i.quantity})`;
+        return `${m?.name || '미등록'}(${i.quantity})`;
       }).join('; '),
       Note: t.note || '',
       HeatNo: t.metadata?.heatNumbers?.join(', ') || ''

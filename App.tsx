@@ -21,7 +21,8 @@ import TransactionModal from './components/TransactionModal';
 import MaterialModal from './components/MaterialModal';
 import ImportModal from './components/ImportModal';
 import ExportModal from './components/ExportModal';
-import type { ExportOptions } from './services/export/types';
+import type { ExportOptions, ExportContext } from './services/export/types';
+import { buildExportData, downloadExportFile } from './services/export/exportData';
 import CloudConnectModal from './components/CloudConnectModal';
 import TrashBinModal from './components/TrashBinModal';
 import GuideModal from './components/GuideModal';
@@ -279,257 +280,19 @@ export default function App() {
       }
   };
 
-  // --- Export Handler (async로 변경 - XLSX 동적 import 지원) ---
+  // --- Export Handler ---
   const handleExport = async (options: ExportOptions) => {
-    const { type, startDate, endDate, filename, selectedColumns, expandItems, format = 'csv' } = options;
-    
-    const escapeCsv = (str: unknown) => {
-      if (str === null || str === undefined) return '';
-      const stringValue = String(str);
-      if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
-        return `"${stringValue.replace(/"/g, '""')}"`;
-      }
-      return stringValue;
-    };
-
-    let csvContent = "\uFEFF"; 
-    let headerLabels: string[] = [];
-    let rows: string[][] = [];
-
-    // --- Type 1: Inventory Status (With Statistics) ---
-    if (type === 'inventory') {
-      // 1. Calculate Stats
-      const statsMap = new Map<string, { in: number, out: number, pending: number }>();
-      
-      activeTransactions.forEach(t => {
-          if (t.status === 'CANCELLED') return;
-          t.items.forEach(item => {
-              if (!statsMap.has(item.materialId)) {
-                  statsMap.set(item.materialId, { in: 0, out: 0, pending: 0 });
-              }
-              const stat = statsMap.get(item.materialId)!;
-              if (t.type === TransactionType.INBOUND || t.type === TransactionType.RETURN) {
-                  stat.in += item.quantity;
-              } else if (t.type === TransactionType.OUTBOUND) {
-                  stat.out += item.quantity;
-              } else if (t.type === TransactionType.ORDER && t.status !== 'COMPLETED') {
-                  const received = item.receivedQuantity || 0;
-                  stat.pending += Math.max(0, item.quantity - received);
-              }
-          });
-      });
-
-      const inventoryMap: Record<string, { label: string, getValue: (m: Material) => string | number | undefined }> = {
-        'Name': { label: '품목명', getValue: m => m.name },
-        'Category': { label: '카테고리', getValue: m => m.category },
-        'Spec': { label: '규격', getValue: m => m.spec },
-        'Unit': { label: '단위', getValue: m => m.unit },
-        'Quantity': { label: '현재고(Stock)', getValue: m => m.quantity },
-        'TotalIn': { label: '총 입고(In)', getValue: m => statsMap.get(m.id)?.in || 0 },
-        'TotalOut': { label: '총 출고(Out)', getValue: m => statsMap.get(m.id)?.out || 0 },
-        'TotalPending': { label: '입고 대기', getValue: m => statsMap.get(m.id)?.pending || 0 },
-        'MinStock': { label: '최소재고', getValue: m => m.minStockLevel },
-        'MaxStock': { label: '목표재고', getValue: m => m.maxStockLevel },
-        'Location': { label: '위치', getValue: m => m.location },
-        'Supplier': { label: '기본거래처', getValue: m => activeSuppliers.find(s => s.id === m.defaultSupplierId)?.name || '' },
-        'Note': { label: '비고', getValue: m => m.note }
+    try {
+      const context: ExportContext = {
+        materials: activeMaterials,
+        transactions: activeTransactions,
+        suppliers: activeSuppliers,
       };
-
-      const columns = selectedColumns && selectedColumns.length > 0 ? selectedColumns : Object.keys(inventoryMap);
-      headerLabels = columns.map((col: string) => inventoryMap[col]?.label || col);
-      
-      rows = activeMaterials.map(m => {
-        return columns.map((col: string) => escapeCsv(inventoryMap[col]?.getValue(m)));
-      });
-
-    } 
-    // --- Type 2: Project Usage ---
-    else if (type === 'project') {
-        const projectStats: Record<string, (string | number)[]> = {}; // Key: "ProjectName-MaterialId"
-        
-        let filteredTransactions = activeTransactions.filter(t => t.type === TransactionType.OUTBOUND && t.projectName);
-        
-        if (startDate) filteredTransactions = filteredTransactions.filter(t => t.date >= startDate);
-        if (endDate) {
-            const end = new Date(endDate);
-            end.setHours(23, 59, 59, 999);
-            filteredTransactions = filteredTransactions.filter(t => new Date(t.date) <= end);
-        }
-
-        filteredTransactions.forEach(tx => {
-            if(!tx.projectName) return;
-            tx.items.forEach(item => {
-                const key = `${tx.projectName}-${item.materialId}`;
-                if (!projectStats[key]) {
-                    const mat = activeMaterials.find(m => m.id === item.materialId);
-                    projectStats[key] = [
-                        tx.projectName, // Project
-                        mat?.name || '미등록', // ItemName
-                        mat?.spec || '', // ItemSpec
-                        mat?.category || '', // Category
-                        0, // TotalUsed
-                        mat?.unit || '', // Unit
-                        '' // LastDate
-                    ];
-                }
-                (projectStats[key][4] as number) += item.quantity; // Add Qty
-                
-                // Update Last Date
-                if (!projectStats[key][6] || tx.date > projectStats[key][6]) {
-                    projectStats[key][6] = tx.date.split('T')[0];
-                }
-            });
-        });
-
-        // Map Keys to Columns
-        const projectMap: Record<string, { label: string, index: number }> = {
-            'Project': { label: '현장명', index: 0 },
-            'ItemName': { label: '품목명', index: 1 },
-            'ItemSpec': { label: '규격', index: 2 },
-            'Category': { label: '카테고리', index: 3 },
-            'TotalUsed': { label: '총 사용량', index: 4 },
-            'Unit': { label: '단위', index: 5 },
-            'LastDate': { label: '최근 작업일', index: 6 }
-        };
-
-        const columns = selectedColumns && selectedColumns.length > 0 ? selectedColumns : Object.keys(projectMap);
-        headerLabels = columns.map((col: string) => projectMap[col]?.label || col);
-
-        rows = Object.values(projectStats).map(rowArray => {
-            return columns.map((col: string) => escapeCsv(rowArray[projectMap[col]?.index]));
-        });
-
-    }
-    // --- Type 3: History ---
-    else {
-      let filteredTransactions = activeTransactions;
-      if (startDate) filteredTransactions = filteredTransactions.filter(t => t.date >= startDate);
-      if (endDate) {
-        const end = new Date(endDate);
-        end.setHours(23, 59, 59, 999);
-        filteredTransactions = filteredTransactions.filter(t => new Date(t.date) <= end);
-      }
-
-      if (expandItems) {
-          const historyMap: Record<string, string> = {
-              'Date': '날짜', 'Type': '구분', 'Status': '상태', 'ItemName': '품목명', 'ItemSpec': '규격', 
-              'Quantity': '수량', 'Unit': '단위', 'Target': '현장/거래처/위치', 'Note': '메모', 'HeatNo': 'Heat No.'
-          };
-          
-          const columns = selectedColumns && selectedColumns.length > 0 ? selectedColumns : Object.keys(historyMap);
-          headerLabels = columns.map((col: string) => historyMap[col] || col);
-          
-          rows = [];
-          filteredTransactions.forEach(t => {
-              const commonData: Record<string, string> = {
-                  'Date': new Date(t.date).toLocaleString(),
-                  'Type': t.type,
-                  'Status': t.status || (t.type === '발주' ? 'PENDING' : 'COMPLETED'),
-                  'Target': t.projectName || t.targetLocation || (t.supplierId ? activeSuppliers.find(s => s.id === t.supplierId)?.name : '') || '',
-                  'Note': t.note || '',
-                  'HeatNo': t.metadata?.heatNumbers?.join(', ') || ''
-              };
-
-              t.items.forEach(item => {
-                  const m = activeMaterials.find(mat => mat.id === item.materialId);
-                  const rowData: Record<string, string | number> = {
-                      ...commonData,
-                      'ItemName': m?.name || '미등록',
-                      'ItemSpec': m?.spec || '',
-                      'Quantity': item.quantity,
-                      'Unit': m?.unit || ''
-                  };
-                  rows.push(columns.map(col => escapeCsv(rowData[col])));
-              });
-          });
-
-      } else {
-          // Compact View (Standard)
-          // Simplified implementation for brevity as Expanded is preferred for analysis
-          const historyMap: Record<string, { label: string, getValue: (t: Transaction) => string | number }> = {
-            'Date': { label: '날짜', getValue: t => new Date(t.date).toLocaleString() },
-            'Type': { label: '구분', getValue: t => t.type },
-            'Status': { label: '상태', getValue: t => t.status || (t.type === '발주' ? 'PENDING' : 'COMPLETED') },
-            'Target': { label: '현장/거래처/위치', getValue: t => t.projectName || t.targetLocation || (t.supplierId ? activeSuppliers.find(s => s.id === t.supplierId)?.name : '') || '' },
-            'Items': { label: '품목 내역', getValue: t => t.items.map(i => {
-                const m = activeMaterials.find(mat => mat.id === i.materialId);
-                return `${m?.name || '미등록'}(${i.quantity})`;
-            }).join('; ') },
-            'Note': { label: '메모', getValue: t => t.note || '' },
-            'HeatNo': { label: 'Heat No.', getValue: t => t.metadata?.heatNumbers?.join(', ') || '' }
-          };
-
-          const columns = selectedColumns && selectedColumns.length > 0 ? selectedColumns : Object.keys(historyMap).filter(k => k !== 'ItemName' && k !== 'ItemSpec' && k !== 'Quantity' && k !== 'Unit'); // Filter out item specifics
-          headerLabels = columns.map((col: string) => historyMap[col]?.label || col);
-
-          rows = filteredTransactions.map(t => {
-            return columns.map((col: string) => escapeCsv(historyMap[col]?.getValue(t)));
-          });
-      }
-    }
-
-    // Excel 내보내기 (동적 import로 번들 최적화)
-    if (format === 'xlsx') {
-      // rows에서 escapeCsv 처리된 값들을 원본으로 되돌리기 위해 rawRows 사용
-      const rawRows = rows.map(row => row.map(cell => {
-        // 따옴표로 감싸진 값의 경우 원본으로
-        if (typeof cell === 'string' && cell.startsWith('"') && cell.endsWith('"')) {
-          return cell.slice(1, -1).replace(/""/g, '"');
-        }
-        return cell;
-      }));
-
-      // ExcelJS 동적 import - Excel 내보내기 시에만 로드
-      const ExcelJS = await import('exceljs');
-      const workbook = new ExcelJS.Workbook();
-      const worksheet = workbook.addWorksheet('Sheet1');
-
-      // 헤더 추가
-      worksheet.addRow(headerLabels);
-
-      // 데이터 추가
-      rawRows.forEach(row => {
-        worksheet.addRow(row);
-      });
-
-      // 열 너비 자동 조정
-      worksheet.columns.forEach((column, colIndex) => {
-        const maxLength = Math.max(
-          headerLabels[colIndex]?.length || 0,
-          ...rawRows.map(row => String(row[colIndex] || '').length)
-        );
-        column.width = Math.min(maxLength + 2, 50);
-      });
-
-      // 파일 다운로드
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      const link = document.createElement('a');
-      const xlsxUrl = URL.createObjectURL(blob);
-      link.href = xlsxUrl;
-      link.download = `${filename || 'export'}.xlsx`;
-      link.click();
-      // 메모리 누수 방지
-      setTimeout(() => URL.revokeObjectURL(xlsxUrl), 100);
-    } else {
-      // CSV 내보내기
-      let csvContent = "\uFEFF";
-      csvContent += headerLabels.join(',') + '\n';
-      rows.forEach(row => {
-        csvContent += row.join(',') + '\n';
-      });
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-      link.setAttribute("href", url);
-      link.setAttribute("download", `${filename || 'export'}.csv`);
-      link.style.visibility = 'hidden';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      // 메모리 누수 방지
-      setTimeout(() => URL.revokeObjectURL(url), 100);
+      const preparedData = buildExportData(options, context);
+      await downloadExportFile(options, preparedData);
+    } catch (error) {
+      console.error('Export failed:', error);
+      alert(`내보내기 실패: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
