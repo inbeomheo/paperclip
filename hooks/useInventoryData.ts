@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Material, Transaction, Supplier, TransactionType, TransactionItem, TransactionStatus, TransactionMetadata, TransactionCreateParams } from '../types';
 import * as SupabaseService from '../services/supabase';
 import { logger } from '../utils/logger';
@@ -34,7 +34,13 @@ export const useInventoryData = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [isCloudConnected, setIsCloudConnected] = useState(false);
-  
+
+  // Ref로 최신 상태 추적 — 클라우드 모드 콜백에서 stale closure 방지
+  const materialsRef = useRef(materials);
+  materialsRef.current = materials;
+  const transactionsRef = useRef(transactions);
+  transactionsRef.current = transactions;
+
   // Undo Stack (Max 3 levels)
   const [undoStack, setUndoStack] = useState<Material[][]>([]);
 
@@ -226,7 +232,7 @@ export const useInventoryData = () => {
         // 클라우드 모드: 최신 materials 스냅샷 기반으로 업데이트
         const materialUpdates: Record<string, Partial<Material>> = {};
         items.forEach(item => {
-          const material = materials.find(m => m.id === item.materialId);
+          const material = materialsRef.current.find(m => m.id === item.materialId);
           if (material) {
             let updates: Partial<Material>;
             if (type === TransactionType.TRANSFER && targetLocation) {
@@ -244,7 +250,7 @@ export const useInventoryData = () => {
           }
         });
         for (const [id, updates] of Object.entries(materialUpdates)) {
-          const mat = materials.find(m => m.id === id);
+          const mat = materialsRef.current.find(m => m.id === id);
           if (mat) await SupabaseService.saveMaterialToCloud({ ...mat, ...updates });
         }
       } else {
@@ -272,7 +278,7 @@ export const useInventoryData = () => {
         });
       }
     }
-  }, [isCloudConnected, materials]);
+  }, [isCloudConnected]);
 
   // 발주 상태 자동 계산 헬퍼 함수
   const calculateOrderStatus = (orderItems: TransactionItem[]): TransactionStatus => {
@@ -292,7 +298,7 @@ export const useInventoryData = () => {
   };
 
   const updateTransaction = useCallback(async (id: string, updates: Partial<Transaction>) => {
-    const tx = transactions.find(t => t.id === id);
+    const tx = transactionsRef.current.find(t => t.id === id);
     if (!tx) return;
 
     // 모드 스냅샷 (함수 실행 중 변경 방지)
@@ -334,7 +340,7 @@ export const useInventoryData = () => {
       console.error('[updateTransaction] 저장 실패:', error);
       throw error;
     }
-  }, [isCloudConnected, transactions]);
+  }, [isCloudConnected]);
 
   const receiveOrder = useCallback(async (
     order: Transaction, 
@@ -382,7 +388,7 @@ export const useInventoryData = () => {
             await SupabaseService.saveTransactionToCloud(inboundTx);
             await SupabaseService.saveTransactionToCloud({ ...order, ...orderUpdates });
             for (const item of inboundItems) {
-                const mat = materials.find(m => m.id === item.materialId);
+                const mat = materialsRef.current.find(m => m.id === item.materialId);
                 if (mat) {
                     await SupabaseService.saveMaterialToCloud({ ...mat, quantity: mat.quantity + item.quantity });
                 }
@@ -402,15 +408,15 @@ export const useInventoryData = () => {
             return m;
         }));
     }
-  }, [isCloudConnected, materials]);
+  }, [isCloudConnected]);
 
   const revertInboundTransaction = useCallback(async (inboundTxId: string) => {
-      const inboundTx = transactions.find(t => t.id === inboundTxId);
+      const inboundTx = transactionsRef.current.find(t => t.id === inboundTxId);
       if (!inboundTx || inboundTx.type !== TransactionType.INBOUND || !inboundTx.relatedTransactionId) {
           throw new Error("유효하지 않은 입고 기록입니다.");
       }
 
-      const order = transactions.find(t => t.id === inboundTx.relatedTransactionId);
+      const order = transactionsRef.current.find(t => t.id === inboundTx.relatedTransactionId);
       if (!order) {
           throw new Error("원본 발주 내역을 찾을 수 없습니다.");
       }
@@ -420,7 +426,7 @@ export const useInventoryData = () => {
           const inboundItem = inboundTx.items.find(i => i.materialId === orderItem.materialId);
           const revertQty = inboundItem ? inboundItem.quantity : 0;
           
-          const mat = materials.find(m => m.id === orderItem.materialId);
+          const mat = materialsRef.current.find(m => m.id === orderItem.materialId);
           if (mat && revertQty > 0) {
               const currentStock = mat.quantity;
               materialUpdates[mat.id] = { quantity: Math.max(0, currentStock - revertQty) };
@@ -448,7 +454,7 @@ export const useInventoryData = () => {
           await SupabaseService.saveTransactionToCloud({ ...order, ...orderUpdates });
           await SupabaseService.softDeleteTransactionCloud(inboundTxId);
           for (const [id, updates] of Object.entries(materialUpdates)) {
-              const mat = materials.find(m => m.id === id);
+              const mat = materialsRef.current.find(m => m.id === id);
               if (mat) await SupabaseService.saveMaterialToCloud({ ...mat, ...updates });
           }
       } else {
@@ -462,16 +468,16 @@ export const useInventoryData = () => {
           setMaterials(prev => prev.map(m => materialUpdates[m.id] ? { ...m, ...materialUpdates[m.id] } : m));
       }
 
-  }, [isCloudConnected, transactions, materials]);
+  }, [isCloudConnected]);
 
   const cancelOrder = useCallback(async (orderId: string) => {
       if (isCloudConnected) {
-          const tx = transactions.find(t => t.id === orderId);
+          const tx = transactionsRef.current.find(t => t.id === orderId);
           if (tx) await SupabaseService.saveTransactionToCloud({ ...tx, status: 'CANCELLED' });
       } else {
           setTransactions(prev => prev.map(t => t.id === orderId ? { ...t, status: 'CANCELLED' } : t));
       }
-  }, [isCloudConnected, transactions]);
+  }, [isCloudConnected]);
 
   const addMaterial = useCallback(async (material: Omit<Material, 'id'>) => {
     const newMaterial: Material = {
@@ -487,12 +493,12 @@ export const useInventoryData = () => {
 
   const updateMaterial = useCallback(async (id: string, updates: Partial<Material>) => {
     if (isCloudConnected) {
-        const mat = materials.find(m => m.id === id);
+        const mat = materialsRef.current.find(m => m.id === id);
         if (mat) await SupabaseService.saveMaterialToCloud({ ...mat, ...updates });
     } else {
         setMaterials(prev => prev.map(m => m.id === id ? { ...m, ...updates } : m));
     }
-  }, [isCloudConnected, materials]);
+  }, [isCloudConnected]);
 
   const deleteMaterial = useCallback(async (id: string) => {
     if (isCloudConnected) {
@@ -516,7 +522,7 @@ export const useInventoryData = () => {
       const qtyMap: Record<string, number> = {};
       stockTxs.forEach(tx => {
         tx.items.forEach(item => {
-          const mat = materials.find(m => m.id === item.materialId);
+          const mat = materialsRef.current.find(m => m.id === item.materialId);
           if (mat) {
             const base = qtyMap[mat.id] ?? mat.quantity;
             if (tx.type === TransactionType.INBOUND || tx.type === TransactionType.RETURN) {
@@ -528,7 +534,7 @@ export const useInventoryData = () => {
         });
       });
       for (const [matId, newQty] of Object.entries(qtyMap)) {
-        const mat = materials.find(m => m.id === matId);
+        const mat = materialsRef.current.find(m => m.id === matId);
         if (mat) await SupabaseService.saveMaterialToCloud({ ...mat, quantity: newQty });
       }
     } else {
@@ -550,10 +556,10 @@ export const useInventoryData = () => {
         return prev.map(m => deltaMap[m.id] !== undefined ? { ...m, quantity: deltaMap[m.id] } : m);
       });
     }
-  }, [isCloudConnected, materials]);
+  }, [isCloudConnected]);
 
   const deleteTransaction = useCallback(async (id: string) => {
-    const tx = transactions.find(t => t.id === id);
+    const tx = transactionsRef.current.find(t => t.id === id);
     if (tx) await reverseStockEffects([tx]);
 
     if (isCloudConnected) {
@@ -561,10 +567,10 @@ export const useInventoryData = () => {
     } else {
         setTransactions(prev => prev.map(t => t.id === id ? { ...t, deletedAt: new Date().toISOString() } : t));
     }
-  }, [isCloudConnected, transactions, reverseStockEffects]);
+  }, [isCloudConnected, reverseStockEffects]);
 
   const batchDeleteTransactions = useCallback(async (ids: string[]) => {
-      const txsToDelete = transactions.filter(t => ids.includes(t.id));
+      const txsToDelete = transactionsRef.current.filter(t => ids.includes(t.id));
       await reverseStockEffects(txsToDelete);
 
       if (isCloudConnected) {
@@ -573,7 +579,7 @@ export const useInventoryData = () => {
           const now = new Date().toISOString();
           setTransactions(prev => prev.map(t => ids.includes(t.id) ? { ...t, deletedAt: now } : t));
       }
-  }, [isCloudConnected, transactions, reverseStockEffects]);
+  }, [isCloudConnected, reverseStockEffects]);
 
   const addSupplier = useCallback(async (supplier: Supplier) => {
       if (isCloudConnected) {
@@ -647,11 +653,13 @@ export const useInventoryData = () => {
 
   const recalculateAllStocks = useCallback(async () => {
       const stockMap: Record<string, number> = {};
+      const currentMaterials = materialsRef.current;
+      const currentTransactions = transactionsRef.current;
       // O(1) 조회를 위한 Map 생성 (기존: O(n) find 반복 → O(m²))
-      const materialMap = new Map(materials.map(m => [m.id, m]));
-      materials.forEach(m => stockMap[m.id] = 0);
+      const materialMap = new Map(currentMaterials.map(m => [m.id, m]));
+      currentMaterials.forEach(m => stockMap[m.id] = 0);
 
-      const sortedTx = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      const sortedTx = [...currentTransactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
       sortedTx.forEach(tx => {
           if (tx.status === 'CANCELLED' || tx.deletedAt) return;
@@ -683,7 +691,7 @@ export const useInventoryData = () => {
           })));
       }
       return Object.keys(stockMap).length;
-  }, [isCloudConnected, transactions, materials]);
+  }, [isCloudConnected]);
 
   return {
     materials,
