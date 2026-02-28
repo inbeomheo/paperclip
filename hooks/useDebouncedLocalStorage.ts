@@ -34,6 +34,13 @@ export const useDebouncedLocalStorage = (
         localStorage.setItem(key, JSON.stringify(valueRef.current));
       } catch (e) {
         console.error(`Failed to save ${key} to localStorage:`, e);
+        if (e instanceof DOMException && e.name === 'QuotaExceededError') {
+          import('../utils/toast').then(({ showToast }) => {
+            showToast.error(
+              '저장 공간이 부족합니다. 설정 > 백업에서 오래된 데이터를 정리해주세요.'
+            );
+          });
+        }
       }
     }, delay);
 
