@@ -242,7 +242,7 @@ export const useInventoryData = () => {
               if (type === TransactionType.INBOUND || type === TransactionType.RETURN) {
                 newQuantity += item.quantity;
               } else if (type === TransactionType.OUTBOUND) {
-                newQuantity -= item.quantity;
+                newQuantity = Math.max(0, newQuantity - item.quantity);
               }
               updates = { quantity: newQuantity };
             }
@@ -268,7 +268,7 @@ export const useInventoryData = () => {
                 if (type === TransactionType.INBOUND || type === TransactionType.RETURN) {
                   newQuantity += item.quantity;
                 } else if (type === TransactionType.OUTBOUND) {
-                  newQuantity -= item.quantity;
+                  newQuantity = Math.max(0, newQuantity - item.quantity);
                 }
                 deltaMap[material.id] = { quantity: newQuantity };
               }
