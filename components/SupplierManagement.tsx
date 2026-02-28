@@ -151,7 +151,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
       onUpdate(editingId, formData);
     } else {
       onAdd({
-        id: `sup-${Date.now()}`,
+        id: `sup-${crypto.randomUUID()}`,
         ...formData
       });
     }

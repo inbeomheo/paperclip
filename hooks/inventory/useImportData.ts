@@ -34,7 +34,7 @@ export function useImportData({
     // 거래처 가져오기
     if (mode === 'supplier') {
       const newSuppliers: Supplier[] = data.map((row, idx) => ({
-        id: `sup-imp-${Date.now()}-${idx}`,
+        id: `sup-imp-${crypto.randomUUID()}`,
         name: row.supplierName,
         contactPerson: row.supplierContact,
         phone: row.supplierPhone,
@@ -57,7 +57,7 @@ export function useImportData({
 
     data.forEach((row, idx) => {
       if (row.isNewMaterial) {
-        const matId = `mat-imp-${Date.now()}-${idx}`;
+        const matId = `mat-imp-${crypto.randomUUID()}`;
         const mat: Material = {
           id: matId,
           name: row.originalName,
@@ -126,7 +126,7 @@ export function useImportData({
         const txDate = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds());
 
         newTransactions.push({
-          id: `tx-imp-${Date.now()}-${idx}`,
+          id: `tx-imp-${crypto.randomUUID()}`,
           date: txDate.toISOString(),
           type: g.type,
           items: g.items,

@@ -38,7 +38,7 @@ export function useMaterials({ isCloudConnected }: UseMaterialsProps): UseMateri
 
   const addMaterial = useCallback(async (material: Omit<Material, 'id'>) => {
     const newMaterial: Material = {
-      id: `mat-${Date.now()}`,
+      id: `mat-${crypto.randomUUID()}`,
       ...material,
     };
 

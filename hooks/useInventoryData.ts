@@ -200,7 +200,7 @@ export const useInventoryData = () => {
     }
 
     const newTx: Transaction = {
-      id: `tx-${Date.now()}`,
+      id: `tx-${crypto.randomUUID()}`,
       date: txDate,
       type,
       items,
@@ -350,7 +350,7 @@ export const useInventoryData = () => {
     // Ideally update this signature too, but basic image is fine for now.
     
     const inboundTx: Transaction = {
-      id: `tx-in-${Date.now()}`,
+      id: `tx-in-${crypto.randomUUID()}`,
       date: new Date().toISOString(),
       type: TransactionType.INBOUND,
       items: inboundItems,
@@ -475,7 +475,7 @@ export const useInventoryData = () => {
 
   const addMaterial = useCallback(async (material: Omit<Material, 'id'>) => {
     const newMaterial: Material = {
-      id: `mat-${Date.now()}`,
+      id: `mat-${crypto.randomUUID()}`,
       ...material
     };
     if (isCloudConnected) {
