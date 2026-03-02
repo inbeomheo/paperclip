@@ -3,7 +3,7 @@
  * Controlled/Uncontrolled 패턴 지원
  */
 
-import { useState, useMemo, useCallback, useRef } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
     useReactTable,
     getCoreRowModel,
@@ -27,6 +27,7 @@ export function useDataTable<T>(props: DataTableProps<T>) {
         // 정렬
         enableSorting = false,
         enableMultiSort = false,
+        initialSorting,
         sorting: externalSorting,
         onSortingChange: externalOnSortingChange,
         // 페이지네이션
@@ -50,11 +51,21 @@ export function useDataTable<T>(props: DataTableProps<T>) {
     } = props;
 
     // --- 내부 상태 (uncontrolled 모드용) ---
-    const [internalSorting, setInternalSorting] = useState<SortingState>([]);
+    const [internalSorting, setInternalSorting] = useState<SortingState>(initialSorting ?? []);
     const [internalPagination, setInternalPagination] = useState<PaginationState>({
         pageIndex: 0,
         pageSize,
     });
+
+    // pageSize prop 변경 시 내부 상태 동기화
+    useEffect(() => {
+        if (!externalPagination) {
+            setInternalPagination(prev =>
+                prev.pageSize !== pageSize ? { pageIndex: 0, pageSize } : prev
+            );
+        }
+    }, [pageSize, externalPagination]);
+
     const [internalSelectedIds, setInternalSelectedIds] = useState<Set<string>>(new Set());
     const [internalExpanded, setInternalExpanded] = useState<ExpandedState>({});
     const [internalColumnVisibility, setInternalColumnVisibility] = useState<VisibilityState>({});

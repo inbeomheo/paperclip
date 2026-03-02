@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Material, MaterialCategory, Supplier, TransactionType, Transaction } from '../types';
-import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, ArrowRightLeft, History, CheckSquare, Square, Trash2, ChevronDown, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, Activity, ArrowDownLeft, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Building2, Tag, Warehouse, FileText, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, BarChart3, GripVertical } from 'lucide-react';
+import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, ArrowRightLeft, History, CheckSquare, Square, Trash2, ChevronDown, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, ArrowDownLeft, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Building2, Tag, Warehouse, FileText, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { type ColumnDef } from '@tanstack/react-table';
 import QRCodeModal from './QRCodeModal';
 import BulkEditModal from './BulkEditModal';

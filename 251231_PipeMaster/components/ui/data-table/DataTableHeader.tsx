@@ -63,8 +63,10 @@ function DataTableHeaderInner<T>({
                             className={`${cellPadding} w-10 text-center border-r border-slate-200 dark:border-slate-600`}
                         >
                             <button
+                                type="button"
                                 onClick={table.getToggleAllRowsSelectedHandler()}
                                 className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-600 rounded transition-colors"
+                                aria-label={table.getIsAllRowsSelected() ? '전체 선택 해제' : '전체 선택'}
                             >
                                 {table.getIsAllRowsSelected() ? (
                                     <CheckSquare size={16} className="text-brand-600 dark:text-brand-400" />
@@ -76,18 +78,31 @@ function DataTableHeaderInner<T>({
                             </button>
                         </th>
                     )}
-                    {headerGroup.headers.map((header) => (
+                    {headerGroup.headers.map((header) => {
+                        const canSort = enableSorting && header.column.getCanSort();
+                        const sorted = header.column.getIsSorted();
+                        return (
                         <th
                             key={header.id}
                             className={`${cellPadding} text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-r border-slate-200 dark:border-slate-600 last:border-r-0 ${
-                                enableSorting && header.column.getCanSort() ? 'group cursor-pointer select-none' : ''
+                                canSort ? 'group cursor-pointer select-none' : ''
                             }`}
                             style={enableColumnResize ? { width: header.getSize(), position: 'relative' } : undefined}
                             onClick={
-                                enableSorting && header.column.getCanSort()
+                                canSort
                                     ? header.column.getToggleSortingHandler()
                                     : undefined
                             }
+                            {...(canSort ? {
+                                tabIndex: 0,
+                                'aria-sort': sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none',
+                                onKeyDown: (e: React.KeyboardEvent) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        header.column.toggleSorting();
+                                    }
+                                },
+                            } : {})}
                         >
                             <div className="flex items-center">
                                 {header.isPlaceholder
@@ -108,7 +123,8 @@ function DataTableHeaderInner<T>({
                                 />
                             )}
                         </th>
-                    ))}
+                        );
+                    })}
                 </tr>
             ))}
         </thead>

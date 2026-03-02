@@ -1,7 +1,7 @@
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { Transaction, TransactionType, Material, TransactionItem, Supplier } from '../types';
-import { Truck, CheckCircle, XCircle, Calendar, Clock, PieChart as PieChartIcon, AlertCircle, PackageCheck, ArrowRight, Loader2, Search, LayoutGrid, List, Ban, AlertTriangle, Trash2, ChevronDown, ChevronUp, RotateCcw, CalendarClock, Filter, X, ArrowDownWideNarrow, ArrowUpNarrowWide, Layers, Printer, FileText, Image as ImageIcon, ExternalLink, RefreshCw, Camera, ZoomIn, ZoomOut, Download, Edit2, CheckCircle2, MoreVertical, Check, ArrowUpRight, CheckSquare, Square, PenTool } from 'lucide-react';
+import { Truck, CheckCircle, XCircle, Calendar, Clock, PieChart as PieChartIcon, AlertCircle, PackageCheck, ArrowRight, Loader2, Search, LayoutGrid, List, Ban, AlertTriangle, Trash2, ChevronDown, ChevronUp, RotateCcw, CalendarClock, Filter, X, ArrowDownWideNarrow, ArrowUpNarrowWide, Layers, Printer, FileText, Edit2, CheckCircle2, MoreVertical, Check, CheckSquare, Square, PenTool } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import TransactionReceiptModal from './TransactionReceiptModal';
 import { DataTable } from './ui/data-table';
@@ -638,7 +638,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
               );
           },
       }),
-  ], [expandedOrderIds, itemViewFilter, materials, modal, activeTab, onUpdateTransaction, onRevertInbound, onDelete, cancellingId]);
+  ], [expandedOrderIds, itemViewFilter, materials, suppliers, modal, activeTab, onUpdateTransaction, onRevertInbound, onDelete, cancellingId]);
 
   return (
     <div className="space-y-4 md:space-y-6 pb-20 animate-fade-in">

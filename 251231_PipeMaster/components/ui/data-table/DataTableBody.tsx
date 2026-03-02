@@ -51,11 +51,13 @@ function DataTableBodyInner<T>({
                                     className={`${cellPadding} w-10 text-center border-r border-slate-100 dark:border-slate-700`}
                                 >
                                     <button
+                                        type="button"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             row.toggleSelected();
                                         }}
                                         className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-600 rounded transition-colors"
+                                        aria-label={isSelected ? '선택 해제' : '선택'}
                                     >
                                         {isSelected ? (
                                             <CheckSquare size={16} className="text-brand-600 dark:text-brand-400" />

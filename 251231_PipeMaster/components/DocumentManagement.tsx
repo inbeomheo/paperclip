@@ -3,13 +3,14 @@ import React, { useState, useMemo, useRef } from 'react';
 import { Transaction, Material, Supplier, TransactionType } from '../types';
 import {
   FileText, Search, Calendar, Filter, CheckSquare, Square,
-  Upload, ExternalLink, Download, Clock, Package, Users,
-  CheckCircle2, AlertCircle, Loader2, X, Trash2, ArrowRight, ListFilter, Sparkles, Tag, Building2, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
+  Upload, ExternalLink, Clock, Users,
+  Loader2, X, Trash2, ListFilter, Sparkles, Tag, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { analyzeTestReport } from '../services/geminiService';
 import { withRetry, getErrorMessage } from '../utils';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
+import HighlightText from './ui/HighlightText';
 
 interface DocumentManagementProps {
   transactions: Transaction[];
@@ -21,20 +22,6 @@ interface DocumentManagementProps {
 
 type ViewMode = 'library' | 'quick-reg' | 'unregistered';
 type DisplayType = 'grid' | 'table';
-
-// Helper Component for Highlighting
-const HighlightText = ({ text, term }: { text: string, term: string }) => {
-    if (!term.trim()) return <>{text}</>;
-    const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-    const parts = text.split(regex);
-    return (
-        <>
-            {parts.map((part, i) => 
-                regex.test(part) ? <span key={i} className="bg-yellow-300 text-black px-0.5 rounded-[1px]">{part}</span> : part
-            )}
-        </>
-    );
-};
 
 // Expandable Heat Number List Component
 const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm: string }) => {
@@ -250,7 +237,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
       },
       size: 192,
     }),
-  ], [expandedTxIds, searchTerm, heatSearchTerm, materials, analyzingId, retryCount, isUploading]);
+  ], [expandedTxIds, searchTerm, heatSearchTerm, materials, suppliers, analyzingId, retryCount, isUploading]);
 
   const unregisteredTransactions = useMemo(() => {
     return transactions

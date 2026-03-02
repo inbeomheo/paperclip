@@ -42,9 +42,11 @@ function DataTablePaginationInner<T>({ table }: DataTablePaginationProps<T>) {
 
             <div className="flex items-center justify-center gap-2 w-full lg:w-auto">
                 <button
+                    type="button"
                     onClick={() => table.previousPage()}
                     disabled={!table.getCanPreviousPage()}
                     className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50"
+                    aria-label="이전 페이지"
                 >
                     <ChevronLeft size={16} />
                 </button>
@@ -52,9 +54,11 @@ function DataTablePaginationInner<T>({ table }: DataTablePaginationProps<T>) {
                     {pageCount > 0 ? pageIndex + 1 : 0} / {pageCount}
                 </span>
                 <button
+                    type="button"
                     onClick={() => table.nextPage()}
                     disabled={!table.getCanNextPage()}
                     className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 disabled:opacity-50"
+                    aria-label="다음 페이지"
                 >
                     <ChevronRight size={16} />
                 </button>

@@ -7,7 +7,6 @@ import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 interface QuantityStatusProps {
   materials: Material[];
   transactions: Transaction[];
-  onUpdateMaterial: (id: string, updates: Partial<Material>) => void | Promise<void>;
 }
 
 /** materialData 배열의 아이템 타입 */

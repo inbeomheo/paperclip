@@ -3,7 +3,7 @@
  * 정렬, 페이지네이션, 행 선택, 확장, 컬럼 리사이즈/가시성을 옵트인 방식으로 지원
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { DataTableProps } from './types';
 import { useDataTable } from './useDataTable';
 import { DataTableHeader } from './DataTableHeader';
@@ -32,12 +32,14 @@ function DataTableInner<T>(props: DataTableProps<T>) {
 
     const table = useDataTable(props);
 
-    // 페이지 범위 초과 시 첫 페이지로 자동 보정
+    // 페이지 범위 초과 시 첫 페이지로 자동 보정 (useEffect로 래핑하여 렌더 중 setState 방지)
     const pageCount = table.getPageCount();
     const currentPage = table.getState().pagination.pageIndex;
-    if (enablePagination && pageCount > 0 && currentPage >= pageCount) {
-        table.setPageIndex(pageCount - 1);
-    }
+    useEffect(() => {
+        if (enablePagination && pageCount > 0 && currentPage >= pageCount) {
+            table.setPageIndex(pageCount - 1);
+        }
+    }, [enablePagination, pageCount, currentPage, table]);
 
     const rows = table.getRowModel().rows;
     const totalColumns =

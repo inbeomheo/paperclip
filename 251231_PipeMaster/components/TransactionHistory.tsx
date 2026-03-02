@@ -627,7 +627,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                 );
             },
         }),
-    ], [expandedItems, editingNoteId, editNoteContent, materials, onUpdateTransaction]);
+    ], [expandedItems, editingNoteId, editNoteContent, materials, suppliers, onUpdateTransaction]);
 
     const activeTx = useMemo(() => transactions.find(t => t.id === activeActionMenuId), [transactions, activeActionMenuId]);
 
@@ -694,6 +694,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                     columns={tableColumns}
                     getRowId={(tx) => tx.id}
                     enableSorting
+                    initialSorting={[{ id: 'date', desc: true }]}
                     enablePagination
                     pageSize={20}
                     enableSelection

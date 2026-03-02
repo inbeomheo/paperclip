@@ -20,6 +20,7 @@ export interface DataTableProps<T> {
     // 정렬 (옵트인)
     enableSorting?: boolean;
     enableMultiSort?: boolean;
+    initialSorting?: SortingState;
     sorting?: SortingState;
     onSortingChange?: (sorting: SortingState) => void;
 
