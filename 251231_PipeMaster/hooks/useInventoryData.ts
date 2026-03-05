@@ -638,10 +638,15 @@ export const useInventoryData = () => {
                       supplierId: row.defaultSupplierId
                   };
               }
-              groups[key].items.push({
-                  materialId: row.materialId,
-                  quantity: row.quantity ?? 0
-              });
+              const existingItem = groups[key].items.find(i => i.materialId === row.materialId);
+              if (existingItem) {
+                  existingItem.quantity += row.quantity ?? 0;
+              } else {
+                  groups[key].items.push({
+                      materialId: row.materialId,
+                      quantity: row.quantity ?? 0
+                  });
+              }
           });
 
           Object.values(groups).forEach((g, idx) => {

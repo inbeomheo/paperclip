@@ -460,3 +460,45 @@ PC/데스크톱 환경에서의 사용성을 극대화하기 위한 UX 개선 �
 - [x] Empty State (데이터 없음) UI 개선 (더 크고 직관적인 아이콘/메시지)
 - [x] 스크롤바 디자인 변경 (Apple 스타일 미니멀 스크롤바)
 - [x] 대시보드 및 리스트 뷰 전반적인 시각적 완성도 향상
+
+---
+
+# Import 시 items 중복 materialId 버그 수정 (2026-03-05)
+
+## 문제
+- Import(엑셀 가져오기)로 거래 생성 시, 같은 그룹 내 같은 materialId가 items 배열에 중복 삽입됨
+- 예: 4차 발주(tx-imp-1769044529054-1)에 L 75x75x6이 qty:1로 2건 -> 발주량 30 (실제 29)
+- recalculateAllStocks 해도 원본 거래 데이터가 틀렸으므로 해결 안 됨
+
+## 원인 분석
+- `hooks/useInventoryData.ts` line 641: `groups[key].items.push(...)`
+- 같은 날짜/타입/메모로 그룹핑 후, 같은 materialId가 여러 행에 있으면 합산 없이 각각 push
+- 엑셀에서 같은 자재가 2행으로 나뉘어 있으면 items에 중복 항목 생성
+- 발주 -> 입고 변환(receiveOrder) 시 중복이 그대로 전파
+
+## 영향 범위
+- 발주량 표시 오류 (중복만큼 과다 집계)
+- 입고 거래도 중복 -> 재고도 과다 계산
+- 확인된 중복 거래: tx-imp-1769044529054-1(발주), tx-in-1770164065792(입고)
+
+## 수정 계획
+
+### Step 1: 코드 수정 (재발 방지)
+- **파일**: `hooks/useInventoryData.ts`
+- **위치**: line 641 (`groups[key].items.push(...)`)
+- **변경**: push 전에 같은 materialId가 이미 있으면 수량 합산
+
+### Step 2: DB 데이터 정리
+- Supabase에서 items 내 같은 materialId 중복이 있는 거래를 전수 조사
+- 중복 항목의 수량을 합산하여 1건으로 병합
+- 대상: 발주 + 해당 입고 모두
+
+### Step 3: 검증
+- L 75x75x6 발주량 = 29 확인
+- ㄷ100x50x5x7.5 발주량 확인
+- 재고 재계산 실행하여 정합성 확인
+
+## 체크리스트
+- [ ] Step 1: importData 코드 수정
+- [ ] Step 2: DB 중복 데이터 전수 조사 및 정리
+- [ ] Step 3: 검증
