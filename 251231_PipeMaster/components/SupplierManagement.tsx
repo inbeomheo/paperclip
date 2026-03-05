@@ -1,8 +1,13 @@
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Supplier } from '../types';
 import { Users, Plus, Edit2, Trash2, Phone, Mail, MapPin, Search, Save, X, Building2, FileText, User, LayoutGrid, List } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
+import { DataTable } from './ui/data-table';
+import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
+import HighlightText from './ui/HighlightText';
+
+const col = createColumnHelper<Supplier>();
 
 interface SupplierManagementProps {
   suppliers: Supplier[];
@@ -32,10 +37,86 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
 
   const [formData, setFormData] = useState<Omit<Supplier, 'id'>>(initialFormState);
 
-  const filteredSuppliers = suppliers.filter(s => 
+  const filteredSuppliers = suppliers.filter(s =>
     s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.contactPerson.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // DataTable 컬럼 정의 (searchTerm, 핸들러 의존)
+  const tableColumns = useMemo<ColumnDef<Supplier, any>[]>(() => [
+    col.accessor('name', {
+      header: '거래처명 / 사업자번호',
+      cell: ({ row }) => (
+        <div>
+          <div className="font-bold text-slate-800 dark:text-slate-100"><HighlightText text={row.original.name} term={searchTerm} /></div>
+          <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-0.5">{row.original.registrationNumber}</div>
+        </div>
+      ),
+    }),
+    col.accessor('contactPerson', {
+      header: '담당자',
+      cell: ({ getValue }) => (
+        <div className="flex items-center gap-2">
+          <User size={14} className="text-slate-400 dark:text-slate-500" />
+          <span className="text-sm font-medium text-slate-700 dark:text-slate-200"><HighlightText text={getValue() || '-'} term={searchTerm} /></span>
+        </div>
+      ),
+    }),
+    col.accessor('phone', {
+      header: '연락처',
+      enableSorting: false,
+      cell: ({ getValue }) => (
+        <div className="flex items-center gap-2">
+          <Phone size={14} className="text-slate-400 dark:text-slate-500" />
+          <span className="text-sm text-slate-600 dark:text-slate-300 font-mono">{getValue() || '-'}</span>
+        </div>
+      ),
+    }),
+    col.display({
+      id: 'emailAddress',
+      header: '이메일 / 주소',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <div className="flex flex-col gap-1">
+          {row.original.email && (
+            <div className="flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400">
+              <Mail size={12} />
+              {row.original.email}
+            </div>
+          )}
+          {row.original.address && (
+            <div className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <MapPin size={12} className="mt-0.5 shrink-0" />
+              {row.original.address}
+            </div>
+          )}
+        </div>
+      ),
+    }),
+    col.display({
+      id: 'actions',
+      header: '관리',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center gap-1">
+          <button
+            onClick={(e) => handleEdit(e, row.original)}
+            className="p-2 text-slate-300 dark:text-slate-600 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/30 rounded-lg transition-colors"
+            title="수정"
+          >
+            <Edit2 size={16} />
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); setDeleteTargetId(row.original.id); setDeleteModalOpen(true); }}
+            className="p-2 text-slate-300 dark:text-slate-600 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+            title="삭제"
+          >
+            <Trash2 size={16} />
+          </button>
+        </div>
+      ),
+    }),
+  ], [searchTerm]);
 
   const handleEdit = (e: React.MouseEvent, supplier: Supplier) => {
     e.stopPropagation();
@@ -89,20 +170,6 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
         setDeleteModalOpen(false);
         setDeleteTargetId(null);
     }
-  };
-
-  // Helper for highlighting text
-  const HighlightText = ({ text, term }: { text: string, term: string }) => {
-      if (!term.trim()) return <>{text}</>;
-      const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-      const parts = text.split(regex);
-      return (
-          <>
-              {parts.map((part, i) => 
-                  regex.test(part) ? <span key={i} className="bg-yellow-300 text-black px-0.5 rounded-[1px]">{part}</span> : part
-              )}
-          </>
-      );
   };
 
   return (
@@ -211,69 +278,27 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                     ))}
                 </div>
             ) : (
-                // Table View
-                <div className="bg-white dark:bg-slate-800 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
-                                <tr>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/4 border-r border-slate-200 dark:border-slate-600">거래처명 / 사업자번호</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/5 border-r border-slate-200 dark:border-slate-600">담당자</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/5 border-r border-slate-200 dark:border-slate-600">연락처</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-1/4 border-r border-slate-200 dark:border-slate-600">이메일 / 주소</th>
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center w-24">관리</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                                {filteredSuppliers.map(supplier => (
-                                    <tr key={supplier.id} className="hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors group cursor-pointer bg-white dark:bg-slate-800" onClick={(e) => handleEdit(e, supplier)}>
-                                        <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
-                                            <div className="font-bold text-slate-800 dark:text-slate-100"><HighlightText text={supplier.name} term={searchTerm} /></div>
-                                            <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-0.5">{supplier.registrationNumber}</div>
-                                        </td>
-                                        <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
-                                            <div className="flex items-center gap-2">
-                                                <User size={14} className="text-slate-400 dark:text-slate-500" />
-                                                <span className="text-sm font-medium text-slate-700 dark:text-slate-200"><HighlightText text={supplier.contactPerson || '-'} term={searchTerm} /></span>
-                                            </div>
-                                        </td>
-                                        <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
-                                            <div className="flex items-center gap-2">
-                                                <Phone size={14} className="text-slate-400 dark:text-slate-500" />
-                                                <span className="text-sm text-slate-600 dark:text-slate-300 font-mono">{supplier.phone || '-'}</span>
-                                            </div>
-                                        </td>
-                                        <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
-                                            <div className="flex flex-col gap-1">
-                                                {supplier.email && (
-                                                    <div className="flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400">
-                                                        <Mail size={12} />
-                                                        {supplier.email}
-                                                    </div>
-                                                )}
-                                                {supplier.address && (
-                                                    <div className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                                        <MapPin size={12} className="mt-0.5 shrink-0" />
-                                                        {supplier.address}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="p-4 align-top text-center">
-                                            <button
-                                                onClick={(e) => handleDeleteClick(e, supplier.id)}
-                                                className="p-2 text-slate-300 dark:text-slate-600 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
-                                                title="삭제"
-                                            >
-                                                <Trash2 size={16} />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                // Table View — DataTable
+                <DataTable
+                  data={filteredSuppliers}
+                  columns={tableColumns}
+                  getRowId={s => s.id}
+                  enableSorting
+                  stickyHeader
+                  onRowClick={(supplier) => {
+                    setEditingId(supplier.id);
+                    setFormData({
+                      name: supplier.name,
+                      contactPerson: supplier.contactPerson,
+                      phone: supplier.phone,
+                      email: supplier.email,
+                      address: supplier.address,
+                      registrationNumber: supplier.registrationNumber,
+                    });
+                    setIsEditing(true);
+                  }}
+                  emptyMessage="등록된 거래처가 없습니다"
+                />
             )}
           </>
         )}

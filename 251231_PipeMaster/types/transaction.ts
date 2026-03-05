@@ -47,6 +47,7 @@ export interface OrderTransaction extends BaseTransaction {
   type: TransactionType.ORDER;
   status: TransactionStatus;
   supplierId?: string;
+  /** ISO 8601 날짜 형식 (YYYY-MM-DD) */
   expectedDate?: string;
 }
 

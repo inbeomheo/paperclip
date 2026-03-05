@@ -1,21 +1,137 @@
 import React, { useState, useMemo } from 'react';
 import { Material, Transaction, TransactionType, MaterialCategory } from '../types';
-import { BarChart3, Search, Download, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
+import { BarChart3, Search, Download, AlertTriangle } from 'lucide-react';
+import { DataTable } from './ui/data-table';
+import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 
 interface QuantityStatusProps {
   materials: Material[];
   transactions: Transaction[];
-  onUpdateMaterial: (id: string, updates: Partial<Material>) => void | Promise<void>;
 }
 
-type SortField = 'name' | 'maxStockLevel' | 'initial' | 'ordered' | 'received' | 'used' | 'stock' | 'progress';
-type SortDirection = 'asc' | 'desc';
+/** materialData 배열의 아이템 타입 */
+type QuantityRow = Material & {
+  initial: number;
+  ordered: number;
+  received: number;
+  used: number;
+  stock: number;
+  progress: number | null;
+};
 
-const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions, onUpdateMaterial }) => {
+const ProgressBar = ({ value }: { value: number | null }) => {
+  if (value === null) return <span className="text-slate-400 dark:text-slate-500">-</span>;
+
+  const color = value >= 100 ? 'bg-green-500' : value >= 70 ? 'bg-blue-500' : value >= 30 ? 'bg-yellow-500' : 'bg-slate-300';
+
+  return (
+    <div className="flex items-center gap-2">
+      <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+        <div
+          className={`h-full ${color} transition-all`}
+          style={{ width: `${Math.min(value, 100)}%` }}
+        />
+      </div>
+      <span className="text-xs w-10 text-right">{value}%</span>
+    </div>
+  );
+};
+
+const col = createColumnHelper<QuantityRow>();
+
+const columns: ColumnDef<QuantityRow, any>[] = [
+  col.accessor('name', {
+    header: '품목명',
+    size: 160,
+    cell: ({ getValue }) => (
+      <span className="font-medium text-slate-800 dark:text-white">{getValue()}</span>
+    ),
+  }),
+  col.accessor('spec', {
+    header: '규격',
+    size: 96,
+    enableSorting: false,
+    cell: ({ getValue }) => (
+      <span className="text-slate-600 dark:text-slate-300">{getValue()}</span>
+    ),
+  }),
+  col.accessor('maxStockLevel', {
+    header: '계획',
+    size: 64,
+    cell: ({ getValue }) => (
+      <span className="text-right block text-slate-600 dark:text-slate-300">
+        {getValue()?.toLocaleString() ?? '-'}
+      </span>
+    ),
+  }),
+  col.accessor('initial', {
+    header: '기초',
+    size: 64,
+    cell: ({ getValue }) => {
+      const v = getValue() as number;
+      return (
+        <span className={`text-right block ${v < 0 ? 'text-red-500' : 'text-cyan-600 dark:text-cyan-400'}`}
+          title={v < 0 ? '데이터 확인 필요: 입고 과다 또는 사용 누락' : undefined}
+        >
+          <span className="inline-flex items-center gap-1">
+            {v < 0 && <AlertTriangle size={14} className="text-red-500" />}
+            {v.toLocaleString()}
+          </span>
+        </span>
+      );
+    },
+  }),
+  col.accessor('ordered', {
+    header: '발주',
+    size: 64,
+    cell: ({ getValue }) => (
+      <span className="text-right block text-purple-600 dark:text-purple-400">
+        {(getValue() as number).toLocaleString()}
+      </span>
+    ),
+  }),
+  col.accessor('received', {
+    header: '입고',
+    size: 64,
+    cell: ({ getValue }) => (
+      <span className="text-right block text-blue-600 dark:text-blue-400">
+        {(getValue() as number).toLocaleString()}
+      </span>
+    ),
+  }),
+  col.accessor('used', {
+    header: '사용',
+    size: 64,
+    cell: ({ getValue }) => (
+      <span className="text-right block text-orange-600 dark:text-orange-400">
+        {(getValue() as number).toLocaleString()}
+      </span>
+    ),
+  }),
+  col.accessor('stock', {
+    header: '재고',
+    size: 64,
+    cell: ({ getValue }) => (
+      <span className="text-right block font-medium text-green-600 dark:text-green-400">
+        {(getValue() as number).toLocaleString()}
+      </span>
+    ),
+  }),
+  col.accessor('progress', {
+    header: '진행률',
+    size: 112,
+    sortingFn: (rowA, rowB) => {
+      const a = rowA.original.progress ?? -1;
+      const b = rowB.original.progress ?? -1;
+      return a - b;
+    },
+    cell: ({ getValue }) => <ProgressBar value={getValue() as number | null} />,
+  }),
+];
+
+const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<MaterialCategory | 'ALL'>('ALL');
-  const [sortField, setSortField] = useState<SortField>('name');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   // Calculate transaction sums by material
   const transactionSums = useMemo(() => {
@@ -66,11 +182,10 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       });
   }, [materials, transactionSums]);
 
-  // Filter and sort
+  // Filter (정렬은 DataTable enableSorting으로 위임)
   const filteredData = useMemo(() => {
     let result = materialData;
 
-    // Search filter
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
       result = result.filter(m =>
@@ -79,33 +194,12 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       );
     }
 
-    // Category filter
     if (categoryFilter !== 'ALL') {
       result = result.filter(m => m.category === categoryFilter);
     }
 
-    // Sort
-    result.sort((a, b) => {
-      let aVal: any = a[sortField];
-      let bVal: any = b[sortField];
-
-      if (sortField === 'progress') {
-        aVal = a.progress ?? -1;
-        bVal = b.progress ?? -1;
-      }
-
-      if (typeof aVal === 'string') {
-        aVal = aVal.toLowerCase();
-        bVal = bVal?.toLowerCase() ?? '';
-      }
-
-      if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
-      if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
-      return 0;
-    });
-
     return result;
-  }, [materialData, searchTerm, categoryFilter, sortField, sortDirection]);
+  }, [materialData, searchTerm, categoryFilter]);
 
   // Calculate totals
   const totals = useMemo(() => {
@@ -118,20 +212,6 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       stock: acc.stock + m.stock
     }), { maxStockLevel: 0, initial: 0, ordered: 0, received: 0, used: 0, stock: 0 });
   }, [filteredData]);
-
-  const handleSort = (field: SortField) => {
-    if (sortField === field) {
-      setSortDirection(d => d === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
-  };
-
-  const SortIcon = ({ field }: { field: SortField }) => {
-    if (sortField !== field) return null;
-    return sortDirection === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />;
-  };
 
   const exportToCSV = () => {
     const headers = ['품목명', '규격', '카테고리', '계획', '기초', '발주', '입고', '사용', '재고', '진행률'];
@@ -159,24 +239,6 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
     link.download = `물량현황_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
-  };
-
-  const ProgressBar = ({ value }: { value: number | null }) => {
-    if (value === null) return <span className="text-slate-400 dark:text-slate-500">-</span>;
-
-    const color = value >= 100 ? 'bg-green-500' : value >= 70 ? 'bg-blue-500' : value >= 30 ? 'bg-yellow-500' : 'bg-slate-300';
-
-    return (
-      <div className="flex items-center gap-2">
-        <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-          <div
-            className={`h-full ${color} transition-all`}
-            style={{ width: `${Math.min(value, 100)}%` }}
-          />
-        </div>
-        <span className="text-xs w-10 text-right">{value}%</span>
-      </div>
-    );
   };
 
   return (
@@ -255,88 +317,13 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Table */}
-      <div className="rounded-xl overflow-hidden shadow-sm bg-white dark:bg-slate-800">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-900">
-              <tr>
-                {[
-                  { key: 'name', label: '품목명', width: 'w-40' },
-                  { key: 'spec', label: '규격', width: 'w-24' },
-                  { key: 'maxStockLevel', label: '계획', width: 'w-16' },
-                  { key: 'initial', label: '기초', width: 'w-16' },
-                  { key: 'ordered', label: '발주', width: 'w-16' },
-                  { key: 'received', label: '입고', width: 'w-16' },
-                  { key: 'used', label: '사용', width: 'w-16' },
-                  { key: 'stock', label: '재고', width: 'w-16' },
-                  { key: 'progress', label: '진행률', width: 'w-28' },
-                ].map(col => (
-                  <th
-                    key={col.key}
-                    onClick={() => handleSort(col.key as SortField)}
-                    className={`px-4 py-3 text-left font-medium cursor-pointer ${col.width}
-                      text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800`}
-                  >
-                    <div className="flex items-center gap-1">
-                      {col.label}
-                      <SortIcon field={col.key as SortField} />
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filteredData.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">
-                    표시할 데이터가 없습니다
-                  </td>
-                </tr>
-              ) : (
-                filteredData.map(m => (
-                  <tr
-                    key={m.id}
-                    className="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
-                  >
-                    <td className="px-4 py-3 font-medium text-slate-800 dark:text-white">
-                      {m.name}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
-                      {m.spec}
-                    </td>
-                    <td className="px-4 py-3 text-right text-slate-600 dark:text-slate-300">
-                      {m.maxStockLevel?.toLocaleString() ?? '-'}
-                    </td>
-                    <td className={`px-4 py-3 text-right ${m.initial < 0 ? 'text-red-500' : 'text-cyan-600 dark:text-cyan-400'}`}
-                      title={m.initial < 0 ? '데이터 확인 필요: 입고 과다 또는 사용 누락' : undefined}
-                    >
-                      <span className="inline-flex items-center gap-1">
-                        {m.initial < 0 && <AlertTriangle size={14} className="text-red-500" />}
-                        {m.initial.toLocaleString()}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right text-purple-600 dark:text-purple-400">
-                      {m.ordered.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 text-right text-blue-600 dark:text-blue-400">
-                      {m.received.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 text-right text-orange-600 dark:text-orange-400">
-                      {m.used.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3 text-right font-medium text-green-600 dark:text-green-400">
-                      {m.stock.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3">
-                      <ProgressBar value={m.progress} />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <DataTable
+        data={filteredData}
+        columns={columns}
+        getRowId={row => row.id}
+        enableSorting
+        emptyMessage="표시할 데이터가 없습니다"
+      />
 
       {/* Footer Info */}
       <div className="mt-4 text-xs text-slate-400 dark:text-slate-500">

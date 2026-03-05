@@ -3,11 +3,14 @@ import React, { useState, useMemo, useRef } from 'react';
 import { Transaction, Material, Supplier, TransactionType } from '../types';
 import {
   FileText, Search, Calendar, Filter, CheckSquare, Square,
-  Upload, ExternalLink, Download, Clock, Package, Users,
-  CheckCircle2, AlertCircle, Loader2, X, Trash2, ArrowRight, ListFilter, Sparkles, Tag, Building2, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
+  Upload, ExternalLink, Clock, Users,
+  Loader2, X, Trash2, ListFilter, Sparkles, Tag, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { analyzeTestReport } from '../services/geminiService';
 import { withRetry, getErrorMessage } from '../utils';
+import { DataTable } from './ui/data-table';
+import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
+import HighlightText from './ui/HighlightText';
 
 interface DocumentManagementProps {
   transactions: Transaction[];
@@ -19,20 +22,6 @@ interface DocumentManagementProps {
 
 type ViewMode = 'library' | 'quick-reg' | 'unregistered';
 type DisplayType = 'grid' | 'table';
-
-// Helper Component for Highlighting
-const HighlightText = ({ text, term }: { text: string, term: string }) => {
-    if (!term.trim()) return <>{text}</>;
-    const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-    const parts = text.split(regex);
-    return (
-        <>
-            {parts.map((part, i) => 
-                regex.test(part) ? <span key={i} className="bg-yellow-300 text-black px-0.5 rounded-[1px]">{part}</span> : part
-            )}
-        </>
-    );
-};
 
 // Expandable Heat Number List Component
 const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm: string }) => {
@@ -75,7 +64,9 @@ const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm
     );
 };
 
-const DocumentManagement: React.FC<DocumentManagementProps> = ({ 
+const columnHelper = createColumnHelper<Transaction>();
+
+const DocumentManagement: React.FC<DocumentManagementProps> = ({
   transactions, 
   materials, 
   suppliers, 
@@ -132,6 +123,121 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
       })
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [transactions, searchTerm, heatSearchTerm, materials]);
+
+  const libraryColumns = useMemo<ColumnDef<Transaction, any>[]>(() => [
+    columnHelper.accessor('date', {
+      header: '날짜',
+      cell: (info) => (
+        <span className="font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+          {new Date(info.getValue()).toLocaleDateString()}
+        </span>
+      ),
+      size: 96,
+    }),
+    columnHelper.display({
+      id: 'status',
+      header: '상태',
+      cell: ({ row }) => {
+        const tx = row.original;
+        return tx.metadata?.isAiAnalyzed ? (
+          <span className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 dark:border-blue-800">
+            <Sparkles size={10} /> AI Analyzed
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-2 py-1 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-600">
+            Not Analyzed
+          </span>
+        );
+      },
+      size: 128,
+    }),
+    columnHelper.display({
+      id: 'items',
+      header: '품목 내역',
+      cell: ({ row }) => {
+        const tx = row.original;
+        const isExpanded = expandedTxIds.has(tx.id);
+        const ITEM_LIMIT = 5;
+        const visibleItems = isExpanded ? tx.items : tx.items.slice(0, ITEM_LIMIT);
+        const remainingItems = tx.items.length - ITEM_LIMIT;
+
+        return (
+          <div className="flex flex-col gap-1">
+            {visibleItems.map((i, idx) => {
+              const mat = materials.find(m => m.id === i.materialId);
+              const name = mat ? mat.name : 'Unknown';
+              const spec = mat ? mat.spec : '';
+              const isMatch = searchTerm && (name.toLowerCase().includes(searchTerm.toLowerCase()) || spec.toLowerCase().includes(searchTerm.toLowerCase()));
+              return (
+                <div key={idx} className={`flex items-baseline gap-2 ${isMatch ? 'text-blue-700 dark:text-blue-400 font-bold' : 'text-slate-700 dark:text-slate-200'}`}>
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-500 shrink-0 self-center"></span>
+                  <span className="font-medium"><HighlightText text={name} term={searchTerm} /></span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono"><HighlightText text={spec} term={searchTerm} /></span>
+                  <span className="text-xs text-slate-400">({i.quantity}{mat?.unit})</span>
+                </div>
+              );
+            })}
+            {tx.items.length > ITEM_LIMIT && (
+              <button
+                onClick={(e) => { e.stopPropagation(); toggleItemExpand(tx.id); }}
+                className="text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 mt-1 flex items-center gap-1 font-medium w-fit"
+              >
+                {isExpanded ? <>접기 <ChevronUp size={10} /></> : <>+{remainingItems}개 더보기 <ChevronDown size={10} /></>}
+              </button>
+            )}
+          </div>
+        );
+      },
+      minSize: 250,
+    }),
+    columnHelper.display({
+      id: 'heatNumbers',
+      header: 'Heat / Lot 번호',
+      cell: ({ row }) => (
+        <HeatNumberList numbers={row.original.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
+      ),
+      size: 256,
+    }),
+    columnHelper.display({
+      id: 'supplier',
+      header: '거래처',
+      cell: ({ row }) => (
+        <span className="text-slate-600 dark:text-slate-300">
+          <HighlightText text={getSupplierName(row.original.supplierId)} term={searchTerm} />
+        </span>
+      ),
+      size: 160,
+    }),
+    columnHelper.display({
+      id: 'actions',
+      header: '관리',
+      cell: ({ row }) => {
+        const tx = row.original;
+        return (
+          <div className="flex items-center justify-center gap-2">
+            <button
+              disabled={analyzingId === tx.id}
+              onClick={(e) => { e.stopPropagation(); handleRunAiAnalysis(tx); }}
+              className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAiAnalyzed ? 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800' : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
+              title={analyzingId === tx.id ? (retryCount > 0 ? `재시도 중 (${retryCount}/3)` : '분석 중...') : (tx.metadata?.isAiAnalyzed ? 'AI 재분석' : 'AI 분석 실행')}
+            >
+              {analyzingId === tx.id ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+            </button>
+            <button onClick={(e) => { e.stopPropagation(); openDocument(tx.documentUrl!); }} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-slate-800 dark:hover:text-slate-200 transition-colors" title="PDF 보기">
+              <ExternalLink size={16} />
+            </button>
+            <button onClick={(e) => { e.stopPropagation(); handleReplaceClick(tx.id); }} disabled={isUploading} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="파일 교체">
+              <RefreshCw size={16} />
+            </button>
+            <button onClick={(e) => { e.stopPropagation(); handleDeleteDocument(tx.id); }} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-colors" title="삭제">
+              <Trash2 size={16} />
+            </button>
+          </div>
+        );
+      },
+      size: 192,
+    }),
+  ], [expandedTxIds, searchTerm, heatSearchTerm, materials, suppliers, analyzingId, retryCount, isUploading]);
 
   const unregisteredTransactions = useMemo(() => {
     return transactions
@@ -508,122 +614,13 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
               </div>
           ) : (
               // TABLE VIEW
-              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-                  <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
-                          <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
-                              <tr>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-24 border-r border-slate-200 dark:border-slate-600">날짜</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-32 border-r border-slate-200 dark:border-slate-600">상태</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[250px] border-r border-slate-200 dark:border-slate-600">품목 내역</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-64 border-r border-slate-200 dark:border-slate-600">Heat / Lot 번호</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-40 border-r border-slate-200 dark:border-slate-600">거래처</th>
-                                  <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-48 text-center">관리</th>
-                              </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-200 dark:divide-slate-700 text-sm">
-                              {reportTransactions.map(tx => {
-                                  const isExpanded = expandedTxIds.has(tx.id);
-                                  const ITEM_LIMIT = 5;
-                                  const visibleItems = isExpanded ? tx.items : tx.items.slice(0, ITEM_LIMIT);
-                                  const remainingItems = tx.items.length - ITEM_LIMIT;
-
-                                  return (
-                                  <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors group bg-white dark:bg-slate-800">
-                                      <td className="p-4 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap align-top border-r border-slate-100 dark:border-slate-700">
-                                          {new Date(tx.date).toLocaleDateString()}
-                                      </td>
-                                      <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
-                                          {tx.metadata?.isAiAnalyzed ? (
-                                              <span className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 dark:border-blue-800">
-                                                  <Sparkles size={10} /> AI Analyzed
-                                              </span>
-                                          ) : (
-                                              <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-2 py-1 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-600">
-                                                  Not Analyzed
-                                              </span>
-                                          )}
-                                      </td>
-                                      <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
-                                          <div className="flex flex-col gap-1">
-                                              {visibleItems.map((i, idx) => {
-                                                  const mat = materials.find(m => m.id === i.materialId);
-                                                  const name = mat ? mat.name : 'Unknown';
-                                                  const spec = mat ? mat.spec : '';
-                                                  const isMatch = searchTerm && (name.toLowerCase().includes(searchTerm.toLowerCase()) || spec.toLowerCase().includes(searchTerm.toLowerCase()));
-
-                                                  return (
-                                                      <div key={idx} className={`flex items-baseline gap-2 ${isMatch ? 'text-blue-700 dark:text-blue-400 font-bold' : 'text-slate-700 dark:text-slate-200'}`}>
-                                                          <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-500 shrink-0 self-center"></span>
-                                                          <span className="font-medium"><HighlightText text={name} term={searchTerm} /></span>
-                                                          <span className="text-xs text-slate-500 dark:text-slate-400 font-mono"><HighlightText text={spec} term={searchTerm} /></span>
-                                                          <span className="text-xs text-slate-400">({i.quantity}{mat?.unit})</span>
-                                                      </div>
-                                                  );
-                                              })}
-                                              {tx.items.length > ITEM_LIMIT && (
-                                                  <button
-                                                      onClick={() => toggleItemExpand(tx.id)}
-                                                      className="text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 mt-1 flex items-center gap-1 font-medium w-fit"
-                                                  >
-                                                      {isExpanded ? (
-                                                          <>접기 <ChevronUp size={10} /></>
-                                                      ) : (
-                                                          <>+{remainingItems}개 더보기 <ChevronDown size={10} /></>
-                                                      )}
-                                                  </button>
-                                              )}
-                                          </div>
-                                      </td>
-                                      <td className="p-4 align-top border-r border-slate-100 dark:border-slate-700">
-                                          <HeatNumberList numbers={tx.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
-                                      </td>
-                                      <td className="p-4 align-top text-slate-600 dark:text-slate-300 border-r border-slate-100 dark:border-slate-700">
-                                          <HighlightText text={getSupplierName(tx.supplierId)} term={searchTerm} />
-                                      </td>
-                                      <td className="p-4 align-top text-center">
-                                          <div className="flex items-center justify-center gap-2">
-                                               <button
-                                                  disabled={analyzingId === tx.id}
-                                                  onClick={() => handleRunAiAnalysis(tx)}
-                                                  className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAiAnalyzed ? 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800' : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
-                                                  title={analyzingId === tx.id
-                                                      ? (retryCount > 0 ? `재시도 중 (${retryCount}/3)` : '분석 중...')
-                                                      : (tx.metadata?.isAiAnalyzed ? 'AI 재분석' : 'AI 분석 실행')}
-                                               >
-                                                  {analyzingId === tx.id ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-                                               </button>
-                                               <button
-                                                  onClick={() => openDocument(tx.documentUrl!)}
-                                                  className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
-                                                  title="PDF 보기"
-                                               >
-                                                  <ExternalLink size={16} />
-                                               </button>
-                                               <button
-                                                  onClick={() => handleReplaceClick(tx.id)}
-                                                  disabled={isUploading}
-                                                  className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                                                  title="파일 교체"
-                                               >
-                                                  <RefreshCw size={16} />
-                                               </button>
-                                               <button
-                                                  onClick={() => handleDeleteDocument(tx.id)}
-                                                  className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-colors"
-                                                  title="삭제"
-                                               >
-                                                  <Trash2 size={16} />
-                                               </button>
-                                          </div>
-                                      </td>
-                                  </tr>
-                                  );
-                              })}
-                          </tbody>
-                      </table>
-                  </div>
-              </div>
+              <DataTable
+                  data={reportTransactions}
+                  columns={libraryColumns}
+                  getRowId={(row) => row.id}
+                  stickyHeader
+                  emptyMessage="등록된 성적서가 없습니다."
+              />
           )}
         </div>
       ) : (

@@ -2,7 +2,8 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Material, MaterialCategory, Supplier, TransactionType, Transaction } from '../types';
-import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, ArrowRightLeft, History, CheckSquare, Square, Trash2, ChevronDown, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, Activity, ArrowDownLeft, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Building2, Tag, Warehouse, FileText, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, BarChart3, GripVertical } from 'lucide-react';
+import { Search, MapPin, Edit2, Save, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, ArrowRightLeft, History, CheckSquare, Square, Trash2, ChevronDown, LayoutList, LayoutGrid, MoreHorizontal, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide, RotateCcw, AlertCircle, Loader2, ArrowDownLeft, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Building2, Tag, Warehouse, FileText, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { type ColumnDef } from '@tanstack/react-table';
 import QRCodeModal from './QRCodeModal';
 import BulkEditModal from './BulkEditModal';
 import ConfirmationModal from './ConfirmationModal';
@@ -11,7 +12,7 @@ import MaterialDetailPanel from './MaterialDetailPanel';
 
 // Inventory hooks
 import { useInventoryFilters } from './inventory/hooks/useInventoryFilters';
-import { useInventoryTable } from './inventory/hooks/useInventoryTable';
+import { useInventoryTable, flexRender } from './inventory/hooks/useInventoryTable';
 import { useInventoryEditing } from './inventory/hooks/useInventoryEditing';
 import { useInventoryKeyboard } from './inventory/hooks/useInventoryKeyboard';
 
@@ -99,12 +100,326 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         totalPendingOrder,
     } = useInventoryFilters({ materials, transactions, suppliers });
 
-    // 2. useInventoryTable - 선택, 컬럼 가시성, 페이지네이션, 컬럼 크기
+    // ===== LOCAL UTILITIES (needed before columns definition) =====
+
+    const highlightMatch = useCallback((text: string, term: string) => {
+        if (!term) return text;
+        const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const parts = text.split(new RegExp(`(${escapedTerm})`, 'gi'));
+        return parts.map((part, i) =>
+            part.toLowerCase() === term.toLowerCase()
+                ? <span key={i} className="text-brand-600 font-bold">{part}</span>
+                : part
+        );
+    }, []);
+
+    const getSupplierName = useCallback((id?: string) => {
+        if (!id) return null;
+        return suppliers.find(s => s.id === id)?.name;
+    }, [suppliers]);
+
+    const toggleActionMenu = useCallback((e: React.MouseEvent, id: string) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeActionMenuId === id) {
+            setActiveActionMenuId(null);
+        } else {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const scrollY = window.scrollY || document.documentElement.scrollTop;
+            setMenuPosition({
+                top: rect.bottom + scrollY,
+                right: document.documentElement.clientWidth - rect.right
+            });
+            setActiveActionMenuId(id);
+        }
+    }, [activeActionMenuId]);
+
+    // Wrap hook handlers to add local side effects
+    const handleSort = useCallback((key: SortKey, e?: React.MouseEvent) => {
+        handleSortFromHook(key, e);
+        setActiveHeaderMenu(null);
+    }, [handleSortFromHook]);
+
+    // 2. useInventoryEditing - 인라인 편집 (columns 정의보다 먼저 호출)
     const {
+        editingId,
+        editForm,
+        startEditing: startEditingFromHook,
+        cancelEditing,
+        saveEditing,
+        handleEditChange,
+    } = useInventoryEditing({ onUpdateMaterial });
+
+    // 3. ColumnDef 정의 (TanStack flexRender용)
+    const columns = useMemo<ColumnDef<Material, any>[]>(() => [
+        // -- checkbox --
+        {
+            id: 'checkbox',
+            size: 48,
+            header: ({ table }) => (
+                <button onClick={() => table.toggleAllRowsSelected()} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    {table.getIsAllRowsSelected() ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
+                </button>
+            ),
+            cell: ({ row }) => (
+                <button onClick={() => row.toggleSelected()} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                    {row.getIsSelected() ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
+                </button>
+            ),
+        },
+        // -- item (name + spec + note) --
+        {
+            accessorKey: 'name',
+            id: 'item',
+            header: () => (
+                <button onClick={(e) => handleSort('name', e)} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('name') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
+                    품목 정보 (비고)
+                    {getSortDirection('name') && (getSortDirection('name') === 'asc' ? <ArrowDownAZ size={14} /> : <ArrowUpAZ size={14} />)}
+                    {getSortIndex('name') && <span className="ml-1 text-[10px] bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-1 rounded">{getSortIndex('name')}</span>}
+                </button>
+            ),
+            cell: ({ row }) => {
+                const item = row.original;
+                const isEditing = editingId === item.id;
+                const isCritical = item.quantity > 0 && item.quantity <= (item.minStockLevel || 0);
+                if (isEditing) {
+                    return (
+                        <div className="flex flex-col gap-2">
+                            <div className="opacity-50">
+                                <div className="font-bold text-sm dark:text-slate-200">{item.name}</div>
+                                <div className="text-xs font-mono dark:text-slate-400">{item.spec}</div>
+                            </div>
+                            <input
+                                type="text"
+                                value={editForm.note || ''}
+                                onChange={(e) => handleEditChange('note', e.target.value)}
+                                className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100"
+                                placeholder="비고 입력 (특이사항)"
+                                autoFocus
+                            />
+                        </div>
+                    );
+                }
+                return (
+                    <div className="flex flex-col gap-1">
+                        <div className="flex items-center gap-2">
+                            <div>
+                                <div className={`font-bold text-sm ${isCritical ? 'text-red-700 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}>
+                                    {highlightMatch(item.name, searchTerm)}
+                                </div>
+                                <div className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
+                                    {highlightMatch(item.spec, searchTerm)}
+                                </div>
+                            </div>
+                            {isCritical && <AlertCircle size={14} className="text-red-500 dark:text-red-400 shrink-0" />}
+                        </div>
+                        {item.note && (
+                            <div className="text-[10px] text-slate-400 dark:text-slate-500 italic bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-100 dark:border-slate-600 w-fit max-w-[200px] truncate flex items-center gap-1">
+                                <StickyNote size={8} /> {highlightMatch(item.note, searchTerm)}
+                            </div>
+                        )}
+                    </div>
+                );
+            },
+        },
+        // -- category --
+        {
+            accessorKey: 'category',
+            id: 'category',
+            header: () => (
+                <>
+                    <div className="flex items-center gap-2">
+                        <button onClick={(e) => handleSort('category', e)} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('category') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
+                            카테고리
+                            {getSortDirection('category') && (getSortDirection('category') === 'asc' ? <ArrowDownAZ size={14} /> : <ArrowUpAZ size={14} />)}
+                            {getSortIndex('category') && <span className="ml-1 text-[10px] bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-1 rounded">{getSortIndex('category')}</span>}
+                        </button>
+                        <button onClick={() => setActiveHeaderMenu(prev => prev === 'category' ? null : 'category')} className={`hover:text-brand-600 dark:hover:text-brand-400 ${!categoryFilters.includes('ALL') ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
+                            <Filter size={12} className={!categoryFilters.includes('ALL') ? 'fill-current' : ''} />
+                        </button>
+                    </div>
+                    {activeHeaderMenu === 'category' && (
+                        <div ref={headerMenuRef} className="absolute left-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in p-1">
+                            <button onClick={() => { setCategoryFilters(['ALL']); }} className={`w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${categoryFilters.includes('ALL') ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
+                                {categoryFilters.includes('ALL') ? <CheckSquare size={14} /> : <Square size={14} />}
+                                전체
+                            </button>
+                            <div className="h-px bg-slate-100 dark:bg-slate-700 my-1"></div>
+                            {Object.values(MaterialCategory).map(cat => {
+                                const isChecked = categoryFilters.includes(cat);
+                                return (
+                                    <button key={cat} onClick={() => toggleCategoryFilter(cat)} className={`w-full text-left px-3 py-2 text-xs font-medium rounded hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${isChecked ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
+                                        {isChecked ? <CheckSquare size={14} /> : <Square size={14} />}
+                                        {cat}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+                </>
+            ),
+            cell: ({ row }) => {
+                const item = row.original;
+                const isEditing = editingId === item.id;
+                if (isEditing) {
+                    return (
+                        <select
+                            value={editForm.category}
+                            onChange={(e) => handleEditChange('category', e.target.value)}
+                            className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 dark:text-slate-100"
+                        >
+                            {Object.values(MaterialCategory).map(cat => (
+                                <option key={cat} value={cat}>{cat}</option>
+                            ))}
+                        </select>
+                    );
+                }
+                return (
+                    <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold ${getCategoryStyle(item.category)}`}>
+                        {item.category}
+                    </span>
+                );
+            },
+        },
+        // -- stock --
+        {
+            id: 'stock',
+            header: () => (
+                <>
+                    <div className="flex items-center justify-end gap-3">
+                        <button onClick={() => setActiveHeaderMenu(prev => prev === 'status' ? null : 'status')} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${stockStatusFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
+                            <Filter size={12} className={stockStatusFilter !== 'ALL' ? 'fill-current' : ''} />
+                        </button>
+                        <button onClick={(e) => handleSort('stock', e)} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('stock') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
+                            진행 현황 (사용/재고/입고대기)
+                            {getSortDirection('stock') && (getSortDirection('stock') === 'asc' ? <ArrowUpNarrowWide size={14} /> : <ArrowDownWideNarrow size={14} />)}
+                            {getSortIndex('stock') && <span className="ml-1 text-[10px] bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-1 rounded">{getSortIndex('stock')}</span>}
+                        </button>
+                    </div>
+                    {activeHeaderMenu === 'status' && (
+                        <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in overflow-hidden">
+                            <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-700">재고 상태 필터</div>
+                            <button onClick={() => { setStockStatusFilter('ALL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 ${stockStatusFilter === 'ALL' ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
+                                전체 보기
+                            </button>
+                            <button onClick={() => { setStockStatusFilter('CRITICAL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'CRITICAL' ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
+                                <div className="w-2 h-2 rounded-full bg-rose-500"></div> 재고 부족 (위험)
+                            </button>
+                            <button onClick={() => { setStockStatusFilter('ORDER_NEEDED'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'ORDER_NEEDED' ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
+                                <div className="w-2 h-2 rounded-full bg-amber-500"></div> 발주 필요 (부족)
+                            </button>
+                            <button onClick={() => { setStockStatusFilter('WAITING'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'WAITING' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
+                                <div className="w-2 h-2 rounded-full bg-blue-500"></div> 입고 대기 중
+                            </button>
+                        </div>
+                    )}
+                </>
+            ),
+            cell: ({ row }) => {
+                const item = row.original;
+                const isEditing = editingId === item.id;
+                const maxStock = item.maxStockLevel || 0;
+                const minStock = item.minStockLevel || 0;
+                const stats = materialStats[item.id] || { totalOrdered: 0, totalIn: 0, totalOut: 0, totalReturn: 0, pendingOrder: 0 };
+                if (isEditing) {
+                    return (
+                        <div className="flex gap-2 justify-end">
+                            <input type="number" value={editForm.quantity} onChange={(e) => handleEditChange('quantity', parseInt(e.target.value) || 0)} onWheel={(e) => e.currentTarget.blur()} className="w-16 border border-slate-300 dark:border-slate-600 rounded px-1 py-1 text-right text-sm font-bold bg-white dark:bg-slate-700 dark:text-slate-100" />
+                        </div>
+                    );
+                }
+                return <SmartStatusBar current={item.quantity} max={maxStock} min={minStock} stats={stats} unit={item.unit} />;
+            },
+        },
+        // -- location --
+        {
+            accessorKey: 'location',
+            id: 'location',
+            header: () => <>보관 위치</>,
+            cell: ({ row }) => {
+                const item = row.original;
+                const isEditing = editingId === item.id;
+                if (isEditing) {
+                    return <input type="text" value={editForm.location || ''} onChange={(e) => handleEditChange('location', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100" />;
+                }
+                return item.location
+                    ? <span className="flex items-center gap-1 text-sm text-slate-600 dark:text-slate-300"><MapPin size={12} className="text-slate-400 dark:text-slate-500" /> {item.location}</span>
+                    : <span className="text-slate-300 dark:text-slate-600">-</span>;
+            },
+        },
+        // -- supplier --
+        {
+            id: 'supplier',
+            accessorFn: (row) => row.defaultSupplierId,
+            header: () => (
+                <>
+                    <button onClick={() => setActiveHeaderMenu(prev => prev === 'supplier' ? null : 'supplier')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${supplierFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
+                        거래처
+                        <Filter size={12} className={supplierFilter !== 'ALL' ? 'fill-current' : ''} />
+                    </button>
+                    {activeHeaderMenu === 'supplier' && (
+                        <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in p-2">
+                            <div className="max-h-48 overflow-y-auto custom-scrollbar">
+                                <button onClick={() => { setSupplierFilter('ALL'); setActiveHeaderMenu(null); }} className="w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">전체 보기</button>
+                                {suppliers.map(s => (
+                                    <button key={s.id} onClick={() => { setSupplierFilter(s.id); setActiveHeaderMenu(null); }} className={`w-full text-left px-3 py-2 text-xs font-medium rounded hover:bg-slate-50 dark:hover:bg-slate-700 truncate ${supplierFilter === s.id ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
+                                        {s.name}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </>
+            ),
+            cell: ({ row }) => {
+                const item = row.original;
+                const isEditing = editingId === item.id;
+                if (isEditing) {
+                    return (
+                        <select value={editForm.defaultSupplierId || ''} onChange={(e) => handleEditChange('defaultSupplierId', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100">
+                            <option value="">미지정</option>
+                            {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                        </select>
+                    );
+                }
+                return <span className="text-sm text-slate-600 dark:text-slate-300">{getSupplierName(item.defaultSupplierId) || <span className="text-slate-300 dark:text-slate-600">-</span>}</span>;
+            },
+        },
+        // -- actions --
+        {
+            id: 'actions',
+            size: 96,
+            header: () => <>관리</>,
+            cell: ({ row }) => {
+                const item = row.original;
+                const isEditing = editingId === item.id;
+                if (isEditing) {
+                    return (
+                        <div className="flex justify-center gap-1">
+                            <button onClick={() => saveEditing(item.id)} className="p-1.5 bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 rounded hover:bg-brand-100 dark:hover:bg-brand-900/50 border border-brand-200 dark:border-brand-700"><Save size={14} /></button>
+                            <button onClick={cancelEditing} className="p-1.5 bg-slate-50 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600"><X size={14} /></button>
+                        </div>
+                    );
+                }
+                return (
+                    <div className="relative inline-block">
+                        <button onClick={(e) => toggleActionMenu(e, item.id)} className={`p-1.5 rounded-lg transition-colors ${activeActionMenuId === item.id ? 'bg-slate-100 dark:bg-slate-600 text-slate-900 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700'}`}>
+                            <MoreHorizontal size={18} />
+                        </button>
+                    </div>
+                );
+            },
+        },
+    ], [editingId, editForm, searchTerm, handleSort, getSortDirection, getSortIndex, activeHeaderMenu, categoryFilters, setCategoryFilters, toggleCategoryFilter, stockStatusFilter, setStockStatusFilter, supplierFilter, setSupplierFilter, suppliers, materialStats, handleEditChange, saveEditing, cancelEditing, activeActionMenuId, highlightMatch, getSupplierName, toggleActionMenu]);
+
+    // 4. useInventoryTable - 선택, 컬럼 가시성, 페이지네이션, 컬럼 크기
+    const {
+        table,
         selectedIds,
         toggleSelection,
         toggleSelectAll,
         clearSelection,
+        setRowSelection,
         columnVisibility,
         toggleColumnVisibility: toggleTableColumnVisibility,
         isColumnVisible: isTableColumnVisible,
@@ -116,9 +431,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         setColumnSizing,
     } = useInventoryTable({
         data: filteredMaterials,
-        suppliers,
-        materialStats,
         initialPageSize: itemsPerPage,
+        columns,
     });
 
     // Local selection helpers (replacing useInventorySelection)
@@ -175,9 +489,11 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
             document.body.style.cursor = '';
             document.body.style.userSelect = '';
             setResizingColumn(null);
-            try {
-                localStorage.setItem(STORAGE_KEYS.COLUMN_WIDTHS, JSON.stringify(columnSizing));
-            } catch {}
+            // setColumnSizing 콜백으로 최신 값 참조 (stale closure 방지)
+            setColumnSizing(current => {
+                try { localStorage.setItem(STORAGE_KEYS.COLUMN_WIDTHS, JSON.stringify(current)); } catch {}
+                return current;
+            });
         };
 
         document.body.style.cursor = 'col-resize';
@@ -186,32 +502,18 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         document.addEventListener('mouseup', handleMouseUp);
     }, [columnSizing, setColumnSizing]);
 
-    // 3. useInventoryEditing - 인라인 편집
-    const {
-        editingId,
-        editForm,
-        startEditing: startEditingFromHook,
-        cancelEditing,
-        saveEditing,
-        handleEditChange,
-    } = useInventoryEditing({ onUpdateMaterial });
-
     // 5. useInventoryKeyboard - 키보드 네비게이션
     // Adapter: useInventoryKeyboard expects setSelectedIds but we use clearSelection-based API
     const setSelectedIdsAdapter = useCallback((updater: React.SetStateAction<Set<string>>) => {
-        // The keyboard hook only calls setSelectedIds with a new Set (for Ctrl+A select all)
-        // We handle this by converting to rowSelection via toggleSelectAll/clearSelection
-        if (typeof updater === 'function') {
-            // Not used by keyboard hook in practice
-            return;
-        }
-        // If empty set, clear; otherwise this is select-all from keyboard
-        if (updater.size === 0) {
+        const newSet = typeof updater === 'function' ? updater(selectedIds) : updater;
+        if (newSet.size === 0) {
             clearSelection();
+        } else {
+            const next: Record<string, boolean> = {};
+            newSet.forEach(id => { next[id] = true; });
+            setRowSelection(next);
         }
-        // For Ctrl+A, the keyboard hook passes new Set(currentPageData.map(m => m.id))
-        // We can't easily set arbitrary selection via the table hook, so we keep this as-is
-    }, [clearSelection]);
+    }, [selectedIds, clearSelection, setRowSelection]);
 
     const {
         focusedIndex,
@@ -241,12 +543,6 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
     // ===== LOCAL HANDLERS =====
 
-    // Wrap hook handlers to add local side effects
-    const handleSort = useCallback((key: SortKey, e?: React.MouseEvent) => {
-        handleSortFromHook(key, e);
-        setActiveHeaderMenu(null);
-    }, [handleSortFromHook]);
-
     const handlePageChange = useCallback((newPage: number) => {
         setPagination(prev => ({ ...prev, pageIndex: newPage - 1 }));
         listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -263,39 +559,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         handleTableKeyDownFromHook(e);
     }, [editingId, activeActionMenuId, activeHeaderMenu, handleTableKeyDownFromHook]);
 
-    // ===== LOCAL UTILITIES =====
-
-    const highlightMatch = (text: string, term: string) => {
-        if (!term) return text;
-        const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const parts = text.split(new RegExp(`(${escapedTerm})`, 'gi'));
-        return parts.map((part, i) =>
-            part.toLowerCase() === term.toLowerCase()
-                ? <span key={i} className="text-brand-600 font-bold">{part}</span>
-                : part
-        );
-    };
-
-    const getSupplierName = (id?: string) => {
-        if (!id) return null;
-        return suppliers.find(s => s.id === id)?.name;
-    };
-
-    const toggleActionMenu = (e: React.MouseEvent, id: string) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (activeActionMenuId === id) {
-            setActiveActionMenuId(null);
-        } else {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const scrollY = window.scrollY || document.documentElement.scrollTop;
-            setMenuPosition({
-                top: rect.bottom + scrollY,
-                right: document.documentElement.clientWidth - rect.right
-            });
-            setActiveActionMenuId(id);
-        }
-    };
+    // ===== LOCAL UTILITIES (remaining) =====
 
     const handleAction = (type: TransactionType, material: Material) => {
         if (onQuickAction) {
@@ -679,147 +943,34 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     >
                         <table className="w-full text-left border-collapse flex-1 table-fixed min-w-[1000px]">
                             <thead className="bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600">
-                                <tr>
-                                    <th className="p-4 w-12 text-center whitespace-nowrap border-r border-slate-200 dark:border-slate-600">
-                                        <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                                            {selectedIds.size > 0 && selectedIds.size === filteredMaterials.length ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
-                                        </button>
-                                    </th>
-
-                                    {/* Header: Item Name (Sortable, Resizable) */}
-                                    <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.item }}>
-                                        <button onClick={(e) => handleSort('name', e)} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('name') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
-                                            품목 정보 (비고)
-                                            {getSortDirection('name') && (getSortDirection('name') === 'asc' ? <ArrowDownAZ size={14} /> : <ArrowUpAZ size={14} />)}
-                                            {getSortIndex('name') && <span className="ml-1 text-[10px] bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-1 rounded">{getSortIndex('name')}</span>}
-                                        </button>
-                                        {/* Column Resizer */}
-                                        <div
-                                            className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors"
-                                            onMouseDown={(e) => handleResizeStart(e, 'item')}
-                                        />
-                                    </th>
-
-                                    {/* Header: Category (Filterable Multi-Select & Sortable, Resizable) */}
-                                    {isTableColumnVisible('category') && (
-                                        <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.category }}>
-                                            <div className="flex items-center gap-2">
-                                                <button onClick={(e) => handleSort('category', e)} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('category') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
-                                                    카테고리
-                                                    {getSortDirection('category') && (getSortDirection('category') === 'asc' ? <ArrowDownAZ size={14} /> : <ArrowUpAZ size={14} />)}
-                                                    {getSortIndex('category') && <span className="ml-1 text-[10px] bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-1 rounded">{getSortIndex('category')}</span>}
-                                                </button>
-                                                <button onClick={() => setActiveHeaderMenu(prev => prev === 'category' ? null : 'category')} className={`hover:text-brand-600 dark:hover:text-brand-400 ${!categoryFilters.includes('ALL') ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
-                                                    <Filter size={12} className={!categoryFilters.includes('ALL') ? 'fill-current' : ''} />
-                                                </button>
-                                            </div>
-                                            {/* Column Resizer */}
-                                            <div
-                                                className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors z-10"
-                                                onMouseDown={(e) => handleResizeStart(e, 'category')}
-                                            />
-                                            {activeHeaderMenu === 'category' && (
-                                                <div ref={headerMenuRef} className="absolute left-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in p-1">
-                                                    <button onClick={() => { setCategoryFilters(['ALL']); }} className={`w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${categoryFilters.includes('ALL') ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
-                                                        {categoryFilters.includes('ALL') ? <CheckSquare size={14} /> : <Square size={14} />}
-                                                        전체
-                                                    </button>
-                                                    <div className="h-px bg-slate-100 dark:bg-slate-700 my-1"></div>
-                                                    {Object.values(MaterialCategory).map(cat => {
-                                                        const isChecked = categoryFilters.includes(cat);
-                                                        return (
-                                                            <button key={cat} onClick={() => toggleCategoryFilter(cat)} className={`w-full text-left px-3 py-2 text-xs font-medium rounded hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${isChecked ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
-                                                                {isChecked ? <CheckSquare size={14} /> : <Square size={14} />}
-                                                                {cat}
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                            )}
-                                        </th>
-                                    )}
-
-                                    {/* Header: Stock Status (Filterable & Sortable, Resizable) */}
-                                    <th className="p-4 text-right pr-8 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.stock }}>
-                                        <div className="flex items-center justify-end gap-3">
-                                            <button onClick={() => setActiveHeaderMenu(prev => prev === 'status' ? null : 'status')} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${stockStatusFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
-                                                <Filter size={12} className={stockStatusFilter !== 'ALL' ? 'fill-current' : ''} />
-                                            </button>
-                                            <button onClick={(e) => handleSort('stock', e)} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('stock') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
-                                                진행 현황 (사용/재고/입고대기)
-                                                {getSortDirection('stock') && (getSortDirection('stock') === 'asc' ? <ArrowUpNarrowWide size={14} /> : <ArrowDownWideNarrow size={14} />)}
-                                                {getSortIndex('stock') && <span className="ml-1 text-[10px] bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-1 rounded">{getSortIndex('stock')}</span>}
-                                            </button>
-                                        </div>
-                                        {activeHeaderMenu === 'status' && (
-                                            <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in overflow-hidden">
-                                                <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-700">재고 상태 필터</div>
-                                                <button onClick={() => { setStockStatusFilter('ALL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 ${stockStatusFilter === 'ALL' ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
-                                                    전체 보기
-                                                </button>
-                                                <button onClick={() => { setStockStatusFilter('CRITICAL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'CRITICAL' ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
-                                                    <div className="w-2 h-2 rounded-full bg-rose-500"></div> 재고 부족 (위험)
-                                                </button>
-                                                <button onClick={() => { setStockStatusFilter('ORDER_NEEDED'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'ORDER_NEEDED' ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
-                                                    <div className="w-2 h-2 rounded-full bg-amber-500"></div> 발주 필요 (부족)
-                                                </button>
-                                                <button onClick={() => { setStockStatusFilter('WAITING'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'WAITING' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
-                                                    <div className="w-2 h-2 rounded-full bg-blue-500"></div> 입고 대기 중
-                                                </button>
-                                            </div>
-                                        )}
-                                        {/* Column Resizer */}
-                                        <div
-                                            className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors z-10"
-                                            onMouseDown={(e) => handleResizeStart(e, 'stock')}
-                                        />
-                                    </th>
-
-                                    {/* Header: Location (Resizable) */}
-                                    {isTableColumnVisible('location') && (
-                                        <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.location }}>
-                                            보관 위치
-                                            {/* Column Resizer */}
-                                            <div
-                                                className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors"
-                                                onMouseDown={(e) => handleResizeStart(e, 'location')}
-                                            />
-                                        </th>
-                                    )}
-
-                                    {/* Header: Supplier (Filterable, Resizable) */}
-                                    {isTableColumnVisible('supplier') && (
-                                        <th className="p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600" style={{ width: columnSizing.supplier }}>
-                                            <button onClick={() => setActiveHeaderMenu(prev => prev === 'supplier' ? null : 'supplier')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${supplierFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : ''}`}>
-                                                거래처
-                                                <Filter size={12} className={supplierFilter !== 'ALL' ? 'fill-current' : ''} />
-                                            </button>
-                                            {activeHeaderMenu === 'supplier' && (
-                                                <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 z-50 animate-scale-in p-2">
-                                                    <div className="max-h-48 overflow-y-auto custom-scrollbar">
-                                                        <button onClick={() => { setSupplierFilter('ALL'); setActiveHeaderMenu(null); }} className="w-full text-left px-3 py-2 text-xs font-bold rounded hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">전체 보기</button>
-                                                        {suppliers.map(s => (
-                                                            <button key={s.id} onClick={() => { setSupplierFilter(s.id); setActiveHeaderMenu(null); }} className={`w-full text-left px-3 py-2 text-xs font-medium rounded hover:bg-slate-50 dark:hover:bg-slate-700 truncate ${supplierFilter === s.id ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>
-                                                                {s.name}
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            )}
-                                            {/* Column Resizer */}
-                                            <div
-                                                className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors z-10"
-                                                onMouseDown={(e) => handleResizeStart(e, 'supplier')}
-                                            />
-                                        </th>
-                                    )}
-
-                                    <th className="p-4 w-24 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">관리</th>
-                                </tr>
+                                {table.getHeaderGroups().map(headerGroup => (
+                                    <tr key={headerGroup.id}>
+                                        {headerGroup.headers.map(header => (
+                                            <th
+                                                key={header.id}
+                                                className={`p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider relative group border-r border-slate-200 dark:border-slate-600 last:border-r-0 ${
+                                                    header.column.id === 'checkbox' ? 'w-12 text-center whitespace-nowrap' : ''
+                                                } ${header.column.id === 'stock' ? 'text-right pr-8' : ''} ${
+                                                    header.column.id === 'actions' ? 'w-24 text-center' : ''
+                                                }`}
+                                                style={header.column.id !== 'checkbox' && header.column.id !== 'actions' ? { width: columnSizing[header.column.id] } : undefined}
+                                            >
+                                                {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                                                {/* Column Resizer - checkbox와 actions 제외 */}
+                                                {header.column.id !== 'checkbox' && header.column.id !== 'actions' && (
+                                                    <div
+                                                        className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-brand-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-500 transition-colors z-10"
+                                                        onMouseDown={(e) => handleResizeStart(e, header.column.id)}
+                                                    />
+                                                )}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                ))}
                             </thead>
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                                {currentPageData.length === 0 ? (
-                                    <tr><td colSpan={4 + (isTableColumnVisible('category') ? 1 : 0) + (isTableColumnVisible('location') ? 1 : 0) + (isTableColumnVisible('supplier') ? 1 : 0)} className="p-24 text-center">
+                                {table.getRowModel().rows.length === 0 ? (
+                                    <tr><td colSpan={table.getVisibleFlatColumns().length} className="p-24 text-center">
                                         <div className="flex flex-col items-center justify-center">
                                             <div className="bg-slate-50 dark:bg-slate-700/50 p-6 rounded-full mb-4">
                                                 <Package size={40} className="text-slate-300 dark:text-slate-500" strokeWidth={1.5} />
@@ -829,21 +980,17 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                         </div>
                                     </td></tr>
                                 ) : (
-                                    currentPageData.map((item, index) => {
+                                    table.getRowModel().rows.map((row, index) => {
+                                        const item = row.original;
                                         const isEditing = editingId === item.id;
                                         const isSelected = selectedIds.has(item.id);
-                                        const maxStock = item.maxStockLevel || 0;
-                                        const minStock = item.minStockLevel || 0;
-                                        const stats = materialStats[item.id] || { totalOrdered: 0, totalIn: 0, totalOut: 0, totalReturn: 0, pendingOrder: 0 };
-
-                                        const isCritical = item.quantity > 0 && item.quantity <= minStock;
+                                        const isCritical = item.quantity > 0 && item.quantity <= (item.minStockLevel || 0);
                                         const isFocused = isTableFocused && focusedIndex === index;
-
                                         const isDetailSelected = detailMaterialId === item.id;
 
                                         return (
                                             <tr
-                                                key={item.id}
+                                                key={row.id}
                                                 ref={(el) => {
                                                     if (el) rowRefs.current.set(index, el);
                                                     else rowRefs.current.delete(index);
@@ -869,115 +1016,18 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                     setActiveActionMenuId(item.id);
                                                 }}
                                             >
-                                                <td className="p-4 text-center whitespace-nowrap border-r border-slate-100 dark:border-slate-700" onClick={(e) => e.stopPropagation()}>
-                                                    <button onClick={() => toggleSelection(item.id)} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                                                        {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
-                                                    </button>
-                                                </td>
-                                                <td className="p-4 border-r border-slate-100 dark:border-slate-700">
-                                                    {isEditing ? (
-                                                        <div className="flex flex-col gap-2">
-                                                            <div className="opacity-50">
-                                                                <div className="font-bold text-sm dark:text-slate-200">{item.name}</div>
-                                                                <div className="text-xs font-mono dark:text-slate-400">{item.spec}</div>
-                                                            </div>
-                                                            <input
-                                                                type="text"
-                                                                value={editForm.note || ''}
-                                                                onChange={(e) => handleEditChange('note', e.target.value)}
-                                                                className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100"
-                                                                placeholder="비고 입력 (특이사항)"
-                                                                autoFocus
-                                                            />
-                                                        </div>
-                                                    ) : (
-                                                        <div className="flex flex-col gap-1">
-                                                            <div className="flex items-center gap-2">
-                                                                <div>
-                                                                    <div className={`font-bold text-sm ${isCritical ? 'text-red-700 dark:text-red-400' : 'text-slate-800 dark:text-slate-100'}`}>
-                                                                        {highlightMatch(item.name, searchTerm)}
-                                                                    </div>
-                                                                    <div className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-                                                                        {highlightMatch(item.spec, searchTerm)}
-                                                                    </div>
-                                                                </div>
-                                                                {isCritical && <AlertCircle size={14} className="text-red-500 dark:text-red-400 shrink-0" />}
-                                                            </div>
-                                                            {item.note && (
-                                                                <div className="text-[10px] text-slate-400 dark:text-slate-500 italic bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-100 dark:border-slate-600 w-fit max-w-[200px] truncate flex items-center gap-1">
-                                                                    <StickyNote size={8} /> {highlightMatch(item.note, searchTerm)}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                </td>
-                                                {isTableColumnVisible('category') && (
-                                                    <td className="p-4 border-r border-slate-100 dark:border-slate-700">
-                                                        {isEditing ? (
-                                                            <select
-                                                                value={editForm.category}
-                                                                onChange={(e) => handleEditChange('category', e.target.value)}
-                                                                className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 dark:text-slate-100"
-                                                            >
-                                                                {Object.values(MaterialCategory).map(cat => (
-                                                                    <option key={cat} value={cat}>{cat}</option>
-                                                                ))}
-                                                            </select>
-                                                        ) : (
-                                                            <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold ${getCategoryStyle(item.category)}`}>
-                                                                {item.category}
-                                                            </span>
-                                                        )}
+                                                {row.getVisibleCells().map(cell => (
+                                                    <td
+                                                        key={cell.id}
+                                                        className={`p-4 border-r border-slate-100 dark:border-slate-700 last:border-r-0 ${
+                                                            cell.column.id === 'checkbox' ? 'text-center whitespace-nowrap' : ''
+                                                        } ${cell.column.id === 'actions' ? 'text-center overflow-visible whitespace-nowrap relative' : ''
+                                                        } ${cell.column.id === 'stock' ? 'pr-8 text-right align-top' : ''}`}
+                                                        onClick={cell.column.id === 'checkbox' || cell.column.id === 'actions' || isEditing ? (e) => e.stopPropagation() : undefined}
+                                                    >
+                                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                                     </td>
-                                                )}
-
-                                                <td className="p-4 pr-8 text-right align-top border-r border-slate-100 dark:border-slate-700" onClick={(e) => isEditing && e.stopPropagation()}>
-                                                    {isEditing ? (
-                                                        <div className="flex gap-2 justify-end">
-                                                            <input type="number" value={editForm.quantity} onChange={(e) => handleEditChange('quantity', parseInt(e.target.value) || 0)} onWheel={(e) => e.currentTarget.blur()} className="w-16 border border-slate-300 dark:border-slate-600 rounded px-1 py-1 text-right text-sm font-bold bg-white dark:bg-slate-700 dark:text-slate-100" />
-                                                        </div>
-                                                    ) : (
-                                                        <SmartStatusBar current={item.quantity} max={maxStock} min={minStock} stats={stats} unit={item.unit} />
-                                                    )}
-                                                </td>
-
-                                                {isTableColumnVisible('location') && (
-                                                    <td className="p-4 text-sm text-slate-600 dark:text-slate-300 border-r border-slate-100 dark:border-slate-700">
-                                                        {isEditing ? (
-                                                            <input type="text" value={editForm.location || ''} onChange={(e) => handleEditChange('location', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100" />
-                                                        ) : (
-                                                            item.location ? <span className="flex items-center gap-1"><MapPin size={12} className="text-slate-400 dark:text-slate-500" /> {item.location}</span> : <span className="text-slate-300 dark:text-slate-600">-</span>
-                                                        )}
-                                                    </td>
-                                                )}
-
-                                                {isTableColumnVisible('supplier') && (
-                                                    <td className="p-4 text-sm text-slate-600 dark:text-slate-300 border-r border-slate-100 dark:border-slate-700">
-                                                        {isEditing ? (
-                                                            <select value={editForm.defaultSupplierId || ''} onChange={(e) => handleEditChange('defaultSupplierId', e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs bg-white dark:bg-slate-700 dark:text-slate-100">
-                                                                <option value="">미지정</option>
-                                                                {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                                                            </select>
-                                                        ) : (
-                                                            getSupplierName(item.defaultSupplierId) || <span className="text-slate-300 dark:text-slate-600">-</span>
-                                                        )}
-                                                    </td>
-                                                )}
-
-                                                <td className="p-4 text-center overflow-visible whitespace-nowrap relative" onClick={(e) => e.stopPropagation()}>
-                                                    {isEditing ? (
-                                                        <div className="flex justify-center gap-1">
-                                                            <button onClick={() => saveEditing(item.id)} className="p-1.5 bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 rounded hover:bg-brand-100 dark:hover:bg-brand-900/50 border border-brand-200 dark:border-brand-700"><Save size={14} /></button>
-                                                            <button onClick={cancelEditing} className="p-1.5 bg-slate-50 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded hover:bg-slate-100 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600"><X size={14} /></button>
-                                                        </div>
-                                                    ) : (
-                                                        <div className="relative inline-block">
-                                                            <button onClick={(e) => toggleActionMenu(e, item.id)} className={`p-1.5 rounded-lg transition-colors ${activeActionMenuId === item.id ? 'bg-slate-100 dark:bg-slate-600 text-slate-900 dark:text-slate-100' : 'text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700'}`}>
-                                                                <MoreHorizontal size={18} />
-                                                            </button>
-                                                        </div>
-                                                    )}
-                                                </td>
+                                                ))}
                                             </tr>
                                         );
                                     })

@@ -626,7 +626,6 @@ export default function App() {
               <QuantityStatus
                 materials={activeMaterials}
                 transactions={activeTransactions}
-                onUpdateMaterial={updateMaterial}
               />
             )}
             {activeTab === 'manual' && <Manual />}
