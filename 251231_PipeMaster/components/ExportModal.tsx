@@ -30,6 +30,7 @@ export const INVENTORY_COLUMNS = [
   { key: 'Quantity', label: '현재고 (Stock)' },
   { key: 'TotalIn', label: '총 입고 (In)' },
   { key: 'TotalOut', label: '총 출고/사용 (Out)' },
+  { key: 'TotalOrdered', label: '총 발주량 (Ordered)' },
   { key: 'TotalPending', label: '입고 대기 (Pending)' },
   { key: 'MinStock', label: '최소재고 (Min)' },
   { key: 'MaxStock', label: '목표재고 (Max)' },

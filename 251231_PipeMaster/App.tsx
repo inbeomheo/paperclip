@@ -262,22 +262,25 @@ export default function App() {
     // --- Type 1: Inventory Status (With Statistics) ---
     if (type === 'inventory') {
       // 1. Calculate Stats
-      const statsMap = new Map<string, { in: number, out: number, pending: number }>();
-      
+      const statsMap = new Map<string, { in: number, out: number, pending: number, ordered: number }>();
+
       activeTransactions.forEach(t => {
           if (t.status === 'CANCELLED') return;
           t.items.forEach(item => {
               if (!statsMap.has(item.materialId)) {
-                  statsMap.set(item.materialId, { in: 0, out: 0, pending: 0 });
+                  statsMap.set(item.materialId, { in: 0, out: 0, pending: 0, ordered: 0 });
               }
               const stat = statsMap.get(item.materialId)!;
               if (t.type === TransactionType.INBOUND || t.type === TransactionType.RETURN) {
                   stat.in += item.quantity;
               } else if (t.type === TransactionType.OUTBOUND) {
                   stat.out += item.quantity;
-              } else if (t.type === TransactionType.ORDER && t.status !== 'COMPLETED') {
-                  const received = item.receivedQuantity || 0;
-                  stat.pending += Math.max(0, item.quantity - received);
+              } else if (t.type === TransactionType.ORDER) {
+                  stat.ordered += item.quantity;
+                  if (t.status !== 'COMPLETED') {
+                      const received = item.receivedQuantity || 0;
+                      stat.pending += Math.max(0, item.quantity - received);
+                  }
               }
           });
       });
@@ -290,6 +293,7 @@ export default function App() {
         'Quantity': { label: '현재고(Stock)', getValue: m => m.quantity },
         'TotalIn': { label: '총 입고(In)', getValue: m => statsMap.get(m.id)?.in || 0 },
         'TotalOut': { label: '총 출고(Out)', getValue: m => statsMap.get(m.id)?.out || 0 },
+        'TotalOrdered': { label: '총 발주량', getValue: m => statsMap.get(m.id)?.ordered || 0 },
         'TotalPending': { label: '입고 대기', getValue: m => statsMap.get(m.id)?.pending || 0 },
         'MinStock': { label: '최소재고', getValue: m => m.minStockLevel },
         'MaxStock': { label: '목표재고', getValue: m => m.maxStockLevel },
