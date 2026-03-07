@@ -565,6 +565,7 @@ export default function App() {
                 onOpenAddMaterial={() => setIsMaterialModalOpen(true)}
                 onDeleteMaterial={deleteMaterial}
                 onDeleteMaterials={(ids) => Promise.all(ids.map(id => deleteMaterial(id)))}
+                onAddMaterial={addMaterial}
                 onQuickAction={(type, mats) => {
                     setTxModalInitialData({ type, materials: mats });
                     setTxModalEditData(null);

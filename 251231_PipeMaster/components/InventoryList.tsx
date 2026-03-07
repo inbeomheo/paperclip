@@ -9,6 +9,7 @@ import BulkEditModal from './BulkEditModal';
 import ConfirmationModal from './ConfirmationModal';
 import SmartStatusBar from './SmartStatusBar';
 import MaterialDetailPanel from './MaterialDetailPanel';
+import QuantityUpdateModal from './quantity-update/QuantityUpdateModal';
 
 // Inventory hooks
 import { useInventoryFilters } from './inventory/hooks/useInventoryFilters';
@@ -30,12 +31,13 @@ interface InventoryListProps {
     onOpenAddMaterial?: () => void;
     onDeleteMaterial?: (id: string) => void;
     onDeleteMaterials?: (ids: string[]) => void;
+    onAddMaterial?: (material: Omit<Material, 'id'>) => Promise<void>;
     onQuickAction?: (type: TransactionType, materials: Material[]) => void;
     onViewHistory?: (material: Material) => void;
     onRecalculateStock?: () => Promise<number>;
 }
 
-const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, transactions = [], onUpdateMaterial, onBatchUpdateMaterials, onOpenAddMaterial, onDeleteMaterial, onDeleteMaterials, onQuickAction, onViewHistory, onRecalculateStock }) => {
+const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, transactions = [], onUpdateMaterial, onBatchUpdateMaterials, onOpenAddMaterial, onDeleteMaterial, onDeleteMaterials, onAddMaterial, onQuickAction, onViewHistory, onRecalculateStock }) => {
     // UI state that remains local
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [activeHeaderMenu, setActiveHeaderMenu] = useState<string | null>(null);
@@ -46,6 +48,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     const [deleteModal, setDeleteModal] = useState<DeleteModalState>({ isOpen: false, type: 'single' });
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isRecalculating, setIsRecalculating] = useState(false);
+    const [isQuantityUpdateOpen, setIsQuantityUpdateOpen] = useState(false);
     const [isColumnSettingsOpen, setIsColumnSettingsOpen] = useState(false);
     const [activeActionMenuId, setActiveActionMenuId] = useState<string | null>(null);
     const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
@@ -718,6 +721,14 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                         {/* View & Settings Buttons */}
                         <div className="flex items-center gap-2 justify-end w-full md:w-auto">
+                            <button
+                                onClick={() => setIsQuantityUpdateOpen(true)}
+                                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                                title="전체 물량 업데이트"
+                            >
+                                <RefreshCw size={16} />
+                                <span className="hidden md:inline">물량 업데이트</span>
+                            </button>
                             <div className="hidden md:flex items-center bg-slate-100 dark:bg-slate-700 rounded-lg p-1 border border-slate-200 dark:border-slate-600 shrink-0">
                                 <button onClick={() => setViewMode('table')} className={`p-2 rounded-md transition-all ${viewMode === 'table' ? 'bg-white dark:bg-slate-600 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'}`} title="리스트 뷰"><LayoutList size={18} /></button>
                                 <button onClick={() => setViewMode('grid')} className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white dark:bg-slate-600 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'}`} title="그리드 뷰"><LayoutGrid size={18} /></button>
@@ -1372,6 +1383,16 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                 confirmText="삭제하기"
                 cancelText="취소"
             />
+
+            {onUpdateMaterial && onAddMaterial && (
+                <QuantityUpdateModal
+                    isOpen={isQuantityUpdateOpen}
+                    onClose={() => setIsQuantityUpdateOpen(false)}
+                    materials={materials}
+                    onUpdateMaterial={onUpdateMaterial}
+                    onAddMaterial={onAddMaterial}
+                />
+            )}
         </div>
     );
 };
