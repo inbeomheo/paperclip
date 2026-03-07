@@ -373,10 +373,11 @@ export default function App() {
                 }}
                 onViewHistory={(mat) => setSelectedMaterialHistory(mat)}
                 onRecalculateStock={recalculateAllStocks}
+                onAddMaterial={addMaterial}
                 />
             )}
             {activeTab === 'orders' && (
-                <OrderManagement 
+                <OrderManagement
                 transactions={activeTransactions} 
                 materials={activeMaterials} 
                 suppliers={activeSuppliers}

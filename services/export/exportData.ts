@@ -26,22 +26,25 @@ export const buildExportData = (
   });
 
   if (type === 'inventory') {
-    const statsMap = new Map<string, { in: number; out: number; pending: number }>();
+    const statsMap = new Map<string, { in: number; out: number; pending: number; ordered: number }>();
 
     activeTransactions.forEach((t) => {
       if (t.status === 'CANCELLED') return;
       t.items.forEach((item) => {
         if (!statsMap.has(item.materialId)) {
-          statsMap.set(item.materialId, { in: 0, out: 0, pending: 0 });
+          statsMap.set(item.materialId, { in: 0, out: 0, pending: 0, ordered: 0 });
         }
         const stat = statsMap.get(item.materialId)!;
         if (t.type === TransactionType.INBOUND || t.type === TransactionType.RETURN) {
           stat.in += item.quantity;
         } else if (t.type === TransactionType.OUTBOUND) {
           stat.out += item.quantity;
-        } else if (t.type === TransactionType.ORDER && t.status !== 'COMPLETED') {
-          const received = item.receivedQuantity || 0;
-          stat.pending += Math.max(0, item.quantity - received);
+        } else if (t.type === TransactionType.ORDER) {
+          stat.ordered += item.quantity;
+          if (t.status !== 'COMPLETED') {
+            const received = item.receivedQuantity || 0;
+            stat.pending += Math.max(0, item.quantity - received);
+          }
         }
       });
     });
@@ -55,6 +58,7 @@ export const buildExportData = (
       TotalIn: '총 입고(In)',
       TotalOut: '총 출고(Out)',
       TotalPending: '입고 대기',
+      TotalOrdered: '총 발주량',
       MinStock: '최소재고',
       MaxStock: '목표재고',
       Location: '위치',
@@ -71,6 +75,7 @@ export const buildExportData = (
       statsMap.get(m.id)?.in || 0,
       statsMap.get(m.id)?.out || 0,
       statsMap.get(m.id)?.pending || 0,
+      statsMap.get(m.id)?.ordered || 0,
       m.minStockLevel,
       m.maxStockLevel,
       m.location,
@@ -92,11 +97,12 @@ export const buildExportData = (
         TotalIn: row[5],
         TotalOut: row[6],
         TotalPending: row[7],
-        MinStock: row[8],
-        MaxStock: row[9],
-        Location: row[10],
-        Supplier: row[11],
-        Note: row[12]
+        TotalOrdered: row[8],
+        MinStock: row[9],
+        MaxStock: row[10],
+        Location: row[11],
+        Supplier: row[12],
+        Note: row[13]
       };
       return columns.map((col) => material[col]);
     });
