@@ -13,6 +13,7 @@ import {
   RefreshCw,
   ArrowRight,
   Upload,
+  Download,
   Loader2,
   AlertTriangle,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ import { showToast } from '@/utils/toast';
 import {
   detectColumns,
   buildDiff,
+  downloadQuantityTemplate,
   type DiffRow,
   type DiffType,
 } from './quantityUpdateUtils';
@@ -458,7 +460,22 @@ const UploadStep: React.FC<UploadStepProps> = ({
       onChange={onFileChange}
       className="hidden"
     />
-    <div className="mt-6 flex items-start gap-2 text-xs text-slate-400 dark:text-slate-500 max-w-md">
+    <button
+      type="button"
+      onClick={async (e) => {
+        e.stopPropagation();
+        try {
+          await downloadQuantityTemplate();
+        } catch {
+          showToast.error('템플릿 다운로드에 실패했습니다.');
+        }
+      }}
+      className="mt-5 flex items-center gap-1.5 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+    >
+      <Download size={14} />
+      템플릿 다운로드 (.xlsx)
+    </button>
+    <div className="mt-4 flex items-start gap-2 text-xs text-slate-400 dark:text-slate-500 max-w-md">
       <AlertTriangle size={14} className="shrink-0 mt-0.5" />
       <p>
         엑셀 헤더에 "자재명", "규격", "수량" 키워드가 포함되어야 합니다. 기존 자재와 자재명+규격이

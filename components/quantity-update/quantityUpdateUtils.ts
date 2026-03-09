@@ -122,6 +122,48 @@ export function detectColumns(rows: string[][]): DetectColumnsResult | null {
 }
 
 /**
+ * 전체 물량 업데이트용 엑셀 템플릿(.xlsx)을 생성하여 다운로드한다.
+ * 헤더: 자재명, 규격, 수량 (detectColumns가 인식하는 키워드)
+ */
+export async function downloadQuantityTemplate(): Promise<void> {
+  const ExcelJS = await import('exceljs');
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet('물량');
+
+  sheet.columns = [
+    { header: '자재명', key: 'name', width: 25 },
+    { header: '규격', key: 'spec', width: 15 },
+    { header: '수량', key: 'qty', width: 12 },
+  ];
+
+  const headerRow = sheet.getRow(1);
+  headerRow.font = { bold: true };
+  headerRow.fill = {
+    type: 'pattern',
+    pattern: 'solid',
+    fgColor: { argb: 'FFE2EFDA' },
+  };
+  headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
+
+  sheet.addRow({ name: 'PVC 파이프', spec: '100A', qty: 150 });
+  sheet.addRow({ name: '90도 엘보', spec: '50A', qty: 80 });
+  sheet.addRow({ name: '볼 밸브(나사)', spec: '15A', qty: 200 });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  link.download = '물량_업데이트_템플릿.xlsx';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+}
+
+/**
  * 엑셀 데이터 행과 기존 자재 목록을 비교하여 diff를 생성한다.
  *
  * - 매칭 기준: name.trim() + spec.trim() 공백 제거 소문자 비교
