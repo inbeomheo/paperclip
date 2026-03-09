@@ -462,9 +462,13 @@ const UploadStep: React.FC<UploadStepProps> = ({
     />
     <button
       type="button"
-      onClick={(e) => {
+      onClick={async (e) => {
         e.stopPropagation();
-        downloadQuantityTemplate();
+        try {
+          await downloadQuantityTemplate();
+        } catch {
+          showToast.error('템플릿 다운로드에 실패했습니다.');
+        }
       }}
       className="mt-5 flex items-center gap-1.5 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
     >
