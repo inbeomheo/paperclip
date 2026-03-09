@@ -232,6 +232,10 @@ export const buildExportData = (
     Date: '날짜',
     Type: '구분',
     Status: '상태',
+    ItemName: '품목명',
+    ItemSpec: '규격',
+    Quantity: '수량',
+    Unit: '단위',
     Target: '현장/거래처/위치',
     Items: '품목 내역',
     Note: '메모',
@@ -240,23 +244,32 @@ export const buildExportData = (
 
   const columns = selectedColumns && selectedColumns.length > 0
     ? selectedColumns
-    : Object.keys(historyMap).filter((k) => k !== 'ItemName' && k !== 'ItemSpec' && k !== 'Quantity' && k !== 'Unit');
+    : Object.keys(historyMap);
   const headerLabels = columns.map((col) => historyMap[col] || col);
 
   const rows = filteredTransactions.map((t) => {
-    const commonData: Record<string, ExportCellValue> = {
+    const itemsSummary = t.items.map((i) => {
+      const m = activeMaterials.find((mat) => mat.id === i.materialId);
+      return `${m?.name || '미등록'}(${i.quantity})`;
+    }).join('; ');
+
+    const firstItem = t.items[0];
+    const firstMat = firstItem ? activeMaterials.find((m) => m.id === firstItem.materialId) : undefined;
+
+    const rowData: Record<string, ExportCellValue> = {
       Date: formatDate(t.date),
       Type: t.type,
       Status: t.status || (t.type === TransactionType.ORDER ? 'PENDING' : 'COMPLETED'),
+      ItemName: firstMat?.name || '미등록',
+      ItemSpec: firstMat?.spec || '',
+      Quantity: firstItem?.quantity ?? 0,
+      Unit: firstMat?.unit || '',
       Target: t.projectName || t.targetLocation || (t.supplierId ? activeSuppliers.find((s) => s.id === t.supplierId)?.name : '') || '',
-      Items: t.items.map((i) => {
-        const m = activeMaterials.find((mat) => mat.id === i.materialId);
-        return `${m?.name || '미등록'}(${i.quantity})`;
-      }).join('; '),
+      Items: itemsSummary,
       Note: t.note || '',
       HeatNo: t.metadata?.heatNumbers?.join(', ') || ''
     };
-    return columns.map((col) => commonData[col]);
+    return columns.map((col) => rowData[col]);
   });
 
   return buildRows(headerLabels, rows);
@@ -274,6 +287,18 @@ export const escapeCsv = (value: ExportCellValue): string => {
 export const createCsvContent = (headerLabels: string[], rows: ExportRow[]): string => {
   const escaped = rows.map((row) => row.map((cell) => escapeCsv(cell)));
   return `\uFEFF${[headerLabels, ...escaped].map((r) => r.join(',')).join('\n')}\n`;
+};
+
+const triggerDownload = (blob: Blob, filename: string): void => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
 };
 
 export const downloadExportFile = async (
@@ -302,23 +327,10 @@ export const downloadExportFile = async (
 
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const xlsxUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = xlsxUrl;
-    link.download = filename;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(xlsxUrl), 100);
+    triggerDownload(blob, filename);
   } else {
     const csvContent = createCsvContent(payload.headerLabels, payload.rows);
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', filename);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 100);
+    triggerDownload(blob, filename);
   }
 };
