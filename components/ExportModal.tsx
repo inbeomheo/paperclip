@@ -2,19 +2,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Download, Calendar, Package, History, CheckSquare, FileSpreadsheet, ListTree, HardHat, TrendingUp, FileText, AlertCircle } from 'lucide-react';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import type { ExportType, ExportFormat, ExportOptions } from '../services/export/types';
 
-export type ExportType = 'inventory' | 'history' | 'project';
-export type ExportFormat = 'csv' | 'xlsx';
-
-export interface ExportOptions {
-  type: ExportType;
-  startDate: string;
-  endDate: string;
-  filename: string;
-  selectedColumns?: string[];
-  expandItems?: boolean;
-  format?: ExportFormat;
-}
+export type { ExportType, ExportFormat, ExportOptions };
 
 interface ExportModalProps {
   isOpen: boolean;
