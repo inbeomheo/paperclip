@@ -26,7 +26,33 @@ dist-ssr
 # Test outputs
 test-results/
 playwright-report/
+.playwright-mcp/
+
+# Screenshots
+*.png
 
 # AI Agent configs
 .claude/
 PipeMaster_Backup*.json
+
+# 개발 계획/메모 (로컬 전용)
+BUG_FIX_PLAN.md
+REFACTOR_PLAN.md
+PLAN.md
+session-learnings/
+*.에이전트*.md
+
+# 다른 프로젝트 폴더 (이 레포는 PipeMaster 전용)
+20260128_*/
+251231_PipeMaster/
+250705_*/
+251220_*/
+251226_*/
+260111_*/
+260128_*/
+260208_*/
+260215_*/
+260216_*/
+260220_*/
+_sandbox_*/
+codex-mcp-wrapper/
