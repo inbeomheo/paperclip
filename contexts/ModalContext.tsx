@@ -30,11 +30,20 @@ export interface TransactionModalData {
 
 export interface OrderReceiveModalData {
   order: Transaction;
-  initialData?: Record<string, unknown>;
+  initialData?: {
+    quantities: Record<string, number>;
+    note: string;
+    imageUrl?: string | null;
+    documentUrl?: string | null;
+  } | null;
 }
 
 export interface MaterialHistoryModalData {
   material: Material;
+}
+
+export interface BackupModalData {
+  cachedLocalBackups: { key: string; date: string; size: number }[];
 }
 
 // 모달 데이터 유니온 타입
@@ -42,6 +51,7 @@ export type ModalData =
   | TransactionModalData
   | OrderReceiveModalData
   | MaterialHistoryModalData
+  | BackupModalData
   | null;
 
 // 모달 상태 인터페이스
@@ -200,8 +210,8 @@ export function useOrderReceiveModal() {
 
   return useMemo(() => ({
     ...modal,
-    openFor: (order: Transaction, initialData?: Record<string, unknown>) =>
-      modal.open({ order, initialData }),
+    openFor: (order: Transaction, initialData?: OrderReceiveModalData['initialData']) =>
+      modal.open({ order, initialData } as OrderReceiveModalData),
     getOrder: () => (modal.data as OrderReceiveModalData)?.order ?? null,
     getInitialData: () => (modal.data as OrderReceiveModalData)?.initialData ?? null,
   }), [modal]);

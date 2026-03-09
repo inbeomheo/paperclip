@@ -1,5 +1,16 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { storage } from '@/utils/storage';
+
+vi.mock('@/utils/toast', () => ({
+  showToast: {
+    success: vi.fn(),
+    error: vi.fn(),
+    warning: vi.fn(),
+  },
+}));
+
+// Import after mock
+import { showToast } from '@/utils/toast';
 
 describe('storage utility', () => {
   beforeEach(() => {
@@ -70,6 +81,33 @@ describe('storage utility', () => {
     it('null을 저장해야 함', () => {
       storage.set('nullKey', null);
       expect(JSON.parse(localStorage.getItem('nullKey')!)).toBeNull();
+    });
+
+    it('QuotaExceededError 발생 시 토스트 에러를 표시해야 함', () => {
+      const origSetItem = localStorage.setItem.bind(localStorage);
+      localStorage.setItem = vi.fn(() => {
+        throw new DOMException('quota exceeded', 'QuotaExceededError');
+      });
+
+      storage.set('overflowKey', 'data');
+
+      expect(showToast.error).toHaveBeenCalledWith(
+        expect.stringContaining('저장 공간이 부족합니다')
+      );
+      localStorage.setItem = origSetItem;
+    });
+
+    it('일반 에러 발생 시 토스트는 표시하지 않아야 함', () => {
+      vi.mocked(showToast.error).mockClear();
+      const origSetItem = localStorage.setItem.bind(localStorage);
+      localStorage.setItem = vi.fn(() => {
+        throw new Error('some error');
+      });
+
+      storage.set('errorKey', 'data');
+
+      expect(showToast.error).not.toHaveBeenCalled();
+      localStorage.setItem = origSetItem;
     });
   });
 

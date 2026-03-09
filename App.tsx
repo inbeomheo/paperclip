@@ -34,6 +34,13 @@ import OrderReceiveModal from './components/OrderReceiveModal';
 
 import { useInventoryData } from './hooks/useInventoryData';
 import { Material, Transaction, TransactionType } from './types';
+import {
+  useModal,
+  type TransactionModalData,
+  type OrderReceiveModalData,
+  type MaterialHistoryModalData,
+  type BackupModalData,
+} from './contexts/ModalContext';
 
 // --- Tab ↔ Hash 매핑 ---
 type TabName = 'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates';
@@ -117,57 +124,22 @@ export default function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, [activeTab, setActiveTab]);
   
-  // Modals State
-  const [isTxModalOpen, setIsTxModalOpen] = useState(false);
-  const [txModalInitialData, setTxModalInitialData] = useState<{ type: TransactionType; materials: Material[] } | null>(null);
-  const [txModalEditData, setTxModalEditData] = useState<Transaction | null>(null);
-  const [txModalDate, setTxModalDate] = useState<string | null>(null);
-  
-  const [isMaterialModalOpen, setIsMaterialModalOpen] = useState(false);
-  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const [isCloudModalOpen, setIsCloudModalOpen] = useState(false);
-  const [isTrashBinOpen, setIsTrashBinOpen] = useState(false);
-  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
-  const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
-  const [cachedLocalBackups, setCachedLocalBackups] = useState<{ key: string; date: string; size: number }[]>([]);
-  const [isKeyboardShortcutsOpen, setIsKeyboardShortcutsOpen] = useState(false);
+  // Modals State (ModalContext 통합)
+  const { modals, openModal, closeModal, closeAllModals, isAnyModalOpen, getModalData } = useModal();
 
-  // Order Receive Modal State (Lifted from OrderManagement)
-  const [selectedOrderForReceive, setSelectedOrderForReceive] = useState<Transaction | null>(null);
-  const [receiveModalInitialData, setReceiveModalInitialData] = useState<{ quantities: Record<string, number>; note: string; imageUrl?: string | null; documentUrl?: string | null } | null>(null);
-
-  const [selectedMaterialHistory, setSelectedMaterialHistory] = useState<Material | null>(null);
-
-  // 단일 활성 모달 정책: 새 모달을 열기 전에 기존 모달을 모두 닫기
-  const closeAllModals = useCallback(() => {
-    setIsTxModalOpen(false);
-    setTxModalInitialData(null);
-    setTxModalEditData(null);
-    setTxModalDate(null);
-    setIsMaterialModalOpen(false);
-    setIsImportModalOpen(false);
-    setIsExportModalOpen(false);
-    setIsCloudModalOpen(false);
-    setIsTrashBinOpen(false);
-    setIsGuideModalOpen(false);
-    setIsCommandPaletteOpen(false);
-    setIsBackupModalOpen(false);
-    setIsKeyboardShortcutsOpen(false);
-    setSelectedOrderForReceive(null);
-    setReceiveModalInitialData(null);
-    setSelectedMaterialHistory(null);
-  }, []);
+  // 모달 데이터 접근 헬퍼
+  const txModalData = modals.transaction.data as TransactionModalData | null;
+  const orderReceiveData = modals.orderReceive.data as OrderReceiveModalData | null;
+  const materialHistoryData = modals.materialHistory.data as MaterialHistoryModalData | null;
+  const backupModalData = modals.backup.data as BackupModalData | null;
 
   // Ref for search input focus
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Open backup modal (fetch backups only on open, not every render)
   const openBackupModal = useCallback(() => {
-    setCachedLocalBackups(getLocalBackups());
-    setIsBackupModalOpen(true);
-  }, [getLocalBackups]);
+    openModal('backup', { cachedLocalBackups: getLocalBackups() } as BackupModalData);
+  }, [openModal, getLocalBackups]);
 
   // Tab mapping for number keys
   const tabMap: Record<string, typeof activeTab> = {
@@ -184,13 +156,10 @@ export default function App() {
 
   // Check if any modal is open (to disable shortcuts) - useRef로 stale closure 방지
   const isAnyModalOpenRef = useRef(false);
+  const anyModalOpen = isAnyModalOpen();
   useEffect(() => {
-    isAnyModalOpenRef.current = isTxModalOpen || isMaterialModalOpen || isImportModalOpen || isExportModalOpen ||
-           isCloudModalOpen || isTrashBinOpen || isGuideModalOpen || isCommandPaletteOpen ||
-           isBackupModalOpen || isKeyboardShortcutsOpen || !!selectedOrderForReceive || !!selectedMaterialHistory;
-  }, [isTxModalOpen, isMaterialModalOpen, isImportModalOpen, isExportModalOpen,
-      isCloudModalOpen, isTrashBinOpen, isGuideModalOpen, isCommandPaletteOpen,
-      isBackupModalOpen, isKeyboardShortcutsOpen, selectedOrderForReceive, selectedMaterialHistory]);
+    isAnyModalOpenRef.current = anyModalOpen;
+  }, [anyModalOpen]);
 
   // --- Keyboard Shortcuts ---
   const searchFocusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -210,10 +179,10 @@ export default function App() {
         e.preventDefault();
         if (e.altKey) {
           if (isAnyModalOpenRef.current) closeAllModals();
-          else setIsCommandPaletteOpen(true);
+          else openModal('commandPalette');
         } else {
             closeAllModals();
-            setIsTxModalOpen(true);
+            openModal('transaction');
         }
         return;
       }
@@ -231,8 +200,7 @@ export default function App() {
       // N: New transaction
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
-        closeAllModals();
-        setIsTxModalOpen(true);
+        openModal('transaction');
         return;
       }
 
@@ -263,8 +231,7 @@ export default function App() {
       // ?: Show keyboard shortcuts
       if (e.key === '?') {
         e.preventDefault();
-        closeAllModals();
-        setIsKeyboardShortcutsOpen(true);
+        openModal('keyboardShortcuts');
         return;
       }
     };
@@ -276,7 +243,7 @@ export default function App() {
         clearTimeout(searchFocusTimeoutRef.current);
       }
     };
-  }, [closeAllModals, setActiveTab]); // closeAllModals, setActiveTab은 안정적 참조 (useCallback)
+  }, [closeAllModals, openModal, setActiveTab]); // 안정적 참조 (useCallback)
 
   // --- Data Filtering ---
   const activeMaterials = useMemo(() => materials.filter(m => !m.deletedAt), [materials]);
@@ -323,8 +290,7 @@ export default function App() {
                   });
                   const simulatedOrder = { ...parentOrder, items: revertedItems, status: 'PARTIAL' as const };
 
-                  setSelectedOrderForReceive(simulatedOrder);
-                  setReceiveModalInitialData(initialData);
+                  openModal('orderReceive', { order: simulatedOrder, initialData } as OrderReceiveModalData);
 
               } catch (e: unknown) {
                   console.error("Edit failed", e);
@@ -339,8 +305,7 @@ export default function App() {
                   // Delete original
                   await deleteTransaction(tx.id);
                   // Open modal with existing data
-                  setTxModalEditData(tx);
-                  setIsTxModalOpen(true);
+                  openModal('transaction', { editData: tx, initialData: null, customDate: null } as TransactionModalData);
               } catch (e: unknown) {
                   console.error("Edit failed", e);
                   alert(`오류 발생: ${e instanceof Error ? e.message : String(e)}`);
@@ -371,10 +336,10 @@ export default function App() {
       setActiveTab={setActiveTab}
       isSidebarOpen={isSidebarOpen}
       setIsSidebarOpen={setIsSidebarOpen}
-      onOpenNewTransaction={() => { closeAllModals(); setIsTxModalOpen(true); }}
-      onOpenTrash={() => { closeAllModals(); setIsTrashBinOpen(true); }}
-      onOpenCloud={() => { closeAllModals(); setIsCloudModalOpen(true); }}
-      onOpenGuide={() => { closeAllModals(); setIsGuideModalOpen(true); }}
+      onOpenNewTransaction={() => openModal('transaction')}
+      onOpenTrash={() => openModal('trash')}
+      onOpenCloud={() => openModal('cloud')}
+      onOpenGuide={() => openModal('guide')}
       isCloudConnected={isCloudConnected}
       transactions={activeTransactions}
     >
@@ -387,10 +352,10 @@ export default function App() {
                     <span className="font-bold text-slate-800 dark:text-slate-100" aria-current="page">{{ dashboard: '대시보드', inventory: '자재 현황', orders: '발주 관리', quantity: '물량 현황', history: '입출고 이력', documents: '성적서 관리', suppliers: '거래처 관리', manual: '사용 매뉴얼', updates: '업데이트 내역' }[activeTab] || activeTab}</span>
                 </nav>
                 <div className="flex items-center gap-3">
-                    <button onClick={() => { closeAllModals(); openBackupModal(); }} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="백업/복구"><Save size={18} /></button>
+                    <button onClick={openBackupModal} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="백업/복구"><Save size={18} /></button>
                     <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
-                    <button onClick={() => { closeAllModals(); setIsImportModalOpen(true); }} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="가져오기"><Download size={18} /></button>
-                    <button onClick={() => { closeAllModals(); setIsExportModalOpen(true); }} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="내보내기"><Upload size={18} /></button>
+                    <button onClick={() => openModal('import')} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="가져오기"><Download size={18} /></button>
+                    <button onClick={() => openModal('export')} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="내보내기"><Upload size={18} /></button>
                     <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
                     {/* Theme Toggle */}
                     <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg" role="group" aria-label="테마 설정" data-testid="theme-toggle">
@@ -423,7 +388,7 @@ export default function App() {
                       </button>
                     </div>
                     <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
-                    <button onClick={() => setIsGuideModalOpen(true)} className="p-2 text-slate-500 hover:text-blue-600 transition-colors" title="도움말"><BookOpen size={20} /></button>
+                    <button onClick={() => openModal('guide')} className="p-2 text-slate-500 hover:text-blue-600 transition-colors" title="도움말"><BookOpen size={20} /></button>
                 </div>
             </div>
         )}
@@ -438,15 +403,13 @@ export default function App() {
                 transactions={activeTransactions}
                 onUpdateMaterial={updateMaterial}
                 onBatchUpdateMaterials={batchUpdateMaterials}
-                onOpenAddMaterial={() => setIsMaterialModalOpen(true)}
+                onOpenAddMaterial={() => openModal('material')}
                 onDeleteMaterial={deleteMaterial}
                 onDeleteMaterials={(ids) => ids.forEach(deleteMaterial)}
                 onQuickAction={(type, mats) => {
-                    setTxModalInitialData({ type, materials: mats });
-                    setTxModalEditData(null);
-                    setIsTxModalOpen(true);
+                    openModal('transaction', { initialData: { type, materials: mats }, editData: null, customDate: null } as TransactionModalData);
                 }}
-                onViewHistory={(mat) => setSelectedMaterialHistory(mat)}
+                onViewHistory={(mat) => openModal('materialHistory', { material: mat } as MaterialHistoryModalData)}
                 onRecalculateStock={recalculateAllStocks}
                 onAddMaterial={addMaterial}
                 />
@@ -464,8 +427,7 @@ export default function App() {
                 onFileUpload={uploadImage}
                 onRevertInbound={revertInboundTransaction} 
                 onOpenReceiveModal={(order, initialData) => {
-                    setSelectedOrderForReceive(order);
-                    setReceiveModalInitialData(initialData || null);
+                    openModal('orderReceive', { order, initialData: initialData || null } as OrderReceiveModalData);
                 }}
                 />
             )}
@@ -478,7 +440,7 @@ export default function App() {
                 onDeleteTransaction={deleteTransaction}
                 onDeleteTransactions={batchDeleteTransactions}
                 onFileUpload={uploadImage}
-                onAddTransaction={(date) => { setTxModalDate(date); setIsTxModalOpen(true); }}
+                onAddTransaction={(date) => openModal('transaction', { initialData: null, editData: null, customDate: date } as TransactionModalData)}
                 onEditTransaction={handleEditHistoryTransaction}
                 />
             )}
@@ -512,56 +474,56 @@ export default function App() {
         </div>
 
         {/* Modals */}
-        <TransactionModal 
-            isOpen={isTxModalOpen} 
-            onClose={() => { setIsTxModalOpen(false); setTxModalInitialData(null); setTxModalEditData(null); setTxModalDate(null); }} 
-            materials={activeMaterials} 
+        <TransactionModal
+            isOpen={modals.transaction.isOpen}
+            onClose={() => closeModal('transaction')}
+            materials={activeMaterials}
             suppliers={activeSuppliers}
             onSubmit={addTransaction}
-            initialData={txModalInitialData}
-            editModeData={txModalEditData}
-            initialDate={txModalDate}
+            initialData={txModalData?.initialData ?? null}
+            editModeData={txModalData?.editData ?? null}
+            initialDate={txModalData?.customDate ?? null}
             onFileUpload={uploadImage}
         />
 
-        <OrderReceiveModal 
-            isOpen={!!selectedOrderForReceive} 
-            onClose={() => { setSelectedOrderForReceive(null); setReceiveModalInitialData(null); }}
-            order={selectedOrderForReceive} 
-            materials={activeMaterials} 
-            onConfirm={receiveOrder} 
+        <OrderReceiveModal
+            isOpen={modals.orderReceive.isOpen}
+            onClose={() => closeModal('orderReceive')}
+            order={orderReceiveData?.order ?? null}
+            materials={activeMaterials}
+            onConfirm={receiveOrder}
             onFileUpload={uploadImage}
-            initialData={receiveModalInitialData} 
+            initialData={orderReceiveData?.initialData ?? null}
         />
 
-        <MaterialModal 
-            isOpen={isMaterialModalOpen} 
-            onClose={() => setIsMaterialModalOpen(false)} 
+        <MaterialModal
+            isOpen={modals.material.isOpen}
+            onClose={() => closeModal('material')}
             suppliers={activeSuppliers}
             onSave={addMaterial}
-            materials={activeMaterials} 
+            materials={activeMaterials}
         />
 
-        <ImportModal 
-            isOpen={isImportModalOpen} 
-            onClose={() => setIsImportModalOpen(false)} 
+        <ImportModal
+            isOpen={modals.import.isOpen}
+            onClose={() => closeModal('import')}
             materials={activeMaterials}
             suppliers={activeSuppliers}
             onImport={importData}
         />
 
-        <ExportModal 
-            isOpen={isExportModalOpen} 
-            onClose={() => setIsExportModalOpen(false)} 
-            onExport={handleExport} 
+        <ExportModal
+            isOpen={modals.export.isOpen}
+            onClose={() => closeModal('export')}
+            onExport={handleExport}
         />
 
         <BackupModal
-            isOpen={isBackupModalOpen}
-            onClose={() => setIsBackupModalOpen(false)}
+            isOpen={modals.backup.isOpen}
+            onClose={() => closeModal('backup')}
             onExport={generateBackupData}
             onImport={restoreFromBackup}
-            localBackups={cachedLocalBackups}
+            localBackups={backupModalData?.cachedLocalBackups ?? []}
             onRestoreLocal={restoreFromLocalSnapshot}
             isCloudConnected={isCloudConnected}
             uploadCloudBackup={uploadCloudBackup}
@@ -569,51 +531,51 @@ export default function App() {
             restoreCloudBackup={restoreCloudBackup}
         />
 
-        <CloudConnectModal 
-            isOpen={isCloudModalOpen} 
-            onClose={() => setIsCloudModalOpen(false)} 
-            isConnected={isCloudConnected} 
+        <CloudConnectModal
+            isOpen={modals.cloud.isOpen}
+            onClose={() => closeModal('cloud')}
+            isConnected={isCloudConnected}
             onConnect={handleCloudConnect}
             onDisconnect={handleCloudDisconnect}
         />
 
-        <TrashBinModal 
-            isOpen={isTrashBinOpen} 
-            onClose={() => setIsTrashBinOpen(false)} 
-            deletedMaterials={deletedMaterials} 
-            deletedTransactions={deletedTransactions} 
-            deletedSuppliers={deletedSuppliers} 
-            onRestore={restoreItem} 
-            onPermanentDelete={permanentDelete} 
+        <TrashBinModal
+            isOpen={modals.trash.isOpen}
+            onClose={() => closeModal('trash')}
+            deletedMaterials={deletedMaterials}
+            deletedTransactions={deletedTransactions}
+            deletedSuppliers={deletedSuppliers}
+            onRestore={restoreItem}
+            onPermanentDelete={permanentDelete}
         />
 
-        <GuideModal 
-            isOpen={isGuideModalOpen} 
-            onClose={() => setIsGuideModalOpen(false)} 
+        <GuideModal
+            isOpen={modals.guide.isOpen}
+            onClose={() => closeModal('guide')}
         />
 
         <MaterialHistoryModal
-            isOpen={!!selectedMaterialHistory}
-            onClose={() => setSelectedMaterialHistory(null)}
-            material={selectedMaterialHistory}
+            isOpen={modals.materialHistory.isOpen}
+            onClose={() => closeModal('materialHistory')}
+            material={materialHistoryData?.material ?? null}
             transactions={activeTransactions}
             suppliers={activeSuppliers}
             onDeleteTransaction={deleteTransaction}
         />
 
         <CommandPalette
-            isOpen={isCommandPaletteOpen}
-            onClose={() => setIsCommandPaletteOpen(false)}
+            isOpen={modals.commandPalette.isOpen}
+            onClose={() => closeModal('commandPalette')}
             materials={activeMaterials}
             suppliers={activeSuppliers}
             onNavigate={(tab) => setActiveTab(tab)}
-            onAction={(type) => { setIsCommandPaletteOpen(false); setTxModalInitialData({ type, materials: [] }); setTxModalEditData(null); setIsTxModalOpen(true); }}
-            onSelectMaterial={(m) => { setIsCommandPaletteOpen(false); setSelectedMaterialHistory(m); }}
+            onAction={(type) => openModal('transaction', { initialData: { type, materials: [] }, editData: null, customDate: null } as TransactionModalData)}
+            onSelectMaterial={(m) => openModal('materialHistory', { material: m } as MaterialHistoryModalData)}
         />
 
         <KeyboardShortcutsModal
-            isOpen={isKeyboardShortcutsOpen}
-            onClose={() => setIsKeyboardShortcutsOpen(false)}
+            isOpen={modals.keyboardShortcuts.isOpen}
+            onClose={() => closeModal('keyboardShortcuts')}
         />
     </AppLayout>
   );
