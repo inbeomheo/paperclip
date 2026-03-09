@@ -19,7 +19,7 @@ root.render(
   <React.StrictMode>
     <ModalProvider>
       {isMobileRoute ? <MobileApp /> : <App />}
-      <Toaster position="top-center" toastOptions={{ className: 'backdrop-blur-xl' }} />
+      <Toaster position={isMobileRoute ? 'bottom-center' : 'top-center'} toastOptions={{ className: 'backdrop-blur-xl' }} />
     </ModalProvider>
   </React.StrictMode>
 );

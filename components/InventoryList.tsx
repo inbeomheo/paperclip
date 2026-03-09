@@ -26,7 +26,7 @@ interface InventoryListProps {
     materials: Material[];
     suppliers: Supplier[];
     transactions?: Transaction[];
-    onUpdateMaterial?: (id: string, updates: Partial<Material>) => void;
+    onUpdateMaterial?: (id: string, updates: Partial<Material>) => void | Promise<void>;
     onBatchUpdateMaterials?: (ids: string[], updates: Partial<Material>) => void;
     onOpenAddMaterial?: () => void;
     onDeleteMaterial?: (id: string) => void;
@@ -1101,7 +1101,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     isOpen={isQuantityUpdateOpen}
                     onClose={() => setIsQuantityUpdateOpen(false)}
                     materials={materials}
-                    onUpdateMaterial={onUpdateMaterial}
+                    onUpdateMaterial={async (id, updates) => { await onUpdateMaterial(id, updates); }}
                     onAddMaterial={onAddMaterial}
                 />
             )}

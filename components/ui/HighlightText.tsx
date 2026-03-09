@@ -16,7 +16,7 @@ const HighlightText: React.FC<HighlightTextProps> = ({ text, term }) => {
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <span key={i} className="bg-yellow-300 text-black px-0.5 rounded-[1px]">
+          <span key={i} className="bg-brand-100 dark:bg-brand-500/30 text-inherit px-0.5 rounded-[1px]">
             {part}
           </span>
         ) : (

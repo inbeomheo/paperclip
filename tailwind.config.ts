@@ -12,9 +12,8 @@ export default {
     extend: {
       fontFamily: {
         sans: [
-          'SF Pro Display', 'SF Pro Text', 'Pretendard', '-apple-system',
-          'BlinkMacSystemFont', 'system-ui', 'Roboto', 'Helvetica Neue',
-          'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'sans-serif',
+          'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui',
+          'Segoe UI', 'Roboto', 'Helvetica Neue', 'sans-serif',
         ],
       },
       colors: {

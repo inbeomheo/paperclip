@@ -7,11 +7,15 @@ import { Material, Transaction, TransactionType, Supplier } from '../types';
 import { getDaysAgo } from '../utils';
 
 export type InsightType = 'warning' | 'recommendation' | 'anomaly' | 'info';
+export type InsightSeverity = 'critical' | 'warning' | 'info';
 
 export interface Insight {
   type: InsightType;
+  severity: InsightSeverity;
   title: string;
   description: string;
+  basis?: string;
+  createdAt: Date;
   action?: { label: string; tab: 'inventory' | 'orders' | 'history' | 'suppliers' };
 }
 
@@ -50,10 +54,14 @@ function predictStockDepletion(materials: Material[], transactions: Transaction[
     atRisk.sort((a, b) => a.daysLeft - b.daysLeft);
     const top = atRisk.slice(0, 3);
     const desc = top.map(r => `${r.name}: 약 ${r.daysLeft}일`).join(', ');
+    const minDays = atRisk[0].daysLeft;
     insights.push({
       type: 'warning',
+      severity: minDays <= 3 ? 'critical' : 'warning',
       title: `${atRisk.length}개 품목 재고 소진 임박`,
       description: `현재 출고 속도 기준 ${desc} 후 소진 예상`,
+      basis: `최근 7일 출고량 기반 일평균 소비율로 산출`,
+      createdAt: new Date(),
       action: { label: '재고 확인', tab: 'inventory' },
     });
   }
@@ -74,8 +82,11 @@ function recommendOrders(materials: Material[]): Insight[] {
     const suffix = belowMin.length > 3 ? ` 외 ${belowMin.length - 3}개` : '';
     insights.push({
       type: 'recommendation',
+      severity: belowMin.length >= 5 ? 'critical' : 'warning',
       title: `${belowMin.length}개 품목 발주 추천`,
       description: `안전재고 미달: ${names}${suffix}`,
+      basis: `설정된 안전재고(minStockLevel) 기준 비교`,
+      createdAt: new Date(),
       action: { label: '발주 관리', tab: 'orders' },
     });
   }
@@ -111,8 +122,11 @@ function detectAnomalies(transactions: Transaction[]): Insight[] {
     const increaseRate = Math.round((thisWeekOut / lastWeekOut) * 100);
     insights.push({
       type: 'anomaly',
+      severity: thisWeekOut > lastWeekOut * 2 ? 'critical' : 'warning',
       title: '출고량 급증 감지',
       description: `이번 주 출고량이 지난 주 대비 ${increaseRate}% (${lastWeekOut} → ${thisWeekOut})`,
+      basis: `최근 7일 vs 직전 7일 출고 수량 비교`,
+      createdAt: new Date(),
       action: { label: '이력 확인', tab: 'history' },
     });
   }
@@ -141,8 +155,11 @@ function detectSlowMovers(materials: Material[], transactions: Transaction[]): I
   if (slowMovers.length > 0) {
     insights.push({
       type: 'info',
+      severity: 'info',
       title: `${slowMovers.length}개 품목 장기 미사용`,
       description: `30일 이상 출고 없는 재고 보유 품목 (총 ${totalQty.toLocaleString()}개)`,
+      basis: `최근 30일 출고 이력 없는 재고 보유 품목 집계`,
+      createdAt: new Date(),
       action: { label: '품목 확인', tab: 'inventory' },
     });
   }

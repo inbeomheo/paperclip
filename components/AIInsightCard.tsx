@@ -5,8 +5,8 @@
 import React, { useMemo } from 'react';
 import { AlertTriangle, Lightbulb, Activity, Info, ChevronRight, Sparkles } from 'lucide-react';
 import { Material, Transaction, Supplier } from '../types';
-import { CARD } from '../utils';
-import { generateInsights, type Insight, type InsightType } from '../services/insightService';
+import { CARD, formatRelativeTime } from '../utils';
+import { generateInsights, type Insight, type InsightType, type InsightSeverity } from '../services/insightService';
 
 interface AIInsightCardProps {
   materials: Material[];
@@ -37,9 +37,15 @@ const insightConfig: Record<InsightType, { icon: typeof AlertTriangle; color: st
   info: {
     icon: Info,
     color: 'text-slate-600 dark:text-slate-400',
-    bgColor: 'bg-slate-50 dark:bg-white/[0.04]',
+    bgColor: 'bg-slate-50 dark:bg-slate-800/50',
     borderColor: 'border-slate-200 dark:border-slate-700',
   },
+};
+
+const severityBadge: Record<InsightSeverity, { label: string; className: string }> = {
+  critical: { label: '긴급', className: 'bg-red-500 text-white' },
+  warning: { label: '주의', className: 'bg-amber-500 text-white' },
+  info: { label: '정보', className: 'bg-blue-500 text-white' },
 };
 
 const AIInsightCard: React.FC<AIInsightCardProps> = ({ materials, transactions, suppliers, onNavigate }) => {
@@ -47,6 +53,12 @@ const AIInsightCard: React.FC<AIInsightCardProps> = ({ materials, transactions, 
     () => generateInsights(materials, transactions, suppliers),
     [materials, transactions, suppliers]
   );
+
+  // severity 순서: critical > warning > info
+  const sortedInsights = useMemo(() => {
+    const order: Record<InsightSeverity, number> = { critical: 0, warning: 1, info: 2 };
+    return [...insights].sort((a, b) => order[a.severity] - order[b.severity]);
+  }, [insights]);
 
   return (
     <div className={`${CARD.hero} p-6 lg:col-span-4 md:col-span-2`}>
@@ -60,7 +72,7 @@ const AIInsightCard: React.FC<AIInsightCardProps> = ({ materials, transactions, 
         </div>
       </div>
 
-      {insights.length === 0 ? (
+      {sortedInsights.length === 0 ? (
         <div className="flex items-center justify-center py-8 text-slate-400 dark:text-slate-500">
           <div className="text-center">
             <Sparkles size={32} className="mx-auto mb-2 opacity-30" />
@@ -70,9 +82,10 @@ const AIInsightCard: React.FC<AIInsightCardProps> = ({ materials, transactions, 
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {insights.map((insight, idx) => {
+          {sortedInsights.map((insight, idx) => {
             const config = insightConfig[insight.type];
             const Icon = config.icon;
+            const badge = severityBadge[insight.severity];
 
             return (
               <div
@@ -83,8 +96,21 @@ const AIInsightCard: React.FC<AIInsightCardProps> = ({ materials, transactions, 
                   <Icon size={18} />
                 </div>
                 <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${badge.className}`}>
+                      {badge.label}
+                    </span>
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                      {formatRelativeTime(insight.createdAt)}
+                    </span>
+                  </div>
                   <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 mb-1">{insight.title}</h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{insight.description}</p>
+                  {insight.basis && (
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 italic">
+                      근거: {insight.basis}
+                    </p>
+                  )}
                   {insight.action && (
                     <button
                       onClick={() => onNavigate(insight.action!.tab)}

@@ -6,6 +6,7 @@ import {
   Truck, ArrowRightLeft, RotateCcw, Package, ChevronDown, Image as ImageIcon
 } from 'lucide-react';
 import MobileSearchBar from './MobileSearchBar';
+import MobileSheet from './MobileSheet';
 
 interface MobileHistoryProps {
   materials: Material[];
@@ -165,10 +166,11 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
                   const totalQty = tx.items.reduce((sum, i) => sum + i.quantity, 0);
 
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={tx.id}
                       onClick={() => setSelectedTx(tx)}
-                      className="bg-white dark:bg-slate-800 p-3 flex items-center gap-3 active:bg-slate-50 dark:active:bg-slate-700"
+                      className="w-full text-left bg-white dark:bg-slate-800 p-3 flex items-center gap-3 active:bg-slate-50 dark:active:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-inset"
                     >
                       {/* Type Icon */}
                       <div className={`w-10 h-10 rounded-full flex items-center justify-center ${typeStyle.bg}`}>
@@ -201,7 +203,7 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
                         </p>
                         <p className="text-[10px] text-slate-400">{formatTime(tx.date)}</p>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -238,7 +240,7 @@ const MobileHistory: React.FC<MobileHistoryProps> = ({
                   );
                 })()}
                 <div>
-                  <p className="font-bold text-slate-800 dark:text-white">{selectedTx.type}</p>
+                  <p className="font-bold text-slate-800 dark:text-white">{getTypeLabel(selectedTx.type)}</p>
                   <p className="text-xs text-slate-500">
                     {new Date(selectedTx.date).toLocaleString('ko-KR')}
                   </p>

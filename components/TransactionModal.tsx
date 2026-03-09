@@ -13,7 +13,7 @@ interface TransactionModalProps {
   onClose: () => void;
   materials: Material[];
   suppliers: Supplier[];
-  onSubmit: (params: TransactionCreateParams) => void;
+  onSubmit: (params: TransactionCreateParams) => void | Promise<void>;
   initialData?: { type: TransactionType; materials: Material[] } | null;
   editModeData?: Transaction | null;
   onFileUpload?: (file: File) => Promise<string>;

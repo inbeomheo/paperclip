@@ -94,10 +94,17 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   const [modals, setModals] = useState<Record<ModalType, ModalState>>(initialModals);
 
   const openModal = useCallback((type: ModalType, data: ModalData = null) => {
-    setModals(prev => ({
-      ...prev,
-      [type]: { isOpen: true, data },
-    }));
+    setModals(prev => {
+      // 단일 활성 모달 정책: 기존 열린 모달을 모두 닫고 새 모달만 열기
+      const next = { ...prev };
+      for (const key of Object.keys(next) as ModalType[]) {
+        if (next[key].isOpen) {
+          next[key] = { isOpen: false, data: null };
+        }
+      }
+      next[type] = { isOpen: true, data };
+      return next;
+    });
   }, []);
 
   const closeModal = useCallback((type: ModalType) => {

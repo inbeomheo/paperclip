@@ -4,7 +4,6 @@ import {
   Package, Plus, Minus, Check,
   AlertCircle, ArrowDownLeft, ArrowUpRight, Search, Loader2, ArrowLeftRight
 } from 'lucide-react';
-import { CARD } from '../../utils';
 
 interface MobileScanProps {
   materials: Material[];
@@ -67,9 +66,9 @@ const MobileScan: React.FC<MobileScanProps> = ({
       setTimeout(() => {
         setSuccess(false);
         resetState();
-      }, 2000);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '처리 중 오류가 발생했습니다.');
+      }, 5000);
+    } catch (err: any) {
+      setError(err.message || '처리 중 오류가 발생했습니다.');
     } finally {
       setIsSubmitting(false);
     }
@@ -88,6 +87,11 @@ const MobileScan: React.FC<MobileScanProps> = ({
     return suppliers.find(s => s.id === id)?.name || null;
   };
 
+  const handleDismissSuccess = () => {
+    setSuccess(false);
+    resetState();
+  };
+
   // Success overlay
   if (success) {
     return (
@@ -99,6 +103,12 @@ const MobileScan: React.FC<MobileScanProps> = ({
         <p className="text-emerald-100 mt-2">
           {selectedMaterial?.name} {quantity}개 {transactionType}
         </p>
+        <button
+          onClick={handleDismissSuccess}
+          className="mt-6 px-6 py-3 bg-white/20 text-white rounded-xl text-sm font-medium active:bg-white/30 transition-colors"
+        >
+          닫기
+        </button>
       </div>
     );
   }
@@ -109,7 +119,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
       {mode === 'result' && selectedMaterial && (
         <div className="flex-1 p-4 space-y-4">
           {/* Material Info */}
-          <div className={`bg-white dark:bg-white/[0.04] p-4 ${CARD.section}`}>
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-100 dark:border-slate-700">
             <div className="flex items-start gap-3">
               <div className="w-12 h-12 bg-brand-100 dark:bg-brand-900/50 rounded-xl flex items-center justify-center">
                 <Package className="text-brand-500" size={24} />
@@ -118,7 +128,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
                 <p className="font-bold text-slate-800 dark:text-white">{selectedMaterial.name}</p>
                 <p className="text-sm text-slate-500">{selectedMaterial.spec}</p>
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-xs bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded">
+                  <span className="text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded">
                     현재고: {selectedMaterial.quantity} {selectedMaterial.unit}
                   </span>
                   {getSupplierName(selectedMaterial.defaultSupplierId) && (
@@ -132,7 +142,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
           </div>
 
           {/* Transaction Type Toggle */}
-          <div className="bg-white dark:bg-white/[0.04] ${CARD.sub} p-2 flex gap-2">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-2 border border-slate-100 dark:border-slate-700 flex gap-2">
             <button
               onClick={() => setTransactionType(TransactionType.OUTBOUND)}
               className={`flex-1 py-3 rounded-xl flex items-center justify-center gap-2 font-medium transition-all ${
@@ -158,24 +168,28 @@ const MobileScan: React.FC<MobileScanProps> = ({
           </div>
 
           {/* Quantity Input */}
-          <div className={`bg-white dark:bg-white/[0.04] p-4 ${CARD.section}`}>
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-100 dark:border-slate-700">
             <label className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 block">수량</label>
             <div className="flex items-center justify-center gap-4">
               <button
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                className="w-14 h-14 bg-slate-100 dark:bg-white/[0.06] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-95 transition-transform"
+                className="w-14 h-14 bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-95 transition-transform"
               >
                 <Minus size={24} />
               </button>
               <input
                 type="number"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                min="1"
+                step="1"
                 value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
                 className="w-24 text-center text-3xl font-bold bg-transparent outline-none text-slate-800 dark:text-white"
               />
               <button
                 onClick={() => setQuantity(quantity + 1)}
-                className="w-14 h-14 bg-slate-100 dark:bg-white/[0.06] rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-95 transition-transform"
+                className="w-14 h-14 bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-95 transition-transform"
               >
                 <Plus size={24} />
               </button>
@@ -184,14 +198,14 @@ const MobileScan: React.FC<MobileScanProps> = ({
           </div>
 
           {/* Note */}
-          <div className={`bg-white dark:bg-white/[0.04] p-4 ${CARD.section}`}>
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-100 dark:border-slate-700">
             <label className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-2 block">메모 (선택)</label>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="작업 메모..."
-              className="w-full bg-slate-50 dark:bg-[#0a0a0a] rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full bg-slate-50 dark:bg-slate-900 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
 
@@ -207,7 +221,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
           <div className="flex gap-3 pt-2">
             <button
               onClick={resetState}
-              className="flex-1 py-4 bg-slate-100 dark:bg-white/[0.06] rounded-xl font-medium text-slate-600 dark:text-slate-300"
+              className="flex-1 py-4 bg-slate-100 dark:bg-slate-700 rounded-xl font-medium text-slate-600 dark:text-slate-300"
             >
               취소
             </button>
@@ -275,7 +289,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
       {isSearchOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end animate-fade-in" onClick={() => setIsSearchOpen(false)}>
           <div
-            className="w-full bg-white dark:bg-white/[0.04] rounded-t-3xl max-h-[80vh] overflow-hidden animate-slide-up flex flex-col"
+            className="w-full bg-white dark:bg-slate-800 rounded-t-3xl max-h-[80vh] overflow-hidden animate-slide-up flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Handle */}
@@ -292,7 +306,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="품목명, 규격 검색..."
-                  className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-[#0a0a0a] rounded-xl text-sm outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-900 rounded-xl text-sm outline-none focus:ring-2 focus:ring-brand-500"
                   autoFocus
                 />
               </div>
@@ -311,7 +325,7 @@ const MobileScan: React.FC<MobileScanProps> = ({
                     <button
                       key={m.id}
                       onClick={() => handleManualSelect(m)}
-                      className="w-full bg-slate-50 dark:bg-[#0a0a0a] rounded-xl p-3 text-left active:scale-[0.98] transition-transform"
+                      className="w-full bg-slate-50 dark:bg-slate-900 rounded-xl p-3 text-left active:scale-[0.98] transition-transform"
                     >
                       <p className="font-medium text-slate-800 dark:text-white">{m.name}</p>
                       <p className="text-xs text-slate-500">{m.spec}</p>

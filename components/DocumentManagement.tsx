@@ -3,16 +3,14 @@ import React, { useState, useMemo, useRef } from 'react';
 import { Transaction, Material, Supplier, TransactionType } from '../types';
 import {
   FileText, Search, Calendar, Filter, CheckSquare, Square,
-  Upload, ExternalLink, Download, Clock, Package, Users,
-  CheckCircle2, AlertCircle, Loader2, X, Trash2, ArrowRight, ListFilter, Sparkles, Tag, Building2, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
+  Upload, ExternalLink, Clock, Users,
+  Loader2, X, Trash2, ListFilter, Sparkles, Tag, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
 } from 'lucide-react';
-import { createColumnHelper } from '@tanstack/react-table';
 import { analyzeTestReport } from '../services/geminiService';
-import { withRetry, getErrorMessage, CARD } from '../utils';
+import { withRetry, getErrorMessage } from '../utils';
+import { DataTable } from './ui/data-table';
+import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import HighlightText from './ui/HighlightText';
-import { DataTable, type ColumnDef } from './ui/data-table';
-import { useMaterialMap } from '../hooks/useMaterialMap';
-import { useSupplierMap } from '../hooks/useSupplierMap';
 
 interface DocumentManagementProps {
   transactions: Transaction[];
@@ -53,7 +51,7 @@ const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm
             {!isSearching && numbers.length > LIMIT && (
                 <button
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); setExpanded(!expanded); }}
-                    className="text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-full border border-slate-200/60 dark:border-slate-600 hover:border-blue-200 dark:hover:border-blue-800 transition-colors"
+                    className="text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-600 hover:border-blue-200 dark:hover:border-blue-800 transition-colors"
                 >
                     {expanded ? (
                         <>접기 <ChevronUp size={10} /></>
@@ -66,16 +64,15 @@ const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm
     );
 };
 
-const DocumentManagement: React.FC<DocumentManagementProps> = ({
-  transactions,
-  materials,
-  suppliers,
-  onUpdateTransaction,
-  onFileUpload
-}) => {
-  const materialMap = useMaterialMap(materials);
-  const supplierMap = useSupplierMap(suppliers);
+const columnHelper = createColumnHelper<Transaction>();
 
+const DocumentManagement: React.FC<DocumentManagementProps> = ({
+  transactions, 
+  materials, 
+  suppliers, 
+  onUpdateTransaction,
+  onFileUpload 
+}) => {
   const [viewMode, setViewMode] = useState<ViewMode>('library');
   const [displayType, setDisplayType] = useState<DisplayType>('table');
   const [searchTerm, setSearchTerm] = useState('');
@@ -85,6 +82,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const [analyzingId, setAnalyzingId] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [analysisPhase, setAnalysisPhase] = useState<'downloading' | 'analyzing' | 'processing' | null>(null);
 
   // Item Expansion State
   const [expandedTxIds, setExpandedTxIds] = useState<Set<string>>(new Set());
@@ -94,8 +92,8 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const getMaterialName = (id: string) => materialMap.get(id)?.name || '미등록';
-  const getSupplierName = (id?: string) => (id ? supplierMap.get(id)?.name : undefined) || '-';
+  const getMaterialName = (id: string) => materials.find(m => m.id === id)?.name || 'Unknown';
+  const getSupplierName = (id?: string) => suppliers.find(s => s.id === id)?.name || '-';
 
   const toggleItemExpand = (id: string) => {
       setExpandedTxIds(prev => {
@@ -114,7 +112,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
         const heatTerm = heatSearchTerm.toLowerCase();
         
         const matMatch = t.items.some(i => {
-            const m = materialMap.get(i.materialId);
+            const m = materials.find(mat => mat.id === i.materialId);
             if (!m) return false;
             return m.name.toLowerCase().includes(term) || m.spec.toLowerCase().includes(term);
         });
@@ -126,6 +124,128 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
       })
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [transactions, searchTerm, heatSearchTerm, materials]);
+
+  const libraryColumns = useMemo<ColumnDef<Transaction, any>[]>(() => [
+    columnHelper.accessor('date', {
+      header: '날짜',
+      cell: (info) => (
+        <span className="font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+          {new Date(info.getValue()).toLocaleDateString()}
+        </span>
+      ),
+      size: 96,
+    }),
+    columnHelper.display({
+      id: 'status',
+      header: '상태',
+      cell: ({ row }) => {
+        const tx = row.original;
+        return tx.metadata?.isAIAnalyzed ? (
+          <span className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 dark:border-blue-800">
+            <Sparkles size={10} /> AI Analyzed
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-2 py-1 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-600">
+            Not Analyzed
+          </span>
+        );
+      },
+      size: 128,
+    }),
+    columnHelper.display({
+      id: 'items',
+      header: '품목 내역',
+      cell: ({ row }) => {
+        const tx = row.original;
+        const isExpanded = expandedTxIds.has(tx.id);
+        const ITEM_LIMIT = 5;
+        const visibleItems = isExpanded ? tx.items : tx.items.slice(0, ITEM_LIMIT);
+        const remainingItems = tx.items.length - ITEM_LIMIT;
+
+        return (
+          <div className="flex flex-col gap-1">
+            {visibleItems.map((i, idx) => {
+              const mat = materials.find(m => m.id === i.materialId);
+              const name = mat ? mat.name : 'Unknown';
+              const spec = mat ? mat.spec : '';
+              const isMatch = searchTerm && (name.toLowerCase().includes(searchTerm.toLowerCase()) || spec.toLowerCase().includes(searchTerm.toLowerCase()));
+              return (
+                <div key={idx} className={`flex items-baseline gap-2 ${isMatch ? 'text-blue-700 dark:text-blue-400 font-bold' : 'text-slate-700 dark:text-slate-200'}`}>
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-500 shrink-0 self-center"></span>
+                  <span className="font-medium"><HighlightText text={name} term={searchTerm} /></span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono"><HighlightText text={spec} term={searchTerm} /></span>
+                  <span className="text-xs text-slate-400">({i.quantity}{mat?.unit})</span>
+                </div>
+              );
+            })}
+            {tx.items.length > ITEM_LIMIT && (
+              <button
+                onClick={(e) => { e.stopPropagation(); toggleItemExpand(tx.id); }}
+                className="text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 mt-1 flex items-center gap-1 font-medium w-fit"
+              >
+                {isExpanded ? <>접기 <ChevronUp size={10} /></> : <>+{remainingItems}개 더보기 <ChevronDown size={10} /></>}
+              </button>
+            )}
+          </div>
+        );
+      },
+      minSize: 250,
+    }),
+    columnHelper.display({
+      id: 'heatNumbers',
+      header: 'Heat / Lot 번호',
+      cell: ({ row }) => (
+        <HeatNumberList numbers={row.original.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
+      ),
+      size: 256,
+    }),
+    columnHelper.display({
+      id: 'supplier',
+      header: '거래처',
+      cell: ({ row }) => (
+        <span className="text-slate-600 dark:text-slate-300">
+          <HighlightText text={getSupplierName(row.original.supplierId)} term={searchTerm} />
+        </span>
+      ),
+      size: 160,
+    }),
+    columnHelper.display({
+      id: 'actions',
+      header: '관리',
+      cell: ({ row }) => {
+        const tx = row.original;
+        return (
+          <div className="flex items-center justify-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <button
+                disabled={analyzingId === tx.id}
+                onClick={(e) => { e.stopPropagation(); handleRunAiAnalysis(tx); }}
+                className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAIAnalyzed ? 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800' : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
+                title={analyzingId === tx.id ? getAnalysisStatusText() : (tx.metadata?.isAIAnalyzed ? 'AI 재분석' : 'AI 분석 실행')}
+              >
+                {analyzingId === tx.id ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+              </button>
+              {analyzingId === tx.id && (
+                <span aria-live="polite" className="text-[10px] text-blue-600 dark:text-blue-400 font-medium whitespace-nowrap max-w-[80px] truncate">
+                  {getAnalysisStatusText()}
+                </span>
+              )}
+            </div>
+            <button onClick={(e) => { e.stopPropagation(); openDocument(tx.documentUrl!); }} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-slate-800 dark:hover:text-slate-200 transition-colors" title="PDF 보기">
+              <ExternalLink size={16} />
+            </button>
+            <button onClick={(e) => { e.stopPropagation(); handleReplaceClick(tx.id); }} disabled={isUploading} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="파일 교체">
+              <RefreshCw size={16} />
+            </button>
+            <button onClick={(e) => { e.stopPropagation(); handleDeleteDocument(tx.id); }} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-colors" title="삭제">
+              <Trash2 size={16} />
+            </button>
+          </div>
+        );
+      },
+      size: 192,
+    }),
+  ], [expandedTxIds, searchTerm, heatSearchTerm, materials, suppliers, analyzingId, retryCount, isUploading, analysisPhase]);
 
   const unregisteredTransactions = useMemo(() => {
     return transactions
@@ -180,13 +300,24 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
               reader.onerror = () => reject(new Error("READER_ERROR"));
               reader.readAsDataURL(blob);
           });
-      } catch (e: unknown) {
+      } catch (e: any) {
           console.error("File download/convert error:", e);
-          const err = e instanceof Error ? e : new Error(String(e));
-          if (err.message === "ACCESS_DENIED") throw err;
-          if (err.message === "FILE_TOO_LARGE") throw err;
-          if (err.name === 'TypeError' && (err.message === 'Failed to fetch' || err.message.includes('NetworkError'))) throw new Error("CORS_ERROR");
-          throw new Error(`DOWNLOAD_FAILED: ${err.message}`);
+          if (e.message === "ACCESS_DENIED") throw e;
+          if (e.message === "FILE_TOO_LARGE") throw e;
+          if (e.name === 'TypeError' && (e.message === 'Failed to fetch' || e.message.includes('NetworkError'))) throw new Error("CORS_ERROR");
+          throw new Error(`DOWNLOAD_FAILED: ${e.message}`);
+      }
+  };
+
+  // AI 분석 진행 상태 텍스트
+  const getAnalysisStatusText = (): string => {
+      if (!analysisPhase) return '';
+      if (retryCount > 0) return `재시도 중 (${retryCount}/3)...`;
+      switch (analysisPhase) {
+          case 'downloading': return '파일 다운로드 중...';
+          case 'analyzing': return 'AI 분석 중...';
+          case 'processing': return '결과 처리 중...';
+          default: return '';
       }
   };
 
@@ -194,6 +325,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
       if (!tx.documentUrl) return;
       setAnalyzingId(tx.id);
       setRetryCount(0);
+      setAnalysisPhase('downloading');
 
       try {
           // 파일 데이터 준비 (재시도 적용)
@@ -205,12 +337,14 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                       maxRetries: 2,
                       initialDelayMs: 1000,
                       retryableErrors: ['CORS_ERROR', 'NETWORK_ERROR', 'Failed to fetch'],
-                      onRetry: (attempt) => setRetryCount(attempt),
+                      onRetry: (attempt) => { setRetryCount(attempt); setAnalysisPhase('downloading'); },
                   }
               );
           }
 
           // AI 분석 실행 (재시도 적용)
+          setRetryCount(0);
+          setAnalysisPhase('analyzing');
           const result = await withRetry(
               () => analyzeTestReport(fileData, 'application/pdf'),
               {
@@ -220,11 +354,13 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                   retryableErrors: ['RATE_LIMIT', 'SERVER_ERROR', 'TIMEOUT', 'NETWORK_ERROR'],
                   onRetry: (attempt, error, nextDelay) => {
                       setRetryCount(attempt);
+                      setAnalysisPhase('analyzing');
                       console.log(`AI 분석 재시도 ${attempt}/3 (${nextDelay}ms 후): ${error.message}`);
                   },
               }
           );
 
+          setAnalysisPhase('processing');
           onUpdateTransaction(tx.id, {
               metadata: {
                   ...(tx.metadata || {}),
@@ -232,13 +368,14 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                   isAIAnalyzed: true
               }
           });
-      } catch (e: unknown) {
+      } catch (e: any) {
           console.error("AI Analysis Failed:", e);
-          const userMessage = getErrorMessage(e instanceof Error ? e : String(e), 'ai');
+          const userMessage = getErrorMessage(e, 'ai');
           alert(userMessage);
       } finally {
           setAnalyzingId(null);
           setRetryCount(0);
+          setAnalysisPhase(null);
       }
   };
 
@@ -312,10 +449,10 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   };
 
   return (
-    <div className="p-4 md:p-6 space-y-6 pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900 animate-fade-in">
+    <div className="p-4 md:p-8 space-y-6 pb-24 animate-fade-in max-w-[1600px] mx-auto min-h-screen">
 
       {/* Header */}
-      <div className={`bg-white dark:bg-slate-800 p-6 ${CARD.section}`}>
+      <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 sticky top-0 z-20">
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
           <div>
             <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-3">
@@ -384,7 +521,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                     placeholder="자재명, 규격, 거래처 검색..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
             </div>
             <div className="relative flex-1">
@@ -394,7 +531,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                     placeholder="Heat/Lot No. 검색..."
                     value={heatSearchTerm}
                     onChange={(e) => setHeatSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
             </div>
           </div>
@@ -409,7 +546,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                    const remainingItems = tx.items.length - ITEM_LIMIT;
 
                    return (
-                   <div key={tx.id} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm hover:shadow-md transition-all group overflow-hidden flex flex-col">
+                   <div key={tx.id} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all group overflow-hidden flex flex-col">
                       <div className="p-4 bg-red-50/50 dark:bg-red-900/20 border-b border-red-50 dark:border-red-900/30 flex justify-between items-start">
                          <div className="flex items-center gap-2">
                             <div className="p-2 bg-white dark:bg-slate-700 rounded-lg shadow-sm text-red-500">
@@ -436,8 +573,8 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                          <div className="font-bold text-slate-800 dark:text-slate-100 leading-tight text-sm">
                             <ul className="list-disc pl-4 space-y-1">
                                 {visibleItems.map((i, idx) => {
-                                    const mat = materialMap.get(i.materialId);
-                                    return <li key={idx} className="truncate"><HighlightText text={mat ? `${mat.name} (${mat.spec})` : '미등록'} term={searchTerm} /></li>;
+                                    const mat = materials.find(m => m.id === i.materialId);
+                                    return <li key={idx} className="truncate"><HighlightText text={mat ? `${mat.name} (${mat.spec})` : 'Unknown'} term={searchTerm} /></li>;
                                 })}
                             </ul>
                             {tx.items.length > ITEM_LIMIT && (
@@ -454,7 +591,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                             )}
                          </div>
 
-                         <div className="space-y-1.5 bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200/60 dark:border-slate-700">
+                         <div className="space-y-1.5 bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-100 dark:border-slate-600">
                             <div className="flex flex-col gap-1">
                                 <span className="text-slate-400 flex items-center gap-1 text-[11px]"><Tag size={10}/> Heat / Lot Numbers</span>
                                 <HeatNumberList numbers={tx.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
@@ -467,30 +604,32 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                          </div>
                       </div>
 
-                      <div className="p-3 border-t border-slate-200/60 dark:border-slate-700 bg-slate-50/30 dark:bg-slate-700/30 flex gap-2">
+                      <div className="p-3 border-t border-slate-50 dark:border-slate-700 bg-slate-50/30 dark:bg-slate-700/30 flex gap-2">
                          <button
                             disabled={analyzingId === tx.id}
                             onClick={() => handleRunAiAnalysis(tx)}
                             className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${tx.metadata?.isAIAnalyzed ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-600' : 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
                          >
                             {analyzingId === tx.id ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                            {analyzingId === tx.id
-                                ? (retryCount > 0 ? `재시도 ${retryCount}/3...` : '분석 중...')
-                                : (tx.metadata?.isAIAnalyzed ? '재분석' : 'AI 분석')}
+                            <span aria-live="polite">
+                              {analyzingId === tx.id
+                                  ? getAnalysisStatusText()
+                                  : (tx.metadata?.isAIAnalyzed ? '재분석' : 'AI 분석')}
+                            </span>
                          </button>
 
                          <div className="flex gap-1">
                             <button
                                 onClick={() => handleReplaceClick(tx.id)}
                                 disabled={isUploading}
-                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800 transition-all flex items-center justify-center"
+                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800 transition-all flex items-center justify-center"
                                 title="파일 교체"
                             >
                                 <RefreshCw size={14} />
                             </button>
                             <button
                                 onClick={() => handleDeleteDocument(tx.id)}
-                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-all flex items-center justify-center"
+                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-all flex items-center justify-center"
                                 title="삭제"
                             >
                                 <Trash2 size={14} />
@@ -502,28 +641,17 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                  })}
               </div>
           ) : (
-              // TABLE VIEW — DataTable
-              <DocumentTable
+              // TABLE VIEW
+              <DataTable
                   data={reportTransactions}
-                  materialMap={materialMap}
-                  searchTerm={searchTerm}
-                  heatSearchTerm={heatSearchTerm}
-                  expandedTxIds={expandedTxIds}
-                  analyzingId={analyzingId}
-                  retryCount={retryCount}
-                  isUploading={isUploading}
-                  toggleItemExpand={toggleItemExpand}
-                  handleRunAiAnalysis={handleRunAiAnalysis}
-                  openDocument={openDocument}
-                  handleReplaceClick={handleReplaceClick}
-                  handleDeleteDocument={handleDeleteDocument}
-                  getSupplierName={getSupplierName}
+                  columns={libraryColumns}
+                  getRowId={(row) => row.id}
               />
           )}
         </div>
       ) : (
         <div className="space-y-6 animate-slide-up">
-            <div className={`p-6 rounded-2xl shadow-sm border flex flex-col md:flex-row items-center justify-between gap-6 transition-colors ${viewMode === 'unregistered' ? 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800/50' : 'bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800/50'}`}>
+            <div className={`p-6 rounded-[2rem] border flex flex-col md:flex-row items-center justify-between gap-6 transition-colors ${viewMode === 'unregistered' ? 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800/50' : 'bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800/50'}`}>
                 <div className="flex items-center gap-4">
                     <div className={`p-3 bg-white dark:bg-slate-700 rounded-2xl shadow-sm ${viewMode === 'unregistered' ? 'text-red-600 dark:text-red-400' : 'text-blue-600 dark:text-blue-400'}`}>
                         {viewMode === 'unregistered' ? <ListFilter size={24} /> : <Calendar size={24} />}
@@ -547,8 +675,8 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                 )}
             </div>
 
-            <div className={`bg-white dark:bg-slate-800 ${CARD.section} overflow-hidden flex flex-col`}>
-                <div className="p-5 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-700/50">
+            <div className="bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden flex flex-col">
+                <div className="p-5 border-b border-slate-50 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-700/50">
                     <div className="flex items-center gap-4">
                         <button onClick={toggleSelectAll} className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                             {selectedTxIds.size > 0 && selectedTxIds.size === currentDisplayList.length ? <CheckSquare size={20} className="text-blue-600 dark:text-blue-400" /> : <Square size={20} />}
@@ -570,19 +698,16 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
 
                 <div className="divide-y divide-slate-50 dark:divide-slate-700">
                     {currentDisplayList.length === 0 ? (
-                        <div className="py-20 text-center">
-                            <div className="inline-flex p-4 bg-slate-100 dark:bg-slate-700/50 rounded-full mb-4">
-                                <Clock size={32} className="text-slate-300 dark:text-slate-500" />
-                            </div>
-                            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">표시할 입고 내역이 없습니다.</p>
-                            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">입고 처리 시 성적서가 여기에 표시됩니다.</p>
+                        <div className="py-20 text-center text-slate-400 dark:text-slate-500">
+                            <Clock size={40} className="mx-auto mb-3 opacity-20" />
+                            <p>표시할 입고 내역이 없습니다.</p>
                         </div>
                     ) : (
                         currentDisplayList.map(tx => (
                             <div
                                 key={tx.id}
                                 onClick={() => toggleSelection(tx.id)}
-                                className={`p-4 md:px-6 md:py-5 flex items-center gap-4 cursor-pointer transition-colors group ${selectedTxIds.has(tx.id) ? 'bg-brand-50/30 dark:bg-brand-500/25' : 'hover:bg-slate-50 dark:hover:bg-slate-700'}`}
+                                className={`p-4 md:px-6 md:py-5 flex items-center gap-4 cursor-pointer transition-colors group ${selectedTxIds.has(tx.id) ? 'bg-blue-50/30 dark:bg-blue-900/20' : 'hover:bg-slate-50 dark:hover:bg-slate-700'}`}
                             >
                                 <div className={`transition-colors ${selectedTxIds.has(tx.id) ? 'text-blue-600 dark:text-blue-400' : 'text-slate-300 dark:text-slate-600 group-hover:text-slate-400 dark:group-hover:text-slate-500'}`}>
                                     {selectedTxIds.has(tx.id) ? <CheckSquare size={24} /> : <Square size={24} />}
@@ -591,8 +716,8 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                 <div className="flex-1 min-w-0">
                                     <h4 className="font-bold text-slate-800 dark:text-slate-100 truncate mb-1">
                                         {tx.items.map(i => {
-                                            const mat = materialMap.get(i.materialId);
-                                            return mat ? `${mat.name} (${mat.spec})` : '미등록';
+                                            const mat = materials.find(m => m.id === i.materialId);
+                                            return mat ? `${mat.name} (${mat.spec})` : 'Unknown';
                                         }).join(', ')}
                                     </h4>
                                     <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
@@ -616,177 +741,6 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
         className="hidden" 
       />
     </div>
-  );
-};
-
-/** 보관함 테이블 뷰 — DataTable 래퍼 */
-const DocumentTable: React.FC<{
-  data: Transaction[];
-  materialMap: Map<string, Material>;
-  searchTerm: string;
-  heatSearchTerm: string;
-  expandedTxIds: Set<string>;
-  analyzingId: string | null;
-  retryCount: number;
-  isUploading: boolean;
-  toggleItemExpand: (id: string) => void;
-  handleRunAiAnalysis: (tx: Transaction) => void;
-  openDocument: (url: string) => void;
-  handleReplaceClick: (id: string) => void;
-  handleDeleteDocument: (id: string) => void;
-  getSupplierName: (id?: string) => string;
-}> = ({
-  data, materialMap, searchTerm, heatSearchTerm, expandedTxIds,
-  analyzingId, retryCount, isUploading,
-  toggleItemExpand, handleRunAiAnalysis, openDocument, handleReplaceClick, handleDeleteDocument, getSupplierName,
-}) => {
-  const columnHelper = createColumnHelper<Transaction>();
-
-  const columns = useMemo<ColumnDef<Transaction, any>[]>(() => [
-    columnHelper.display({
-      id: 'date',
-      header: '날짜',
-      size: 96,
-      cell: ({ row }) => (
-        <span className="font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
-          {new Date(row.original.date).toLocaleDateString()}
-        </span>
-      ),
-    }),
-    columnHelper.display({
-      id: 'status',
-      header: '상태',
-      size: 128,
-      cell: ({ row }) => (
-        row.original.metadata?.isAIAnalyzed ? (
-          <span className="inline-flex items-center gap-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-2 py-1 rounded text-[10px] font-bold border border-blue-200 dark:border-blue-800">
-            <Sparkles size={10} /> AI 분석됨
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-2 py-1 rounded text-[10px] font-bold border border-slate-200/60 dark:border-slate-600">
-            미분석
-          </span>
-        )
-      ),
-    }),
-    columnHelper.display({
-      id: 'items',
-      header: '품목 내역',
-      cell: ({ row }) => {
-        const tx = row.original;
-        const isExpanded = expandedTxIds.has(tx.id);
-        const ITEM_LIMIT = 5;
-        const visibleItems = isExpanded ? tx.items : tx.items.slice(0, ITEM_LIMIT);
-        const remainingItems = tx.items.length - ITEM_LIMIT;
-
-        return (
-          <div className="flex flex-col gap-1">
-            {visibleItems.map((i, idx) => {
-              const mat = materialMap.get(i.materialId);
-              const name = mat ? mat.name : '미등록';
-              const spec = mat ? mat.spec : '';
-              const isMatch = searchTerm && (name.toLowerCase().includes(searchTerm.toLowerCase()) || spec.toLowerCase().includes(searchTerm.toLowerCase()));
-
-              return (
-                <div key={idx} className={`flex items-baseline gap-2 ${isMatch ? 'text-blue-700 dark:text-blue-400 font-bold' : 'text-slate-700 dark:text-slate-200'}`}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-500 shrink-0 self-center"></span>
-                  <span className="font-medium"><HighlightText text={name} term={searchTerm} /></span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono"><HighlightText text={spec} term={searchTerm} /></span>
-                  <span className="text-xs text-slate-400">({i.quantity}{mat?.unit})</span>
-                </div>
-              );
-            })}
-            {tx.items.length > ITEM_LIMIT && (
-              <button
-                onClick={() => toggleItemExpand(tx.id)}
-                className="text-xs text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 mt-1 flex items-center gap-1 font-medium w-fit"
-              >
-                {isExpanded ? (
-                  <>접기 <ChevronUp size={10} /></>
-                ) : (
-                  <>+{remainingItems}개 더보기 <ChevronDown size={10} /></>
-                )}
-              </button>
-            )}
-          </div>
-        );
-      },
-    }),
-    columnHelper.display({
-      id: 'heatNumbers',
-      header: 'Heat / Lot 번호',
-      size: 256,
-      cell: ({ row }) => (
-        <HeatNumberList numbers={row.original.metadata?.heatNumbers || []} searchTerm={heatSearchTerm} />
-      ),
-    }),
-    columnHelper.display({
-      id: 'supplier',
-      header: '거래처',
-      size: 160,
-      cell: ({ row }) => (
-        <span className="text-slate-600 dark:text-slate-300">
-          <HighlightText text={getSupplierName(row.original.supplierId)} term={searchTerm} />
-        </span>
-      ),
-    }),
-    columnHelper.display({
-      id: 'actions',
-      header: () => <span className="text-center w-full block">관리</span>,
-      size: 192,
-      cell: ({ row }) => {
-        const tx = row.original;
-        return (
-          <div className="flex items-center justify-center gap-2">
-            <button
-              disabled={analyzingId === tx.id}
-              onClick={() => handleRunAiAnalysis(tx)}
-              className={`p-2 rounded-lg transition-colors border ${tx.metadata?.isAIAnalyzed ? 'bg-white dark:bg-slate-700 border-slate-200/60 dark:border-slate-700 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800' : 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'}`}
-              title={analyzingId === tx.id
-                ? (retryCount > 0 ? `재시도 중 (${retryCount}/3)` : '분석 중...')
-                : (tx.metadata?.isAIAnalyzed ? 'AI 재분석' : 'AI 분석 실행')}
-            >
-              {analyzingId === tx.id ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-            </button>
-            <button
-              onClick={() => openDocument(tx.documentUrl!)}
-              className="p-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
-              title="PDF 보기"
-            >
-              <ExternalLink size={16} />
-            </button>
-            <button
-              onClick={() => handleReplaceClick(tx.id)}
-              disabled={isUploading}
-              className="p-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              title="파일 교체"
-            >
-              <RefreshCw size={16} />
-            </button>
-            <button
-              onClick={() => handleDeleteDocument(tx.id)}
-              className="p-2 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-colors"
-              title="삭제"
-            >
-              <Trash2 size={16} />
-            </button>
-          </div>
-        );
-      },
-    }),
-  ], [columnHelper, expandedTxIds, analyzingId, retryCount, isUploading, searchTerm, heatSearchTerm, materialMap]);
-
-  return (
-    <DataTable
-      data={data}
-      columns={columns}
-      getRowId={(tx) => tx.id}
-      storageKey="documents"
-      maxHeight="calc(100vh - 330px)"
-      tableClassName="text-sm"
-      emptyTitle="등록된 성적서가 없습니다"
-      emptyIcon={FileText}
-    />
   );
 };
 

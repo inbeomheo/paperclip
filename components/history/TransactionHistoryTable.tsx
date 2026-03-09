@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Transaction, Material, TransactionType } from '../../types';
-import { CheckSquare, Square, ChevronDown, Edit2, CheckCircle2, X, HardHat, MapPin, Users, Camera, FileText, MoreHorizontal, ImageIcon } from 'lucide-react';
+import { CheckSquare, Square, MinusSquare, ChevronDown, Edit2, CheckCircle2, X, HardHat, MapPin, Users, Camera, FileText, MoreHorizontal, ImageIcon } from 'lucide-react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { formatDate, formatTime, getTypeColor, getTypeIcon, getTypeLabel } from './utils';
 import { SortConfig } from './types';
@@ -75,17 +75,33 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
         // 선택 체크박스
         columnHelper.display({
             id: 'checkbox',
-            header: () => (
-                <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
-                    {selectedTxIds.size > 0 && selectedTxIds.size === filteredTransactionsLength ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
-                </button>
-            ),
+            header: () => {
+                const isAllSelected = selectedTxIds.size > 0 && selectedTxIds.size === filteredTransactionsLength;
+                const isIndeterminate = selectedTxIds.size > 0 && selectedTxIds.size < filteredTransactionsLength;
+                return (
+                    <button
+                        onClick={toggleSelectAll}
+                        aria-label={isAllSelected ? '전체 선택 해제' : '전체 선택'}
+                        className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400"
+                    >
+                        {isAllSelected
+                            ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" />
+                            : isIndeterminate
+                                ? <MinusSquare size={18} className="text-brand-600 dark:text-brand-400" />
+                                : <Square size={18} />}
+                    </button>
+                );
+            },
             size: 48,
             cell: ({ row }) => {
                 const isSelected = selectedTxIds.has(row.original.id);
+                const materialName = getMaterialName(row.original.items[0]?.materialId ?? '');
                 return (
                     <div className="text-center" onClick={(e) => { e.stopPropagation(); toggleSelection(row.original.id); }}>
-                        <button className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">
+                        <button
+                            aria-label={`${materialName} 거래 선택`}
+                            className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400"
+                        >
                             {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                         </button>
                     </div>

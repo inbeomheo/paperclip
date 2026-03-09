@@ -275,16 +275,19 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent"></div>
 
         <div className="h-16 flex items-center justify-between px-6 mb-2">
-          <div
+          <button
+            type="button"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className={`font-bold text-xl tracking-tight flex items-center gap-3 cursor-pointer select-none text-slate-900 dark:text-white ${!isSidebarOpen && 'justify-center w-full'}`}
+            aria-expanded={isSidebarOpen}
+            aria-label={isSidebarOpen ? "사이드바 접기" : "사이드바 펼치기"}
+            className={`font-bold text-xl tracking-tight flex items-center gap-3 cursor-pointer select-none text-slate-900 dark:text-white bg-transparent border-none p-0 ${!isSidebarOpen && 'justify-center w-full'}`}
             title={isSidebarOpen ? "메뉴 최소화" : "메뉴 확장"}
           >
             <div className={`w-9 h-9 bg-gradient-to-br from-brand-400 to-brand-600 rounded-xl flex items-center justify-center text-white shrink-0 shadow-glow transition-transform duration-300 ${!isSidebarOpen ? 'scale-110' : ''}`}>
               <span className="font-heavy text-lg">P</span>
             </div>
             {isSidebarOpen && <span className="animate-fade-in font-display">PipeMaster</span>}
-          </div>
+          </button>
         </div>
 
         <nav className="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto custom-scrollbar">

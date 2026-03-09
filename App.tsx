@@ -35,6 +35,31 @@ import OrderReceiveModal from './components/OrderReceiveModal';
 import { useInventoryData } from './hooks/useInventoryData';
 import { Material, Transaction, TransactionType } from './types';
 
+// --- Tab ↔ Hash 매핑 ---
+type TabName = 'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates';
+
+const TAB_HASH_MAP: Record<TabName, string> = {
+  dashboard: '#dashboard',
+  inventory: '#inventory',
+  orders: '#orders',
+  history: '#history',
+  suppliers: '#suppliers',
+  documents: '#documents',
+  manual: '#manual',
+  quantity: '#quantity',
+  updates: '#updates',
+};
+
+const HASH_TAB_MAP: Record<string, TabName> = Object.fromEntries(
+  Object.entries(TAB_HASH_MAP).map(([tab, hash]) => [hash, tab as TabName])
+) as Record<string, TabName>;
+
+const DEFAULT_TAB: TabName = 'dashboard';
+
+function getTabFromHash(): TabName {
+  return HASH_TAB_MAP[window.location.hash] ?? DEFAULT_TAB;
+}
+
 export default function App() {
   // --- Theme Hook ---
   const { theme, setTheme, isDark } = useTheme();
@@ -54,11 +79,32 @@ export default function App() {
     uploadCloudBackup, fetchCloudBackups, restoreCloudBackup
   } = useInventoryData();
 
-  // --- UI State ---
-  // 모바일에서는 자재현황만 표시
+  // --- UI State (hash에서 초기 탭 복원) ---
   const isMobileScreen = typeof window !== 'undefined' && window.innerWidth < 768;
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'orders' | 'history' | 'suppliers' | 'documents' | 'manual' | 'quantity' | 'updates'>(isMobileScreen ? 'inventory' : 'dashboard');
+  const [activeTabRaw, setActiveTabRaw] = useState<TabName>(() =>
+    isMobileScreen ? 'inventory' : getTabFromHash()
+  );
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  // 탭 전환 시 hash 동기화
+  const setActiveTab = useCallback((tab: TabName) => {
+    setActiveTabRaw(tab);
+    const newHash = TAB_HASH_MAP[tab];
+    if (window.location.hash !== newHash) {
+      window.history.pushState(null, '', newHash);
+    }
+  }, []);
+
+  const activeTab = activeTabRaw;
+
+  // 브라우저 뒤로가기/앞으로가기 지원
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveTabRaw(getTabFromHash());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // 모바일 화면에서는 항상 자재현황 탭으로 고정
   useEffect(() => {
@@ -69,7 +115,7 @@ export default function App() {
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [activeTab]);
+  }, [activeTab, setActiveTab]);
   
   // Modals State
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
@@ -93,6 +139,26 @@ export default function App() {
   const [receiveModalInitialData, setReceiveModalInitialData] = useState<{ quantities: Record<string, number>; note: string; imageUrl?: string | null; documentUrl?: string | null } | null>(null);
 
   const [selectedMaterialHistory, setSelectedMaterialHistory] = useState<Material | null>(null);
+
+  // 단일 활성 모달 정책: 새 모달을 열기 전에 기존 모달을 모두 닫기
+  const closeAllModals = useCallback(() => {
+    setIsTxModalOpen(false);
+    setTxModalInitialData(null);
+    setTxModalEditData(null);
+    setTxModalDate(null);
+    setIsMaterialModalOpen(false);
+    setIsImportModalOpen(false);
+    setIsExportModalOpen(false);
+    setIsCloudModalOpen(false);
+    setIsTrashBinOpen(false);
+    setIsGuideModalOpen(false);
+    setIsCommandPaletteOpen(false);
+    setIsBackupModalOpen(false);
+    setIsKeyboardShortcutsOpen(false);
+    setSelectedOrderForReceive(null);
+    setReceiveModalInitialData(null);
+    setSelectedMaterialHistory(null);
+  }, []);
 
   // Ref for search input focus
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -131,18 +197,22 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Check if focus is on input/textarea (disable shortcuts)
+      // Check if focus is on interactive element (disable shortcuts)
       const target = e.target as HTMLElement;
-      const isInputFocused = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
+      const tag = target.tagName;
+      const role = target.getAttribute('role');
+      const isInputFocused = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+        || target.isContentEditable
+        || role === 'combobox' || role === 'listbox';
 
       // Alt+K or Ctrl+K always work (global shortcuts)
       if ((e.altKey && e.key === 'k') || (e.ctrlKey && e.key === 'k')) {
         e.preventDefault();
-        if (e.altKey) setIsCommandPaletteOpen(prev => !prev);
-        else {
-            setTxModalInitialData(null);
-            setTxModalEditData(null);
-            setTxModalDate(null);
+        if (e.altKey) {
+          if (isAnyModalOpenRef.current) closeAllModals();
+          else setIsCommandPaletteOpen(true);
+        } else {
+            closeAllModals();
             setIsTxModalOpen(true);
         }
         return;
@@ -161,9 +231,7 @@ export default function App() {
       // N: New transaction
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
-        setTxModalInitialData(null);
-        setTxModalEditData(null);
-        setTxModalDate(null);
+        closeAllModals();
         setIsTxModalOpen(true);
         return;
       }
@@ -179,7 +247,7 @@ export default function App() {
         // React.lazy 로딩 대기를 위한 폴링 (최대 1초)
         let attempts = 0;
         const tryFocus = () => {
-          const searchInput = document.querySelector('input[placeholder*="검색"]') as HTMLInputElement;
+          const searchInput = document.querySelector('[data-search-input]') as HTMLInputElement;
           if (searchInput) {
             searchInput.focus();
             searchFocusTimeoutRef.current = null;
@@ -195,6 +263,7 @@ export default function App() {
       // ?: Show keyboard shortcuts
       if (e.key === '?') {
         e.preventDefault();
+        closeAllModals();
         setIsKeyboardShortcutsOpen(true);
         return;
       }
@@ -207,7 +276,7 @@ export default function App() {
         clearTimeout(searchFocusTimeoutRef.current);
       }
     };
-  }, []); // 빈 의존성 - ref 사용으로 항상 최신 상태 참조
+  }, [closeAllModals, setActiveTab]); // closeAllModals, setActiveTab은 안정적 참조 (useCallback)
 
   // --- Data Filtering ---
   const activeMaterials = useMemo(() => materials.filter(m => !m.deletedAt), [materials]);
@@ -302,49 +371,55 @@ export default function App() {
       setActiveTab={setActiveTab}
       isSidebarOpen={isSidebarOpen}
       setIsSidebarOpen={setIsSidebarOpen}
-      onOpenNewTransaction={() => { setTxModalInitialData(null); setTxModalEditData(null); setTxModalDate(null); setIsTxModalOpen(true); }}
-      onOpenTrash={() => setIsTrashBinOpen(true)}
-      onOpenCloud={() => setIsCloudModalOpen(true)}
-      onOpenGuide={() => setIsGuideModalOpen(true)}
+      onOpenNewTransaction={() => { closeAllModals(); setIsTxModalOpen(true); }}
+      onOpenTrash={() => { closeAllModals(); setIsTrashBinOpen(true); }}
+      onOpenCloud={() => { closeAllModals(); setIsCloudModalOpen(true); }}
+      onOpenGuide={() => { closeAllModals(); setIsGuideModalOpen(true); }}
       isCloudConnected={isCloudConnected}
       transactions={activeTransactions}
     >
         {/* Top Bar (Desktop) */}
         {activeTab !== 'manual' && (
             <div className="hidden md:flex justify-between items-center px-4 md:px-6 py-2 w-full shrink-0">
-                <div className="flex items-center gap-2 text-slate-400 text-sm">
-                    <span className="font-medium hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer" onClick={() => setActiveTab('dashboard')}>홈</span>
-                    <span>/</span>
-                    <span className="font-bold text-slate-800 dark:text-slate-100">{{ dashboard: '대시보드', inventory: '자재 현황', orders: '발주 관리', quantity: '물량 현황', history: '입출고 이력', documents: '성적서 관리', suppliers: '거래처 관리', manual: '사용 매뉴얼', updates: '업데이트 내역' }[activeTab] || activeTab}</span>
-                </div>
+                <nav aria-label="브레드크럼" className="flex items-center gap-2 text-slate-400 text-sm">
+                    <button type="button" className="font-medium hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer bg-transparent border-none p-0" onClick={() => setActiveTab('dashboard')}>홈</button>
+                    <span aria-hidden="true">/</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-100" aria-current="page">{{ dashboard: '대시보드', inventory: '자재 현황', orders: '발주 관리', quantity: '물량 현황', history: '입출고 이력', documents: '성적서 관리', suppliers: '거래처 관리', manual: '사용 매뉴얼', updates: '업데이트 내역' }[activeTab] || activeTab}</span>
+                </nav>
                 <div className="flex items-center gap-3">
-                    <button onClick={openBackupModal} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="백업/복구"><Save size={18} /></button>
+                    <button onClick={() => { closeAllModals(); openBackupModal(); }} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="백업/복구"><Save size={18} /></button>
                     <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
-                    <button onClick={() => setIsImportModalOpen(true)} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="가져오기"><Download size={18} /></button>
-                    <button onClick={() => setIsExportModalOpen(true)} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="내보내기"><Upload size={18} /></button>
+                    <button onClick={() => { closeAllModals(); setIsImportModalOpen(true); }} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="가져오기"><Download size={18} /></button>
+                    <button onClick={() => { closeAllModals(); setIsExportModalOpen(true); }} className="p-2 text-slate-500 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm rounded-lg transition-all" title="내보내기"><Upload size={18} /></button>
                     <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
                     {/* Theme Toggle */}
-                    <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg" data-testid="theme-toggle">
+                    <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg" role="group" aria-label="테마 설정" data-testid="theme-toggle">
                       <button
                         onClick={() => setTheme('light')}
                         className={`p-1.5 rounded-md transition-all ${theme === 'light' ? 'bg-white dark:bg-slate-600 shadow-sm text-brand-500' : 'text-slate-400 hover:text-slate-600'}`}
                         title="라이트 모드"
+                        aria-pressed={theme === 'light'}
                       >
                         <Sun size={16} />
+                        <span className="sr-only">라이트 모드{theme === 'light' ? ' (현재 선택됨)' : ''}</span>
                       </button>
                       <button
                         onClick={() => setTheme('system')}
                         className={`p-1.5 rounded-md transition-all ${theme === 'system' ? 'bg-white dark:bg-slate-600 shadow-sm text-brand-500' : 'text-slate-400 hover:text-slate-600'}`}
                         title="시스템 설정"
+                        aria-pressed={theme === 'system'}
                       >
                         <Monitor size={16} />
+                        <span className="sr-only">시스템 설정{theme === 'system' ? ' (현재 선택됨)' : ''}</span>
                       </button>
                       <button
                         onClick={() => setTheme('dark')}
                         className={`p-1.5 rounded-md transition-all ${theme === 'dark' ? 'bg-white dark:bg-slate-600 shadow-sm text-brand-500' : 'text-slate-400 hover:text-slate-600'}`}
                         title="다크 모드"
+                        aria-pressed={theme === 'dark'}
                       >
                         <Moon size={16} />
+                        <span className="sr-only">다크 모드{theme === 'dark' ? ' (현재 선택됨)' : ''}</span>
                       </button>
                     </div>
                     <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></div>
@@ -354,7 +429,7 @@ export default function App() {
         )}
 
         <div className="flex-1 min-h-0 overflow-y-auto scroll-smooth">
-          <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div></div>}>
+          <Suspense fallback={<div className="flex items-center justify-center h-64" role="status" aria-live="polite"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div><span className="sr-only">로딩 중...</span></div>}>
             {activeTab === 'dashboard' && <Dashboard materials={activeMaterials} transactions={activeTransactions} suppliers={activeSuppliers} onNavigate={setActiveTab} />}
             {activeTab === 'inventory' && (
                 <InventoryList 

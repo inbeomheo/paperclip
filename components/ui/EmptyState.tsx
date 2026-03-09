@@ -29,7 +29,7 @@ export default function EmptyState({ icon: Icon, title, description, action, siz
       {description && (
         <p className={`text-slate-500 dark:text-slate-400 ${config.descText} mt-1 max-w-[280px]`}>{description}</p>
       )}
-      {action && size === 'lg' && (
+      {action && (
         <button
           onClick={action.onClick}
           className="mt-5 px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-full text-sm font-bold transition-all shadow-lg shadow-brand-500/30 flex items-center gap-2 active:scale-95"

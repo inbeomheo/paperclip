@@ -60,7 +60,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   };
 
   return (
-    <AnimatedModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-sm" priority>
+    <AnimatedModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-sm" priority titleId="confirmation-modal-title">
         <div className="p-6 text-center">
           <div className="w-12 h-12 bg-red-100 dark:bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
             {verificationCode ? (
@@ -69,7 +69,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
               <AlertTriangle size={24} className="text-semantic-danger dark:text-[#FF453A]" />
             )}
           </div>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">{title}</h3>
+          <h3 id="confirmation-modal-title" className="text-lg font-bold text-slate-900 dark:text-white mb-2">{title}</h3>
           <div className="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed whitespace-pre-wrap break-keep">{message}</div>
 
           {verificationCode && (
@@ -85,7 +85,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                 onKeyDown={handleKeyDown}
                 disabled={isLoading}
                 placeholder="비밀번호 입력 (0000)"
-                className={`w-full px-4 py-3 border rounded-xl text-center outline-none focus:ring-2 transition-all bg-slate-50 dark:bg-white/[0.04] dark:text-white ${error
+                className={`w-full px-4 py-3 border rounded-xl text-center outline-none focus:ring-2 transition-all bg-slate-50 dark:bg-slate-800/50 dark:text-white ${error
                     ? 'border-red-300 dark:border-red-500/50 bg-red-50 dark:bg-red-900/20 focus:ring-red-500 text-red-600 dark:text-red-400 placeholder-red-300'
                     : 'border-slate-200 dark:border-slate-700 focus:ring-blue-500'
                   }`}
@@ -98,7 +98,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             <button
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 py-3 bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-white/[0.08] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 py-3 bg-slate-100 dark:bg-slate-700/50 text-slate-700 dark:text-slate-200 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {cancelText}
             </button>

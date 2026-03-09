@@ -5,7 +5,7 @@
 
 import React, { useMemo } from 'react';
 import { Material, MaterialCategory, Supplier } from '../../types';
-import { CheckSquare, Square, MapPin, Edit2, StickyNote, Filter, AlertCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react';
+import { CheckSquare, Square, MinusSquare, MapPin, Edit2, StickyNote, Filter, AlertCircle, ArrowDownAZ, ArrowUpAZ, ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react';
 import SmartStatusBar from '../SmartStatusBar';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import { DataTable } from '../ui/data-table';
@@ -80,17 +80,33 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
         // 선택 체크박스
         columnHelper.display({
             id: 'checkbox',
-            header: () => (
-                <button onClick={toggleSelectAll} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
-                    {selectedIds.size > 0 && selectedIds.size === filteredMaterialsLength ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
-                </button>
-            ),
+            header: () => {
+                const isAllSelected = selectedIds.size > 0 && selectedIds.size === filteredMaterialsLength;
+                const isIndeterminate = selectedIds.size > 0 && selectedIds.size < filteredMaterialsLength;
+                return (
+                    <button
+                        onClick={toggleSelectAll}
+                        aria-label={isAllSelected ? '전체 선택 해제' : '전체 선택'}
+                        className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+                    >
+                        {isAllSelected
+                            ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" />
+                            : isIndeterminate
+                                ? <MinusSquare size={18} className="text-brand-600 dark:text-brand-400" />
+                                : <Square size={18} />}
+                    </button>
+                );
+            },
             size: 48,
             cell: ({ row }) => {
                 const isSelected = selectedIds.has(row.original.id);
                 return (
                     <div className="text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <button onClick={() => toggleSelection(row.original.id)} className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+                        <button
+                            onClick={() => toggleSelection(row.original.id)}
+                            aria-label={`${row.original.name} 선택`}
+                            className="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+                        >
                             {isSelected ? <CheckSquare size={18} className="text-brand-600 dark:text-brand-400" /> : <Square size={18} />}
                         </button>
                     </div>

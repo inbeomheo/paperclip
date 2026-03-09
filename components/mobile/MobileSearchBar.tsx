@@ -16,7 +16,8 @@ const MobileSearchBar: React.FC<MobileSearchBarProps> = ({
     <div className="relative">
       <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
       <input
-        type="text"
+        type="search"
+        enterKeyHint="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
@@ -25,7 +26,8 @@ const MobileSearchBar: React.FC<MobileSearchBarProps> = ({
       {value && (
         <button
           onClick={() => onChange('')}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1"
+          aria-label="검색어 지우기"
+          className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 p-3.5"
         >
           <X size={16} />
         </button>

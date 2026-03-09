@@ -1,17 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { Material, Transaction, TransactionType, Supplier } from '../../types';
 import {
-  X, Truck, Clock, CheckCircle, XCircle,
+  Search, X, Truck, Clock, CheckCircle, XCircle,
   Calendar, ChevronRight, Package, AlertTriangle
 } from 'lucide-react';
-import { getMaterialInfo, getSupplierName as getSupplierNameHelper, getDaysDiff } from '../../utils';
-import MobileSearchBar from './MobileSearchBar';
-import {
-  getActiveOrderCount,
-  getCompletedOrderCount,
-  getCancelledOrderCount,
-  getDelayedOrderCount,
-} from '../../selectors/inventorySelectors';
+import { getMaterialInfo, getSupplierName as getSupplierNameHelper, getSevenDaysAgo, getDaysDiff } from '../../utils';
 
 interface MobileOrdersProps {
   materials: Material[];
@@ -76,13 +69,21 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
     });
   }, [orders, activeTab, searchTerm, materials, suppliers]);
 
-  // Stats (shared selectors 사용)
-  const stats = useMemo(() => ({
-    active: getActiveOrderCount(orders),
-    completed: getCompletedOrderCount(orders),
-    cancelled: getCancelledOrderCount(orders),
-    delayed: getDelayedOrderCount(orders),
-  }), [orders]);
+  // Stats - 공통 헬퍼 사용
+  const stats = useMemo(() => {
+    const active = orders.filter(o => o.status !== 'COMPLETED' && o.status !== 'CANCELLED').length;
+    const completed = orders.filter(o => o.status === 'COMPLETED').length;
+    const cancelled = orders.filter(o => o.status === 'CANCELLED').length;
+
+    // Delayed (over 7 days) - dateHelpers 사용
+    const sevenDaysAgo = getSevenDaysAgo();
+    const delayed = orders.filter(o =>
+      (o.status === 'PENDING' || o.status === 'PARTIAL' || !o.status) &&
+      new Date(o.date) < sevenDaysAgo
+    ).length;
+
+    return { active, completed, cancelled, delayed };
+  }, [orders]);
 
   // 공통 헬퍼 래핑
   const getMaterialInfoLocal = (id: string) => getMaterialInfo(id, materials);
@@ -156,25 +157,35 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
 
       {/* Search */}
       <div className="p-3 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
-        <MobileSearchBar
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder="품목, 거래처 검색..."
-        />
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="품목, 거래처 검색..."
+            className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+          {searchTerm && (
+            <button
+              onClick={() => setSearchTerm('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 p-1"
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Orders List */}
       <div className="flex-1 overflow-y-auto scroll-container">
         {filteredOrders.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12">
-            <div className="p-4 bg-slate-100 dark:bg-slate-700/50 rounded-full mb-4">
-              <Truck size={32} className="text-slate-300 dark:text-slate-500" />
-            </div>
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">발주 내역이 없습니다</p>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">새로운 발주를 등록해보세요.</p>
+          <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+            <Truck size={48} className="mb-3 opacity-50" />
+            <p className="text-sm font-medium">발주 내역이 없습니다</p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-200/60 dark:divide-slate-700">
+          <div className="divide-y divide-slate-100 dark:divide-slate-700">
             {filteredOrders.map(order => {
               const statusStyle = getStatusStyle(order.status);
               const progress = getProgress(order);
@@ -182,10 +193,11 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
                 new Date(order.date) < new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
               return (
-                <div
+                <button
+                  type="button"
                   key={order.id}
                   onClick={() => setSelectedOrder(order)}
-                  className="bg-white dark:bg-slate-800 p-4 active:bg-slate-50 dark:active:bg-slate-700"
+                  className="w-full text-left bg-white dark:bg-slate-800 p-4 active:bg-slate-50 dark:active:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-inset"
                 >
                   {/* Header */}
                   <div className="flex items-center justify-between mb-2">
@@ -234,7 +246,7 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
                       </div>
                     </div>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -257,7 +269,7 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
             </div>
 
             {/* Header */}
-            <div className="px-4 pb-3 border-b border-slate-200/60 dark:border-slate-700 flex items-center justify-between">
+            <div className="px-4 pb-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   {(() => {
@@ -309,7 +321,7 @@ const MobileOrders: React.FC<MobileOrdersProps> = ({
             {/* Items */}
             <div className="p-4">
               <h3 className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">발주 품목</h3>
-              <div className="bg-slate-50 dark:bg-slate-900 rounded-xl divide-y divide-slate-200/60 dark:divide-slate-700">
+              <div className="bg-slate-50 dark:bg-slate-900 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
                 {selectedOrder.items.map((item, idx) => {
                   const mat = getMaterialInfoLocal(item.materialId);
                   const received = item.receivedQuantity || 0;

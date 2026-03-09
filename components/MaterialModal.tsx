@@ -3,8 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Material, MaterialCategory, Supplier } from '../types';
 import { X, Save, Package, Ruler, Hash, MapPin, Truck, StickyNote, AlertCircle } from 'lucide-react';
 import AnimatedModal from './ui/AnimatedModal';
-import { validateMaterial } from '../utils/validation';
-import { SELECT } from '../utils';
 
 interface MaterialModalProps {
   isOpen: boolean;
@@ -50,24 +48,14 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Required field validation
-    const { isValid, errors: validationErrors } = validateMaterial({
-      name: formData.name,
-      spec: formData.spec,
-      unit: formData.unit,
-    });
-    if (!isValid) {
-      setError(validationErrors.join(', '));
-      return;
-    }
-
+    if (!formData.name) return;
+    
     // Validation
     const min = Number(formData.minStockLevel);
     const max = Number(formData.maxStockLevel);
     
     if (min > max) {
-        setError('최소 재고는 목표 재고보다 클 수 없습니다.');
+        setError('최소 재고(Min)는 목표 재고(Max)보다 클 수 없습니다.');
         return;
     }
 
@@ -101,11 +89,11 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
   };
 
   return (
-    <AnimatedModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-lg">
+    <AnimatedModal isOpen={isOpen} onClose={onClose} maxWidth="max-w-lg" titleId="material-modal-title">
       <div className="flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-5 border-b border-slate-200/60 flex justify-between items-center bg-slate-50 shrink-0 rounded-t-card">
-          <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0 rounded-t-card">
+          <h2 id="material-modal-title" className="text-lg font-bold text-slate-800 flex items-center gap-2">
             <Package className="text-brand-600" size={20} />
             신규 자재 등록
           </h2>
@@ -143,10 +131,10 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                 <select
                   value={formData.category}
                   onChange={e => setFormData({...formData, category: e.target.value as MaterialCategory})}
-                  className={`w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none ${SELECT.base}`}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none bg-white"
                 >
                   {Object.values(MaterialCategory).map(cat => (
-                    <option key={cat} value={cat} className={SELECT.option}>{cat}</option>
+                    <option key={cat} value={cat}>{cat}</option>
                   ))}
                 </select>
               </div>
@@ -177,7 +165,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                   />
                </div>
                <div className="col-span-1">
-                  <label className="block text-sm font-medium text-slate-700 mb-1">최소 재고</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">최소 재고(Min)</label>
                   <input
                     type="number"
                     min="0"
@@ -188,7 +176,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                   />
                </div>
                <div className="col-span-1">
-                  <label className="block text-sm font-medium text-slate-700 mb-1">목표 수량</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">목표 수량(Max)</label>
                   <input
                     type="number"
                     min="0"
@@ -237,11 +225,11 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
                     <select
                         value={formData.defaultSupplierId}
                         onChange={e => setFormData({...formData, defaultSupplierId: e.target.value})}
-                        className={`w-full pl-9 pr-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none appearance-none ${SELECT.base}`}
+                        className="w-full pl-9 pr-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none bg-white appearance-none"
                     >
-                        <option value="" className={SELECT.option}>선택 안함</option>
+                        <option value="">선택 안함</option>
                         {suppliers.map(s => (
-                            <option key={s.id} value={s.id} className={SELECT.option}>{s.name}</option>
+                            <option key={s.id} value={s.id}>{s.name}</option>
                         ))}
                     </select>
                 </div>
@@ -264,7 +252,7 @@ const MaterialModal: React.FC<MaterialModalProps> = ({ isOpen, onClose, supplier
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t border-slate-200/60 flex justify-end gap-3 bg-slate-50 rounded-b-card shrink-0">
+        <div className="p-5 border-t border-slate-100 flex justify-end gap-3 bg-slate-50 rounded-b-card shrink-0">
             <button onClick={onClose} className="px-4 py-2.5 text-slate-600 hover:bg-slate-200 rounded-lg font-medium transition-colors text-sm">
                 취소
             </button>
