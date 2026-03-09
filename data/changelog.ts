@@ -1,5 +1,5 @@
 // 앱 버전 정보 및 업데이트 내역
-export const APP_VERSION = '2.2.1';
+export const APP_VERSION = '2.3.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,21 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+        version: '2.3.0',
+        date: '2026-03-09',
+        title: '전체 물량 업데이트 기능 및 코드 개선',
+        type: 'feature',
+        changes: [
+                '전체 물량 업데이트 모달 컴포넌트 추가',
+                '전체 물량 업데이트 엑셀 파싱/매칭 유틸 추가',
+                '전체 물량 업데이트 기능 + 내보내기 발주량 컬럼 추가',
+                '전체 물량 업데이트 모달에 엑셀 템플릿 다운로드 추가',
+                '물량 템플릿 다운로드 revokeURL 타이밍/에러 핸들링 수정',
+                '코드리뷰 12건 수정 — DataTable 코어, 접근성, SQL 멱등성, 클린업',
+                'import 시 같은 materialId 중복 삽입 버그 수정',
+              ]
+  },
   {
     version: '2.2.1',
     date: '2026-02-24',
