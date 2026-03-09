@@ -284,7 +284,8 @@ export const downloadExportFile = async (
   const filename = `${options.filename || 'export'}.${format}`;
 
   if (format === 'xlsx') {
-    const ExcelJS = await import('exceljs');
+    const ExcelJSModule = await import('exceljs');
+    const ExcelJS = ExcelJSModule.default || ExcelJSModule;
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Sheet1');
 
