@@ -60,7 +60,7 @@ function DataTableInner<TData>({
   emptyIcon,
   // Style
   className,
-  maxHeight = 'calc(100vh-220px)',
+  maxHeight,
   tableClassName,
   tableFixed = false,
 }: DataTableProps<TData>) {
@@ -127,7 +127,7 @@ function DataTableInner<TData>({
 
   return (
     <div className={cn('overflow-hidden bg-white dark:bg-slate-800', CARD.section, className)}>
-      <div className="overflow-auto" style={{ maxHeight }}>
+      <div className={maxHeight ? 'overflow-auto' : 'overflow-visible'} style={maxHeight ? { maxHeight } : undefined}>
         <table className={cn(TABLE.base, resolvedTableFixed && 'table-fixed', tableClassName)}>
           <DataTableHeader
             table={table}
