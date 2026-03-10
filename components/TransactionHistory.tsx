@@ -653,7 +653,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
     const activeTx = useMemo(() => transactions.find(t => t.id === activeActionMenuId), [transactions, activeActionMenuId]);
 
     return (
-        <div className="flex flex-col space-y-4 pb-20 md:pb-0 h-full relative" ref={listTopRef}>
+        <div className="p-4 md:p-6 flex flex-col space-y-4 pb-20 lg:pb-4 relative" ref={listTopRef}>
 
             {/* ... (Top Controls & Calendar same as before) ... */}
             <div className="flex flex-col gap-3 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-300 dark:border-slate-700 sticky top-0 md:static z-20">
@@ -714,8 +714,12 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                     data={filteredTransactions}
                     columns={tableColumns}
                     getRowId={(tx) => tx.id}
-                    enableSorting
                     enablePagination
+                    initialPageSize={20}
+                    enableSorting
+                    enableColumnResize
+                    tableFixed
+                    storageKey="transactions"
                     enableSelection
                     selectedIds={selectedTxIds}
                     onSelectionChange={setSelectedTxIds}

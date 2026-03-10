@@ -370,7 +370,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     const activeItem = useMemo(() => materials.find(m => m.id === activeActionMenuId), [materials, activeActionMenuId]);
 
     return (
-        <div className="p-4 md:p-6 flex flex-col space-y-3 md:space-y-4 relative pb-20 lg:pb-4 bg-slate-50 dark:bg-slate-900">
+        <div className="p-4 md:p-6 flex flex-col space-y-4 pb-20 lg:pb-4 relative">
 
             {/* 1. Header Toolbar (Redesigned) */}
             <div className="relative z-40 px-2 md:px-0" ref={listTopRef}>
@@ -707,10 +707,10 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         onKeyDown={handleTableKeyDown}
                         onFocus={() => setIsTableFocused(true)}
                         onBlur={() => setIsTableFocused(false)}
-                        className={`overflow-auto custom-scrollbar scroll-container max-h-[calc(100vh-370px)] outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-2xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
+                        className={`overflow-auto custom-scrollbar scroll-container outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-2xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
                     >
                         <InventoryTable
-                            data={currentPageData}
+                            data={filteredMaterials}
                             materialStats={materialStats}
                             suppliers={suppliers}
                             selectedIds={selectedIds}
@@ -938,8 +938,8 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         )}
                     </div>
 
-                    {/* Pagination Footer */}
-                    {filteredMaterials.length > 0 && (
+                    {/* Pagination Footer — grid/mobile 전용 (데스크톱 table 뷰는 DataTable 내장 페이지네이션 사용) */}
+                    {filteredMaterials.length > 0 && viewMode !== 'table' && (
                         <div className="p-4 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between bg-white dark:bg-slate-800 lg:bg-slate-50/50 lg:dark:bg-slate-800/50 rounded-b-xl shrink-0 sticky bottom-0 lg:static z-10 shadow-t-sm lg:shadow-none">
                             <div className="text-xs text-slate-500 dark:text-slate-400 hidden lg:flex items-center gap-4">
                                 <span>총 <span className="font-bold text-slate-700 dark:text-slate-200">{filteredMaterials.length}</span>개 중 <span className="font-bold text-slate-700 dark:text-slate-200">{pagination.pageIndex * pagination.pageSize + 1} - {Math.min((pagination.pageIndex + 1) * pagination.pageSize, filteredMaterials.length)}</span> 표시</span>

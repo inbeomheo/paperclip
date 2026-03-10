@@ -353,13 +353,16 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
             getRowId={(m) => m.id}
             enableColumnVisibility
             columnVisibility={columnVisibility}
+            enablePagination
+            initialPageSize={20}
+            enableSorting
             enableColumnResize
+            storageKey="inventory"
             columnSizing={columnSizing}
             onColumnSizingChange={onColumnSizingChange}
             tableFixed
             tableClassName="flex-1"
             className="overflow-visible border-0 shadow-none rounded-none bg-transparent dark:bg-transparent"
-            maxHeight="none"
             rowRef={rowRef}
             onRowClick={(item) => {
                 if (editingId === item.id) return;

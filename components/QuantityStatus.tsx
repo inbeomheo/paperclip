@@ -243,9 +243,9 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
   };
 
   return (
-    <div className="p-4 md:p-6 bg-slate-50 dark:bg-slate-900 min-h-full">
+    <div className="p-4 md:p-6 space-y-4 pb-20 lg:pb-4">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50">
             <BarChart3 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
@@ -322,7 +322,12 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
         data={filteredData}
         columns={columns}
         getRowId={row => row.id}
+        enablePagination
+        initialPageSize={20}
         enableSorting
+        enableColumnResize
+        tableFixed
+        storageKey="quantity"
       />
 
       {/* Footer Info */}

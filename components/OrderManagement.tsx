@@ -642,7 +642,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   ], [expandedOrderIds, itemViewFilter, materials, suppliers, modal, activeTab, onUpdateTransaction, onRevertInbound, onDelete, cancellingId]);
 
   return (
-    <div className="space-y-4 md:space-y-6 pb-20 animate-fade-in">
+    <div className="p-4 md:p-6 space-y-4 pb-20 lg:pb-4 animate-fade-in">
       {/* ... (Dashboard, Toolbar code same as before) ... */}
       {/* 1. Dashboard Section */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
@@ -906,6 +906,12 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                 data={filteredOrders}
                 columns={tableColumns}
                 getRowId={(row) => row.id}
+                enablePagination
+                initialPageSize={20}
+                enableSorting
+                enableColumnResize
+                tableFixed
+                storageKey="orders"
             />
         )}
         </>

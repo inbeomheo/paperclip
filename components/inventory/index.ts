@@ -5,7 +5,7 @@
 // Components
 export { default as InventoryFloatingBar } from './InventoryFloatingBar';
 export { default as InventoryGrid } from './InventoryGrid';
-export { default as InventoryPagination } from './InventoryPagination';
+
 
 // Hooks
 export { useInventoryFilters } from './hooks/useInventoryFilters';

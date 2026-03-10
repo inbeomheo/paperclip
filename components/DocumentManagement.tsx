@@ -449,7 +449,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
   };
 
   return (
-    <div className="p-4 md:p-8 space-y-6 pb-24 animate-fade-in max-w-[1600px] mx-auto min-h-screen">
+    <div className="p-4 md:p-6 space-y-4 pb-20 lg:pb-4 animate-fade-in">
 
       {/* Header */}
       <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 sticky top-0 z-20">
@@ -646,6 +646,12 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                   data={reportTransactions}
                   columns={libraryColumns}
                   getRowId={(row) => row.id}
+                  enablePagination
+                  initialPageSize={20}
+                  enableSorting
+                  enableColumnResize
+                  tableFixed
+                  storageKey="documents"
               />
           )}
         </div>
