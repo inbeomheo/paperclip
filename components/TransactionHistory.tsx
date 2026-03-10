@@ -8,6 +8,7 @@ import CalendarView from './CalendarView';
 import ConfirmationModal from './ConfirmationModal';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
+import { SEARCH_INPUT } from '../utils';
 
 const col = createColumnHelper<Transaction>();
 
@@ -691,7 +692,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                         <input
                             type="text"
                             placeholder="품목명, 현장명, 메모 검색..."
-                            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 dark:text-slate-100 dark:placeholder-slate-400 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all shadow-sm"
+                            className={SEARCH_INPUT.base}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />

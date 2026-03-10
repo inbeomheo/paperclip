@@ -3,6 +3,7 @@ import { Material, Transaction, TransactionType, MaterialCategory } from '../typ
 import { BarChart3, Search, Download, AlertTriangle } from 'lucide-react';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
+import { SEARCH_INPUT } from '../utils';
 
 interface QuantityStatusProps {
   materials: Material[];
@@ -277,16 +278,14 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
             placeholder="품목명, 규격 검색..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border text-sm
-              bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500"
+            className={SEARCH_INPUT.base}
           />
         </div>
 
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as MaterialCategory | 'ALL')}
-          className="px-4 py-2 rounded-lg border text-sm
-            bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+          className="px-4 py-2.5 rounded-lg border text-sm border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-sm"
         >
           <option value="ALL">전체 카테고리</option>
           {Object.values(MaterialCategory).map(cat => (

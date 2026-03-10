@@ -19,7 +19,7 @@ import { useInventoryKeyboard } from './inventory/hooks/useInventoryKeyboard';
 // Types and constants
 import { SortKey, DeleteModalState, MenuPosition, ViewMode } from './inventory/types';
 import { getCategoryStyle, DISPLAY_LIMIT, COLUMNS } from './inventory/constants';
-import { CARD, SELECT } from '../utils';
+import { CARD, SELECT, SEARCH_INPUT } from '../utils';
 import InventoryTable from './inventory/InventoryTable';
 
 interface InventoryListProps {
@@ -386,7 +386,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 <input
                                     type="text"
                                     placeholder="자재명 검색..."
-                                    className="w-full pl-10 pr-4 py-3 rounded-2xl border-none bg-slate-100/70 dark:bg-slate-700/50 dark:text-slate-100 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-inner hover:bg-slate-100 dark:hover:bg-slate-700"
+                                    className={SEARCH_INPUT.base}
                                     value={nameSearch}
                                     onChange={(e) => { setNameSearch(e.target.value); setShowNameSuggestions(true); setShowSpecSuggestions(false); }}
                                     onFocus={() => { setShowNameSuggestions(true); setShowSpecSuggestions(false); }}
@@ -421,7 +421,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 <input
                                     type="text"
                                     placeholder="사이즈..."
-                                    className="w-full pl-10 pr-4 py-3 rounded-2xl border-none bg-slate-100/70 dark:bg-slate-700/50 dark:text-slate-100 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-inner hover:bg-slate-100 dark:hover:bg-slate-700"
+                                    className={SEARCH_INPUT.base}
                                     value={specSearch}
                                     onChange={(e) => { setSpecSearch(e.target.value); setShowSpecSuggestions(true); setShowNameSuggestions(false); }}
                                     onFocus={() => { setShowSpecSuggestions(true); setShowNameSuggestions(false); }}

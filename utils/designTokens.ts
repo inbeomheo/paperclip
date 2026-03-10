@@ -55,6 +55,12 @@ export const TABLE = {
   tdBorder: 'border-r border-slate-200/60 dark:border-slate-700',
 } as const;
 
+// === 검색 입력 ===
+export const SEARCH_INPUT = {
+  // 검색 input 기본 스타일 (pl-10은 아이콘 공간, 호출 시 추가)
+  base: 'w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm',
+} as const;
+
 // === 모달 ===
 export const MODAL = {
   overlay: 'fixed inset-0 bg-black/40 z-70 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in',

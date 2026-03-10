@@ -6,6 +6,7 @@ import ConfirmationModal from './ConfirmationModal';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import HighlightText from './ui/HighlightText';
+import { SEARCH_INPUT } from '../utils';
 
 const col = createColumnHelper<Supplier>();
 
@@ -192,7 +193,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
             <input
               type="text"
               placeholder="거래처명, 담당자 검색..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className={SEARCH_INPUT.base}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />

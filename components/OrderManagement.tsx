@@ -6,6 +6,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recha
 import TransactionReceiptModal from './TransactionReceiptModal';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
+import { SEARCH_INPUT } from '../utils';
 
 interface OrderManagementProps {
   transactions: Transaction[];
@@ -737,7 +738,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                         placeholder="거래처, 품목명, 메모 검색..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-blue-500 outline-none shadow-sm bg-white dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500"
+                        className={SEARCH_INPUT.base}
                     />
                 </div>
               </div>

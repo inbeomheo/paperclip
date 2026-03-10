@@ -7,7 +7,7 @@ import {
   Loader2, X, Trash2, ListFilter, Sparkles, Tag, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { analyzeTestReport } from '../services/geminiService';
-import { withRetry, getErrorMessage } from '../utils';
+import { withRetry, getErrorMessage, SEARCH_INPUT } from '../utils';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import HighlightText from './ui/HighlightText';
@@ -521,7 +521,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                     placeholder="자재명, 규격, 거래처 검색..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className={SEARCH_INPUT.base}
                 />
             </div>
             <div className="relative flex-1">
@@ -531,7 +531,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                     placeholder="Heat/Lot No. 검색..."
                     value={heatSearchTerm}
                     onChange={(e) => setHeatSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 dark:text-slate-100 shadow-sm focus:ring-2 focus:ring-red-500 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className={SEARCH_INPUT.base}
                 />
             </div>
           </div>
