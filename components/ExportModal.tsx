@@ -95,11 +95,19 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
       }
   };
 
+  // 날짜 검증: 시작일 > 종료일 (훅은 early return 전에 호출해야 함)
+  const dateError = useMemo(() => {
+    if (startDate && endDate && startDate > endDate) {
+      return '시작일이 종료일보다 늦습니다.';
+    }
+    return '';
+  }, [startDate, endDate]);
+
   if (!isOpen) return null;
 
   const toggleColumn = (key: string) => {
-      setSelectedColumns(prev => 
-          prev.includes(key) 
+      setSelectedColumns(prev =>
+          prev.includes(key)
               ? prev.filter(c => c !== key)
               : [...prev, key]
       );
@@ -113,14 +121,6 @@ const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, onExport }) 
           setSelectedColumns(all.map(c => c.key));
       }
   };
-
-  // 날짜 검증: 시작일 > 종료일
-  const dateError = useMemo(() => {
-    if (startDate && endDate && startDate > endDate) {
-      return '시작일이 종료일보다 늦습니다.';
-    }
-    return '';
-  }, [startDate, endDate]);
 
   // 빠른 기간 프리셋
   const setDatePreset = (days: number) => {
