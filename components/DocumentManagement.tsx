@@ -7,7 +7,7 @@ import {
   Loader2, X, Trash2, ListFilter, Sparkles, Tag, SearchCode, RefreshCw, LayoutGrid, List, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { analyzeTestReport } from '../services/geminiService';
-import { withRetry, getErrorMessage, SEARCH_INPUT } from '../utils';
+import { withRetry, getErrorMessage, CARD, SEARCH_INPUT } from '../utils';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import HighlightText from './ui/HighlightText';
@@ -452,7 +452,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
     <div className="p-4 md:p-6 space-y-4 pb-20 lg:pb-4 animate-fade-in">
 
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 sticky top-0 z-20">
+      <div className="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-slate-200/60 dark:border-slate-700 sticky top-0 z-20">
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
           <div>
             <h2 className="text-2xl font-black text-slate-800 dark:text-slate-100 flex items-center gap-3">
@@ -681,7 +681,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                 )}
             </div>
 
-            <div className="bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden flex flex-col">
+            <div className="bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-200/60 dark:border-slate-700 overflow-hidden flex flex-col">
                 <div className="p-5 border-b border-slate-50 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-700/50">
                     <div className="flex items-center gap-4">
                         <button onClick={toggleSelectAll} className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">

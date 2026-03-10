@@ -129,7 +129,7 @@ utils/
 ├── commonHelpers.ts   # naturalSort, getMaterialName, getMaterialSpec, getMaterialInfo, getSupplierName, getStockStatus, formatNumber, formatPercent, splitBySearchTerm
 ├── dateHelpers.ts     # getSevenDaysAgo, getDaysDiff, formatDateKorean, isDateDelayed, formatRelativeTime
 ├── retryHelpers.ts    # withRetry (지수 백오프), getErrorMessage (사용자 친화적 에러)
-├── designTokens.ts    # CARD, SELECT, TABLE, MODAL — Tailwind 클래스 문자열 토큰 (폼/테이블/카드/모달 스타일 통합)
+├── designTokens.ts    # CARD, SELECT, TABLE, SEARCH_INPUT, MODAL — Tailwind 클래스 문자열 토큰 (폼/테이블/카드/모달 스타일 통합)
 ├── storage.ts         # localStorage 래퍼 (get/set/remove, JSON 자동 파싱)
 ├── toast.ts           # showToast — react-hot-toast 래퍼 (success/error/warning)
 ├── errors.ts          # tryCatch, tryCatchSync — 에러 핸들링 유틸
@@ -239,7 +239,10 @@ types/
 - Tailwind CSS (Apple-style 디자인 시스템)
 - 커스텀 컬러: `brand-*` (Apple Blue), `semantic-*` (success/warning/danger/info), `dark-*` (HIG 계층)
 - 다크모드: `dark:` 접두사, 배경 `bg-slate-50 dark:bg-slate-900` 기준
-- 카드/모달/테이블/폼 스타일: `utils/designTokens.ts`의 `CARD`, `SELECT`, `TABLE`, `MODAL` 토큰 사용
+- 카드/모달/테이블/폼/검색 스타일: `utils/designTokens.ts`의 토큰 필수 사용 (엑셀 수식처럼 하나만 바꾸면 전체 반영)
+  - `CARD.hero` (대시보드), `.section` (대형 섹션), `.sub` (소형 카드), `.toolbar` (필터바/툴바), `.empty` (빈 상태)
+  - `TABLE.*` (테이블 래퍼/헤더/행), `SEARCH_INPUT.base` (검색 입력), `SELECT.*` (드롭다운), `MODAL.*` (오버레이/콘텐츠)
+  - **하드코딩 금지**: `rounded-xl shadow-sm border border-slate-200/60` 같은 패턴 직접 작성하지 말고 토큰에서 가져올 것
 - 페이지 래퍼 패딩: `p-4 md:p-6` 통일
 - 다크모드 행 선택색: `dark:bg-brand-500/25` (가시성 확보)
 - 텍스트 드래그 선택: `dark:selection:bg-brand-500/50 dark:selection:text-white`

@@ -6,7 +6,7 @@ import ConfirmationModal from './ConfirmationModal';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import HighlightText from './ui/HighlightText';
-import { SEARCH_INPUT } from '../utils';
+import { CARD, SEARCH_INPUT } from '../utils';
 
 const col = createColumnHelper<Supplier>();
 
@@ -176,7 +176,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
   return (
     <div className="p-4 md:p-6 flex flex-col space-y-4 pb-20 lg:pb-4">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-4 sticky top-0 z-20">
+      <div className={`bg-white dark:bg-slate-800 p-4 ${CARD.toolbar} flex flex-col md:flex-row justify-between items-center gap-4 sticky top-0 z-20`}>
         <div className="flex items-center gap-2 w-full md:w-auto">
           <div className="bg-blue-50 dark:bg-blue-900/30 p-2 rounded-lg text-blue-600 dark:text-blue-400">
             <Users size={24} />
@@ -232,7 +232,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
             {viewMode === 'grid' ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-20">
                     {filteredSuppliers.map(supplier => (
-                    <div key={supplier.id} className="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-700 hover:shadow-md hover:border-blue-100 dark:hover:border-blue-800 transition-all group flex flex-col cursor-pointer" onClick={(e) => handleEdit(e, supplier)}>
+                    <div key={supplier.id} className={`bg-white dark:bg-slate-800 p-5 ${CARD.sub} hover:shadow-md hover:border-blue-100 dark:hover:border-blue-800 transition-all group flex flex-col cursor-pointer`} onClick={(e) => handleEdit(e, supplier)}>
                         <div className="flex justify-between items-start mb-4">
                         <div className="flex items-start gap-3">
                             <div className="bg-slate-50 dark:bg-slate-700 p-2.5 rounded-lg text-slate-600 dark:text-slate-400">

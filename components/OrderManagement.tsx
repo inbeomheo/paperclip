@@ -6,7 +6,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recha
 import TransactionReceiptModal from './TransactionReceiptModal';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
-import { SEARCH_INPUT } from '../utils';
+import { CARD, SEARCH_INPUT } from '../utils';
 
 interface OrderManagementProps {
   transactions: Transaction[];
@@ -686,7 +686,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
              </div>
           </div>
 
-          <div className="hidden lg:flex bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex-col justify-center min-h-[160px] min-w-0">
+          <div className={`hidden lg:flex bg-white dark:bg-slate-800 p-4 ${CARD.sub} flex-col justify-center min-h-[160px] min-w-0`}>
               <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1 uppercase tracking-wider">
                   <PieChartIcon size={14} /> 상태 분포
               </h3>

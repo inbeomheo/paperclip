@@ -14,6 +14,9 @@ export const CARD = {
   // 서브 카드 (그리드 아이템, 모바일 카드, 리스트 항목)
   sub: 'rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-700',
 
+  // 툴바/필터바 (sticky 헤더, 필터 섹션 등)
+  toolbar: 'rounded-xl shadow-card border border-slate-200/60 dark:border-slate-700',
+
   // 빈 상태
   empty: 'rounded-2xl shadow-card border-2 border-slate-200/60 dark:border-slate-700',
 } as const;

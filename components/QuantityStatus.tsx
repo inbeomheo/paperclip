@@ -3,7 +3,7 @@ import { Material, Transaction, TransactionType, MaterialCategory } from '../typ
 import { BarChart3, Search, Download, AlertTriangle } from 'lucide-react';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
-import { SEARCH_INPUT } from '../utils';
+import { CARD, SEARCH_INPUT } from '../utils';
 
 interface QuantityStatusProps {
   materials: Material[];
@@ -270,7 +270,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-3 mb-4 p-4 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200/60 dark:border-slate-700">
+      <div className={`flex flex-col md:flex-row gap-3 mb-4 p-4 bg-white dark:bg-slate-800 ${CARD.sub}`}>
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
           <input
@@ -304,7 +304,7 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
           { label: '사용', value: totals.used, warn: false },
           { label: '재고', value: totals.stock, warn: false },
         ].map(item => (
-          <div key={item.label} className={`p-3 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200/60 dark:border-slate-700 ${item.warn ? 'ring-2 ring-red-500/50' : ''}`}>
+          <div key={item.label} className={`p-3 bg-white dark:bg-slate-800 ${CARD.sub} ${item.warn ? 'ring-2 ring-red-500/50' : ''}`}>
             <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
               {item.warn && <AlertTriangle size={12} className="text-red-500" />}
               {item.label}
