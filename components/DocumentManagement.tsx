@@ -546,7 +546,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                    const remainingItems = tx.items.length - ITEM_LIMIT;
 
                    return (
-                   <div key={tx.id} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all group overflow-hidden flex flex-col">
+                   <div key={tx.id} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm hover:shadow-md transition-all group overflow-hidden flex flex-col">
                       <div className="p-4 bg-red-50/50 dark:bg-red-900/20 border-b border-red-50 dark:border-red-900/30 flex justify-between items-start">
                          <div className="flex items-center gap-2">
                             <div className="p-2 bg-white dark:bg-slate-700 rounded-lg shadow-sm text-red-500">

@@ -707,7 +707,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         onKeyDown={handleTableKeyDown}
                         onFocus={() => setIsTableFocused(true)}
                         onBlur={() => setIsTableFocused(false)}
-                        className={`overflow-auto custom-scrollbar scroll-container outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-2xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
+                        className={`outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-inset rounded-2xl ${viewMode === 'table' ? 'hidden lg:block' : 'hidden'}`}
                     >
                         <InventoryTable
                             data={filteredMaterials}
