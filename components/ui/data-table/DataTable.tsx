@@ -3,7 +3,7 @@
  * TanStack Table v8 기반, 기능 옵트인 방식
  */
 
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback } from 'react';
 import { cn } from '../../../lib/utils';
 import { TABLE, CARD } from '../../../utils';
 import { DataTableHeader } from './DataTableHeader';
@@ -116,12 +116,6 @@ function DataTableInner<TData>({
     onColumnSizingChange: resolvedOnColumnSizingChange,
   });
 
-  // 사용자가 실제 리사이즈한 컬럼만 추적 (이 컬럼만 inline width 적용)
-  const resizedColumnIds = useMemo(() => {
-    const sizing = resolvedColumnSizing ?? {};
-    return new Set(Object.keys(sizing));
-  }, [resolvedColumnSizing]);
-
   const isEmpty = data.length === 0;
   const colCount = table.getVisibleFlatColumns().length;
 
@@ -133,7 +127,6 @@ function DataTableInner<TData>({
             table={table}
             enableSorting={enableSorting}
             enableColumnResize={resolvedEnableResize}
-            resizedColumnIds={resizedColumnIds}
             handleSort={handleSort}
             getSortDirection={getSortDirection}
             getSortIndex={getSortIndex}
@@ -150,6 +143,7 @@ function DataTableInner<TData>({
             <DataTableBody
               table={table}
               enableSelection={enableSelection}
+              enableColumnResize={resolvedEnableResize}
               selectedIds={selectedIds}
               onRowClick={onRowClick}
               onRowDoubleClick={onRowDoubleClick}

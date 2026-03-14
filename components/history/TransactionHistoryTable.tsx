@@ -72,9 +72,10 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
     const columnHelper = createColumnHelper<Transaction>();
 
     const columns = useMemo<ColumnDef<Transaction, any>[]>(() => [
-        // 선택 체크박스
+        // 선택 체크박스 (리사이즈 비활성)
         columnHelper.display({
             id: 'checkbox',
+            enableResizing: false,
             header: () => {
                 const isAllSelected = selectedTxIds.size > 0 && selectedTxIds.size === filteredTransactionsLength;
                 const isIndeterminate = selectedTxIds.size > 0 && selectedTxIds.size < filteredTransactionsLength;

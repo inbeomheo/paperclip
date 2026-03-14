@@ -1,5 +1,5 @@
 // 앱 버전 정보 및 업데이트 내역
-export const APP_VERSION = '2.3.0';
+export const APP_VERSION = '2.4.0';
 
 export interface ChangelogEntry {
   version: string;
@@ -10,6 +10,26 @@ export interface ChangelogEntry {
 }
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: '2.4.0',
+    date: '2026-03-14',
+    title: '전체 검토 기반 보안·성능·접근성 개선',
+    type: 'improve',
+    changes: [
+      'API 키 보안 강화 — 환경변수 우선, sessionStorage 전환, localStorage 레거시 자동 마이그레이션',
+      'Supabase 구독 자동 재연결 — exponential backoff (최대 5회, 1~30초)',
+      'Supabase 초기화 실패 시 Toast 알림 및 로컬 모드 자동 전환',
+      '입력 검증 강화 — 자재명/규격 길이 제한, 수량 숫자 검증, 이메일 형식, 파일 MIME 타입 검증',
+      '에러 메시지 표준화 — 17개 에러 코드 한글 메시지 맵, 영문 코드 UI 노출 방지',
+      '폼 접근성 개선 — label/htmlFor 연결, aria-required, role="alert" (4개 주요 모달)',
+      'React.memo 적용 — 6개 대형 탭 컴포넌트 불필요 리렌더링 방지',
+      'InventoryList UI 상태 useReducer 통합 — 15개 useState → 1개 리듀서',
+      'ErrorBoundary + TabLoadingFallback — 탭 로드 실패 시 에러 UI 및 재시도 버튼',
+      '다크모드 WCAG AA 대비 개선 — 80건+ 색상 조정 (텍스트/placeholder 가독성 향상)',
+      '테이블 컬럼 리사이즈 개선 — 고정 컬럼(체크박스/카테고리/보관위치/거래처), 더블클릭 자동 맞춤, 경계선 핸들',
+      '레거시 데드코드 정리 — hooks/app/ 미사용 파일 3개 삭제',
+    ]
+  },
   {
         version: '2.3.0',
         date: '2026-03-09',

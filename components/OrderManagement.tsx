@@ -470,6 +470,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       col.display({
           id: 'supplier',
           header: '거래처',
+          enableResizing: false,
           size: 160,
           cell: ({ row }) => {
               const supplierName = getSupplierName(row.original.supplierId);

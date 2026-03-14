@@ -77,9 +77,10 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
     const columnHelper = createColumnHelper<Material>();
 
     const columns = useMemo<ColumnDef<Material, any>[]>(() => [
-        // 선택 체크박스
+        // 선택 체크박스 (리사이즈 비활성)
         columnHelper.display({
             id: 'checkbox',
+            enableResizing: false,
             header: () => {
                 const isAllSelected = selectedIds.size > 0 && selectedIds.size === filteredMaterialsLength;
                 const isIndeterminate = selectedIds.size > 0 && selectedIds.size < filteredMaterialsLength;
@@ -170,9 +171,10 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                 );
             },
         }),
-        // 카테고리
+        // 카테고리 (리사이즈 비활성)
         columnHelper.display({
             id: 'category',
+            enableResizing: false,
             header: () => (
                 <div className="flex items-center gap-2">
                     <button onClick={(e) => handleSort('category', e)} className={`flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 ${getSortDirection('category') ? 'text-brand-600 dark:text-brand-400' : ''}`}>
@@ -272,9 +274,10 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                 );
             },
         }),
-        // 보관 위치
+        // 보관 위치 (리사이즈 비활성)
         columnHelper.display({
             id: 'location',
+            enableResizing: false,
             header: '보관 위치',
             size: columnSizing.location || 140,
             cell: ({ row }) => {
@@ -289,9 +292,10 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                     : <span className="text-slate-300 dark:text-slate-500">-</span>;
             },
         }),
-        // 거래처
+        // 거래처 (리사이즈 비활성)
         columnHelper.display({
             id: 'supplier',
+            enableResizing: false,
             header: () => (
                 <div>
                     <button onClick={() => setActiveHeaderMenu(prev => prev === 'supplier' ? null : 'supplier')} className={`flex items-center gap-2 hover:text-brand-600 dark:hover:text-brand-400 ${supplierFilter !== 'ALL' ? 'text-brand-600 dark:text-brand-400' : ''}`}>

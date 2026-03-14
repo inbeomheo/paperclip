@@ -11,6 +11,7 @@ import { TABLE } from '../../../utils';
 interface DataTableBodyProps<TData> {
   table: Table<TData>;
   enableSelection?: boolean;
+  enableColumnResize?: boolean;
   selectedIds?: Set<string>;
   onRowClick?: (row: TData) => void;
   onRowDoubleClick?: (row: TData) => void;
@@ -22,6 +23,7 @@ interface DataTableBodyProps<TData> {
 function DataTableBodyInner<TData>({
   table,
   enableSelection,
+  enableColumnResize,
   selectedIds,
   onRowClick,
   onRowDoubleClick,
@@ -61,6 +63,10 @@ function DataTableBodyInner<TData>({
                     'p-4 align-top',
                     !isLast && TABLE.tdBorder,
                   )}
+                  style={enableColumnResize && cell.column.columnDef.enableResizing !== false
+                    ? { width: cell.column.getSize() }
+                    : undefined
+                  }
                 >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>

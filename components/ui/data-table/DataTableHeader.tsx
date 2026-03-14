@@ -13,8 +13,6 @@ interface DataTableHeaderProps<TData> {
   table: Table<TData>;
   enableSorting?: boolean;
   enableColumnResize?: boolean;
-  /** 사용자가 실제 리사이즈한 컬럼 ID Set (이 컬럼만 inline width 적용) */
-  resizedColumnIds?: Set<string>;
   handleSort?: (columnId: string, event?: React.MouseEvent) => void;
   getSortDirection?: (columnId: string) => 'asc' | 'desc' | false;
   getSortIndex?: (columnId: string) => number | null;
@@ -24,7 +22,6 @@ function DataTableHeaderInner<TData>({
   table,
   enableSorting,
   enableColumnResize,
-  resizedColumnIds,
   handleSort,
   getSortDirection,
   getSortIndex,
@@ -57,7 +54,7 @@ function DataTableHeaderInner<TData>({
                     ? 'text-brand-600 dark:text-brand-400 bg-brand-50/40 dark:bg-brand-900/20'
                     : '',
                 )}
-                style={enableColumnResize && (header.column.getIsResizing() || resizedColumnIds?.has(header.column.id))
+                style={enableColumnResize && header.column.columnDef.enableResizing !== false
                   ? { width: header.getSize() }
                   : undefined
                 }
@@ -75,7 +72,7 @@ function DataTableHeaderInner<TData>({
                     <SortIndicator direction={sortDir} index={sortIndex} />
                   )}
                 </div>
-                {enableColumnResize && !isLast && (
+                {enableColumnResize && !isLast && header.column.getCanResize() && (
                   <DataTableColumnResizer header={header} />
                 )}
               </th>
@@ -103,23 +100,71 @@ function SortIndicator({ direction, index }: { direction: 'asc' | 'desc' | false
   );
 }
 
-/** 컬럼 리사이즈 핸들 — 시각 폭 w-1 유지, hit-area를 padding으로 확장 */
+/** 컬럼 리사이즈 핸들 — 컬럼 경계선 자체가 핸들 역할 */
 function DataTableColumnResizer<TData>({ header }: { header: Header<TData, unknown> }) {
+  /** 더블클릭 시 해당 컬럼 셀 내용에 맞게 너비 자동 조정 (Excel 스타일) */
+  const autoFitColumn = (e: React.MouseEvent) => {
+    e.stopPropagation();
+
+    const columnId = header.column.id;
+    const columnIndex = header.index;
+
+    // 리사이저가 속한 table 요소를 DOM에서 탐색
+    const thEl = (e.target as HTMLElement).closest('th');
+    const tableEl = thEl?.closest('table');
+    if (!tableEl) return;
+
+    // 해당 컬럼 인덱스의 모든 th/td 셀 내용 너비 측정
+    const cells = tableEl.querySelectorAll(
+      `tr th:nth-child(${columnIndex + 1}), tr td:nth-child(${columnIndex + 1})`
+    );
+
+    let maxWidth = 50; // 최소 너비
+    cells.forEach(cell => {
+      const contentWidth = cell.scrollWidth;
+      if (contentWidth > maxWidth) maxWidth = contentWidth;
+    });
+
+    // 패딩 여유 추가, 최대 600px 제한
+    maxWidth = Math.min(maxWidth + 16, 600);
+
+    header.getContext().table.setColumnSizing(prev => ({
+      ...prev,
+      [columnId]: maxWidth,
+    }));
+  };
+
+  /** 리사이즈 시작 시 현재 DOM 너비를 TanStack에 동기화 (크기 점프 방지) */
+  const handleResizeStart = (e: React.MouseEvent | React.TouchEvent) => {
+    const th = (e.target as HTMLElement).closest('th');
+    if (th) {
+      const currentWidth = th.offsetWidth;
+      header.getContext().table.setColumnSizing(prev => ({
+        ...prev,
+        [header.column.id]: currentWidth,
+      }));
+    }
+    // 원래 리사이즈 핸들러 실행
+    header.getResizeHandler()(e);
+  };
+
   return (
     <div
-      onMouseDown={header.getResizeHandler()}
-      onTouchStart={header.getResizeHandler()}
+      onMouseDown={handleResizeStart}
+      onTouchStart={handleResizeStart}
+      onDoubleClick={autoFitColumn}
       role="separator"
       aria-orientation="vertical"
       tabIndex={0}
       className={cn(
-        'absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none',
-        // hit-area 확장: 좌우 padding 으로 클릭 영역 12px 확보, 배경은 내부 ::after 로 표시
-        '-translate-x-1/2 px-[6px] box-content',
-        // 기본: 투명 → hover/focus: 배경 표시
-        'after:absolute after:inset-y-0 after:left-1/2 after:-translate-x-1/2 after:w-1 after:transition-colors',
-        'hover:after:bg-brand-500/50 focus-visible:after:bg-brand-500/50 active:after:bg-brand-500',
-        header.column.getIsResizing() && 'after:bg-brand-500',
+        'absolute right-0 top-0 h-full cursor-col-resize select-none touch-none',
+        // 경계선 항상 표시
+        'w-px bg-slate-200 dark:bg-slate-700',
+        // hover 시 강조 (너비 넓어지고 색상 변경)
+        'hover:w-0.5 hover:bg-brand-500 active:bg-brand-500',
+        // hit-area 확장 (투명 패딩)
+        'before:absolute before:inset-y-0 before:-left-2 before:-right-2 before:content-[""]',
+        header.column.getIsResizing() && 'w-0.5 bg-brand-500',
       )}
     />
   );
