@@ -92,7 +92,7 @@ const Manual: React.FC = () => {
             <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
               문의사항은 관리자에게 연락해 주세요.
             </p>
-            <p className="text-xs text-slate-300 dark:text-slate-600 mt-4">
+            <p className="text-xs text-slate-300 dark:text-slate-500 mt-4">
               Last updated: {new Date().toLocaleDateString('ko-KR')}
             </p>
           </div>

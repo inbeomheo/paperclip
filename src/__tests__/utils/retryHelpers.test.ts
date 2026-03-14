@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { withRetry, sleep, getErrorMessage } from '@/utils/retryHelpers';
+import { withRetry, sleep, getErrorMessage, ERROR_MESSAGES } from '@/utils/retryHelpers';
 
 describe('sleep', () => {
   beforeEach(() => {
@@ -226,12 +226,12 @@ describe('getErrorMessage', () => {
   describe('네트워크 에러', () => {
     it('CORS_ERROR를 사용자 친화적으로 변환해야 함', () => {
       const result = getErrorMessage(new Error('CORS_ERROR'));
-      expect(result).toContain('파일 접근 권한');
+      expect(result).toContain('파일 서버에 접근할 수 없습니다');
     });
 
     it('Failed to fetch를 변환해야 함', () => {
       const result = getErrorMessage(new Error('Failed to fetch'));
-      expect(result).toContain('파일 접근 권한');
+      expect(result).toContain('파일 서버에 접근할 수 없습니다');
     });
 
     it('ACCESS_DENIED를 변환해야 함', () => {
@@ -283,10 +283,9 @@ describe('getErrorMessage', () => {
       expect(result).toContain('시간이 초과');
     });
 
-    it('알 수 없는 문자열 에러는 기본 메시지를 반환해야 함', () => {
+    it('한글 문자열 에러는 그대로 반환해야 함', () => {
       const result = getErrorMessage('알 수 없는 에러');
-      expect(result).toContain('오류가 발생했습니다');
-      expect(result).toContain('알 수 없는 에러');
+      expect(result).toBe('알 수 없는 에러');
     });
   });
 
@@ -303,6 +302,43 @@ describe('getErrorMessage', () => {
       // AI 전용 에러는 network 컨텍스트에서 기본 메시지로 처리됨
       const result = getErrorMessage(new Error('API_KEY_MISSING'));
       expect(result).toContain('오류가 발생했습니다');
+    });
+  });
+
+  describe('추가 에러 코드', () => {
+    it('DOWNLOAD_FAILED를 변환해야 함', () => {
+      const result = getErrorMessage(new Error('DOWNLOAD_FAILED'));
+      expect(result).toBe(ERROR_MESSAGES.DOWNLOAD_FAILED);
+    });
+
+    it('SUPABASE_NOT_INITIALIZED를 변환해야 함', () => {
+      const result = getErrorMessage(new Error('SUPABASE_NOT_INITIALIZED'));
+      expect(result).toBe(ERROR_MESSAGES.SUPABASE_NOT_INITIALIZED);
+    });
+
+    it('INVALID_BACKUP_FORMAT를 변환해야 함', () => {
+      const result = getErrorMessage(new Error('INVALID_BACKUP_FORMAT'));
+      expect(result).toBe(ERROR_MESSAGES.INVALID_BACKUP_FORMAT);
+    });
+
+    it('AI_EMPTY_RESPONSE를 AI 컨텍스트에서 변환해야 함', () => {
+      const result = getErrorMessage(new Error('AI_EMPTY_RESPONSE'), 'ai');
+      expect(result).toBe(ERROR_MESSAGES.AI_EMPTY_RESPONSE);
+    });
+
+    it('AI_PARSE_ERROR를 AI 컨텍스트에서 변환해야 함', () => {
+      const result = getErrorMessage(new Error('AI_PARSE_ERROR'), 'ai');
+      expect(result).toBe(ERROR_MESSAGES.AI_PARSE_ERROR);
+    });
+  });
+
+  describe('ERROR_MESSAGES 맵', () => {
+    it('모든 에러 코드에 한글 메시지가 있어야 함', () => {
+      for (const [code, message] of Object.entries(ERROR_MESSAGES)) {
+        expect(message).toBeTruthy();
+        // 에러 메시지는 한글을 포함해야 함
+        expect(/[\uAC00-\uD7AF]/.test(message)).toBe(true);
+      }
     });
   });
 });

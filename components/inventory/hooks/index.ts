@@ -4,3 +4,4 @@
 
 export { useInventoryFilters } from './useInventoryFilters';
 export { useInventorySelection } from './useInventorySelection';
+export { useInventoryUIReducer } from './useInventoryUIReducer';

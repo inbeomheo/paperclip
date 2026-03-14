@@ -225,7 +225,7 @@ export const getDayDiffBadge = (
 
     return {
         text: `${days}일 전`,
-        className: 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400',
+        className: 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
         isDelayed: false
     };
 };

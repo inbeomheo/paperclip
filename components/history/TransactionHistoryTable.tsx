@@ -200,7 +200,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
                                 {tx.targetLocation && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 px-2 py-1 rounded w-fit"><MapPin size={12} className="text-purple-500 dark:text-purple-400 shrink-0" /><span className="truncate max-w-[120px]">{tx.targetLocation}</span></div>}
                                 {tx.supplierId && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200/60 dark:border-slate-600 px-2 py-1 rounded w-fit"><Users size={12} className="text-blue-500 dark:text-blue-400 shrink-0" /><span className="truncate max-w-[120px]">{getSupplierName(tx.supplierId)}</span></div>}
                             </>
-                        ) : <span className="text-xs text-slate-300 dark:text-slate-600">-</span>}
+                        ) : <span className="text-xs text-slate-300 dark:text-slate-500">-</span>}
                     </div>
                 );
             },
@@ -225,7 +225,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
                                 </button>
                             ) : (
                                 onUpdateTransaction && (
-                                    <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="사진 추가">
+                                    <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-slate-300 dark:text-slate-500 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="사진 추가">
                                         <Camera size={16} />
                                     </button>
                                 )
@@ -234,7 +234,7 @@ const TransactionHistoryTable: React.FC<TransactionHistoryTableProps> = ({
                                 <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors border border-transparent hover:border-red-100 dark:hover:border-red-700" title="성적서 보기"><FileText size={16} /></button>
                             ) : (
                                 onUpdateTransaction && (
-                                    <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="성적서 추가"><FileText size={16} /></button>
+                                    <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-slate-300 dark:text-slate-500 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="성적서 추가"><FileText size={16} /></button>
                                 )
                             )}
                             <button onClick={(e) => toggleActionMenu(e, tx.id)} className="p-1.5 rounded-lg transition-colors border border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-200 dark:hover:border-slate-600"><MoreHorizontal size={16} /></button>

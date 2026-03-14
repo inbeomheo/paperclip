@@ -73,7 +73,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
         >
           <CommandInput
             placeholder="어떤 작업을 하시겠습니까? (자재, 거래처, 메뉴 검색)"
-            className="h-12 text-base text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+            className="h-12 text-base text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400"
           />
           <CommandList className="max-h-[60vh] custom-scrollbar">
             <CommandEmpty className="py-8 text-slate-500 dark:text-slate-400 text-sm">

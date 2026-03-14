@@ -255,8 +255,11 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
                         <p>Supabase 프로젝트의 URL과 API Key를 직접 입력하여 연결합니다.</p>
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1.5">Project URL</label>
+                        <label htmlFor="cloud-url" className="block text-sm font-medium text-slate-700 mb-1.5">Project URL</label>
                         <input
+                            id="cloud-url"
+                            aria-required="true"
+                            aria-describedby={error ? 'cloud-form-error' : undefined}
                             type="text"
                             value={url}
                             onChange={(e) => setUrl(e.target.value)}
@@ -265,9 +268,12 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1.5">API Key (Password)</label>
+                        <label htmlFor="cloud-apiKey" className="block text-sm font-medium text-slate-700 mb-1.5">API Key (Password)</label>
                         <div className="relative">
                             <input
+                                id="cloud-apiKey"
+                                aria-required="true"
+                                aria-describedby={error ? 'cloud-form-error' : undefined}
                                 type={showPassword ? "text" : "password"}
                                 value={apiKey}
                                 onChange={(e) => setApiKey(e.target.value)}
@@ -316,7 +322,7 @@ const CloudConnectModal: React.FC<CloudConnectModalProps> = ({ isOpen, onClose, 
             )}
 
             {error && (
-                <div className="flex items-center gap-2 text-red-700 text-sm bg-red-50 p-3 rounded-lg border border-red-200 animate-shake font-medium">
+                <div id="cloud-form-error" role="alert" className="flex items-center gap-2 text-red-700 text-sm bg-red-50 p-3 rounded-lg border border-red-200 animate-shake font-medium">
                     <AlertCircle size={18} className="shrink-0 text-red-500" />
                     <span>{error}</span>
                 </div>

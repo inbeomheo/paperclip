@@ -114,14 +114,39 @@ const ApiKeyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
 
     useEffect(() => {
         if (isOpen) {
-            const savedKey = localStorage.getItem('gemini_api_key') || '';
-            setApiKey(savedKey);
+            // 환경변수가 설정된 경우 표시용 마스킹
+            const envKey = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
+            if (envKey) {
+                setApiKey(envKey);
+                return;
+            }
+            // sessionStorage → localStorage(레거시) 순서로 로드
+            const sessionKey = sessionStorage.getItem('gemini_api_key');
+            if (sessionKey) {
+                setApiKey(sessionKey);
+                return;
+            }
+            // 레거시 마이그레이션: localStorage → sessionStorage
+            const legacyKey = localStorage.getItem('gemini_api_key');
+            if (legacyKey) {
+                sessionStorage.setItem('gemini_api_key', legacyKey);
+                localStorage.removeItem('gemini_api_key');
+                setApiKey(legacyKey);
+                return;
+            }
+            setApiKey('');
         }
     }, [isOpen]);
 
     const handleSave = () => {
-        localStorage.setItem('gemini_api_key', apiKey.trim());
-        alert('API 키가 저장되었습니다.');
+        const envKey = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
+        if (envKey) {
+            alert('환경변수(VITE_GEMINI_API_KEY)로 설정된 키가 우선 사용됩니다.');
+            onClose();
+            return;
+        }
+        sessionStorage.setItem('gemini_api_key', apiKey.trim());
+        alert('API 키가 저장되었습니다. (이 탭을 닫으면 키가 삭제됩니다)');
         onClose();
     };
 
@@ -143,7 +168,7 @@ const ApiKeyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                     <div className="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-xl text-xs text-blue-800 dark:text-blue-200 leading-relaxed border border-blue-100 dark:border-blue-800">
                         성적서 자동 분석 기능을 사용하려면 <strong>Google Gemini API Key</strong>가 필요합니다.<br/>
                         <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="underline font-bold hover:text-blue-600">Google AI Studio</a>에서 키를 발급받아 입력해주세요.
-                        <br/>(키는 브라우저에만 저장됩니다)
+                        <br/>(키는 현재 탭에만 저장되며, 탭을 닫으면 삭제됩니다. 영구 설정은 <code className="bg-blue-100 dark:bg-blue-800 px-1 rounded">.env.local</code> 파일의 VITE_GEMINI_API_KEY를 사용하세요)
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Gemini API Key</label>

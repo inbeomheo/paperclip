@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Material, MaterialCategory, Supplier, TransactionType, Transaction } from '../types';
 import { Search, MapPin, Edit2, X, QrCode, Truck, Plus, MoreVertical, ShoppingCart, LogOut, History, CheckSquare, Square, Trash2, LayoutList, LayoutGrid, PenTool, ChevronLeft, ChevronRight, Package, Filter, CheckCircle, RotateCcw, AlertCircle, Loader2, StickyNote, Calculator, Clock, MousePointerClick, Settings, RefreshCw, Columns3, Eye, EyeOff, Lock, PanelRightOpen, PanelRightClose, Ruler } from 'lucide-react';
@@ -15,6 +15,7 @@ import { useInventoryFilters } from './inventory/hooks/useInventoryFilters';
 import { useInventoryTable } from './inventory/hooks/useInventoryTable';
 import { useInventoryEditing } from './inventory/hooks/useInventoryEditing';
 import { useInventoryKeyboard } from './inventory/hooks/useInventoryKeyboard';
+import { useInventoryUIReducer } from './inventory/hooks/useInventoryUIReducer';
 
 // Types and constants
 import { SortKey, DeleteModalState, MenuPosition, ViewMode } from './inventory/types';
@@ -38,37 +39,36 @@ interface InventoryListProps {
 }
 
 const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, transactions = [], onUpdateMaterial, onBatchUpdateMaterials, onOpenAddMaterial, onDeleteMaterial, onDeleteMaterials, onQuickAction, onViewHistory, onRecalculateStock, onAddMaterial }) => {
-    // UI state that remains local
-    const [showNameSuggestions, setShowNameSuggestions] = useState(false);
-    const [showSpecSuggestions, setShowSpecSuggestions] = useState(false);
-    const [activeHeaderMenu, setActiveHeaderMenu] = useState<string | null>(null);
-    const [viewMode, setViewMode] = useState<ViewMode>('table');
-    const [qrMaterial, setQrMaterial] = useState<Material | null>(null);
-    const [isBulkEditModalOpen, setIsBulkEditModalOpen] = useState(false);
-    const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-    const [deleteModal, setDeleteModal] = useState<DeleteModalState>({ isOpen: false, type: 'single' });
-    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-    const [isRecalculating, setIsRecalculating] = useState(false);
-    const [isColumnSettingsOpen, setIsColumnSettingsOpen] = useState(false);
-    const [activeActionMenuId, setActiveActionMenuId] = useState<string | null>(null);
-    const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
-    const [isQuantityUpdateOpen, setIsQuantityUpdateOpen] = useState(false);
+    // UI 상태 통합 (15개 useState → useReducer)
+    const {
+        ui,
+        setShowNameSuggestions,
+        setShowSpecSuggestions,
+        setActiveHeaderMenu,
+        setActiveActionMenuId,
+        setMenuPosition,
+        setIsSettingsOpen,
+        setIsColumnSettingsOpen,
+        setIsMobileFilterOpen,
+        setViewMode,
+        toggleSplitView,
+        setDetailMaterialId,
+        setQrMaterial,
+        setIsBulkEditModalOpen,
+        setIsQuantityUpdateOpen,
+        setDeleteModal,
+        setIsRecalculating,
+    } = useInventoryUIReducer();
 
-    // Split View state
-    const [isSplitViewEnabled, setIsSplitViewEnabled] = useState<boolean>(() => {
-        try {
-            const saved = localStorage.getItem('inventoryListSplitView');
-            return saved === 'true';
-        } catch {
-            return false;
-        }
-    });
-    const [detailMaterialId, setDetailMaterialId] = useState<string | null>(null);
-
-    // Save split view preference
-    useEffect(() => {
-        localStorage.setItem('inventoryListSplitView', String(isSplitViewEnabled));
-    }, [isSplitViewEnabled]);
+    // 구조분해로 기존 변수명 유지
+    const {
+        showNameSuggestions, showSpecSuggestions,
+        activeHeaderMenu, activeActionMenuId, menuPosition,
+        viewMode, isSettingsOpen, isColumnSettingsOpen, isMobileFilterOpen,
+        isSplitViewEnabled, detailMaterialId,
+        qrMaterial, isBulkEditModalOpen, isQuantityUpdateOpen,
+        deleteModal, isRecalculating,
+    } = ui;
 
     // Refs
     const actionMenuRef = useRef<HTMLDivElement>(null);
@@ -264,11 +264,10 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
         } else {
             const rect = e.currentTarget.getBoundingClientRect();
             const scrollY = window.scrollY || document.documentElement.scrollTop;
-            setMenuPosition({
+            setActiveActionMenuId(id, {
                 top: rect.bottom + scrollY,
-                right: document.documentElement.clientWidth - rect.right
+                right: document.documentElement.clientWidth - rect.right,
             });
-            setActiveActionMenuId(id);
         }
     };
 
@@ -407,7 +406,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                             </button>
                                         ))}
                                         {nameSuggestions.length > DISPLAY_LIMIT && (
-                                            <div className="px-4 py-2 text-xs text-center text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-700/50 italic">
+                                            <div className="px-4 py-2 text-xs text-center text-slate-400 dark:text-slate-300 bg-slate-50 dark:bg-slate-700/50 italic">
                                                 ... 외 {nameSuggestions.length - DISPLAY_LIMIT}개 결과
                                             </div>
                                         )}
@@ -442,7 +441,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                             </button>
                                         ))}
                                         {specSuggestions.length > DISPLAY_LIMIT && (
-                                            <div className="px-4 py-2 text-xs text-center text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-700/50 italic">
+                                            <div className="px-4 py-2 text-xs text-center text-slate-400 dark:text-slate-300 bg-slate-50 dark:bg-slate-700/50 italic">
                                                 ... 외 {specSuggestions.length - DISPLAY_LIMIT}개 결과
                                             </div>
                                         )}
@@ -455,7 +454,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 onClick={() => setIsMobileFilterOpen(true)}
                                 className={`md:hidden p-3 rounded-2xl transition-all shadow-sm shrink-0 ${!categoryFilters.includes('ALL') || stockStatusFilter !== 'ALL' || supplierFilter !== 'ALL'
                                     ? 'bg-brand-50 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 ring-1 ring-brand-200 dark:ring-brand-700'
-                                    : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 ring-1 ring-slate-200 dark:ring-slate-600'
+                                    : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-600'
                                     }`}
                             >
                                 <Filter size={20} />
@@ -480,13 +479,10 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             {/* Split View Toggle (Desktop Only, Table Mode) */}
                             {viewMode === 'table' && (
                                 <button
-                                    onClick={() => {
-                                        setIsSplitViewEnabled(!isSplitViewEnabled);
-                                        if (!isSplitViewEnabled) setDetailMaterialId(null);
-                                    }}
+                                    onClick={() => toggleSplitView()}
                                     className={`hidden xl:flex p-2.5 rounded-xl border transition-all items-center gap-1.5 ${isSplitViewEnabled
                                         ? 'bg-brand-600 dark:bg-brand-500 text-white border-brand-600 dark:border-brand-500'
-                                        : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'
+                                        : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'
                                         }`}
                                     title={isSplitViewEnabled ? "Split View 끄기" : "Split View 켜기"}
                                 >
@@ -503,7 +499,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                         ? 'bg-brand-600 dark:bg-brand-500 text-white border-brand-600 dark:border-brand-500'
                                         : COLUMNS.filter(c => !c.required && !isTableColumnVisible(c.id)).length > 0
                                             ? 'bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 border-brand-200 dark:border-brand-700'
-                                            : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'
+                                            : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'
                                         }`}
                                     title="열 표시 설정"
                                 >
@@ -537,11 +533,11 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                                             {col.label}
                                                         </span>
                                                         {isRequired ? (
-                                                            <span className="text-[10px] text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">필수</span>
+                                                            <span className="text-[10px] text-slate-400 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">필수</span>
                                                         ) : isVisible ? (
                                                             <Eye size={14} className="text-brand-500" />
                                                         ) : (
-                                                            <EyeOff size={14} className="text-slate-300 dark:text-slate-600" />
+                                                            <EyeOff size={14} className="text-slate-300 dark:text-slate-500" />
                                                         )}
                                                     </button>
                                                 );
@@ -559,7 +555,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                             <div className="relative" ref={settingsMenuRef}>
                                 <button
                                     onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-                                    className={`p-2.5 rounded-xl border transition-all ${isSettingsOpen ? 'bg-slate-800 dark:bg-slate-600 text-white border-slate-800 dark:border-slate-600' : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
+                                    className={`p-2.5 rounded-xl border transition-all ${isSettingsOpen ? 'bg-slate-800 dark:bg-slate-600 text-white border-slate-800 dark:border-slate-600' : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
                                     title="관리 도구"
                                 >
                                     {isRecalculating ? <Loader2 size={20} className="animate-spin" /> : <Settings size={20} />}
@@ -567,7 +563,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                                 {isSettingsOpen && (
                                     <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-float border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in overflow-hidden p-1">
-                                        <div className="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200/60 dark:border-slate-700 mb-1">
+                                        <div className="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-300 uppercase tracking-wider bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200/60 dark:border-slate-700 mb-1">
                                             고급 관리
                                         </div>
                                         {onRecalculateStock && (
@@ -596,7 +592,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     </div>
 
                     {/* Row 2: Status Bar & Legend */}
-                    <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-300">
 
                         {/* Summary Stats */}
                         <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto no-scrollbar">
@@ -657,7 +653,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                     <div className="hidden md:flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 bg-white/50 dark:bg-slate-800/50 rounded-b-[24px]">
                         <button
                             onClick={() => setCategoryFilters(['ALL'])}
-                            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap shadow-sm border ${categoryFilters.includes('ALL') ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 border-transparent' : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
+                            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap shadow-sm border ${categoryFilters.includes('ALL') ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 border-transparent' : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
                         >
                             <Package size={14} /> 전체
                         </button>
@@ -668,7 +664,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                 <button
                                     key={cat}
                                     onClick={() => toggleCategoryFilter(cat)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1 ${isSelected ? getCategoryStyle(cat) : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 border border-slate-200/60 dark:border-slate-600 shadow-sm'}`}
+                                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1 ${isSelected ? getCategoryStyle(cat) : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 border border-slate-200/60 dark:border-slate-600 shadow-sm'}`}
                                 >
                                     {cat}
                                     {isSelected && <CheckCircle size={10} className="fill-current opacity-50" />}
@@ -804,7 +800,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
 
                                             <button
                                                 onClick={(e) => toggleActionMenu(e, item.id)}
-                                                className="p-2 -mr-2 -mt-2 text-slate-300 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-300 transition-colors rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 active:bg-slate-200 dark:active:bg-slate-600"
+                                                className="p-2 -mr-2 -mt-2 text-slate-300 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 active:bg-slate-200 dark:active:bg-slate-600"
                                             >
                                                 <MoreVertical size={20} />
                                             </button>
@@ -813,13 +809,13 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                         {/* Info Grid */}
                                         <div className="flex flex-wrap gap-x-4 gap-y-2 mb-4">
                                             {item.location && (
-                                                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 px-2 py-1 rounded-md">
+                                                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-300 bg-slate-50 dark:bg-slate-700/50 px-2 py-1 rounded-md">
                                                     <MapPin size={12} className="shrink-0 text-slate-400" />
                                                     <span className="truncate max-w-[120px]">{item.location}</span>
                                                 </div>
                                             )}
                                             {getSupplierName(item.defaultSupplierId) && (
-                                                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 px-2 py-1 rounded-md">
+                                                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-300 bg-slate-50 dark:bg-slate-700/50 px-2 py-1 rounded-md">
                                                     <Truck size={12} className="shrink-0 text-slate-400" />
                                                     <span className="truncate max-w-[120px]">{getSupplierName(item.defaultSupplierId)}</span>
                                                 </div>
@@ -852,7 +848,7 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         {currentPageData.length === 0 && (
                             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
                                 <div className="bg-white dark:bg-slate-800 p-6 rounded-full mb-4 shadow-soft animate-bounce-soft">
-                                    <Package size={48} className="text-slate-300 dark:text-slate-600" strokeWidth={1} />
+                                    <Package size={48} className="text-slate-300 dark:text-slate-500" strokeWidth={1} />
                                 </div>
                                 <h3 className="text-lg font-bold text-slate-700 dark:text-slate-200 mb-2">데이터가 없습니다</h3>
                                 <p className="text-sm text-slate-400 dark:text-slate-500 max-w-[240px] mx-auto leading-relaxed">
@@ -886,11 +882,10 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                                     onContextMenu={(e) => {
                                         e.preventDefault();
                                         const scrollY = window.scrollY || document.documentElement.scrollTop;
-                                        setMenuPosition({
+                                        setActiveActionMenuId(item.id, {
                                             top: e.clientY + scrollY,
-                                            right: document.documentElement.clientWidth - e.clientX
+                                            right: document.documentElement.clientWidth - e.clientX,
                                         });
-                                        setActiveActionMenuId(item.id);
                                     }}
                                 >
                                     <div className={`p-4 border-b flex justify-between items-start ${isCritical ? 'bg-rose-50/30 dark:bg-rose-900/20 border-rose-200 dark:border-rose-700' : 'bg-slate-50/50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-700'}`}>
@@ -994,14 +989,14 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
                         style={{ top: menuPosition.top + 8, right: menuPosition.right }}
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">재고 작업</div>
+                        <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-300 uppercase tracking-wider">재고 작업</div>
                         <button onClick={() => handleAction(TransactionType.OUTBOUND, activeItem)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-orange-900/30 hover:text-orange-700 dark:hover:text-orange-400 flex items-center gap-3 transition-colors">
                             <LogOut size={14} className="text-orange-500" /> 출고/사용 등록
                         </button>
                         <button onClick={() => handleAction(TransactionType.ORDER, activeItem)} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-brand-900/30 hover:text-brand-700 dark:hover:text-brand-400 flex items-center gap-3 transition-colors">
                             <ShoppingCart size={14} className="text-brand-500" /> 추가 발주
                         </button>
-                        <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-t border-slate-200/60 dark:border-slate-700 mt-1">관리</div>
+                        <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-300 uppercase tracking-wider border-t border-slate-200/60 dark:border-slate-700 mt-1">관리</div>
                         <button onClick={() => { setQrMaterial(activeItem); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-3 transition-colors">
                             <QrCode size={14} className="text-slate-500 dark:text-slate-400" /> QR 코드
                         </button>
@@ -1109,4 +1104,4 @@ const InventoryList: React.FC<InventoryListProps> = ({ materials, suppliers, tra
     );
 };
 
-export default InventoryList;
+export default React.memo(InventoryList);

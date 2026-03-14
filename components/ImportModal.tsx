@@ -717,11 +717,11 @@ const ImportModal: React.FC<ImportModalProps> = ({ isOpen, onClose, materials, s
                 <div className="flex justify-between items-center mb-4 shrink-0">
                     <div className="flex items-center gap-3">
                         <span className="font-bold text-slate-800 dark:text-white">{file.name}</span>
-                        <span className="text-xs bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded text-slate-500 dark:text-slate-400">
+                        <span className="text-xs bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded text-slate-500 dark:text-slate-300">
                             {importMode === 'supplier' ? '거래처 모드' : importMode === 'material' ? '자재 등록 모드' : '통합 작업 내역 모드'}
                         </span>
                         <div className="flex gap-2 ml-2">
-                            <span className={`px-2 py-0.5 rounded text-xs font-bold ${validCount > 0 ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}>
+                            <span className={`px-2 py-0.5 rounded text-xs font-bold ${validCount > 0 ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300'}`}>
                                 정상 {validCount}건
                             </span>
                             {errorCount > 0 && (

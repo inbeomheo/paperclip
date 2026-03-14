@@ -43,7 +43,7 @@ export const TABLE = {
   thead: 'bg-slate-50/80 dark:bg-slate-700/80 backdrop-blur sticky top-0 z-30 border-b-2 border-slate-300 dark:border-slate-600',
 
   // th 기본 스타일
-  th: 'p-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center',
+  th: 'p-4 text-xs font-bold text-slate-500 dark:text-slate-300 uppercase tracking-wider text-center',
 
   // th 구분선 (마지막 컬럼 제외)
   thBorder: 'border-r border-slate-200/60 dark:border-slate-700',
@@ -61,7 +61,7 @@ export const TABLE = {
 // === 검색 입력 ===
 export const SEARCH_INPUT = {
   // 검색 input 기본 스타일 (pl-10은 아이콘 공간, 호출 시 추가)
-  base: 'w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm',
+  base: 'w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm',
 } as const;
 
 // === 모달 ===

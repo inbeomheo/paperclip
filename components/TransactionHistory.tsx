@@ -9,6 +9,7 @@ import ConfirmationModal from './ConfirmationModal';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import { CARD, SEARCH_INPUT } from '../utils';
+import { validateFile, ALLOWED_FILE_TYPES } from '../utils/validation';
 
 const col = createColumnHelper<Transaction>();
 
@@ -209,7 +210,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
             case TransactionType.ORDER: return 'text-blue-600 bg-blue-50 border-blue-200 dark:text-blue-400 dark:bg-blue-900/20 dark:border-blue-700';
             case TransactionType.TRANSFER: return 'text-purple-600 bg-purple-50 border-purple-200 dark:text-purple-400 dark:bg-purple-900/20 dark:border-purple-700';
             case TransactionType.RETURN: return 'text-cyan-600 bg-cyan-50 border-cyan-200 dark:text-cyan-400 dark:bg-cyan-900/20 dark:border-cyan-700';
-            default: return 'text-slate-600 bg-slate-50 border-slate-200 dark:text-slate-400 dark:bg-slate-700/50 dark:border-slate-600';
+            default: return 'text-slate-600 bg-slate-50 border-slate-200 dark:text-slate-300 dark:bg-slate-700/50 dark:border-slate-600';
         }
     };
 
@@ -282,9 +283,10 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
             const uploadedUrls: string[] = [];
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
-                // Validation
-                if (isImageSlot && !file.type.startsWith('image/') && file.type !== 'application/pdf') continue;
-                if (!isImageSlot && file.type !== 'application/pdf') continue;
+                // MIME + 크기 검증
+                const allowedTypes = isImageSlot ? ALLOWED_FILE_TYPES.ATTACHMENT : ALLOWED_FILE_TYPES.PDF_ONLY;
+                const fileResult = validateFile(file, allowedTypes);
+                if (!fileResult.isValid) continue;
 
                 let url: string;
                 if (onFileUpload) {
@@ -609,7 +611,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                                 {tx.targetLocation && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><MapPin size={12} className="text-purple-500 dark:text-purple-400 shrink-0" /><span className="truncate max-w-[120px]">{tx.targetLocation}</span></div>}
                                 {tx.supplierId && <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2 py-1 rounded w-fit"><Users size={12} className="text-blue-500 dark:text-blue-400 shrink-0" /><span className="truncate max-w-[120px]">{getSupplierName(tx.supplierId)}</span></div>}
                             </>
-                        ) : <span className="text-xs text-slate-300 dark:text-slate-600">-</span>}
+                        ) : <span className="text-xs text-slate-300 dark:text-slate-500">-</span>}
                     </div>
                 );
             },
@@ -632,7 +634,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                             </button>
                         ) : (
                             onUpdateTransaction && (
-                                <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="사진 추가">
+                                <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-1.5 text-slate-300 dark:text-slate-500 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="사진 추가">
                                     <Camera size={16} />
                                 </button>
                             )
@@ -641,7 +643,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                             <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors border border-transparent hover:border-red-100 dark:hover:border-red-700" title="성적서 보기"><FileText size={16} /></button>
                         ) : (
                             onUpdateTransaction && (
-                                <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="성적서 추가"><FileText size={16} /></button>
+                                <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-1.5 text-slate-300 dark:text-slate-500 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-600" title="성적서 추가"><FileText size={16} /></button>
                             )
                         )}
                         <button onClick={(e) => toggleActionMenu(e, tx.id)} className="p-1.5 rounded-lg transition-colors border border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-200 dark:hover:border-slate-600"><MoreHorizontal size={16} /></button>
@@ -666,7 +668,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                     <div className="flex gap-2">
                         <button
                             onClick={() => setShowCalendar(!showCalendar)}
-                            className={`p-2 rounded-lg transition-colors border ${showCalendar ? 'bg-brand-50 text-brand-600 border-brand-200 dark:bg-brand-900/20 dark:text-brand-400 dark:border-brand-700' : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
+                            className={`p-2 rounded-lg transition-colors border ${showCalendar ? 'bg-brand-50 text-brand-600 border-brand-200 dark:bg-brand-900/20 dark:text-brand-400 dark:border-brand-700' : 'bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
                             title={showCalendar ? "달력 접기" : "달력 보기"}
                         >
                             <CalendarDays size={20} />
@@ -745,7 +747,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                                 </div>
 
                                 <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                                    {tx.documentUrl ? <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-2 bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 rounded-lg"><FileText size={16} /></button> : onUpdateTransaction && <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-2 bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-500 rounded-lg"><FileText size={16} /></button>}
+                                    {tx.documentUrl ? <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-2 bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 rounded-lg"><FileText size={16} /></button> : onUpdateTransaction && <button onClick={(e) => handleAttachmentClick(e, tx, 'document')} className="p-2 bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-300 rounded-lg"><FileText size={16} /></button>}
 
                                     {hasImages ? (
                                         <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-2 bg-slate-50 dark:bg-slate-700 text-blue-500 dark:text-blue-400 rounded-lg relative">
@@ -753,7 +755,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                                             {imageCount > 1 && <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-sm">{imageCount}</span>}
                                         </button>
                                     ) : (
-                                        onUpdateTransaction && <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-2 bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-500 rounded-lg"><Camera size={16} /></button>
+                                        onUpdateTransaction && <button onClick={(e) => handleAttachmentClick(e, tx, 'image')} className="p-2 bg-slate-50 dark:bg-slate-700 text-slate-400 dark:text-slate-300 rounded-lg"><Camera size={16} /></button>
                                     )}
                                     <button onClick={(e) => toggleActionMenu(e, tx.id)} className="p-2 bg-slate-100 dark:bg-slate-600 text-slate-500 dark:text-slate-400 rounded-lg"><MoreHorizontal size={16} /></button>
                                 </div>
@@ -964,7 +966,7 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
                 <>
                     <div className="fixed inset-0 z-50" onClick={() => setActiveActionMenuId(null)}></div>
                     <div ref={actionMenuRef} className="fixed bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-50 w-48 animate-scale-in overflow-hidden text-left ring-1 ring-black/5 dark:ring-white/5" style={{ top: menuPosition.top, right: menuPosition.right }} onClick={(e) => e.stopPropagation()}>
-                        <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">작업</div>
+                        <div className="bg-slate-50/50 dark:bg-slate-700/50 px-4 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-300 uppercase tracking-wider">작업</div>
                         <button onClick={() => { setSelectedReceiptTransaction(activeTx); setActiveActionMenuId(null); }} className="w-full text-left px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-3 transition-colors">
                             <Printer size={14} className="text-slate-500 dark:text-slate-400" /> 인쇄 (명세서/발주서)
                         </button>
@@ -991,4 +993,4 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ transactions, m
     );
 };
 
-export default TransactionHistory;
+export default React.memo(TransactionHistory);

@@ -90,7 +90,7 @@ function DataTableHeaderInner<TData>({
 /** 정렬 방향 아이콘 */
 function SortIndicator({ direction, index }: { direction: 'asc' | 'desc' | false; index: number | null }) {
   if (!direction) {
-    return <ChevronsUpDown size={14} className="text-slate-300 dark:text-slate-600" />;
+    return <ChevronsUpDown size={14} className="text-slate-300 dark:text-slate-500" />;
   }
 
   return (

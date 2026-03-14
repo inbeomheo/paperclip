@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Transaction } from '../../../types';
 import { AttachmentState } from '../types';
 import { fileToBase64 } from '../../../utils/file';
+import { validateFile, ALLOWED_FILE_TYPES } from '../../../utils/validation';
 
 interface UseAttachmentManagerParams {
     onUpdateTransaction?: (id: string, updates: Partial<Transaction>) => void;
@@ -92,10 +93,11 @@ export const useAttachmentManager = ({
         setIsUploading(true);
         try {
             const uploadedUrls: string[] = [];
+            const allowedTypes = isImageSlot ? ALLOWED_FILE_TYPES.ATTACHMENT : ALLOWED_FILE_TYPES.PDF_ONLY;
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
-                if (isImageSlot && !file.type.startsWith('image/') && file.type !== 'application/pdf') continue;
-                if (!isImageSlot && file.type !== 'application/pdf') continue;
+                const fileResult = validateFile(file, allowedTypes);
+                if (!fileResult.isValid) continue;
 
                 let url: string;
                 if (onFileUpload) {

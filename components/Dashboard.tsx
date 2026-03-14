@@ -418,7 +418,7 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
                 {/* Transaction Volume Table (col-span-3 on lg) */}
                 <div className={`${CARD.hero} p-6 lg:col-span-3 md:col-span-2 flex flex-col`}>
                     <div className="flex items-center gap-3 mb-4">
-                        <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-xl text-slate-600 dark:text-slate-400">
+                        <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-xl text-slate-600 dark:text-slate-300">
                             <CalendarRange size={20} />
                         </div>
                         <h3 className="font-bold text-lg text-slate-800 dark:text-slate-100">입/출고 작업 현황</h3>
@@ -604,4 +604,4 @@ const Dashboard: React.FC<DashboardProps> = ({ materials, transactions, supplier
     );
 };
 
-export default Dashboard;
+export default React.memo(Dashboard);

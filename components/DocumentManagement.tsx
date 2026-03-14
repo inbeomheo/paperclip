@@ -11,6 +11,7 @@ import { withRetry, getErrorMessage, CARD, SEARCH_INPUT } from '../utils';
 import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import HighlightText from './ui/HighlightText';
+import { validateFile, ALLOWED_FILE_TYPES } from '../utils/validation';
 
 interface DocumentManagementProps {
   transactions: Transaction[];
@@ -28,7 +29,7 @@ const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm
     const [expanded, setExpanded] = useState(false);
 
     if (!numbers || numbers.length === 0) {
-        return <span className="text-slate-300 dark:text-slate-600 text-[11px]">미등록</span>;
+        return <span className="text-slate-300 dark:text-slate-500 text-[11px]">미등록</span>;
     }
 
     const isSearching = !!searchTerm;
@@ -51,7 +52,7 @@ const HeatNumberList = ({ numbers, searchTerm }: { numbers: string[], searchTerm
             {!isSearching && numbers.length > LIMIT && (
                 <button
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); setExpanded(!expanded); }}
-                    className="text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-600 hover:border-blue-200 dark:hover:border-blue-800 transition-colors"
+                    className="text-[10px] font-bold text-slate-500 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-600 hover:border-blue-200 dark:hover:border-blue-800 transition-colors"
                 >
                     {expanded ? (
                         <>접기 <ChevronUp size={10} /></>
@@ -145,7 +146,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
             <Sparkles size={10} /> AI Analyzed
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-2 py-1 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-600">
+          <span className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-600">
             Not Analyzed
           </span>
         );
@@ -231,10 +232,10 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                 </span>
               )}
             </div>
-            <button onClick={(e) => { e.stopPropagation(); openDocument(tx.documentUrl!); }} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-slate-800 dark:hover:text-slate-200 transition-colors" title="PDF 보기">
+            <button onClick={(e) => { e.stopPropagation(); openDocument(tx.documentUrl!); }} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-slate-800 dark:hover:text-slate-200 transition-colors" title="PDF 보기">
               <ExternalLink size={16} />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); handleReplaceClick(tx.id); }} disabled={isUploading} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="파일 교체">
+            <button onClick={(e) => { e.stopPropagation(); handleReplaceClick(tx.id); }} disabled={isUploading} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="파일 교체">
               <RefreshCw size={16} />
             </button>
             <button onClick={(e) => { e.stopPropagation(); handleDeleteDocument(tx.id); }} className="p-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 hover:border-red-200 dark:hover:border-red-800 transition-colors" title="삭제">
@@ -305,7 +306,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
           if (e.message === "ACCESS_DENIED") throw e;
           if (e.message === "FILE_TOO_LARGE") throw e;
           if (e.name === 'TypeError' && (e.message === 'Failed to fetch' || e.message.includes('NetworkError'))) throw new Error("CORS_ERROR");
-          throw new Error(`DOWNLOAD_FAILED: ${e.message}`);
+          throw new Error("DOWNLOAD_FAILED");
       }
   };
 
@@ -400,8 +401,9 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
         return;
     }
 
-    if (file.type !== 'application/pdf') {
-        alert('성적서는 PDF 파일만 업로드 가능합니다.');
+    const fileResult = validateFile(file, ALLOWED_FILE_TYPES.PDF_ONLY);
+    if (!fileResult.isValid) {
+        alert(fileResult.errors.join('\n'));
         setReplacingId(null);
         if (fileInputRef.current) fileInputRef.current.value = '';
         return;
@@ -622,7 +624,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                             <button
                                 onClick={() => handleReplaceClick(tx.id)}
                                 disabled={isUploading}
-                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800 transition-all flex items-center justify-center"
+                                className="px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-500 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800 transition-all flex items-center justify-center"
                                 title="파일 교체"
                             >
                                 <RefreshCw size={14} />
@@ -715,7 +717,7 @@ const DocumentManagement: React.FC<DocumentManagementProps> = ({
                                 onClick={() => toggleSelection(tx.id)}
                                 className={`p-4 md:px-6 md:py-5 flex items-center gap-4 cursor-pointer transition-colors group ${selectedTxIds.has(tx.id) ? 'bg-blue-50/30 dark:bg-blue-900/20' : 'hover:bg-slate-50 dark:hover:bg-slate-700'}`}
                             >
-                                <div className={`transition-colors ${selectedTxIds.has(tx.id) ? 'text-blue-600 dark:text-blue-400' : 'text-slate-300 dark:text-slate-600 group-hover:text-slate-400 dark:group-hover:text-slate-500'}`}>
+                                <div className={`transition-colors ${selectedTxIds.has(tx.id) ? 'text-blue-600 dark:text-blue-400' : 'text-slate-300 dark:text-slate-500 group-hover:text-slate-400 dark:group-hover:text-slate-500'}`}>
                                     {selectedTxIds.has(tx.id) ? <CheckSquare size={24} /> : <Square size={24} />}
                                 </div>
 

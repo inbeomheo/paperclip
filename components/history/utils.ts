@@ -44,7 +44,7 @@ export const getTypeColor = (type: TransactionType | string): string => {
         case TransactionType.ORDER: return 'text-blue-600 bg-blue-50 border-blue-200 dark:text-blue-400 dark:bg-blue-900/20 dark:border-blue-700';
         case TransactionType.TRANSFER: return 'text-purple-600 bg-purple-50 border-purple-200 dark:text-purple-400 dark:bg-purple-900/20 dark:border-purple-700';
         case TransactionType.RETURN: return 'text-cyan-600 bg-cyan-50 border-cyan-200 dark:text-cyan-400 dark:bg-cyan-900/20 dark:border-cyan-700';
-        default: return 'text-slate-600 bg-slate-50 border-slate-200 dark:text-slate-400 dark:bg-slate-700/50 dark:border-slate-600';
+        default: return 'text-slate-600 bg-slate-50 border-slate-200 dark:text-slate-300 dark:bg-slate-700/50 dark:border-slate-600';
     }
 };
 

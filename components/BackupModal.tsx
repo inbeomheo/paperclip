@@ -84,7 +84,7 @@ const BackupModal: React.FC<BackupModalProps> = ({ isOpen, onClose, onExport, on
           const data = JSON.parse(text) as BackupData;
           
           if (!data.materials || !data.transactions) {
-              throw new Error("Invalid backup file format");
+              throw new Error("INVALID_BACKUP_FORMAT");
           }
 
           if (window.confirm(`백업 파일(${file.name})로 복구하시겠습니까?\n현재 데이터가 모두 덮어씌워집니다.`)) {

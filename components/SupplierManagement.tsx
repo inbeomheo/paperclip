@@ -7,6 +7,7 @@ import { DataTable } from './ui/data-table';
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
 import HighlightText from './ui/HighlightText';
 import { CARD, SEARCH_INPUT } from '../utils';
+import { validateSupplierName, validateEmail, FIELD_LIMITS } from '../utils/validation';
 
 const col = createColumnHelper<Supplier>();
 
@@ -102,14 +103,14 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
         <div className="flex items-center justify-center gap-1">
           <button
             onClick={(e) => handleEdit(e, row.original)}
-            className="p-2 text-slate-300 dark:text-slate-600 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/30 rounded-lg transition-colors"
+            className="p-2 text-slate-300 dark:text-slate-500 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/30 rounded-lg transition-colors"
             title="수정"
           >
             <Edit2 size={16} />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); setDeleteTargetId(row.original.id); setDeleteModalOpen(true); }}
-            className="p-2 text-slate-300 dark:text-slate-600 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+            className="p-2 text-slate-300 dark:text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
             title="삭제"
           >
             <Trash2 size={16} />
@@ -140,8 +141,15 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
   };
 
   const handleSubmit = () => {
-    if (!formData.name.trim()) {
-        alert('거래처명을 입력해주세요.');
+    const nameResult = validateSupplierName(formData.name);
+    if (!nameResult.isValid) {
+        alert(nameResult.errors[0]);
+        return;
+    }
+
+    const emailResult = validateEmail(formData.email);
+    if (!emailResult.isValid) {
+        alert(emailResult.errors[0]);
         return;
     }
 
@@ -235,7 +243,7 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                     <div key={supplier.id} className={`bg-white dark:bg-slate-800 p-5 ${CARD.sub} hover:shadow-md hover:border-blue-100 dark:hover:border-blue-800 transition-all group flex flex-col cursor-pointer`} onClick={(e) => handleEdit(e, supplier)}>
                         <div className="flex justify-between items-start mb-4">
                         <div className="flex items-start gap-3">
-                            <div className="bg-slate-50 dark:bg-slate-700 p-2.5 rounded-lg text-slate-600 dark:text-slate-400">
+                            <div className="bg-slate-50 dark:bg-slate-700 p-2.5 rounded-lg text-slate-600 dark:text-slate-300">
                                 <Building2 size={20} />
                             </div>
                             <div>
@@ -249,14 +257,14 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                         <div className="flex gap-1">
                             <button
                             onClick={(e) => handleEdit(e, supplier)}
-                            className="p-2 text-slate-300 dark:text-slate-600 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/30 rounded-lg transition-colors"
+                            className="p-2 text-slate-300 dark:text-slate-500 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/30 rounded-lg transition-colors"
                             title="수정"
                             >
                             <Edit2 size={16} />
                             </button>
                             <button
                             onClick={(e) => handleDeleteClick(e, supplier.id)}
-                            className="p-2 text-slate-300 dark:text-slate-600 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
+                            className="p-2 text-slate-300 dark:text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
                             title="삭제"
                             >
                             <Trash2 size={16} />
@@ -335,17 +343,20 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
               <form id="supplier-form" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }} className="space-y-5">
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1">
+                  <label htmlFor="supplier-name" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1">
                     거래처명 <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <Building2 className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                     <input
+                      id="supplier-name"
                       required
+                      aria-required="true"
                       type="text"
+                      maxLength={FIELD_LIMITS.SUPPLIER_NAME}
                       value={formData.name}
                       onChange={e => setFormData({...formData, name: e.target.value})}
-                      className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                      className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-shadow bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400"
                       placeholder="예: (주)파이프마스터"
                     />
                   </div>
@@ -353,24 +364,26 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">사업자번호</label>
+                        <label htmlFor="supplier-regNumber" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">사업자번호</label>
                         <input
+                            id="supplier-regNumber"
                             type="text"
                             value={formData.registrationNumber}
                             onChange={e => setFormData({...formData, registrationNumber: e.target.value})}
-                            className="w-full px-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                            className="w-full px-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400"
                             placeholder="000-00-00000"
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">담당자명</label>
+                        <label htmlFor="supplier-contactPerson" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">담당자명</label>
                          <div className="relative">
                             <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                             <input
+                                id="supplier-contactPerson"
                                 type="text"
                                 value={formData.contactPerson}
                                 onChange={e => setFormData({...formData, contactPerson: e.target.value})}
-                                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400"
                                 placeholder="홍길동 대리"
                             />
                         </div>
@@ -379,27 +392,29 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">전화번호</label>
+                        <label htmlFor="supplier-phone" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">전화번호</label>
                         <div className="relative">
                             <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                             <input
+                                id="supplier-phone"
                                 type="tel"
                                 value={formData.phone}
                                 onChange={e => setFormData({...formData, phone: e.target.value})}
-                                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400"
                                 placeholder="010-0000-0000"
                             />
                         </div>
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">이메일</label>
+                        <label htmlFor="supplier-email" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">이메일</label>
                         <div className="relative">
                             <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
                             <input
+                                id="supplier-email"
                                 type="email"
                                 value={formData.email}
                                 onChange={e => setFormData({...formData, email: e.target.value})}
-                                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400"
                                 placeholder="mail@company.com"
                             />
                         </div>
@@ -407,13 +422,14 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">주소</label>
+                  <label htmlFor="supplier-address" className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">주소</label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-3 text-slate-400 dark:text-slate-500" size={18} />
                     <textarea
+                      id="supplier-address"
                       value={formData.address}
                       onChange={e => setFormData({...formData, address: e.target.value})}
-                      className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-none h-24 bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                      className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none resize-none h-24 bg-white dark:bg-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400"
                       placeholder="상세 주소를 입력하세요"
                     />
                   </div>
@@ -456,4 +472,4 @@ const SupplierManagement: React.FC<SupplierManagementProps> = ({ suppliers, onAd
   );
 };
 
-export default SupplierManagement;
+export default React.memo(SupplierManagement);

@@ -337,4 +337,4 @@ const QuantityStatus: React.FC<QuantityStatusProps> = ({ materials, transactions
   );
 };
 
-export default QuantityStatus;
+export default React.memo(QuantityStatus);

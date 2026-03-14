@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { Transaction } from '../../../types';
 import { fileToBase64 } from '../../../utils/file';
+import { validateFile, ALLOWED_FILE_TYPES } from '../../../utils/validation';
 
 export interface UseTransactionAttachmentsParams {
   isOpen: boolean;
@@ -63,11 +64,15 @@ export function useTransactionAttachments({
     if (!files || files.length === 0) return;
 
     if (fileType === 'image') {
-      const validFiles = (Array.from(files) as File[]).filter(
-        (file: File) => file.type.startsWith('image/') || file.type === 'application/pdf'
-      );
+      const validFiles: File[] = [];
+      for (const file of Array.from(files)) {
+        const result = validateFile(file, ALLOWED_FILE_TYPES.ATTACHMENT);
+        if (result.isValid) {
+          validFiles.push(file);
+        }
+      }
       if (validFiles.length === 0) {
-        setErrorMessage('이미지 또는 PDF 파일만 첨부 가능합니다.');
+        setErrorMessage('허용된 파일 형식(이미지/PDF)이 아니거나 크기 제한을 초과합니다.');
         return;
       }
 
@@ -95,8 +100,9 @@ export function useTransactionAttachments({
     } else {
       // Document (PDF) - usually single
       const file = files[0];
-      if (file.type !== 'application/pdf') {
-        setErrorMessage('PDF 파일만 첨부 가능합니다.');
+      const fileResult = validateFile(file, ALLOWED_FILE_TYPES.PDF_ONLY);
+      if (!fileResult.isValid) {
+        setErrorMessage(fileResult.errors[0]);
         return;
       }
       setIsUploading(true);

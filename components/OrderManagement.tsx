@@ -437,7 +437,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       
       if (days === 0) return <span className="text-[10px] bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded font-bold border border-blue-100 dark:border-blue-800 whitespace-nowrap">Today</span>;
       if (days > 7) return <span className="text-[10px] bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 px-1.5 py-0.5 rounded font-bold border border-red-100 dark:border-red-800 flex items-center gap-0.5 whitespace-nowrap"><AlertCircle size={10}/> D+{days}</span>;
-      return <span className="text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded font-bold border border-slate-200 dark:border-slate-600 whitespace-nowrap">D+{days}</span>;
+      return <span className="text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 px-1.5 py-0.5 rounded font-bold border border-slate-200 dark:border-slate-600 whitespace-nowrap">D+{days}</span>;
   };
 
   // ... (Attachment & Zoom Logic omitted as not relevant to change, but kept structure) ...
@@ -457,7 +457,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                           order.status === 'COMPLETED' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' :
                           order.status === 'PARTIAL' ? 'bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800' :
-                          order.status === 'CANCELLED' ? 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600' :
+                          order.status === 'CANCELLED' ? 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 border-slate-300 dark:border-slate-600' :
                           'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800'
                       }`}>
                           {order.status === 'COMPLETED' ? '완료' : order.status === 'PARTIAL' ? '진행' : order.status === 'CANCELLED' ? '취소' : '대기'}
@@ -522,12 +522,12 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                               <div key={i} className={`flex items-center justify-between text-sm p-1 rounded ${isCompleted && !isEditing ? 'bg-slate-50 dark:bg-slate-700/50' : ''}`}>
                                   <div className="flex items-center gap-2">
                                       {isCompleted && !isEditing ? (
-                                          <CheckCircle2 size={14} className="text-slate-300 dark:text-slate-600" />
+                                          <CheckCircle2 size={14} className="text-slate-300 dark:text-slate-500" />
                                       ) : (
                                           <span className={`w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-400`}></span>
                                       )}
                                       <span className={isCompleted && !isEditing ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-300'}>{getMaterialName(item.materialId)}</span>
-                                      <span className={`text-xs font-mono ${isCompleted && !isEditing ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}`}>{getMaterialSpec(item.materialId)}</span>
+                                      <span className={`text-xs font-mono ${isCompleted && !isEditing ? 'text-slate-300 dark:text-slate-500' : 'text-slate-400 dark:text-slate-500'}`}>{getMaterialSpec(item.materialId)}</span>
                                   </div>
                                   {isEditing ? (
                                       <input
@@ -545,7 +545,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                   ) : (
                                       <span className="font-mono text-xs font-bold">
                                           <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
-                                          <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
+                                          <span className="text-slate-300 dark:text-slate-500 mx-0.5">/</span>
                                           <span className={isCompleted ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}>{item.quantity}</span>
                                       </span>
                                   )}
@@ -567,7 +567,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
           cell: ({ row }) => {
               const order = row.original;
               return (
-                  <div className="text-xs text-slate-500 dark:text-slate-400 italic p-2 bg-slate-50 dark:bg-slate-700/50 rounded border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors cursor-pointer group/note" onClick={(e) => startEditNote(e, order)}>
+                  <div className="text-xs text-slate-500 dark:text-slate-300 italic p-2 bg-slate-50 dark:bg-slate-700/50 rounded border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors cursor-pointer group/note" onClick={(e) => startEditNote(e, order)}>
                       {modal.type === 'editNote' && modal.orderId === order.id ? (
                           <div className="flex items-center gap-1">
                               <input
@@ -605,19 +605,19 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                               <button onClick={(e) => saveEditOrder(e, order)} className="bg-blue-600 dark:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 dark:hover:bg-blue-600 shadow-sm flex items-center gap-1">
                                   <CheckCircle2 size={12}/> 저장
                               </button>
-                              <button onClick={(e) => cancelEditOrder(e)} className="p-1.5 text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="취소">
+                              <button onClick={(e) => cancelEditOrder(e)} className="p-1.5 text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="취소">
                                   <X size={16} />
                               </button>
                           </>
                       ) : (
                           <>
                               {onUpdateTransaction && order.status !== 'CANCELLED' && (
-                                  <button onClick={(e) => startEditOrder(e, order)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="수량 수정">
+                                  <button onClick={(e) => startEditOrder(e, order)} className="p-1.5 text-slate-400 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-100 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="수량 수정">
                                       <PenTool size={16} />
                                   </button>
                               )}
                               {(order.status === 'COMPLETED' || order.status === 'PARTIAL') && onRevertInbound && (
-                                  <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'history', order }); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors" title="입고 이력 및 수정">
+                                  <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'history', order }); }} className="p-1.5 text-slate-400 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-700 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors" title="입고 이력 및 수정">
                                       <RotateCcw size={16} />
                                   </button>
                               )}
@@ -626,11 +626,11 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                       입고 <ArrowRight size={12}/>
                                   </button>
                               )}
-                              <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'receipt', order }); }} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="발주서 출력">
+                              <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'receipt', order }); }} className="p-1.5 text-slate-400 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors" title="발주서 출력">
                                   <Printer size={16} />
                               </button>
                               {onDelete && (
-                                  <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="삭제">
+                                  <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1.5 text-slate-400 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="삭제">
                                       <Trash2 size={16} />
                                   </button>
                               )}
@@ -712,7 +712,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                           </PieChart>
                       </ResponsiveContainer>
                   ) : (
-                      <div className="absolute inset-0 flex items-center justify-center text-slate-300 dark:text-slate-600 text-xs">
+                      <div className="absolute inset-0 flex items-center justify-center text-slate-300 dark:text-slate-500 text-xs">
                          {orderStats.total === 0 ? '데이터 없음' : <Loader2 className="animate-spin" size={20} />}
                       </div>
                   )}
@@ -765,7 +765,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
       {filteredOrders.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
           <div className="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-full mb-4">
-            <PackageCheck size={40} className="text-slate-300 dark:text-slate-600" />
+            <PackageCheck size={40} className="text-slate-300 dark:text-slate-500" />
           </div>
           <h3 className="text-lg font-medium text-slate-600 dark:text-slate-300">발주 내역이 없습니다</h3>
           <p className="text-slate-400 dark:text-slate-500 text-sm mt-1">{searchTerm ? '검색 조건을 변경해보세요.' : '새로운 발주를 등록해보세요.'}</p>
@@ -802,7 +802,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                 const visibleItems = isExpanded ? displayItems : displayItems.slice(0, 3);
                 const remainingCount = displayItems.length - 3;
 
-                let statusBadgeClass = 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600';
+                let statusBadgeClass = 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 border-slate-300 dark:border-slate-600';
                 let statusText = '취소됨';
                 let statusColorClass = 'border-slate-300 dark:border-slate-600';
 
@@ -833,7 +833,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                     <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'history', order }); }} className="p-1 text-slate-400 dark:text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded transition-colors" title="입고 이력 및 수정"><RotateCcw size={14} /></button>
                                 )}
                                 <button onClick={(e) => { e.stopPropagation(); setModal({ type: 'receipt', order }); }} className="p-1 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded transition-colors"><Printer size={14} /></button>
-                                {onDelete && <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1 text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"><Trash2 size={14} /></button>}
+                                {onDelete && <button onClick={(e) => handleDeleteClick(e, order.id)} className="p-1 text-slate-300 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"><Trash2 size={14} /></button>}
                                 {getDayDiffBadge(order.date)}
                             </div>
                         </div>
@@ -876,7 +876,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                                     ) : (
                                         <span className="font-mono whitespace-nowrap">
                                             <span className={`${isCompleted ? 'text-slate-400 dark:text-slate-500' : received > 0 ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-500 dark:text-slate-400'}`}>{received}</span>
-                                            <span className="text-slate-300 dark:text-slate-600 mx-0.5">/</span>
+                                            <span className="text-slate-300 dark:text-slate-500 mx-0.5">/</span>
                                             {item.quantity}
                                         </span>
                                     )}
@@ -888,7 +888,7 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
                         {modal.type === 'editOrder' && modal.orderId === order.id ? (
                             <div className="mt-4 flex gap-2">
                                 <button onClick={(e) => saveEditOrder(e, order)} className="flex-1 bg-blue-600 text-white hover:bg-blue-700 font-bold rounded-lg text-sm shadow-sm py-2.5 flex items-center justify-center gap-1.5"><CheckCircle2 size={16} /><span>저장</span></button>
-                                <button onClick={(e) => cancelEditOrder(e)} className="px-4 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-600 font-bold rounded-lg text-sm transition-colors">취소</button>
+                                <button onClick={(e) => cancelEditOrder(e)} className="px-4 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 font-bold rounded-lg text-sm transition-colors">취소</button>
                             </div>
                         ) : (activeTab === 'active' || activeTab === 'all') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED' && (
                             <div className="mt-4 flex gap-2">
@@ -1021,4 +1021,4 @@ const OrderManagement: React.FC<OrderManagementProps> = ({ transactions, materia
   );
 };
 
-export default OrderManagement;
+export default React.memo(OrderManagement);

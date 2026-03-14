@@ -22,7 +22,7 @@ export default function EmptyState({ icon: Icon, title, description, action, siz
     <div className={`flex flex-col items-center justify-center text-center ${config.padding} ${className}`}>
       {Icon && size !== 'sm' && (
         <div className="bg-slate-50 dark:bg-white/[0.04] rounded-full p-5 mb-4">
-          <Icon size={config.iconSize} className="text-slate-300 dark:text-slate-600" strokeWidth={1.5} />
+          <Icon size={config.iconSize} className="text-slate-300 dark:text-slate-500" strokeWidth={1.5} />
         </div>
       )}
       <h3 className={`font-bold text-slate-700 dark:text-slate-200 ${config.titleText}`}>{title}</h3>

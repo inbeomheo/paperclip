@@ -162,7 +162,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                             {isCritical && <AlertCircle size={14} className="text-red-500 dark:text-red-400 shrink-0" />}
                         </div>
                         {item.note && (
-                            <div className="text-[10px] text-slate-400 dark:text-slate-500 italic bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-600 w-fit max-w-[200px] truncate flex items-center gap-1">
+                            <div className="text-[10px] text-slate-400 dark:text-slate-300 italic bg-slate-50 dark:bg-slate-700/50 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-600 w-fit max-w-[200px] truncate flex items-center gap-1">
                                 <StickyNote size={8} /> {highlightMatch(item.note, nameSearch, specSearch)}
                             </div>
                         )}
@@ -243,7 +243,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                     </button>
                     {activeHeaderMenu === 'status' && (
                         <div ref={headerMenuRef} className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-float border border-slate-200/60 dark:border-slate-700 z-50 animate-scale-in overflow-hidden">
-                            <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-700">재고 상태 필터</div>
+                            <div className="px-4 py-2 bg-slate-50 dark:bg-slate-700/50 text-[10px] font-bold text-slate-400 dark:text-slate-300 uppercase tracking-wider border-b border-slate-200/60 dark:border-slate-700">재고 상태 필터</div>
                             <button onClick={() => { setStockStatusFilter('ALL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 ${stockStatusFilter === 'ALL' ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30' : 'text-slate-600 dark:text-slate-300'}`}>전체 보기</button>
                             <button onClick={() => { setStockStatusFilter('CRITICAL'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'CRITICAL' ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/30' : 'text-slate-600 dark:text-slate-300'}`}><div className="w-2 h-2 rounded-full bg-rose-500"></div> 재고 부족 (위험)</button>
                             <button onClick={() => { setStockStatusFilter('ORDER_NEEDED'); setActiveHeaderMenu(null); }} className={`w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 ${stockStatusFilter === 'ORDER_NEEDED' ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-600 dark:text-slate-300'}`}><div className="w-2 h-2 rounded-full bg-amber-500"></div> 발주 필요 (부족)</button>
@@ -286,7 +286,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                 }
                 return item.location
                     ? <span className="flex items-center gap-1 text-sm text-slate-600 dark:text-slate-300"><MapPin size={12} className="text-slate-400 dark:text-slate-500" /> {item.location}</span>
-                    : <span className="text-slate-300 dark:text-slate-600">-</span>;
+                    : <span className="text-slate-300 dark:text-slate-500">-</span>;
             },
         }),
         // 거래처
@@ -327,7 +327,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
                 }
                 return (
                     <span className="text-sm text-slate-600 dark:text-slate-300">
-                        {getSupplierName(item.defaultSupplierId) || <span className="text-slate-300 dark:text-slate-600">-</span>}
+                        {getSupplierName(item.defaultSupplierId) || <span className="text-slate-300 dark:text-slate-500">-</span>}
                     </span>
                 );
             },

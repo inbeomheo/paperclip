@@ -17,6 +17,11 @@ const stripSystemFields = <T extends object>(data: T | null | undefined): Omit<T
   return rest as Omit<T, 'created_at' | 'user_id'>;
 };
 
+// --- 재연결 설정 ---
+const RECONNECT_MAX_RETRIES = 5;
+const RECONNECT_INITIAL_DELAY = 1000;
+const RECONNECT_MAX_DELAY = 30000;
+
 // --- Initialization ---
 
 export const initSupabase = (url?: string, key?: string) => {
@@ -37,7 +42,7 @@ export const initSupabase = (url?: string, key?: string) => {
     
     return true;
   } catch (error) {
-    console.error("Supabase initialization failed:", error);
+    logger.error("[Supabase] 초기화 실패:", error);
     return false;
   }
 };
@@ -47,7 +52,10 @@ export const isSupabaseInitialized = () => !!supabase;
 // --- Data Fetching & Sync ---
 
 export const fetchMaterials = async (): Promise<Material[]> => {
-  if (!supabase) return [];
+  if (!supabase) {
+    logger.warn('[Supabase] 미연결 상태에서 자재 데이터 조회 시도');
+    return [];
+  }
   const { data, error } = await supabase.from('materials').select('*');
   if (error) throw error;
   return data as Material[];
@@ -57,7 +65,10 @@ export const subscribeToMaterials = (
   callback: (data: Material[]) => void,
   onError?: (error: Error) => void
 ) => {
-  if (!supabase) return () => {};
+  if (!supabase) {
+    logger.warn('[Supabase] 미연결 상태에서 자재 구독 시도');
+    return () => {};
+  }
 
   const fetchAndCallback = () => {
       fetchMaterials().then(callback).catch(e => onError?.(e instanceof Error ? e : new Error(String(e))));
@@ -67,33 +78,60 @@ export const subscribeToMaterials = (
   fetchAndCallback();
 
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  let reconnectTimerId: ReturnType<typeof setTimeout> | undefined;
+  let retryCount = 0;
+  let disposed = false;
 
-  // Realtime Subscription (Fetch-on-Change with Debounce)
-  const channel = supabase
-    .channel('materials_changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'materials' }, () => {
-       clearTimeout(timeoutId);
-       timeoutId = setTimeout(() => {
-           logger.log('Material change detected (debounced), refreshing...');
-           fetchAndCallback();
-       }, 500);
-    })
-    .subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        logger.log('Realtime connected: Materials');
-      } else if (status === 'CHANNEL_ERROR') {
-        console.error('Realtime connection failed: Materials');
-      }
-    });
+  const subscribe = () => {
+    if (disposed || !supabase) return;
+
+    const channel = supabase
+      .channel(`materials_changes_${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'materials' }, () => {
+         clearTimeout(timeoutId);
+         timeoutId = setTimeout(() => {
+             logger.log('Material change detected (debounced), refreshing...');
+             fetchAndCallback();
+         }, 500);
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          logger.log('Realtime connected: Materials');
+          retryCount = 0;
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          if (disposed) return;
+          supabase?.removeChannel(channel);
+          if (retryCount < RECONNECT_MAX_RETRIES) {
+            const delay = Math.min(RECONNECT_INITIAL_DELAY * Math.pow(2, retryCount), RECONNECT_MAX_DELAY);
+            retryCount++;
+            logger.warn(`[Supabase] Materials 채널 에러, ${delay}ms 후 재연결 시도 (${retryCount}/${RECONNECT_MAX_RETRIES})`);
+            reconnectTimerId = setTimeout(subscribe, delay);
+          } else {
+            logger.error(`[Supabase] Materials 재연결 ${RECONNECT_MAX_RETRIES}회 초과, 구독 중단`);
+            onError?.(new Error('Supabase 실시간 연결 실패: 최대 재시도 초과'));
+          }
+        }
+      });
+
+    currentChannel = channel;
+  };
+
+  let currentChannel: ReturnType<typeof supabase.channel> | undefined;
+  subscribe();
 
   return () => {
+    disposed = true;
     clearTimeout(timeoutId);
-    supabase?.removeChannel(channel);
+    clearTimeout(reconnectTimerId);
+    if (currentChannel) supabase?.removeChannel(currentChannel);
   };
 };
 
 export const fetchTransactions = async (): Promise<Transaction[]> => {
-  if (!supabase) return [];
+  if (!supabase) {
+    logger.warn('[Supabase] 미연결 상태에서 거래 데이터 조회 시도');
+    return [];
+  }
   const { data, error } = await supabase.from('transactions').select('*').order('date', { ascending: false });
   if (error) throw error;
   return data as Transaction[];
@@ -103,7 +141,10 @@ export const subscribeToTransactions = (
   callback: (data: Transaction[]) => void,
   onError?: (error: Error) => void
 ) => {
-  if (!supabase) return () => {};
+  if (!supabase) {
+    logger.warn('[Supabase] 미연결 상태에서 거래 구독 시도');
+    return () => {};
+  }
 
   const fetchAndCallback = () => {
       fetchTransactions().then(callback).catch(e => onError?.(e instanceof Error ? e : new Error(String(e))));
@@ -113,32 +154,60 @@ export const subscribeToTransactions = (
   fetchAndCallback();
 
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  let reconnectTimerId: ReturnType<typeof setTimeout> | undefined;
+  let retryCount = 0;
+  let disposed = false;
 
-  const channel = supabase
-    .channel('transactions_changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => {
-        clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => {
-            logger.log('Transaction change detected (debounced), refreshing...');
-            fetchAndCallback();
-        }, 500);
-    })
-    .subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        logger.log('Realtime connected: Transactions');
-      } else if (status === 'CHANNEL_ERROR') {
-        console.error('Realtime connection failed: Transactions');
-      }
-    });
+  const subscribe = () => {
+    if (disposed || !supabase) return;
+
+    const channel = supabase
+      .channel(`transactions_changes_${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => {
+          clearTimeout(timeoutId);
+          timeoutId = setTimeout(() => {
+              logger.log('Transaction change detected (debounced), refreshing...');
+              fetchAndCallback();
+          }, 500);
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          logger.log('Realtime connected: Transactions');
+          retryCount = 0;
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          if (disposed) return;
+          supabase?.removeChannel(channel);
+          if (retryCount < RECONNECT_MAX_RETRIES) {
+            const delay = Math.min(RECONNECT_INITIAL_DELAY * Math.pow(2, retryCount), RECONNECT_MAX_DELAY);
+            retryCount++;
+            logger.warn(`[Supabase] Transactions 채널 에러, ${delay}ms 후 재연결 시도 (${retryCount}/${RECONNECT_MAX_RETRIES})`);
+            reconnectTimerId = setTimeout(subscribe, delay);
+          } else {
+            logger.error(`[Supabase] Transactions 재연결 ${RECONNECT_MAX_RETRIES}회 초과, 구독 중단`);
+            onError?.(new Error('Supabase 실시간 연결 실패: 최대 재시도 초과'));
+          }
+        }
+      });
+
+    currentChannel = channel;
+  };
+
+  let currentChannel: ReturnType<typeof supabase.channel> | undefined;
+  subscribe();
 
   return () => {
+    disposed = true;
     clearTimeout(timeoutId);
-    supabase?.removeChannel(channel);
+    clearTimeout(reconnectTimerId);
+    if (currentChannel) supabase?.removeChannel(currentChannel);
   };
 };
 
 export const fetchSuppliers = async (): Promise<Supplier[]> => {
-  if (!supabase) return [];
+  if (!supabase) {
+    logger.warn('[Supabase] 미연결 상태에서 거래처 데이터 조회 시도');
+    return [];
+  }
   const { data, error } = await supabase.from('suppliers').select('*');
   if (error) throw error;
   return data as Supplier[];
@@ -148,7 +217,10 @@ export const subscribeToSuppliers = (
   callback: (data: Supplier[]) => void,
   onError?: (error: Error) => void
 ) => {
-  if (!supabase) return () => {};
+  if (!supabase) {
+    logger.warn('[Supabase] 미연결 상태에서 거래처 구독 시도');
+    return () => {};
+  }
 
   const fetchAndCallback = () => {
       fetchSuppliers().then(callback).catch(e => onError?.(e instanceof Error ? e : new Error(String(e))));
@@ -158,59 +230,84 @@ export const subscribeToSuppliers = (
   fetchAndCallback();
 
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  let reconnectTimerId: ReturnType<typeof setTimeout> | undefined;
+  let retryCount = 0;
+  let disposed = false;
 
-  const channel = supabase
-    .channel('suppliers_changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'suppliers' }, () => {
-       clearTimeout(timeoutId);
-       timeoutId = setTimeout(() => {
-           logger.log('Supplier change detected (debounced), refreshing...');
-           fetchAndCallback();
-       }, 500);
-    })
-    .subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        logger.log('Realtime connected: Suppliers');
-      } else if (status === 'CHANNEL_ERROR') {
-        console.error('Realtime connection failed: Suppliers');
-      }
-    });
+  const subscribe = () => {
+    if (disposed || !supabase) return;
+
+    const channel = supabase
+      .channel(`suppliers_changes_${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'suppliers' }, () => {
+         clearTimeout(timeoutId);
+         timeoutId = setTimeout(() => {
+             logger.log('Supplier change detected (debounced), refreshing...');
+             fetchAndCallback();
+         }, 500);
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          logger.log('Realtime connected: Suppliers');
+          retryCount = 0;
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          if (disposed) return;
+          supabase?.removeChannel(channel);
+          if (retryCount < RECONNECT_MAX_RETRIES) {
+            const delay = Math.min(RECONNECT_INITIAL_DELAY * Math.pow(2, retryCount), RECONNECT_MAX_DELAY);
+            retryCount++;
+            logger.warn(`[Supabase] Suppliers 채널 에러, ${delay}ms 후 재연결 시도 (${retryCount}/${RECONNECT_MAX_RETRIES})`);
+            reconnectTimerId = setTimeout(subscribe, delay);
+          } else {
+            logger.error(`[Supabase] Suppliers 재연결 ${RECONNECT_MAX_RETRIES}회 초과, 구독 중단`);
+            onError?.(new Error('Supabase 실시간 연결 실패: 최대 재시도 초과'));
+          }
+        }
+      });
+
+    currentChannel = channel;
+  };
+
+  let currentChannel: ReturnType<typeof supabase.channel> | undefined;
+  subscribe();
 
   return () => {
+    disposed = true;
     clearTimeout(timeoutId);
-    supabase?.removeChannel(channel);
+    clearTimeout(reconnectTimerId);
+    if (currentChannel) supabase?.removeChannel(currentChannel);
   };
 };
 
 // --- Write Operations (Soft Delete Implemented) ---
 
 export const saveMaterialToCloud = async (material: Material) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('materials').upsert(stripSystemFields(material));
   if (error) throw error;
 };
 
 // Soft Delete for Cloud
 export const softDeleteMaterialCloud = async (id: string) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('materials').update({ deletedAt: new Date().toISOString() }).eq('id', id);
   if (error) throw error;
 };
 
 export const restoreMaterialCloud = async (id: string) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('materials').update({ deletedAt: null }).eq('id', id);
   if (error) throw error;
 };
 
 export const deleteMaterialFromCloud = async (id: string) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('materials').delete().eq('id', id);
   if (error) throw error;
 };
 
 export const saveTransactionToCloud = async (transaction: Transaction) => {
-  if (!supabase) throw new Error("Supabase 클라이언트가 초기화되지 않았습니다.");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const payload = stripSystemFields(transaction);
   const { data, error } = await supabase.from('transactions').upsert(payload).select();
   if (error) throw error;
@@ -218,25 +315,25 @@ export const saveTransactionToCloud = async (transaction: Transaction) => {
 
 // Soft Delete for Transaction
 export const softDeleteTransactionCloud = async (id: string) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('transactions').update({ deletedAt: new Date().toISOString() }).eq('id', id);
   if (error) throw error;
 };
 
 export const restoreTransactionCloud = async (id: string) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('transactions').update({ deletedAt: null }).eq('id', id);
   if (error) throw error;
 };
 
 export const deleteTransactionFromCloud = async (id: string) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('transactions').delete().eq('id', id);
   if (error) throw error;
 };
 
 export const deleteBatchTransactions = async (ids: string[]) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const BATCH_SIZE = 100;
   for (let i = 0; i < ids.length; i += BATCH_SIZE) {
       const chunk = ids.slice(i, i + BATCH_SIZE);
@@ -246,32 +343,32 @@ export const deleteBatchTransactions = async (ids: string[]) => {
 };
 
 export const saveSupplierToCloud = async (supplier: Supplier) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('suppliers').upsert(stripSystemFields(supplier));
   if (error) throw error;
 };
 
 // Soft Delete for Supplier
 export const softDeleteSupplierCloud = async (id: string) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('suppliers').update({ deletedAt: new Date().toISOString() }).eq('id', id);
   if (error) throw error;
 };
 
 export const restoreSupplierCloud = async (id: string) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('suppliers').update({ deletedAt: null }).eq('id', id);
   if (error) throw error;
 };
 
 export const deleteSupplierFromCloud = async (id: string) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const { error } = await supabase.from('suppliers').delete().eq('id', id);
   if (error) throw error;
 };
 
 export const saveBatchData = async (materials: Material[], transactions: Transaction[], suppliers: Supplier[] = []) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
 
   const BATCH_SIZE = 100;
   const upsertInChunks = async <T extends object>(table: string, data: T[]) => {
@@ -288,7 +385,7 @@ export const saveBatchData = async (materials: Material[], transactions: Transac
 };
 
 export const updateBatchMaterials = async (ids: string[], updates: Partial<Material>) => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   const sanitizedUpdates = stripSystemFields(updates);
 
   // 배치 크기 제한으로 네트워크 부하 분산 + 에러 처리
@@ -319,7 +416,7 @@ export const updateBatchMaterials = async (ids: string[], updates: Partial<Mater
 // --- Storage Operations (Backups & Images) ---
 
 export const uploadFileToCloud = async (file: File): Promise<string> => {
-  if (!supabase) throw new Error("Supabase not initialized");
+  if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
   
   const fileExt = file.name.split('.').pop();
   const fileName = `${Date.now()}_${Math.random().toString(36).substr(2, 5)}.${fileExt}`;
@@ -346,7 +443,10 @@ export const uploadFileToCloud = async (file: File): Promise<string> => {
 };
 
 export const deleteImageFromCloud = async (fullUrl: string) => {
-  if (!supabase) return;
+  if (!supabase) {
+    logger.warn('[Supabase] 미연결 상태에서 이미지 삭제 시도');
+    return;
+  }
   try {
       // Extract path from URL. URL format usually: .../storage/v1/object/public/images/filename.ext
       const parts = fullUrl.split('/storage/v1/object/public/images/');
@@ -368,7 +468,7 @@ export const deleteImageFromCloud = async (fullUrl: string) => {
 // --- Backup Operations ---
 
 export const uploadBackupToCloud = async (backupData: BackupData): Promise<string> => {
-    if (!supabase) throw new Error("Supabase not initialized");
+    if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
 
     const jsonString = JSON.stringify(backupData);
     const blob = new Blob([jsonString], { type: 'application/json' });
@@ -393,7 +493,7 @@ export const uploadBackupToCloud = async (backupData: BackupData): Promise<strin
 };
 
 export const getCloudBackupsList = async () => {
-    if (!supabase) throw new Error("Supabase not initialized");
+    if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
     
     const { data, error } = await supabase.storage.from('backups').list('', {
         limit: 100,
@@ -406,7 +506,7 @@ export const getCloudBackupsList = async () => {
 };
 
 export const downloadCloudBackup = async (path: string): Promise<BackupData> => {
-    if (!supabase) throw new Error("Supabase not initialized");
+    if (!supabase) throw new Error("SUPABASE_NOT_INITIALIZED");
 
     const { data, error } = await supabase.storage.from('backups').download(path);
     if (error) throw error;

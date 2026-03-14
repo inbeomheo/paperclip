@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Material, TransactionType, TransactionItem, Transaction } from '../../../types';
+import { logger } from '../../../utils/logger';
 
 // Natural Sort for Specs (e.g. 25A < 100A)
 const naturalSort = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' }).compare;
@@ -122,7 +123,10 @@ export function useTransactionFormState({
       const locations = JSON.parse(localStorage.getItem('recentLocations') || '[]');
       setRecentProjects(projects);
       setRecentLocations(locations);
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      // localStorage 파싱 실패 — 최근 입력 목록은 편의 기능이므로 무시해도 무방
+      logger.warn('최근 입력 목록 로드 실패:', e);
+    }
   }, []);
 
   const resetFormFields = () => {
@@ -236,7 +240,10 @@ export function useTransactionFormState({
       const updated = [value, ...current.filter((item: string) => item !== value)].slice(0, 10);
       localStorage.setItem(key, JSON.stringify(updated));
       setter(updated);
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      // localStorage 저장 실패 — 최근 입력 기억은 편의 기능이므로 무시해도 무방
+      logger.warn('최근 입력 저장 실패:', e);
+    }
   };
 
   const getDayOfWeek = (dateStr: string) => {

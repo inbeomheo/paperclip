@@ -3,6 +3,8 @@ import React, { useState, useMemo, useRef, useCallback, useEffect, Suspense } fr
 import { Download, Upload, BookOpen, Save, Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
+import TabLoadingFallback from './components/ui/TabLoadingFallback';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 // ExcelJS는 동적 import로 변경 (번들 최적화)
 
 // Tab content components - React.lazy code splitting
@@ -394,7 +396,8 @@ export default function App() {
         )}
 
         <div className="flex-1 min-h-0 overflow-y-auto scroll-smooth">
-          <Suspense fallback={<div className="flex items-center justify-center h-64" role="status" aria-live="polite"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div><span className="sr-only">로딩 중...</span></div>}>
+          <ErrorBoundary>
+          <Suspense fallback={<TabLoadingFallback />}>
             {activeTab === 'dashboard' && <Dashboard materials={activeMaterials} transactions={activeTransactions} suppliers={activeSuppliers} onNavigate={setActiveTab} />}
             {activeTab === 'inventory' && (
                 <InventoryList 
@@ -471,6 +474,7 @@ export default function App() {
             {activeTab === 'manual' && <Manual />}
             {activeTab === 'updates' && <UpdateLog />}
           </Suspense>
+          </ErrorBoundary>
         </div>
 
         {/* Modals */}

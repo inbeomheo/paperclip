@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Material, Transaction, Supplier, TransactionType, TransactionItem, TransactionStatus, TransactionMetadata, TransactionCreateParams } from '../types';
 import * as SupabaseService from '../services/supabase';
 import { logger } from '../utils/logger';
+import { showToast } from '../utils/toast';
 import { useDebouncedLocalStorage } from './useDebouncedLocalStorage';
 import { useBackup } from './inventory/useBackup';
 import { useImportData } from './inventory/useImportData';
@@ -72,13 +73,21 @@ export const useInventoryData = () => {
       if (success) {
         logger.log("Connecting to Cloud...");
         setIsCloudConnected(true);
-        
-        unsubMat = SupabaseService.subscribeToMaterials(setMaterials);
+
+        const handleSubscriptionError = (error: Error) => {
+          logger.error('[클라우드] 데이터 동기화 실패:', error);
+          showToast.error('클라우드 데이터 동기화에 실패했습니다. 연결 설정을 확인해주세요.');
+        };
+
+        unsubMat = SupabaseService.subscribeToMaterials(setMaterials, handleSubscriptionError);
         unsubTx = SupabaseService.subscribeToTransactions(
-          (txs) => setTransactions(normalizeTransactions(txs))
+          (txs) => setTransactions(normalizeTransactions(txs)),
+          handleSubscriptionError
         );
-        unsubSup = SupabaseService.subscribeToSuppliers(setSuppliers);
+        unsubSup = SupabaseService.subscribeToSuppliers(setSuppliers, handleSubscriptionError);
       } else {
+        logger.warn('[클라우드] Supabase 초기화 실패 — 로컬 모드로 전환');
+        showToast.warning('클라우드 연결에 실패하여 로컬 모드로 전환합니다.');
         loadLocalData();
       }
     } else {

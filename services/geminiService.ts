@@ -3,8 +3,32 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { PDFDocument } from 'pdf-lib';
 import { logger } from '../utils/logger';
 
+const STORAGE_KEY = 'gemini_api_key';
+
+/**
+ * API 키 로드 우선순위:
+ * 1. Vite 환경변수 (빌드 시 주입, 가장 안전)
+ * 2. sessionStorage (탭 닫으면 사라짐)
+ * 3. localStorage (레거시 호환 — 마이그레이션 후 삭제)
+ */
 const getApiKey = () => {
-  return localStorage.getItem('gemini_api_key');
+  // 1순위: 환경변수
+  const envKey = import.meta.env.VITE_GEMINI_API_KEY;
+  if (envKey) return envKey as string;
+
+  // 2순위: sessionStorage
+  const sessionKey = sessionStorage.getItem(STORAGE_KEY);
+  if (sessionKey) return sessionKey;
+
+  // 3순위: localStorage (레거시) — 발견 시 sessionStorage로 이동
+  const legacyKey = localStorage.getItem(STORAGE_KEY);
+  if (legacyKey) {
+    sessionStorage.setItem(STORAGE_KEY, legacyKey);
+    localStorage.removeItem(STORAGE_KEY);
+    return legacyKey;
+  }
+
+  return null;
 };
 
 const CHUNK_SIZE_PAGES = 3; // 한 번에 분석할 최대 페이지 수
@@ -73,7 +97,7 @@ const analyzeSinglePart = async (fileData: string, mimeType: string, apiKey: str
     });
 
     let text = response.text;
-    if (!text) throw new Error("No text response from AI");
+    if (!text) throw new Error("AI_EMPTY_RESPONSE");
 
     if (text.startsWith("```")) {
         text = text.replace(/^```(json)?\n?/, "").replace(/\n?```$/, "");
@@ -83,7 +107,7 @@ const analyzeSinglePart = async (fileData: string, mimeType: string, apiKey: str
         return JSON.parse(text.trim());
     } catch (parseError) {
         console.error("JSON Parse Error. Raw text:", text);
-        throw new Error("AI 응답 형식이 올바르지 않습니다.");
+        throw new Error("AI_PARSE_ERROR");
     }
 };
 

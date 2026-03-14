@@ -4,6 +4,7 @@ import { Transaction, TransactionItem, Material } from '../types';
 import { X, CheckCircle, AlertTriangle, PackageCheck, Camera, Image as ImageIcon, RotateCcw, Loader2, ListChecks, ArrowDown, Hash, FileText, Filter, CheckSquare, Square } from 'lucide-react';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 import { TABLE } from '../utils';
+import { validateFile, ALLOWED_FILE_TYPES } from '../utils/validation';
 
 interface OrderReceiveInitialData {
     quantities: Record<string, number>;
@@ -173,8 +174,9 @@ const OrderReceiveModal: React.FC<OrderReceiveModalProps> = ({ isOpen, onClose, 
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (fileType === 'image' && !file.type.startsWith('image/') && file.type !== 'application/pdf') { alert("이미지 또는 PDF 파일만 가능합니다."); return; }
-    if (fileType === 'pdf' && file.type !== 'application/pdf') { alert("PDF 파일만 가능합니다."); return; }
+    const allowedTypes = fileType === 'image' ? ALLOWED_FILE_TYPES.ATTACHMENT : ALLOWED_FILE_TYPES.PDF_ONLY;
+    const fileResult = validateFile(file, allowedTypes);
+    if (!fileResult.isValid) { alert(fileResult.errors.join('\n')); return; }
 
     if (onFileUpload) {
         setIsUploading(true);

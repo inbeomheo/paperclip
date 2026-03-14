@@ -146,10 +146,10 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
           <div className="space-y-4">
             {/* Transaction Type Selector */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">작업 유형</label>
-              <div className="flex bg-slate-100 dark:bg-slate-700 p-1 rounded-lg overflow-x-auto">
+              <label id="tx-type-label" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">작업 유형</label>
+              <div className="flex bg-slate-100 dark:bg-slate-700 p-1 rounded-lg overflow-x-auto" role="radiogroup" aria-labelledby="tx-type-label">
                 {Object.values(TransactionType).map((t) => (
-                  <button key={t} onClick={() => form.setType(t)} className={`flex-1 py-2 px-1 text-sm font-medium rounded-md transition-all whitespace-nowrap ${form.type === t ? 'bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>{t}</button>
+                  <button key={t} onClick={() => form.setType(t)} role="radio" aria-checked={form.type === t} className={`flex-1 py-2 px-1 text-sm font-medium rounded-md transition-all whitespace-nowrap ${form.type === t ? 'bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>{t}</button>
                 ))}
               </div>
             </div>
@@ -158,11 +158,11 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
             <div className="grid grid-cols-1 gap-4 animate-fade-in">
               {/* Date Picker */}
               <div className="w-full">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
+                <label htmlFor="tx-date" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
                   <Calendar size={14} className="text-slate-500 dark:text-slate-400" /> 작업 일자
                 </label>
                 <div className="flex items-center gap-2">
-                  <input type="date" value={form.transactionDate} onChange={(e) => form.setTransactionDate(e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 font-medium text-slate-700 dark:text-white" />
+                  <input id="tx-date" type="date" value={form.transactionDate} onChange={(e) => form.setTransactionDate(e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 font-medium text-slate-700 dark:text-white" />
                   <div className="shrink-0 w-12 text-center text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 py-2 rounded-lg border border-slate-200/60 dark:border-slate-600">
                     {form.transactionDate ? `(${form.getDayOfWeek(form.transactionDate)})` : '-'}
                   </div>
@@ -172,11 +172,11 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
               {/* Project Name (Outbound/Return) */}
               {(form.type === TransactionType.OUTBOUND || form.type === TransactionType.RETURN) && (
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
+                  <label htmlFor="tx-projectName" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
                     <HardHat size={14} className={form.type === TransactionType.RETURN ? 'text-cyan-500' : 'text-orange-500'} />
                     {form.type === TransactionType.RETURN ? '반납 현장명 (출처)' : '현장명 (프로젝트)'}
                   </label>
-                  <input type="text" value={form.projectName} onChange={(e) => form.setProjectName(e.target.value)} list="project-suggestions" className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-white" placeholder={form.type === TransactionType.RETURN ? '예: A동 공사 현장' : '예: A동 리모델링 공사'} autoComplete="off" />
+                  <input id="tx-projectName" type="text" value={form.projectName} onChange={(e) => form.setProjectName(e.target.value)} list="project-suggestions" className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-white" placeholder={form.type === TransactionType.RETURN ? '예: A동 공사 현장' : '예: A동 리모델링 공사'} autoComplete="off" />
                   <datalist id="project-suggestions">{form.recentProjects.map((p, i) => <option key={i} value={p} />)}</datalist>
                 </div>
               )}
@@ -184,8 +184,8 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
               {/* Supplier (Order/Inbound) */}
               {(form.type === TransactionType.ORDER || form.type === TransactionType.INBOUND) && (
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1"><Users size={14} className="text-blue-500" /> 거래처 (공급자)</label>
-                  <select value={form.supplierId} onChange={(e) => form.setSupplierId(e.target.value)} className={`w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none ${SELECT.base}`}>
+                  <label htmlFor="tx-supplier" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1"><Users size={14} className="text-blue-500" /> 거래처 (공급자)</label>
+                  <select id="tx-supplier" value={form.supplierId} onChange={(e) => form.setSupplierId(e.target.value)} className={`w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none ${SELECT.base}`}>
                     <option value="" className={SELECT.option}>거래처 선택...</option>
                     {suppliers.map(s => (<option key={s.id} value={s.id} className={SELECT.option}>{s.name}</option>))}
                   </select>
@@ -195,16 +195,16 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
               {/* Expected Date (Order only) */}
               {form.type === TransactionType.ORDER && (
                 <div className="w-full">
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1"><Calendar size={14} className="text-blue-500" /> 입고 예정일 (선택)</label>
-                  <input type="date" value={form.expectedDate} onChange={(e) => form.setExpectedDate(e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-white" />
+                  <label htmlFor="tx-expectedDate" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1"><Calendar size={14} className="text-blue-500" /> 입고 예정일 (선택)</label>
+                  <input id="tx-expectedDate" type="date" value={form.expectedDate} onChange={(e) => form.setExpectedDate(e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-white" />
                 </div>
               )}
 
               {/* Target Location (Transfer) */}
               {form.type === TransactionType.TRANSFER && (
                 <div className="w-full bg-purple-50 dark:bg-purple-900/30 p-4 rounded-lg border border-purple-100 dark:border-purple-800">
-                  <label className="block text-sm font-medium text-purple-900 dark:text-purple-200 mb-1 flex items-center gap-1"><MapPin size={14} className="text-purple-600 dark:text-purple-400" /> 이동할 위치 (도착지)</label>
-                  <input type="text" value={form.targetLocation} onChange={(e) => form.setTargetLocation(e.target.value)} list="location-suggestions" className="w-full border border-purple-200 dark:border-purple-700 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none bg-white dark:bg-slate-700 dark:text-white" placeholder="예: 제2창고, 현장B" autoComplete="off" />
+                  <label htmlFor="tx-targetLocation" className="block text-sm font-medium text-purple-900 dark:text-purple-200 mb-1 flex items-center gap-1"><MapPin size={14} className="text-purple-600 dark:text-purple-400" /> 이동할 위치 (도착지)</label>
+                  <input id="tx-targetLocation" aria-required="true" type="text" value={form.targetLocation} onChange={(e) => form.setTargetLocation(e.target.value)} list="location-suggestions" className="w-full border border-purple-200 dark:border-purple-700 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none bg-white dark:bg-slate-700 dark:text-white" placeholder="예: 제2창고, 현장B" autoComplete="off" />
                   <datalist id="location-suggestions">{form.recentLocations.map((l, i) => <option key={i} value={l} />)}</datalist>
                   <p className="text-xs text-purple-500 dark:text-purple-400 mt-1">선택된 자재들의 위치 정보가 이 곳으로 업데이트됩니다.</p>
                 </div>
@@ -223,11 +223,11 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
             {/* Material Search & Quantity */}
             <div className="flex flex-col gap-4">
               <div className="flex-1 relative">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">품목 검색</label>
+                <label htmlFor="tx-materialSearch" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">품목 검색</label>
                 {form.isDropdownOpen && (<div className="fixed inset-0 z-10" onClick={() => form.setIsDropdownOpen(false)} />)}
                 <div className="relative z-20">
                   <div className="relative">
-                    <input type="text" placeholder="품목명 또는 규격 검색..." value={form.searchTerm} onChange={(e) => { form.setSearchTerm(e.target.value); form.setSelectedMaterialId(''); form.setIsDropdownOpen(true); }} onFocus={() => form.setIsDropdownOpen(true)} className={`w-full border rounded-lg pl-10 pr-10 py-2 focus:ring-2 focus:ring-brand-500 outline-none transition-all dark:bg-slate-700 dark:text-white ${form.selectedMaterialId ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 font-medium' : 'border-slate-300 dark:border-slate-600'}`} />
+                    <input id="tx-materialSearch" type="text" placeholder="품목명 또는 규격 검색..." value={form.searchTerm} onChange={(e) => { form.setSearchTerm(e.target.value); form.setSelectedMaterialId(''); form.setIsDropdownOpen(true); }} onFocus={() => form.setIsDropdownOpen(true)} role="combobox" aria-expanded={form.isDropdownOpen} aria-autocomplete="list" className={`w-full border rounded-lg pl-10 pr-10 py-2 focus:ring-2 focus:ring-brand-500 outline-none transition-all dark:bg-slate-700 dark:text-white ${form.selectedMaterialId ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 font-medium' : 'border-slate-300 dark:border-slate-600'}`} />
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={18} />
                     <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
                       {form.selectedMaterialId && (<button onClick={() => { form.setSelectedMaterialId(''); form.setSearchTerm(''); form.setIsDropdownOpen(true); }} className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-full"><X size={14} className="text-slate-500 dark:text-slate-400" /></button>)}
@@ -252,7 +252,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
               <div className="flex gap-2 items-start">
                 <div className="relative flex-1">
                   <div className="flex justify-between items-center mb-1">
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">수량</label>
+                    <label htmlFor="tx-quantity" className="block text-sm font-medium text-slate-700 dark:text-slate-300">수량</label>
                     {form.selectedMaterial && (
                       <div className="flex items-center gap-2 text-[11px]">
                         {form.maxStock > 0 && (
@@ -275,9 +275,11 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                   <div className="flex items-center">
                     <button onClick={form.decrementQuantity} className="p-2.5 bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-l-lg hover:bg-slate-200 dark:hover:bg-slate-600 active:bg-slate-300 dark:active:bg-slate-500 transition-colors text-slate-700 dark:text-slate-200"><Minus size={16} /></button>
                     <input
+                      id="tx-quantity"
                       ref={form.quantityInputRef}
                       type="number"
                       min="1"
+                      aria-required="true"
                       value={form.quantity}
                       onChange={(e) => form.setQuantity(e.target.value)}
                       onKeyDown={(e) => { if (e.key === '-' || e.key === 'e') e.preventDefault(); }}
@@ -311,7 +313,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
             {/* Note & Attachments */}
             <div className="flex flex-col gap-2">
               <div className="flex justify-between items-center">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">메모 및 첨부</label>
+                <label htmlFor="tx-note" className="block text-sm font-medium text-slate-700 dark:text-slate-300">메모 및 첨부</label>
                 {!attachments.isUploading && (
                   <div className="flex items-center gap-2">
                     <button onClick={attachments.handleCameraClick} className="text-xs flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 px-2 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 transition-colors font-medium"><Camera size={12} /> 촬영</button>
@@ -320,7 +322,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
                   </div>
                 )}
               </div>
-              <textarea value={form.note} onChange={(e) => form.setNote(e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 h-20 resize-none focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-white" placeholder="특이사항을 입력하세요." />
+              <textarea id="tx-note" value={form.note} onChange={(e) => form.setNote(e.target.value)} className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 h-20 resize-none focus:ring-2 focus:ring-brand-500 outline-none bg-white dark:bg-slate-700 dark:text-white" placeholder="특이사항을 입력하세요." />
               <input type="file" ref={attachments.cameraInputRef} className="hidden" accept="image/*" capture="environment" onChange={(e) => attachments.handleFileChange(e, 'image')} />
               <input type="file" ref={attachments.galleryInputRef} className="hidden" multiple accept="image/*,application/pdf" onChange={(e) => attachments.handleFileChange(e, 'image')} />
               <input type="file" ref={attachments.documentInputRef} className="hidden" accept="application/pdf" onChange={(e) => attachments.handleFileChange(e, 'pdf')} />
@@ -330,7 +332,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, ma
 
         {/* Error Message */}
         {form.errorMessage && (
-          <div className="mx-4 mb-2 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3 animate-scale-in">
+          <div id="tx-form-error" role="alert" className="mx-4 mb-2 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3 animate-scale-in">
             <AlertCircle size={20} className="text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
             <div className="text-sm text-red-800 dark:text-red-200 whitespace-pre-wrap leading-relaxed font-medium">{form.errorMessage}</div>
           </div>
