@@ -447,9 +447,25 @@ export async function runChildProcess(
     }
 
     const mergedEnv = ensurePathInEnv(rawMerged);
+
+    // Force UTF-8 encoding on Windows to prevent Korean/CJK text corruption (CP949 → UTF-8)
+    if (process.platform === "win32") {
+      mergedEnv.PYTHONIOENCODING = "utf-8";
+      mergedEnv.PYTHONUTF8 = "1";
+      mergedEnv.LANG = "en_US.UTF-8";
+      mergedEnv.LC_ALL = "en_US.UTF-8";
+      mergedEnv.CHCP = "65001";
+    }
+
     void resolveSpawnTarget(command, args, opts.cwd, mergedEnv)
       .then((target) => {
-        const child = spawn(target.command, target.args, {
+        // On Windows, wrap command with chcp 65001 to force UTF-8 codepage
+        const spawnCmd = process.platform === "win32" ? "cmd" : target.command;
+        const spawnArgs = process.platform === "win32"
+          ? ["/c", "chcp", "65001", ">nul", "&&", target.command, ...target.args]
+          : target.args;
+
+        const child = spawn(spawnCmd, spawnArgs, {
           cwd: opts.cwd,
           env: mergedEnv,
           shell: false,
@@ -482,7 +498,7 @@ export async function runChildProcess(
             : null;
 
         child.stdout?.on("data", (chunk: unknown) => {
-          const text = String(chunk);
+          const text = Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk);
           stdout = appendWithCap(stdout, text);
           logChain = logChain
             .then(() => opts.onLog("stdout", text))
@@ -490,7 +506,7 @@ export async function runChildProcess(
         });
 
         child.stderr?.on("data", (chunk: unknown) => {
-          const text = String(chunk);
+          const text = Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk);
           stderr = appendWithCap(stderr, text);
           logChain = logChain
             .then(() => opts.onLog("stderr", text))

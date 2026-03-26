@@ -65,7 +65,7 @@ export class PaperclipApiClient {
     };
 
     if (init.body !== undefined) {
-      headers["content-type"] = headers["content-type"] ?? "application/json";
+      headers["content-type"] = headers["content-type"] ?? "application/json; charset=utf-8";
     }
 
     if (this.apiKey) {

@@ -1,7 +1,15 @@
 #!/usr/bin/env node
-import { spawn } from "node:child_process";
+import { spawn, execSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
+
+// Force UTF-8 codepage on Windows to prevent Korean/CJK text corruption
+if (process.platform === "win32") {
+  try { execSync("chcp 65001", { stdio: "ignore" }); } catch {}
+  process.env.LANG = process.env.LANG || "en_US.UTF-8";
+  process.env.LC_ALL = process.env.LC_ALL || "en_US.UTF-8";
+  process.env.PYTHONUTF8 = "1";
+}
 
 const mode = process.argv[2] === "watch" ? "watch" : "dev";
 const cliArgs = process.argv.slice(3);

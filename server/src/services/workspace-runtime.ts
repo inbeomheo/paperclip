@@ -243,10 +243,10 @@ async function executeProcess(input: {
     let stdout = "";
     let stderr = "";
     child.stdout?.on("data", (chunk) => {
-      stdout += String(chunk);
+      stdout += Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk);
     });
     child.stderr?.on("data", (chunk) => {
-      stderr += String(chunk);
+      stderr += Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk);
     });
     child.on("error", reject);
     child.on("close", (code) => resolve({ stdout, stderr, code }));
@@ -1132,12 +1132,12 @@ async function startLocalRuntimeService(input: {
   let stderrExcerpt = "";
   let stdoutExcerpt = "";
   child.stdout?.on("data", async (chunk) => {
-    const text = String(chunk);
+    const text = Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk);
     stdoutExcerpt = (stdoutExcerpt + text).slice(-4096);
     if (input.onLog) await input.onLog("stdout", `[service:${serviceName}] ${text}`);
   });
   child.stderr?.on("data", async (chunk) => {
-    const text = String(chunk);
+    const text = Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk);
     stderrExcerpt = (stderrExcerpt + text).slice(-4096);
     if (input.onLog) await input.onLog("stderr", `[service:${serviceName}] ${text}`);
   });
